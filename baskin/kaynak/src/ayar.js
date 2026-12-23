@@ -86,7 +86,8 @@ export const SUR = { don: 8, satin: 20, tur: 100, c4: 40, kur: 3.2, coz: 10, kit
 export const BOLGE = ['kafa', 'gövde', 'karın', 'bacak', 'kol'], CARPAN = [4, 1, 1.25, .75, 1];
 export const TKAD = { A: 'Saldırı', S: 'Savunma', I: 'İzleyici' };
 export const TKR = { A: '#e8742c', S: '#4a9fd8', I: '#b9b6a8' };
-export const BOTAD = ['Rıza', 'Şaban', 'Kemal', 'Osman', 'Dursun', 'Temel', 'Hüsnü', 'Cemil', 'Nuri', 'Bekir', 'Sadık', 'Yaşar', 'İdris', 'Fikret'];
+// Önce ilk 10 ad dağıtılır, onlar bitince yaygın adlar gelir
+export const BOTAD = ['Hüseyin abi', 'Musa', 'Razıkou', 'Abdülmecid', 'Abdırahman', 'Harun', 'Batuhan', 'Bedirhan', 'Furkan', 'Awil Mawel', 'Mehmet', 'Mustafa', 'Ahmet', 'Ali', 'Hasan', 'İbrahim', 'İsmail', 'Osman', 'Yusuf', 'Murat', 'Ömer', 'Ramazan'], BOTAD_ILK = 10;
 export const DM_SURE = 480, DM_HEDEF = 30;
 export function menzilHasar(s, m) { return s.hasar * Math.pow(s.mz ?? 1, m / (500 * U)); }
 // Zırh hesabı: {can, zirh}

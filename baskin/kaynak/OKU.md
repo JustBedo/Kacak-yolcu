@@ -23,3 +23,10 @@ Tarayıcıda oynanan, 2-10 kişilik çevrim içi nişancı oyunu. Sunucusu yoktu
 - `node test/sim.mjs harita maç zorluk kişi tür`: botlarla hızlandırılmış maç
 - `node test/sis.mjs` ve `node test/sis2.mjs harita`: sisin hesabı ve maç kuralları
 - `python3 test/t17.py harita`: iki tarayıcıda sis, `python3 test/t18.py`: saklama ve sürüm geçişi, `python3 test/tel.py kare.png harita tür`: telefon yerleşimi
+
+## Doğuşlar ve bot zorluğu
+
+- `node araclar/dogus.mjs [ad]`: iki takımın doğma noktaları birbirini görüyor mu bakar. Harita ya da doğuş değişince çalıştırılır, gören çift 0 olmalı.
+- `node test/dmdogus.mjs`: ölüm maçında doğduğu anda rakip görenlerin oranı.
+- `node test/botol.mjs`: her zorlukta botun bir insanı kaç saniyede vurduğu. Zorluklar `src/bot.js` içindeki `ZOR` tablosunda (1 çok kolay, 4 zor).
+- `python3 test/t21.py`: zorluk seçimi, bot adları ve konuşan göstergesi.

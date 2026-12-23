@@ -31,7 +31,8 @@ export default function () {
   ampul(16.2, 19.4, 27.8, 28.4, 2.9, 12); ampul(16.2, 28.4, 27.8, 19.4, 2.9, 12); ampul(16.2, 23.9, 27.8, 23.9, 2.85, 9);
   /* sandıklar ve siperler */
   sd(10.2, 12.5, 0, 1.3, { don: 4 }); sd(33.8, 17.5, 0, 1.3, { don: 4 }); sd(6.2, 21.6, 0, 1.4); sd(7.6, 21.9, 0, 1.0, { don: 12 }); sd(37.8, 8.4, 0, 1.4); sd(36.4, 8.1, 0, 1.0, { don: 12 }); sd(12.4, 23.8, 0, 1.3, { don: 8 }); sd(31.6, 6.2, 0, 1.3, { don: 8 }); sd(12.6, 3.0, 0, 1.4, { don: 3 }); sd(31.4, 27.0, 0, 1.4, { don: 3 }); sd(33.6, 9.6, 0, 1.2, { don: -6 });
-  k(6.6, 0, 9.4, 7.0, 1.5, 12.6, 'siva', { t: PR }); k(6.6, 0, 17.4, 7.0, 1.5, 20.2, 'siva', { t: PR }); k(37.0, 0, 17.4, 37.4, 1.5, 20.6, 'siva', { t: PR }); k(37.0, 0, 9.8, 37.4, 1.5, 12.6, 'siva', { t: PR });
+  // Doğuş duvarları: iki doğuş birbirini görmesin diye adam boyundan yüksek
+  for (const x of [6.6, 37.0]) for (const [a, b] of [[8.6, 13.1], [16.9, 21.4]]) { k(x, 0, a, x + 0.4, 2.3, b, 'siva', { t: PR }); s(x - 0.06, 2.3, a - 0.06, x + 0.46, 2.4, b + 0.06, 'beton', { t: '#d8d2c8' }); }
   y.varil(41.6, 4.2, 0, '#4d6652'); y.varil(42.3, 5, 0); y.varil(2.4, 25.8, 0, '#4d6652'); y.varil(1.7, 25, 0);
   // çanak antenler, anten direkleri, çamaşır
   const canak = (x, z, a) => { k(x - 0.05, 0, z - 0.05, x + 0.05, 1.2, z + 0.05, 'metal'); const c = Math.cos(a), q = Math.sin(a); y.ext('y', [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const t = i / 8 * 6.283; return [x + Math.cos(t) * 0.08 * c - Math.sin(t) * 0.55 * q, z + Math.cos(t) * 0.08 * q + Math.sin(t) * 0.55 * c]; }), 0.95, 1.85, 'duz', { t: '#dcdcd6', kat: false }); };

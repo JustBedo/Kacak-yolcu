@@ -3,6 +3,8 @@ import { SILAH, SIL, EKIP, PARA, SUR, CARPAN, menzilHasar, zirhla, DM_SURE, DM_H
 import { yeniEl, elAdim, elBitti, EL_DT } from './atilan.js';
 import { H_AYAK, H_CUK, R } from './world.js';
 import { Sis, sisDelik, sisKapali, sisYolu } from './sis.js';
+// Ölüm maçı doğuşunda rakibe bakılan hatlar: [göz yüksekliği, hedefte yükseklik, yana kayma]
+const GOR = [[1.6, 1.5, 0], [1.6, .4, 0], [1.6, 1.5, .7], [1.6, 1.5, -.7], [1.1, 1.6, 0]];
 const elTop = p => ELLER.reduce((t, e) => t + (p.el[e] || 0), 0), YAKIN = ['bicak', 'sok'];
 export const kars = p => p.y + (p.egik ? 1.0 : 1.25);
 export class Mac {
@@ -43,7 +45,12 @@ export class Mac {
   }
   yeniS(s, p) { return { s, m: SILAH[s].sar, y: SILAH[s].yed, k: p?.kz?.k[s] || 0 }; }
   kayBonus(tk) { return PARA.kayip[Math.min(4, this.seri[tk])]; }
-  dmYer(p) { const n = this.nav, d = this.hepsi(null, true).filter(q => q !== p); let en = null, ep = -1e9; for (let i = 0; i < 40; i++) { const j = Math.floor(this.rast() * n.n); let u = 1e9, g = 0; for (const q of d) { const m = Math.hypot(q.x - n.x[j], q.z - n.z[j]); u = Math.min(u, m); if (m < 45 && this.w.gorur(n.x[j], n.y[j] + 1.5, n.z[j], q.x, q.y + 1.5, q.z)) g++; } let k = 0; for (let c = 0; c < 8; c++) if (n.k[j * 8 + c] >= 0) k++; const s = Math.min(u, 22) - g * 12 + (k < 7 ? -8 : 0) + this.rast() * 3; if (s > ep) { ep = s; en = j; } } const x = n.x[en], z = n.z[en], cx = (this.m.sonda.x + this.m.sonda.nx * this.m.sonda.g / 2) - x, cz = (this.m.sonda.z + this.m.sonda.nz * this.m.sonda.g / 2) - z; return [x, n.y[en], z, Math.atan2(-cx, -cz)]; }
+  // Ölüm maçı doğuşu: rakiplerin göremediği ve onlara uzak bir yer. Yerler uzaklığa göre sıralanır, kimsenin görmediği ilk yer seçilir
+  dmYer(p) {
+    const n = this.nav, d = this.hepsi(null, true).filter(q => q !== p), w = this.w, l = []; for (let i = 0; i < 90; i++) { const j = Math.floor(this.rast() * n.n); let u = 24, k = 0; for (const q of d) u = Math.min(u, Math.hypot(q.x - n.x[j], q.z - n.z[j]) + Math.abs(q.y - n.y[j])); for (let c = 0; c < 8; c++) if (n.k[j * 8 + c] >= 0) k++; l.push([u + (k < 7 ? -8 : 0) + this.rast() * 6, j, u]); }
+    l.sort((a, b) => b[0] - a[0]); let en = l[0][1], ep = -1e9; for (const [, j, u] of l) { let g = 0; for (const q of d) if (GOR.some(([a, b, y]) => { const dx = q.x - n.x[j], dz = q.z - n.z[j], L = Math.hypot(dx, dz) || 1; return w.gorur(n.x[j] - dz / L * y, n.y[j] + a, n.z[j] + dx / L * y, q.x, q.y + b, q.z); })) g++; const s = u - g * 40; if (s > ep) { ep = s; en = j; } if (!g) break; }
+    const x = n.x[en], z = n.z[en], cx = (this.m.sonda.x + this.m.sonda.nx * this.m.sonda.g / 2) - x, cz = (this.m.sonda.z + this.m.sonda.nz * this.m.sonda.g / 2) - z; return [x, n.y[en], z, Math.atan2(-cx, -cz)];
+  }
   turBitir(kaz, neden) {
     if (this.faz === 'son' || this.faz === 'bitti' || this.dm) return; const kay = kaz === 'A' ? 'S' : 'A'; this.skor[kaz]++; const kp = PARA.kayip[Math.min(4, this.seri[kay])]; this.seri[kay]++; this.seri[kaz] = Math.max(0, this.seri[kaz] - 1);
     for (const p of this.pl.values()) { let q = p.tk === kaz ? (neden === 'patladi' || neden === 'cozuldu' ? PARA.bomba : PARA.kazan) : kp + (kay === 'A' && this.kuran ? PARA.kurdu : 0); if (p.tk === 'A' && kay === 'A' && neden === 'sure' && p.canli) q = 0; this.paraVer(p, q); }

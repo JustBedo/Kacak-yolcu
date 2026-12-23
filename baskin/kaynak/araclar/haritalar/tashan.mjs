@@ -109,7 +109,8 @@ export default function () {
   for (const [x, h, z, n] of [[60, 2.4, 18, 'x-'], [22, Y + 1.0, 10.9, 'x-'], [5, 1.6, 47.2, 'x+'], [35, 1.8, 33, 'x-'], [42.6, 1.6, 48, 'z+']]) Dk('catlak', x, h, z, n, 1.8, 1.8, { al: 0.7, don: 90 * Math.floor(r.al() * 4) });
   y.cepheler({ sacakRenk: T1, cift: 1, pencere: tasPencere({ sove: '#fff6e4', kepenk: ['#5f8f8b', '#7d5a3a', '#4f7390', '#8a4a36'] }) });
   /* oyun noktaları */
-  y.dogus('A', [[26, 0, 49], [29, 0, 49.6], [32, 0, 49], [35, 0, 49.6], [38, 0, 49], [33.5, 0, 52.4], [36.4, 0, 52.6], [24.6, 0, 51.6]], 0);
+  // Saldırı orta sokağın iki yanında doğar, sokaktan karşı doğuş görünür
+  y.dogus('A', [[26.4, 0, 48.6], [24.9, 0, 50.0], [23.1, 0, 51.2], [25.2, 0, 52.7], [37.4, 0, 48.6], [39.6, 0, 49.0], [38.2, 0, 50.9], [40.4, 0, 51.3]], 0);
   y.dogus('S', [[27, Y, 4], [29.5, Y, 3.6], [32, Y, 4], [34.5, Y, 3.6], [28.2, Y, 6.6], [30.8, Y, 6.8], [33.4, Y, 6.6], [25.6, Y, 6.2]], Math.PI);
   for (const [d, bx, bz] of [[y.dogA, 32, 43], [y.dogS, 31.5, 13]]) for (const p of d) p[3] = Math.atan2(-(bx - p[0]), -(bz - p[2]));
   y.bolge('A', 46, 4, 56.5, 11.2, Y - 0.2, Y + 3.5); y.bolge('B', 6.8, 8, 15.4, 17.4, Y - 0.2, Y + 3.5);
