@@ -3,7 +3,9 @@ import * as T from 'three';
 import { MAL, MALADI } from './malzeme.js';
 export const LMOL = 4;
 export const KOK = { v: 'varlik/' };
-const yuk = u => fetch(KOK.v + u).then(r => { if (!r.ok) throw Error('Yüklenemedi: ' + u); return r; });
+// Bağlantı koparsa birkaç kez yeniden dener (saklayıcı yokken gerekir, varken yeniden denemeyi o yapar)
+export async function dene(f, kez = 4) { for (let i = 1; ; i++) try { return await f(); } catch (e) { if (i >= kez) throw e; await new Promise(c => setTimeout(c, 350 * 2 ** i)); } }
+export const yuk = (u, al) => dene(async () => { const r = await fetch(KOK.v + u); if (!r.ok) throw Error('Yüklenemedi: ' + u); return r[al](); });
 export const MOBIL = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 export const G_AZ = MOBIL ? 5 : 12, I_AZ = MOBIL ? 3 : 6;
 // Bütün malzemelerin ortak değişkenleri
@@ -59,18 +61,22 @@ const GF = `varying vec3 vY;uniform sampler2D uD;float gur(vec2 p){return fract(
 vec2 dx=dFdx(q),dy=dFdy(q);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
 vec3 c=textureGrad(uD,q,dx,dy).rgb;gl_FragColor=vec4(c+(gur(gl_FragCoord.xy)-.5)/255.,1.);}`;
 
+// Yalnızca derinlik çizilen katman: duman, önündeki ve içindeki şeyleri buradan öğrenir
+export const DERIN = 1;
+export const derinMal = (kemik, uK) => new T.ShaderMaterial({ vertexShader: kemik ? 'attribute float kemik;uniform mat4 uK[KEMIK];void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*uK[int(kemik+.5)]*vec4(position,1.);}' : 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', defines: kemik ? { KEMIK: kemik } : {}, uniforms: kemik ? { uK } : {}, colorWrite: false });
+
 const dokuB = new Map();
 export function doku(ad, o = {}) {
   if (dokuB.has(ad)) return dokuB.get(ad);
-  const s = new Promise((ok, no) => new T.TextureLoader().load(KOK.v + ad + '.webp', t => {
+  const s = dene(() => new Promise((ok, no) => new T.TextureLoader().load(KOK.v + ad + '.webp', t => {
     t.colorSpace = o.duz ? T.NoColorSpace : T.SRGBColorSpace; if (o.sar !== false) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = o.an ?? (MOBIL ? 4 : 8);
     if (o.lm) { t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 1; } ok(t);
-  }, undefined, () => no(Error('Doku yüklenemedi: ' + ad)))); dokuB.set(ad, s); return s;
+  }, undefined, () => no(Error('Doku yüklenemedi: ' + ad))))); dokuB.set(ad, s); s.catch(() => dokuB.delete(ad)); return s;
 }
 export class Harita {
   static async yukle(ad, ilerle = () => { }) {
-    const h = new Harita(), m = h.m = await (await yuk(ad + '.json')).json(); ilerle(0.15);
-    const [bin, son, lm, dk, dkj, gk] = await Promise.all([yuk(ad + '.bin').then(r => r.arrayBuffer()), yuk(ad + '.son').then(r => r.arrayBuffer()), doku(ad + '_lm', { lm: 1 }), doku('dekal', { sar: false }), yuk('dekal.json').then(r => r.json()), doku('g_' + m.gokdoku, { duz: 1 })]); ilerle(0.6);
+    const h = new Harita(), m = h.m = await yuk(ad + '.json', 'json'); ilerle(0.15);
+    const [bin, son, lm, dk, dkj, gk] = await Promise.all([yuk(ad + '.bin', 'arrayBuffer'), yuk(ad + '.son', 'arrayBuffer'), doku(ad + '_lm', { lm: 1 }), doku('dekal', { sar: false }), yuk('dekal.json', 'json'), doku('g_' + m.gokdoku, { duz: 1 })]); ilerle(0.6);
     h.son = new Uint8Array(son); h.lmDoku = lm; h.dkAtlas = dkj; const g = new T.BufferGeometry(), { v, i, gr } = m.orgu; let o = 0;
     const al = (C, n) => { const a = new C(bin, o, n); o += a.byteLength; return a; };
     g.setAttribute('position', new T.BufferAttribute(al(Float32Array, v * 3), 3)); g.setAttribute('uv', new T.BufferAttribute(al(Float32Array, v * 2), 2)); g.setAttribute('uv1', new T.BufferAttribute(al(Uint16Array, v * 2), 2, true));
@@ -79,6 +85,7 @@ export class Harita {
     const td = await Promise.all(gr.map(q => doku('d_' + MALADI[q[0]]))); ilerle(0.9);
     gr.forEach((q, k) => { const su = MALADI[q[0]] === 'su'; g.addGroup(q[1], q[2], k); ms.push(new T.ShaderMaterial({ vertexShader: DV, fragmentShader: DF, ...(su ? { defines: { SU: 1 }, transparent: true, depthWrite: false } : {}), uniforms: { ...ORT, uD: { value: td[k] }, uLm: { value: lm }, uLs: { value: LMOL }, uPar: { value: PAR[MALADI[q[0]]] || 0 } } })); });
     g.computeBoundingSphere(); h.kok = new T.Group(); h.orgu = new T.Mesh(g, ms); h.orgu.frustumCulled = false; h.kok.add(h.orgu);
+    const dg = new T.BufferGeometry(); dg.setAttribute('position', g.attributes.position); dg.setIndex(g.index); let sg = null; for (const q of gr) { if (MALADI[q[0]] === 'su') continue; if (sg && sg.start + sg.count === q[1]) sg.count += q[2]; else { dg.addGroup(q[1], q[2], 0); sg = dg.groups[dg.groups.length - 1]; } } const der = new T.Mesh(dg, [derinMal()]); der.frustumCulled = false; der.layers.set(DERIN); h.kok.add(der);
     // Dekaller
     const dn = m.dek.length, dp = [], du = [], dl = [], dr = [], dN = [], di = [];
     m.dek.forEach((d, k) => { const a = dkj[d.d]; if (!a) { console.warn('dekal yok', d.d); return; } const b = dp.length / 3; dp.push(...d.v); du.push(a[0], a[1], a[2], a[1], a[2], a[3], a[0], a[3]); dl.push(...d.l); const e = [0, 1, 2].map(q => d.v[3 + q] - d.v[q]), f = [0, 1, 2].map(q => d.v[9 + q] - d.v[q]); const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], u = Math.hypot(...n); for (let q = 0; q < 4; q++) { dr.push(...d.t); dN.push(n[0] / u, n[1] / u, n[2] / u); } di.push(b, b + 1, b + 2, b, b + 2, b + 3); });

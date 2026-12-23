@@ -17,7 +17,7 @@ export class Sunucu {
     this.dur = sayac(0, () => this.tik());
   }
   yeni(ad, tok, bag) { const id = this.no++ % 250 || this.no++; ad = temiz(ad); let a = ad, i = 2; while ([...this.k.values()].some(q => q.ad.toLocaleLowerCase('tr') === a.toLocaleLowerCase('tr'))) a = ad.slice(0, 13) + ' ' + i++; const e = this.eski.get(tok), n = t => [...this.k.values()].filter(q => q.tk === t).length; const oy = { id, ad: a, tok, bag, tk: e?.tk || (n('A') <= n('S') ? 'A' : 'S'), hazir: false, ping: 0 }; this.k.set(id, oy); return oy; }
-  kabul(b) { if (b.sur !== SURUM) return 'surum'; if ([...this.k.values()].filter(q => q.tok !== b.tok).length >= EN_COK) return 'dolu'; return null; }
+  kabul(b) { if (b.sur !== SURUM) return 'surum:' + SURUM; if ([...this.k.values()].filter(q => q.tok !== b.tok).length >= EN_COK) return 'dolu'; return null; }
   katil(bag, b) { for (const q of [...this.k.values()]) if (q.tok === b.tok && q.bag) { this.ayril(q.bag, true); } const oy = this.yeni(b.ad, b.tok, bag); bag.oy = oy; this.ver(oy.id, { t: 'hos', id: oy.id }); this.lobi(); this.yaz(`${oy.ad} katıldı`); if (this.durum === 'mac') this.ver(oy.id, this.yukleMesaji()); }
   ayril(bag, yeniden) { const oy = bag.oy; if (!oy || !this.k.has(oy.id)) return; bag.oy = null; const p = this.mac?.pl.get(oy.id); this.eski.set(oy.tok, { tk: p?.tk || oy.tk, k: p?.k || 0, a: p?.a || 0, d: p?.d || 0, para: p?.para, puan: p?.puan || 0, mac: this.mac }); this.k.delete(oy.id); if (this.mac) { this.mac.cikar(oy.id); this.botDenge(); } if (!yeniden) this.yaz(`${oy.ad} ayrıldı`); this.lobi(); }
   /* ---- mesajlaşma ---- */

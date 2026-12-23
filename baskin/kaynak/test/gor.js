@@ -9,3 +9,13 @@ window.elde = (id, x, y, z, yaw, pitch, an, t, tk = 'A', w = 800, hh = 450, kisi
   og.forEach(g => g.yoket()); og = kisiler.map(k => { const g = new OyuncuGor(sah, k.tk); g.silah(k.s); const d = { yaw: 0, pitch: 0, cuk: 0, yer: true, vx: 0, vz: 0, canli: true, ...k }; g.faz = k.faz || 0; for (let i = 0; i < 40; i++) g.guncelle(d, f, h); return g; }); ORT.uGn.value = kisiler.length; kisiler.forEach((k, i) => ORT.uG.value[i].set(k.x, k.y, k.z, k.cuk ? 1.3 : 1.8));
   cek(x, y, z, yaw, pitch, w, hh, 74); r.clearDepth(); el.kam.aspect = w / hh; el.kam.updateProjectionMatrix(); const s = ORT.uKam.value.clone(), g0 = ORT.uGun.value.clone(); ORT.uKam.value.set(0, 0, 0); ORT.uGun.value.applyQuaternion(kam.quaternion.clone().invert()); r.render(el.sah, el.kam); ORT.uKam.value.copy(s); ORT.uGun.value.copy(g0); return cv.toDataURL('image/jpeg', .9); };
 window.hazir = true;
+
+// Duman denemesi: sisKur(x,y,z,saniye,tk) ekler, sisDel/sisPat uygular, sisCek kare alır
+import { Sis } from '../src/sis.js'; import { SisCiz } from '../src/sisciz.js'; import { Dunya } from '../src/world.js';
+let sc, wd, sl = [];
+window.sisKur = (x, y, z, sn = 2, tk) => { sc ||= new SisCiz(sah); wd ||= new Dunya(h.m.carp); const s = new Sis(wd, x, y, z); for (let t = 0; t < sn; t += 1 / 60) s.ilerle(1 / 60); const t0 = performance.now(); sc.ekle(s, h, tk); sl.push(s); return [s.k.l.length, +(performance.now() - t0).toFixed(1)]; };
+window.sisIler = (sn, kal) => { for (let t = 0; t < sn; t += 1 / 60) for (const s of sl) s.ilerle(1 / 60, kal); for (const s of sl) sc.degisti(s); };
+window.sisDel = (...a) => sl.map(s => s.del(...a)); window.sisPat = (...a) => sl.forEach(s => s.patlat(...a)); window.sisBit = () => { for (const s of sl) sc?.sil(s); sl = []; };
+window.sisCek = (x, y, z, yaw, pitch, w = 960, hh = 540, fov = 75, kal = 3) => { cek(x, y, z, yaw, pitch, w, hh, fov); r.setSize(w, hh, false); const v = sc.hazirla(r, kam, w, hh, kal); r.clear(); r.render(sah, kam); return cv.toDataURL('image/jpeg', .92); };
+window.kisiler = l => { og.forEach(g => g.yoket()); og = l.map(k => { const g = new OyuncuGor(sah, k.tk); g.silah(k.s || 'kurt'); const d = { yaw: 0, pitch: 0, cuk: 0, yer: true, vx: 0, vz: 0, canli: true, ...k }; for (let i = 0; i < 40; i++) g.guncelle(d, 1 / 60, h); return g; }); };
+window.harBak = () => ({ g: ORT.uGun.value.toArray(), alim: h.m.alim, hedef: h.m.hedef });

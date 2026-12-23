@@ -1,4 +1,4 @@
 #!/bin/bash
-# yayin/ ve kaynakları depoya kopyalar, gönderir:  araclar/yayinla.sh "mesaj"
-set -e; cd "$(dirname "$0")/.."; D=${DEPO:-/home/claude/kacak-yolcu}; R=$D/baskin; mkdir -p $R; K=$(mktemp -d); cp $R/kaynak/OKU.md $K/; rm -rf $R/*; cp -r yayin/* $R/; mkdir -p $R/kaynak/test; cp $K/OKU.md $R/kaynak/; cp -r src araclar package.json $R/kaynak/; cp index.html $R/kaynak/sayfa.html; cp test/*.py test/*.cjs test/*.mjs test/*.js $R/kaynak/test/ 2>/dev/null || true
-cd $D; git add baskin; git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "$1"; git push -q origin main; git log --oneline | head -1
+# yayin/ ve kaynakları depoya kopyalar, gönderir:  DEPO=/yol/kacak-yolcu araclar/yayinla.sh mesaj.txt
+set -e; M=$(realpath "$1"); cd "$(dirname "$0")/.."; D=${DEPO:-../kacak-yolcu}; R=$D/baskin; K=$(mktemp -d); cp $R/kaynak/OKU.md $K/; rm -rf $R/*; cp -r yayin/* $R/; mkdir -p $R/kaynak/test; cp $K/OKU.md $R/kaynak/; cp -r src araclar package.json $R/kaynak/; cp index.html $R/kaynak/sayfa.html; cp test/*.py test/*.cjs test/*.mjs test/*.js test/*.html $R/kaynak/test/
+cd $D; git add baskin; git commit -q -F "$M"; git push -q origin main; git log --oneline | head -1

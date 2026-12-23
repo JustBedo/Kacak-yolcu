@@ -1,6 +1,6 @@
 // Uygulama: menü, lobi, bağlantı, ayarlar, ana döngü.
 import * as T from 'three';
-import { Harita, cizici, ORT, isiklariGuncelle, MOBIL } from './cizim.js';
+import { Harita, cizici, ORT, isiklariGuncelle, MOBIL, yuk } from './cizim.js';
 import { Istemci } from './istemci.js';
 import { Sunucu, EN_COK } from './sunucu.js';
 import { Konuk, rid } from './ag.js';
@@ -12,6 +12,7 @@ import { SesliSohbet } from './sesli.js';
 import { Dokun } from './dokun.js';
 import { Tec } from './tec.js';
 import { $, Hud, kac, htm } from './arayuz.js';
+import { Saklayici } from './saklayici.js';
 const LS = { g(k, v) { try { const x = JSON.parse(localStorage.getItem('baskin_' + k)); return x ?? v; } catch (e) { return v; } }, s(k, v) { try { localStorage.setItem('baskin_' + k, JSON.stringify(v)); } catch (e) { } } };
 const HRT = [['tashan', 'Taşhan', 'Taş sokaklar ve han avlusu'], ['liman', 'Liman', 'Gün batımında konteyner sahası'], ['metro', 'Metro', 'İki katlı kapalı istasyon'], ['cati', 'Çatı', 'Gece, dar ve hızlı. 1v1 için'], ['kapadokya', 'Kapadokya', 'Gün doğarken peri bacaları'], ['gokdelen', 'Gökdelen', 'İnşaatın 41. katı, kenarı açık'], ['yayla', 'Yayla', 'Dere, değirmen ve ahşap evler'], ['santral', 'Santral', 'Üst üste iki bomba alanı'], ['hamam', 'Hamam', 'Kubbe altında 1v1 ve 2v2'], ['kale', 'Kale', 'Yedi arena, iki kale', 'hucum']];
 // Kale yalnızca Hücum içindir, diğer haritalar bütün öteki türlerde oynanır
@@ -22,7 +23,7 @@ const app = window.B = {
   tok: LS.g('tok', '') || (() => { const t = rid(20); LS.s('tok', t); return t; })(),
 };
 app.tec = tecDuz(LS.g('tec', null)); app.koz = kozDuz(LS.g('koz', null)); kaplamaYukle(); app.tecKaydet = () => { app.tec = tecDuz(app.tec); LS.s('tec', app.tec); LS.s('koz', app.koz); if (app.ist) app.gonder({ t: 'koz', kz: app.koz }); };
-const cv = $('t'); let r; try { r = cizici(cv, { kenar: app.ayar.kalite > 1, sakla: !!window.BASKIN_TEST }); } catch (e) { console.warn(e); }
+const cv = $('t'); let r; try { r = cizici(cv, { kenar: app.ayar.kalite > 1, sakla: !!window.BASKIN_TEST && window.BASKIN_TEST !== 'olc' }); } catch (e) { console.warn(e); }
 // 3B açılamazsa menü ve lobi yine çalışsın, neden göründüğü söylensin
 const uyari = x => { $('uya').textContent = x; $('uya').hidden = !x; };
 if (!r) { app.ucYok = true; const bos = () => { }; r = { setSize: bos, info: { reset: bos, render: {} }, clear: bos, clearDepth: bos, render: bos }; uyari('Tarayıcın 3B görüntüyü açamadı, oyun görünmez. Tarayıcı ayarlarında donanım hızlandırmayı açıp tarayıcıyı yeniden başlat.'); }
@@ -32,7 +33,7 @@ let olcek = 1, kotuT = 0, W = 0, HH = 0;
 function boyut(zor) { const k = app.ayar.kalite, dp = (MOBIL ? Math.min(devicePixelRatio || 1, k === 3 ? 2 : k === 2 ? 1.5 : 1) : Math.min(devicePixelRatio || 1, k === 3 ? 1.5 : 1) * (k === 1 ? .72 : 1)) * olcek, w = Math.max(320, Math.round(innerWidth * dp)), h = Math.max(200, Math.round(innerHeight * dp)); if (!zor && w === W && h === HH) return; W = w; HH = h; r.setSize(w, h, false); app.kam.aspect = innerWidth / innerHeight; app.kam.updateProjectionMatrix(); if (app.ist) app.ist.elde.kam.aspect = app.kam.aspect, app.ist.elde.kam.updateProjectionMatrix(); }
 addEventListener('resize', () => boyut());
 /* ---------- haritalar ---------- */
-app.haritaVer = ad => { if (!app.hb.has(ad)) app.hb.set(ad, Promise.all([fetch(`varlik/${ad}.json`).then(x => x.json()), fetch(`varlik/${ad}.nav`).then(x => x.arrayBuffer())]).then(([m, nav]) => ({ m, nav })).catch(e => { app.hb.delete(ad); throw e; })); return app.hb.get(ad); };
+app.haritaVer = ad => { if (!app.hb.has(ad)) app.hb.set(ad, Promise.all([yuk(ad + '.json', 'json'), yuk(ad + '.nav', 'arrayBuffer')]).then(([m, nav]) => ({ m, nav })).catch(e => { app.hb.delete(ad); throw e; })); return app.hb.get(ad); };
 app.harita = async (ad, il) => { if (app.h?.m.ad === ad) { il?.(1); return app.h; } const no = app.hNo = (app.hNo || 0) + 1, h = await Harita.yukle(ad, il); h.m.mkam = MKAM[ad]; if (no !== app.hNo) { h.yoket(); return app.h; } if (app.h) { app.sahne.remove(app.h.kok); app.h.yoket(); } app.h = h; app.sahne.add(h.kok); h.uygula(); ORT.uGn.value = 0; app.menuT = 0; return h; };
 /* ---------- ekranlar ---------- */
 const EKR = ['menu', 'lobi', 'hud', 'yukle']; function ekran(e) { for (const q of EKR) $(q).hidden = q !== e; app.ek = e; document.body.dataset.ek = e; if (e !== 'hud') { $('skr').hidden = $('dura').hidden = $('mag').hidden = $('iml').hidden = true; } if (e === 'hud' || e === 'yukle') app.tcE?.kapat(); }
@@ -75,8 +76,8 @@ async function isit(ist) {
   if (app.ucYok) return; const e = ist.elde, s = app.sahne, l = []; app.isin ||= ['A', 'S'].map(t => new OyuncuGor(new T.Scene(), t)); for (const q of app.isin) s.add(q.kok);
   try {
     await Promise.race([Promise.all([r.compileAsync(s, app.kam), r.compileAsync(e.sah, e.kam)]), new Promise(c => setTimeout(c, 5000))]); for (const k of [s, e.sah]) k.traverse(o => { l.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
-    const g = e.sil.geometry; r.render(s, app.kam); for (const id of SIL) { e.sil.geometry = silahGeo(id).geo; r.render(e.sah, e.kam); } e.sil.geometry = g;
-  } catch (x) { console.warn(x); } for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } for (const q of app.isin) s.remove(q.kok);
+    ist.ef.sisIsit(r, app.kam, W, HH, app.ayar.kalite); const g = e.sil.geometry; r.render(s, app.kam); for (const id of SIL) { e.sil.geometry = silahGeo(id).geo; r.render(e.sah, e.kam); } e.sil.geometry = g;
+  } catch (x) { console.warn(x); } for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } ist.ef.sisIsitBit(); for (const q of app.isin) s.remove(q.kok);
 }
 async function macYukle(m) {
   const b = HRT.find(h => h[0] === m.harita); if (app.ist) { app.ist.yoket(); app.ist = null; } app.ses.ac(); $('yAd').textContent = b[1]; $('yAc').textContent = m.mod === 'dm' ? 'Ölüm maçı' : 'Bomba kurma'; $('yC').style.width = '4%'; $('yDur').textContent = 'Harita yükleniyor'; $('yukle').style.backgroundImage = `url(varlik/k_${m.harita}.webp)`; ekran('yukle');
@@ -85,11 +86,24 @@ async function macYukle(m) {
 function macBit() { if (app.ist) { app.ist.yoket(); app.ist = null; } if (document.pointerLockElement) document.exitPointerLock(); app.skorGoster(false); lobiAc(); lobiCiz(); }
 /* ---------- oda ---------- */
 function adAl() { const a = $('ad').value.trim(); if (!a) { hata('Önce adını yaz.'); $('ad').focus(); return null; } LS.s('ad', a); app.ad = a; hata(''); app.ses.ac(); return a; }
-function kur(ag, ek = {}) { const a = adAl(); if (!a) return; const s = LS.g('oda', {}); app.sun = new Sunucu({ kod: rid(6), ad: a, tok: app.tok, agli: ag, ayar: { harita: HRT.some(h => h[0] === s.harita) ? s.harita : 'tashan', mod: s.mod || 'bomba', hedef: s.hedef || 7, bot: ag ? s.bot ?? 0 : s.bot || 2, ses: s.ses || 'hep', boy: s.boy || (ag ? 3 : 4), ...ek }, yerel: al, yerelIkili: ikili, haritaVer: app.haritaVer, agDurum: () => lobiCiz() }); app.agli = ag; app.benId = app.sun.ben.id; if (ag) history.replaceState(null, '', '#' + app.sun.kod); app.sun.lobi(); }
-function gir(kod) { const a = adAl(); if (!a) return; kod = kod.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (kod.length !== 6) { hata('Oda kodu 6 karakter olmalı.'); return; } app.agli = true; app.kod = kod; history.replaceState(null, '', '#' + kod); menuBekle('Odaya bağlanılıyor'); app.kon = new Konuk(kod, { ad: a, tok: app.tok, sur: SURUM }, { baglandi: () => { app.kop = false; clearTimeout(app.girZ); if (app.ist) app.hud.mesaj('', '', 0); }, koptu: () => { app.kop = true; if (app.ist) app.hud.mesaj('BAĞLANTI KOPTU', 'Yeniden bağlanılıyor', 1e6); else menuBekle('Bağlantı koptu, yeniden deneniyor'); clearTimeout(app.girZ); app.girZ = setTimeout(() => cik('Oda sahibine ulaşılamıyor. Oda kapanmış olabilir.'), 40000); }, red: n => cik(n === 'dolu' ? `Oda dolu. En fazla ${EN_COK} kişi girebilir.` : 'Oyun güncellenmiş. Sayfayı yenileyip tekrar dene.'), mesaj: (b, m) => al(m), ikili: (b, u) => ikili(u), mod: () => { }, durum: () => { } }); app.girZ = setTimeout(() => { if (!app.lobiD) cik('Odaya ulaşılamadı. Kodu ve oda sahibinin sayfayı açık tuttuğunu kontrol et.'); }, 25000); }
+async function kur(ag, ek = {}) { const a = adAl(); if (!a || ag && await yeniyeGec({ is: 'kur' })) return; const s = LS.g('oda', {}); app.sun = new Sunucu({ kod: rid(6), ad: a, tok: app.tok, agli: ag, ayar: { harita: HRT.some(h => h[0] === s.harita) ? s.harita : 'tashan', mod: s.mod || 'bomba', hedef: s.hedef || 7, bot: ag ? s.bot ?? 0 : s.bot || 2, ses: s.ses || 'hep', boy: s.boy || (ag ? 3 : 4), ...ek }, yerel: al, yerelIkili: ikili, haritaVer: app.haritaVer, agDurum: () => lobiCiz() }); app.agli = ag; app.benId = app.sun.ben.id; if (ag) history.replaceState(null, '', '#' + app.sun.kod); app.sun.lobi(); }
+async function gir(kod) { const a = adAl(); if (!a) return; kod = kod.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (kod.length !== 6) { hata('Oda kodu 6 karakter olmalı.'); return; } if (await yeniyeGec({ is: 'gir', kod })) return; app.agli = true; app.kod = kod; history.replaceState(null, '', '#' + kod); menuBekle('Odaya bağlanılıyor'); app.kon = new Konuk(kod, { ad: a, tok: app.tok, sur: SURUM }, { baglandi: () => { app.kop = false; clearTimeout(app.girZ); if (app.ist) app.hud.mesaj('', '', 0); }, koptu: () => { app.kop = true; if (app.ist) app.hud.mesaj('BAĞLANTI KOPTU', 'Yeniden bağlanılıyor', 1e6); else menuBekle('Bağlantı koptu, yeniden deneniyor'); clearTimeout(app.girZ); app.girZ = setTimeout(() => cik('Oda sahibine ulaşılamıyor. Oda kapanmış olabilir.'), 40000); }, red: n => n === 'dolu' ? cik(`Oda dolu. En fazla ${EN_COK} kişi girebilir.`) : surumFarki(n, kod), mesaj: (b, m) => al(m), ikili: (b, u) => ikili(u), mod: () => { }, durum: () => { } }); app.girZ = setTimeout(() => { if (!app.lobiD) cik('Odaya ulaşılamadı. Kodu ve oda sahibinin sayfayı açık tuttuğunu kontrol et.'); }, 25000); }
+/* ---------- sürüm ---------- */
+app.sak = new Saklayici({ hepsi: !MOBIL && !navigator.connection?.saveData, bos: () => app.ek === 'menu' || app.ek === 'lobi', degisti: () => yeniSurum() });
+// Yeni sürüm inince daha hiçbir şeye dokunulmamışsa kendiliğinden geçilir, yoksa menüde düğmesi çıkar
+let dokundu = false; for (const o of ['pointerdown', 'keydown']) addEventListener(o, () => { dokundu = true; }, { once: true, capture: true });
+function yeniSurum() { $('bYSr').hidden = !app.sak.yeni; if (app.sak.yeni && app.ek === 'menu' && !dokundu) app.sak.gec(true); }
+const surumBak = () => { if (app.sak.var && app.ek === 'menu' && !document.hidden && performance.now() - app.sak.son > 6e5) app.sak.bak(); };
+// Oda açmadan ya da odaya girmeden önce inmiş yeni sürüme geçilir, sayfa yenilenince iş kaldığı yerden sürer
+async function yeniyeGec(is) { if (!app.sak.yeni) return false; try { sessionStorage.bskIs = JSON.stringify(is); } catch (e) { return false; } if (await app.sak.gec()) return true; delete sessionStorage.bskIs; return false; }
+// Oda sahibinin sürümü farklı: bizimki eskiyse yenisi indirilip odaya dönülür
+async function surumFarki(n, kod) {
+  const o = +String(n).split(':')[1] || 0; cik(''); if (o && o < SURUM) return hata('Oda sahibinin oyunu eski sürümde. Sayfasını yenileyip odayı yeniden kurması gerekiyor.');
+  menuBekle('Yeni sürüm indiriliyor'); const r = await app.sak.bak(); if (r?.yeni && await yeniyeGec({ is: 'gir', kod })) return; menuAc(r?.ulasti ? 'Oda sahibinin oyunu eski sürümde. Sayfasını yenileyip odayı yeniden kurması gerekiyor.' : 'Oyun güncellenmiş ama yeni sürüm inemedi. Bağlantını kontrol edip sayfayı yenile.');
+}
 function menuBekle(x) { ekran('menu'); $('mk').hidden = $('mg').hidden = $('md').hidden = true; hata(''); $('mh').textContent = x; $('mh').style.color = 'var(--kum)'; }
 function menuAc(x) { ekran('menu'); $('mk').hidden = false; $('mg').hidden = false; $('mh').style.color = ''; hata(x); menuHarita(LS.g('oda', {}).harita || 'tashan'); const k = location.hash.slice(1).toUpperCase(), dv = /^[A-Z0-9]{6}$/.test(k); $('md').hidden = !dv; $('mg').hidden = dv; $('bKur').classList.toggle('i', dv); $('bKur').textContent = dv ? 'Kendi odanı kur' : 'Oda kur'; if (dv) { $('kod').value = k; $('mdK').textContent = k; } if (!$('ad').value && !app.dk) $('ad').focus({ preventScroll: true }); }
-function cik(x) { clearTimeout(app.girZ); if (app.ist) { app.ist.yoket(); app.ist = null; } app.sesli.kapat(); app.sun?.kapat(); app.kon?.kapat(); app.sun = app.kon = null; app.lobiD = null; if (document.pointerLockElement) document.exitPointerLock(); history.replaceState(null, '', location.pathname + location.search); $('kod').value = ''; menuAc(x); }
+function cik(x) { clearTimeout(app.girZ); if (app.ist) { app.ist.yoket(); app.ist = null; } app.sesli.kapat(); app.sun?.kapat(); app.kon?.kapat(); app.sun = app.kon = null; app.lobiD = null; if (document.pointerLockElement) document.exitPointerLock(); history.replaceState(null, '', location.pathname + location.search); $('kod').value = ''; menuAc(x); surumBak(); }
 function lobiAc() { ekran('lobi'); }
 async function menuHarita(ad) { try { await app.harita(ad); const b = HRT.find(h => h[0] === ad); $('mAd').textContent = b[1]; $('mAc').textContent = b[2]; } catch (e) { console.warn(e); } }
 const link = () => location.origin + location.pathname + '#' + (app.sun?.kod || app.kod || '');
@@ -147,9 +161,10 @@ let son = performance.now(), fT = 0, fN = 0; const elGun = new T.Vector3(), elK 
 function kare(n) {
   requestAnimationFrame(kare); const dt = Math.min(.1, Math.max(.0005, (n - son) / 1000)); son = n; fT += dt; fN++; if (fT > .5) { const f = fN / fT; if (app.ist) app.ist.fps = f; if (app.ist && app.ek === 'hud' && document.visibilityState === 'visible' && !window.BASKIN_TEST) { if (f < 48) kotuT += fT; else kotuT = Math.max(0, kotuT - fT * .4); if (kotuT > 3 && olcek > .55) { olcek = Math.max(.55, olcek - .12); kotuT = 0; boyut(); } } fT = fN = 0; }
   if (!app.h) return; boyut();
-  if (app.ist && app.ek === 'hud') app.ist.kare(dt); else menuKare(dt); if (app.tcE.acik && !app.ucYok) { app.tcE.kare(dt, r); return; } r.info.reset(); r.clear(); r.render(app.sahne, app.kam);
+  if (app.ist && app.ek === 'hud') app.ist.kare(dt); else menuKare(dt); if (app.tcE.acik && !app.ucYok) { app.tcE.kare(dt, r); return; } r.info.reset(); if (app.ist && app.ek === 'hud' && !app.ucYok) app.ist.ef.sc.hazirla(r, app.kam, W, HH, app.ayar.kalite); r.clear(); r.render(app.sahne, app.kam);
   if (app.ist && app.ek === 'hud' && app.ist.canli) { const e = app.ist.elde; r.clearDepth(); elK.copy(ORT.uKam.value); elGun.copy(ORT.uGun.value); ORT.uKam.value.set(0, 0, 0); q0.copy(app.kam.quaternion).invert(); ORT.uGun.value.applyQuaternion(q0); const nI = ORT.uIn.value; ORT.uIn.value = 0; r.render(e.sah, e.kam); ORT.uIn.value = nI; ORT.uKam.value.copy(elK); ORT.uGun.value.copy(elGun); }
 }
 function menuKare(dt) { app.menuT += dt; const l = MKAM[app.h.m.ad], i = Math.floor(app.menuT / 14) % l.length, c = l[i], u = (app.menuT % 14) / 14, K = app.kam; K.fov = 58; K.aspect = innerWidth / innerHeight; K.updateProjectionMatrix(); K.position.set(c[0] + (u - .5) * .9, c[1] + Math.sin(u * 3) * .05, c[2]); K.rotation.set(c[4], c[3] + (u - .5) * .16 + (innerWidth > 1000 ? .2 : 0), 0, 'YXZ'); ORT.uKam.value.copy(K.position); ORT.uGn.value = 0; isiklariGuncelle(dt); }
-if (!document.documentElement.requestFullscreen) { $('bTam').hidden = true; $('aTam').parentNode.hidden = true; } dkAc(MOBIL); ayarYer(); ayarCiz(); boyut(true); const kd = location.hash.slice(1).toUpperCase(); if (/^[A-Z0-9]{6}$/.test(kd)) $('kod').value = kd; menuAc(''); requestAnimationFrame(kare);
+if (!document.documentElement.requestFullscreen) { $('bTam').hidden = true; $('aTam').parentNode.hidden = true; } dkAc(MOBIL); ayarYer(); ayarCiz(); boyut(true); const kd = location.hash.slice(1).toUpperCase(); if (/^[A-Z0-9]{6}$/.test(kd)) $('kod').value = kd; menuAc(''); requestAnimationFrame(kare); $('bYSr').onclick = () => app.sak.gec(); setTimeout(surumBak, 2000); document.addEventListener('visibilitychange', surumBak);
+try { const d = JSON.parse(sessionStorage.bskIs || 'null'); delete sessionStorage.bskIs; if (d && $('ad').value) d.is === 'gir' ? gir(d.kod) : kur(true); } catch (e) { }
 addEventListener('hashchange', () => { const k = location.hash.slice(1).toUpperCase(); if (/^[A-Z0-9]{6}$/.test(k) && !app.sun && !app.kon && app.ek === 'menu') menuAc(''); });
