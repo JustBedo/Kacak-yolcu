@@ -1,0 +1,3 @@
+#!/bin/bash
+# haritayı kur + ışığı pişir + dönüştür:  araclar/hepsi.sh SPP ad...
+S=$1; shift; for a in "$@"; do node araclar/yap.mjs $a | cut -c1-150 && cikti/pisir cikti/$a.pis cikti/$a.ham $S 2>/dev/null && python3 araclar/lm.py $a; done

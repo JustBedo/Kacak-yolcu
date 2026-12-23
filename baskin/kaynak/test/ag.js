@@ -1,0 +1,4 @@
+import { Kurucu, Konuk } from '../src/ag.js';
+window.G = []; window.kur = kod => { window.K = new Kurucu(kod, { ad: v => v.ad === 'yasak' ? 'dolu' : null, katil: (b, v) => { G.push('katil ' + v.ad); b.gonder({ t: 'hos', ad: v.ad }); }, ayril: b => G.push('ayril'), mesaj: (b, o) => { if (o.n !== undefined) { (window.S ||= []).push(o.n); b.gonder({ n: o.n }); } else G.push(JSON.stringify(o)); }, ikili: (b, u) => { window.I = (window.I || 0) + 1; b.hizli(u); }, mod: b => G.push('mod ' + b.mod) }); };
+window.gir = (kod, ad) => { window.C = new Konuk(kod, { ad }, { baglandi: () => G.push('baglandi'), koptu: () => G.push('koptu'), red: n => G.push('red ' + n), mesaj: (b, o) => { if (o.n !== undefined) (window.S ||= []).push(o.n); else G.push(JSON.stringify(o)); }, ikili: () => { window.I = (window.I || 0) + 1; }, mod: b => G.push('mod ' + b.mod) }); };
+window.hazir = 1;

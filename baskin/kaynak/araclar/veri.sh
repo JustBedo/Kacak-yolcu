@@ -1,0 +1,3 @@
+#!/bin/bash
+# Yalnız harita verisini yenile (ışık aynı kalır):  araclar/veri.sh ad...
+for a in "$@"; do node araclar/yap.mjs $a | head -1 && node araclar/navyap.mjs $a; done; python3 araclar/ikon.py >/dev/null
