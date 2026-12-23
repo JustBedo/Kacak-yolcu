@@ -56,3 +56,7 @@ Ana menüde "Geliştirici", yalnızca bilgisayarda. Şifre kodda açık yazmaz, 
 - Oda sahibi listeyi `yukle` iletisiyle konuklara yollar, konuk listeyi yeniden doğrular. Konuktan düzen kabul edilmez.
 - Haritanın tarifi değişince eski düzenler geçersiz olur (`ozu`). Pişmiş gölgeler ve radar resmi düzenle değişmez, botlar yeni açılan geçitleri kullanmaz.
 - Deneme: `SIFRE=... python3 test/t23.py`
+
+## Eldeki silahın görünümü ve renkler
+
+`src/model.js` içindeki `ELDE` bölümü yalnızca birinci şahıs silahta çalışır: malzemeye göre pürüzlülük ve metallik, aşınmış pah kenarları (`boya` özniteliğinin kesri), çevre yansıması. Bütün görüntünün renk ayarı `src/cizim.js` `tonla` işlevindedir. Üstteki oyuncu kartları `arayuz.js` `canlar`; rakibin canı ve silahı gösterilmez, telefonda küçük kareler kalır. Hızlı bakış: `python3 test/gor.py tashan cikti/x.jpg "elde('kurt',47,3.15,12,-.75,-.02,null,0,'A',960,540)"`.

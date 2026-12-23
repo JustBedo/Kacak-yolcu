@@ -20,7 +20,7 @@ export class Par {
   // Yan profil: pts [(ileri, yukarı)] cm, w genişlik cm, kay yana kayma
   prof(pts, w, renk, mal, o = {}) {
     const s = new T.Shape(pts.map(p => new T.Vector2(p[0] / 100, p[1] / 100))), pah = (o.pah ?? .18) / 100, W = w / 100; const g = new T.ExtrudeGeometry(s, { depth: Math.max(.0005, W - pah * 2), bevelEnabled: pah > 0, bevelSize: pah, bevelOffset: -pah, bevelThickness: pah, bevelSegments: o.yum || 1, curveSegments: 6 });
-    g.translate(0, 0, -(W - pah * 2) / 2); const m = new T.Matrix4().set(0, 0, 1, (o.kay || 0) / 100, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1); return this.ekle(g, renk, mal, m);
+    g.translate(0, 0, -(W - pah * 2) / 2); const m = new T.Matrix4().set(0, 0, 1, (o.kay || 0) / 100, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1); const ilk = this.by.length; this.ekle(g, renk, mal, m); if (pah > 0) for (let i = ilk; i < this.by.length; i++) { const x = Math.abs(this.n[i * 3]); if (x > .2 && x < .97) this.by[i] += .25; } return this;
   }
   // cm cinsinden kutu: f0..f1 ileri, u0..u1 yukarı, w genişlik
   kut(f0, f1, u0, u1, w, renk, mal, o = {}) { return this.prof([[f0, u0], [f1, u0], [f1, u1], [f0, u1]], w, renk, mal, o); }
@@ -69,12 +69,31 @@ void main(){vec3 n=normalize(vN),v=normalize(uKam-vP),a=vR.rgb;float m=vR.a,sp=.
  float ya=smoothstep(16.,5.,distance(uKam,vP));if(m>.37&&m<.87){if(m<.62){float k1=gr(vO*vec3(17.,12.,17.)),k2=gr(vO*vec3(29.,21.,29.)+7.);a*=k1>.56?.62:k2>.58?1.3:1.;m=.75;}
   if(ya>0.){float hy=gr(vO*vec3(24.,31.,24.))+gr(vO*vec3(70.,84.,70.))*.16;vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);vec3 e=sign(dt)*(dFdx(hy)*r1+dFdy(hy)*r2);n=normalize(abs(dt)*n-e*.009*ya);a*=1.-.10*ya*(sin(vO.x*1400.)*sin(vO.y*1400.));}}
 #endif
+ float ke=step(.15,fract(vB+.05));
  vec2 ku=(abs(vNo.x)>.5?vec2(-vO.z,-vO.y):abs(vNo.y)>.5?vec2(-vO.z,vO.x):vec2(vO.x,-vO.y))*6.4,kx=dFdx(ku),ky=dFdy(ku);
  if(uKap>0&&vB>.5){float i=float(uKap-1);vec2 q=(vec2(mod(i,4.),floor(i/4.))+mix(vec2(.008),vec2(.992),fract(ku)))/vec2(4.,3.);vec3 k=textureGrad(uKapD,q,kx/vec2(4.,3.),ky/vec2(4.,3.)).rgb;float kl=clamp(dot(a,vec3(.333))*1.1+.82,.82,1.12);a=k*kl;m=uKap==8||uKap==12?.25:m>.12&&m<.37?.25:.0;if(uKap==8||uKap==9||uKap==7)a*=1.12;}
  if(m>.87){sp=.9;gl=90.;}else if(m>.62){a*=.86+.26*gr(vO*90.);sp=.02;gl=6.;}
  else if(m>.37){float t=gr(vec3(vO.x*90.,vO.y*110.,vO.z*9.));float t2=gr(vec3(vO.x*260.,vO.y*300.,vO.z*26.));a*=.62+.55*t+.18*t2;sp=.16;gl=26.;}
  else if(m>.12){a*=.86+.2*gr(vO*vec3(60.,60.,14.))+.10*gr(vO*320.);sp=.55;gl=38.;}
  else a*=.92+.14*gr(vO*240.);
+#ifdef ELDE
+ {// eldeki silah: pürüzlülük ve metallik, aşınmış kenar, ince çizik ve çevre yansıması
+ bool cm=m>.87,ku2=m>.62&&!cm,ah=m>.37&&!cm&&!ku2,me=m>.12&&m<=.37,bo=uKap>0&&vB>.5;vec3 q=vO;float g1=gr(q*52.),g2=gr(q*210.),inc=smoothstep(.9,.25,fwidth(q.x*900.)+fwidth(q.y*900.)+fwidth(q.z*900.)),R=.5,M=0.,hy=0.,ls=dot(a,vec3(.333));
+ if(cm){R=.06;M=.0;}
+ else if(ku2){R=.95;hy=(gr(q*vec3(34.,20.,34.))*.0042+gr(q*vec3(80.,60.,80.))*.0012);a*=1.-.16*inc*sin(q.x*2200.)*sin((q.y+q.z)*2200.);a*=.82+.3*g1;}
+ else if(ah){float da=gr(vec3(q.x*70.+g1*1.5,q.y*95.+g1*2.,q.z*6.)),t=sin((q.y*300.+q.x*160.+da*7.));a*=.72+.4*da+.12*t;R=.34+.2*g2;hy=da*.0004;}
+ else if(me){M=.72;R=clamp(.30+.30*g1+.12*g2,.2,.8);float w=ke*smoothstep(.42,.72,g1*.55+g2*.5);a=mix(a,vec3(.36,.35,.33),w*.75);R=mix(R,.28,w);float ci=smoothstep(.80,.93,gr(vec3(q.x*420.,q.y*420.,q.z*14.)))*inc;a+=ci*.035*(1.-ls);R=mix(R,.3,ci*.5);}
+ else{R=.52+.14*g1;float no=gr(q*620.)*inc;hy=no*.00005;a*=.86+.2*g1;a=mix(a,a*1.7+.02,ke*smoothstep(.45,.8,g2)*.55);}
+ if(bo){R=uKap==8||uKap==12?.24:.30+.12*g1;M=uKap==8||uKap==12?.6:.0;}
+ vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);vec3 e=sign(dt)*(dFdx(hy)*r1+dFdy(hy)*r2);n=normalize(abs(dt)*n-e);
+ float nv=max(dot(n,v),.02),nl=max(dot(n,uGun),0.);vec3 h=normalize(uGun+v),r=reflect(-v,n);float nh=max(dot(n,h),0.),al=max(R*R,.02),k=al*al,dd=nh*nh*(k-1.)+1.;
+ vec3 F0=mix(vec3(.04),a*.95+.07,M),F=F0+(max(vec3(1.-R),F0)-F0)*pow(1.-nv,5.);
+ // çevre: üstte gök, altta yer, ufukta parlak kuşak; kabaca duvar ve boşluk örüntüsü
+ float up=smoothstep(-.12-R*.8,.18+R*.8,r.y),or=mix(gr(r*vec3(3.1,2.2,3.1)+4.),.5,clamp(R*1.1,0.,1.));vec3 cv=mix(uAd*.75,uAu*1.35,up)*(.25+1.5*or)+uAu*1.1*exp(-r.y*r.y*26.)*(1.-R);cv+=uGr*uSv*pow(max(dot(r,uGun),0.),mix(40.,5.,R))*mix(.9,.16,R);
+ vec3 L=mix(uAd,uAu,n.y*.5+.5)*(1.+.22*dot(n,normalize(vec3(.5,.3,.6))))+disik(vP,n);
+ vec3 c=a*(1.-M*.9)*(L+uGr*uSv*nl*.62)+cv*F*(cm?1.6:ku2?.25:1.)+uGr*uSv*nl*F*min(k/(3.1416*dd*dd)*.25,6.)*(ku2?.1:1.)+disik(vP,r)*F*1.5;
+ gl_FragColor=vec4(bitir(tonla(mix(c,uVur,uKor)),vP),1.);return;}
+#endif
  vec3 am=mix(uAd,uAu,n.y*.5+.5)*(1.+.16*dot(n,normalize(vec3(.5,.3,.6))));float d=max(dot(n,uGun),0.);
  vec3 dl=disik(vP,n),L=am*1.08+uGr*uSv*d*.82+dl+vec3(.05);
 #ifdef GOVDE
@@ -94,7 +113,7 @@ export const FER = { value: .3 };
 export const CIZGI = { en: { value: new T.Vector2(2 / 960, 2 / 540) } };
 // Takım çizgisi: gövdenin arka yüzleri ekranda sabit kalınlıkta dışa taşar
 export function cizgiMal(kemik, uK) { return new T.ShaderMaterial({ side: T.BackSide, defines: { KEMIK: kemik, GOVDE: 1 }, uniforms: { uK, uEn: CIZGI.en, uR: { value: new T.Color(1, 1, 1) } }, vertexShader: `attribute float kemik;attribute vec3 yonC;uniform mat4 uK[KEMIK];uniform vec2 uEn;${'\n'}${GOVDE_GLSL}${'\n'}void main(){vec3 q,n;govde(yonC,q,n);vec4 g=viewMatrix*modelMatrix*vec4(q,1.),p=projectionMatrix*g,ge=projectionMatrix*(g-vec4(0.,0.,.05,0.));vec4 s=projectionMatrix*viewMatrix*vec4(mat3(modelMatrix)*n,0.);vec2 y=s.xy/uEn;p.xy+=y/max(length(y),1e-4)*uEn*p.w;p.z=ge.z/ge.w*p.w;gl_Position=p;}`, fragmentShader: 'uniform vec3 uR;void main(){gl_FragColor=vec4(uR,1.);}' }); }
-export function modelMal(kemik, o = {}) { return new T.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, defines: { KEMIK: kemik, ...(o.govde ? { GOVDE: 1 } : {}) }, side: o.cift ? T.DoubleSide : T.FrontSide, uniforms: { ...ORT, uK: { value: Array.from({ length: kemik }, () => new T.Matrix4()) }, uAu: { value: new T.Vector3(.5, .5, .5) }, uAd: { value: new T.Vector3(.3, .3, .3) }, uGr: { value: new T.Vector3() }, uSv: { value: 0 }, uVur: { value: new T.Vector3(1, .2, .1) }, uKor: { value: 0 }, uFer: FER, uKap: { value: 0 }, uKapD: KAPLAMA } }); }
+export function modelMal(kemik, o = {}) { return new T.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, defines: { KEMIK: kemik, ...(o.govde ? { GOVDE: 1 } : {}), ...(o.elde ? { ELDE: 1 } : {}) }, side: o.cift ? T.DoubleSide : T.FrontSide, uniforms: { ...ORT, uK: { value: Array.from({ length: kemik }, () => new T.Matrix4()) }, uAu: { value: new T.Vector3(.5, .5, .5) }, uAd: { value: new T.Vector3(.3, .3, .3) }, uGr: { value: new T.Vector3() }, uSv: { value: 0 }, uVur: { value: new T.Vector3(1, .2, .1) }, uKor: { value: 0 }, uFer: FER, uKap: { value: 0 }, uKapD: KAPLAMA } }); }
 const _o = new Float32Array(7);
 export function isikla(mal, h, x, y, z, k = 1) { h.sonda(x, y, z, _o); const u = mal.uniforms, y1 = u.uAu.value, y2 = u.uAd.value; if (k >= 1) { y1.set(_o[0], _o[1], _o[2]); y2.set(_o[3], _o[4], _o[5]); u.uSv.value = _o[6]; } else { y1.x += (_o[0] - y1.x) * k; y1.y += (_o[1] - y1.y) * k; y1.z += (_o[2] - y1.z) * k; y2.x += (_o[3] - y2.x) * k; y2.y += (_o[4] - y2.y) * k; y2.z += (_o[5] - y2.z) * k; u.uSv.value += (_o[6] - u.uSv.value) * k; } const g = h.m.gun.renk; u.uGr.value.set(g[0], g[1], g[2]); }
 
@@ -209,4 +228,4 @@ export function eller() { if (eB) return eB; const yap = (sag) => { const p = ne
   const alt = (() => { const p = new Par(), E = '#3a3b38', E2 = '#4c4d48'; p.kutu(-.004, -.016, .004, .06, .03, .09, E, 'kumas', 0, 0, .1, .35).kutu(-.004, -.029, .004, .045, .008, .06, E2, 'plastik', 0, 0, .1, .35); for (let i = 0; i < 4; i++) { const z = .03 - i * .0215; p.uzuv([.02, -.012, z], [.036, .006, z - .003], .0108, .0102, E, 'kumas', 7).uzuv([.036, .006, z - .003], [.026, .026, z - .004], .0102, .0088, E2, 'kumas', 7); } p.uzuv([-.026, -.012, .034], [-.038, .008, .012], .0128, .0115, E, 'kumas', 7).uzuv([-.038, .008, .012], [-.032, .026, -.012], .0115, .0095, E2, 'kumas', 7); return p.geo(); })();
   return eB = { sag: yap(true), sol: yap(false), alt }; }
 const kB = new Map();
-export function kolGeo(tk) { if (!kB.has(tk)) { const p = new Par(), r = TKG[tk]; p.uzuv([0, 0, 0], [0, .3, 0], .036, .056, r.gomlek, 'kumas', 12).ekle(new T.CylinderGeometry(.0385, .0385, .034, 12), '#2c2d2b', 'kumas', p.mat(0, .012, 0)).ekle(new T.CylinderGeometry(.041, .04, .012, 12), r.serit, 'kumas', p.mat(0, .06, 0)); kB.set(tk, p.geo()); } return kB.get(tk); }
+export function kolGeo(tk) { if (!kB.has(tk)) { const p = new Par(), r = TKG[tk], kr = rk(r.gomlek), kum = kr.map(v => (v * .5 + (kr[0] + kr[1] + kr[2]) / 6) * .5), pts = []; for (let i = 0; i <= 26; i++) { const u = i / 26, y = .035 + u * .28; pts.push(new T.Vector2(.0385 + u * .02 + Math.sin(u * 47) * .0016 * (1 - u * .5) + Math.sin(u * 21 + 1) * .0014 + (i < 2 ? .0025 : 0), y)); } p.ekle(new T.LatheGeometry(pts, 20), kum, 'kumas').ekle(new T.CylinderGeometry(.0365, .034, .05, 16), r.eldiven, 'kumas', p.mat(0, .016, 0)).ekle(new T.CylinderGeometry(.0375, .0375, .011, 16), '#1d1e1c', 'plastik', p.mat(0, .02, 0)).ekle(new T.CylinderGeometry(.0418, .0414, .004, 20), r.serit, 'kumas', p.mat(0, .062, 0)); kB.set(tk, p.geo()); } return kB.get(tk); }

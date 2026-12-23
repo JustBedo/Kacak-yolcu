@@ -18,7 +18,7 @@ export const ORT = {
 export const ORTAK_GLSL = `
 uniform vec3 uKam,uGun,uSis; uniform vec2 uSisA; uniform float uPoz,uZ;
 uniform vec4 uI[${I_AZ}]; uniform vec3 uIr[${I_AZ}]; uniform int uIn;
-vec3 tonla(vec3 x){x*=uPoz;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return pow(clamp(x,0.,1.),vec3(1./2.2));}
+vec3 tonla(vec3 x){x*=uPoz*.92;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);x=pow(clamp(x,0.,1.),vec3(1./2.2));float l=dot(x,vec3(.3,.59,.11));x=mix(vec3(l)*vec3(1.,.995,.985),x,.84-.20*smoothstep(.45,.95,l));return clamp(mix(x,x*x*(3.-2.*x),.10)*vec3(.985,.985,1.005),0.,1.);}
 vec3 disik(vec3 p,vec3 n){vec3 l=vec3(0.);for(int i=0;i<${I_AZ};i++){if(i>=uIn)break;vec3 q=uI[i].xyz-p;float d=length(q),a=max(0.,1.-d/uI[i].w);l+=uIr[i]*a*a*(.3+.7*max(dot(n,q/max(d,.001)),0.));}return l;}
 float gurultu(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 vec3 bitir(vec3 c,vec3 p){float f=smoothstep(uSisA.x,uSisA.y,distance(p,uKam));c=mix(c,uSis,f);return c+(gurultu(gl_FragCoord.xy)-.5)/255.;}

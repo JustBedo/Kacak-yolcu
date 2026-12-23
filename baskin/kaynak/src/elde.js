@@ -6,7 +6,7 @@ const eg = (t, k) => { if (t <= k[0][0]) return k[0][1]; for (let i = 1; i < k.l
 const v1 = new T.Vector3(), v2 = new T.Vector3(), YUK = new T.Vector3(0, 1, 0), BIR = new T.Vector3(1, 1, 1), UZ = 1.2;
 export class Elde {
   constructor() {
-    this.sah = new T.Scene(); this.kam = new T.PerspectiveCamera(44, 16 / 9, .01, 6); this.kok = new T.Group(); this.sah.add(this.kok); this.mal = modelMal(3); this.sil = new T.Mesh(silahGeo('bicak').geo, this.mal); const e = eller(); this.em = modelMal(1);
+    this.sah = new T.Scene(); this.kam = new T.PerspectiveCamera(44, 16 / 9, .01, 6); this.kok = new T.Group(); this.sah.add(this.kok); this.mal = modelMal(3, { elde: 1 }); this.sil = new T.Mesh(silahGeo('bicak').geo, this.mal); const e = eller(); this.em = modelMal(1, { elde: 1 });
     const M = g => { const m = new T.Mesh(g, this.em); m.frustumCulled = false; return m; }; this.eSag = M(e.sag); this.eSol = M(e.sol); this.eAlt = M(e.alt); this.kSag = M(kolGeo('A')); this.kSol = M(kolGeo('A')); this.sil.frustumCulled = false; this.gun = new T.Group(); this.gun.add(this.sil); this.kok.add(this.gun, this.eSag, this.eSol, this.eAlt, this.kSag, this.kSol);
     this.alev = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false, map: alevDoku() })); this.alev.visible = false; this.alev.frustumCulled = false; this.sah.add(this.alev); this.alev2 = this.alev.clone(); this.sah.add(this.alev2);
     this.id = this.gid = 'bicak'; this.an = null; this.t = 0; this.kx = this.ky = 0; this.tep = 0; this.tepR = 0; this.sal = 0; this.sy = this.sp = 0; this.al = 0; this.boz = 0; this.namlu = new T.Vector3(); this.kov = new T.Vector3(); this.dus = 0; this.gorun = 1; this.zumT = 0;
