@@ -50,7 +50,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 .oda{position:absolute;right:0;bottom:0;left:clamp(330px,29vw,430px);background:rgba(27,32,22,.93);padding:18px clamp(18px,2vw,30px) 20px;display:grid;gap:16px}
 .hrt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .hk{position:relative;border:3px solid transparent;border-radius:4px;padding:0;background:var(--zey);cursor:pointer;text-align:left;overflow:hidden;color:var(--kum)}.hk img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.hk div{padding:7px 11px 9px}.hk b{display:block;font:400 21px/1.1 var(--st)}.hk small{color:var(--soluk);font-size:14px;line-height:1.3;display:block}
-.hk:hover:not(:disabled){border-color:var(--cizgi)}.hk.sec{border-color:var(--kum);background:var(--zey2)}.hk:disabled{cursor:default}.hk:disabled:not(.sec){opacity:.55}
+.hk:hover:not(:disabled){border-color:var(--cizgi)}.hk.sec,.hk.sec:hover:not(:disabled){border-color:var(--kum)}.hk.sec{background:var(--zey2)}.hk:disabled{cursor:default}.hk:disabled:not(.sec){opacity:.55}
 .ays{display:flex;gap:14px 26px;flex-wrap:wrap;align-items:end}.ays .bas{margin-left:auto;width:auto;min-width:230px}
 .sg{display:flex;border-radius:3px;overflow:hidden;background:var(--zey2)}.sg button{border:0;background:none;min-height:42px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:16px}.sg button:hover:not(:disabled):not(.sec){background:#465139}.sg button.sec{background:var(--kum);color:var(--koyu)}.sg button:disabled{cursor:default}.sg button:disabled:not(.sec){color:var(--soluk)}
 /* yükleme, telefon */
@@ -159,6 +159,6 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 <section id="yukle" class="kat orta" hidden><div><h2 id="yAd"></h2><p id="yAc"></p><div class="cub"><i id="yC"></i></div><p id="yDur"></p></div></section>
 <section id="tel" class="kat orta" hidden><div><h2>Baskın</h2><p style="font-size:20px">Bu oyun klavye ve fareyle oynanıyor. Linki bilgisayarından aç.</p><button class="dg" id="bTel" style="width:auto;min-width:240px">Linki paylaş</button><button class="dg t" id="bZor">Yine de aç</button></div></section>
 <div id="iml" hidden></div>
-<script src="oyun.js?v=1798024548" onerror="var u=document.getElementById('uya');u.hidden=false;u.textContent='Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'"></script>
+<script src="oyun.js?v=1798024936" onerror="var u=document.getElementById('uya');u.hidden=false;u.textContent='Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'"></script>
 </body>
 </html>
