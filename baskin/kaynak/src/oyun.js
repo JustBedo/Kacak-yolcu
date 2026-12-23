@@ -14,7 +14,13 @@ const app = window.B = {
   ayar: { hassas: 2, ses: .8, fov: 90, kalite: 3, nisan: '#7dff6a', isaret: true, hizGoster: false, tam: true, ...LS.g('ayar', {}) }, sahne: new T.Scene(), kam: new T.PerspectiveCamera(74, 16 / 9, .045, 500), ses: new Ses(), hud: new Hud(), girdi: { t: {}, fare0: false, fare2: false }, kilitli: false, yaziyor: false, magAc: true, ist: null, sun: null, kon: null, lobiD: null, benId: 0, hb: new Map(), hBek: null, menuT: Math.random() * 100,
   tok: LS.g('tok', '') || (() => { const t = rid(20); LS.s('tok', t); return t; })(),
 };
-const cv = $('t'), r = app.r = cizici(cv, { kenar: app.ayar.kalite > 1, sakla: !!window.BASKIN_TEST }); let olcek = 1, kotuT = 0, W = 0, HH = 0;
+const cv = $('t'); let r; try { r = cizici(cv, { kenar: app.ayar.kalite > 1, sakla: !!window.BASKIN_TEST }); } catch (e) { console.warn(e); }
+// 3B açılamazsa menü ve lobi yine çalışsın, neden göründüğü söylensin
+const uyari = x => { $('uya').textContent = x; $('uya').hidden = !x; };
+if (!r) { app.ucYok = true; const bos = () => { }; r = { setSize: bos, info: { reset: bos, render: {} }, clear: bos, clearDepth: bos, render: bos }; uyari('Tarayıcın 3B görüntüyü açamadı, oyun görünmez. Tarayıcı ayarlarında donanım hızlandırmayı açıp tarayıcıyı yeniden başlat.'); }
+else { let k = ''; try { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); k = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch (e) { } if (/swiftshader|llvmpipe|softpipe|basic render/i.test(k) && !window.BASKIN_TEST) uyari('Tarayıcın ekran kartını kullanmıyor, oyun çok yavaş olur. Tarayıcı ayarlarında donanım hızlandırmayı açıp tarayıcıyı yeniden başlat.'); }
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); uyari('Ekran kartı bağlantısı koptu. Sayfayı yenile, odaya kaldığın yerden dönersin.'); }); cv.addEventListener('webglcontextrestored', () => uyari('')); app.r = r;
+let olcek = 1, kotuT = 0, W = 0, HH = 0;
 function boyut(zor) { const k = app.ayar.kalite, dp = Math.min(devicePixelRatio || 1, k === 3 ? 1.5 : 1) * (k === 1 ? .72 : 1) * olcek, w = Math.max(320, Math.round(innerWidth * dp)), h = Math.max(200, Math.round(innerHeight * dp)); if (!zor && w === W && h === HH) return; W = w; HH = h; r.setSize(w, h, false); app.kam.aspect = innerWidth / innerHeight; app.kam.updateProjectionMatrix(); if (app.ist) app.ist.elde.kam.aspect = app.kam.aspect, app.ist.elde.kam.updateProjectionMatrix(); }
 addEventListener('resize', () => boyut());
 /* ---------- haritalar ---------- */

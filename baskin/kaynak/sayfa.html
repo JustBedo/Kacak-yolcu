@@ -42,7 +42,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 .alt{margin-top:auto;display:flex;gap:18px;flex-wrap:wrap}
 .mad{position:absolute;right:28px;bottom:28px;text-align:right;max-width:44ch;padding:14px 18px 13px;background:rgba(27,32,22,.86);border-radius:4px}.mad:not(:has(b:not(:empty))){display:none}.mad b{display:block;font:400 40px/1 var(--st);margin-bottom:4px}
 /* lobi */
-.kodk{display:flex;align-items:center;justify-content:space-between;gap:10px}.kodk b{font:400 42px/1 var(--st);letter-spacing:.05em}
+.kodk{display:grid;gap:10px}.kodk b{font:400 42px/1 var(--st);letter-spacing:.05em}
 .tkm{display:flex;flex-direction:column;gap:0}.tkm h3{font:400 24px/1 var(--st);display:flex;justify-content:space-between;align-items:center;padding:0 0 8px;border-bottom:3px solid currentColor}
 .tkm.A h3{color:var(--a)}.tkm.S h3{color:var(--s)}.tkm h3 button{font:600 15px var(--sa);background:none;border:0;color:var(--kum);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0 8px 12px}
 .tkm ul{list-style:none;margin:0;padding:0;min-height:38px}.tkm li{display:flex;gap:8px;align-items:center;min-height:38px;border-bottom:1px solid var(--zey2);font-weight:600}.tkm li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkm li small{margin-left:auto;color:var(--soluk);font-weight:500;font-size:14px;white-space:nowrap}.tkm li button{background:none;border:0;color:var(--soluk);text-decoration:underline;cursor:pointer;font-size:14px;padding:8px 0}
@@ -72,6 +72,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 #slh{right:24px;bottom:122px;display:grid;gap:5px;justify-items:end}#slh div{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;background:rgba(20,24,16,.4);border-radius:3px;color:rgba(236,230,211,.75)}#slh div .ik{opacity:.7}#slh div.sec{height:44px;background:rgba(20,24,16,.72);color:var(--kum)}#slh div.sec .ik{opacity:1}#slh .ik{height:26px;width:69px}#slh .sec .ik{height:38px;width:101px}#slh span{font-size:14px;width:12px}
 .ik{display:inline-block;flex:none;width:61px;background:url(varlik/ikon.webp) 0 0/500% 500% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
 #ust{left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:stretch;gap:0;text-shadow:none}#ust .sk{min-width:58px;font:700 34px/48px var(--sa);text-align:center;color:var(--koyu)}#ust .A{background:var(--a)}#ust .S{background:var(--s)}#ust .sr{background:var(--koyu);min-width:112px;padding:0 12px;font:700 32px/48px var(--sa);text-align:center;font-variant-numeric:tabular-nums}#ust .sr.az{color:var(--kirmizi)}#ust .sr.b{color:var(--kirmizi);animation:yan 1s infinite}@keyframes yan{50%{opacity:.35}}
+#uya{position:fixed;z-index:60;left:50%;top:14px;transform:translateX(-50%);width:max-content;max-width:min(760px,92vw);padding:12px 20px;background:var(--kum);color:var(--koyu);border-radius:4px;font-weight:600;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}#uya[hidden]{display:none}
 #sag2{left:50%;top:62px;transform:translateX(-50%);display:flex;gap:120px}#sag2 span{display:flex;gap:4px;min-width:90px}#sag2 span:first-child{justify-content:flex-end}#sag2 i{width:12px;height:12px;background:var(--a);box-shadow:0 0 0 1px rgba(0,0,0,.6)}#sag2 span+span i{background:var(--s)}#sag2 i.o{opacity:.22}#sag2 b{font:600 15px/1.35 var(--sa);white-space:nowrap;background:rgba(20,24,16,.6);padding:1px 8px;border-radius:3px}
 #rad{left:18px;top:16px;width:212px;height:212px;border-radius:50%;background:rgba(27,32,22,.62);overflow:hidden}#yer{left:18px;top:235px;width:212px;text-align:center;font-size:16px}#yer:not(:empty):after{content:""}#par{left:20px;bottom:126px;background:rgba(20,24,16,.66);border-radius:3px;padding:6px 12px;text-shadow:none;font:700 27px/1 var(--sa);color:var(--yesil)}
 #olay{right:18px;top:16px;display:grid;gap:5px;justify-items:end}#olay div{background:rgba(20,24,16,.82);padding:3px 11px;border-radius:3px;display:flex;gap:9px;align-items:center;font-size:17px;height:32px;text-shadow:none}#olay div.b{outline:2px solid var(--kirmizi);outline-offset:-2px}#olay .ik{height:23px;width:61px}#olay .ik.kc{height:20px;width:53px;margin:0 -14px}
@@ -98,6 +99,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 </head>
 <body>
 <canvas id="t" tabindex="-1"></canvas>
+<p id="uya" role="alert" hidden></p>
 <section id="menu" class="kat" hidden>
   <div class="ray">
     <div><h1 class="logo">Baskın</h1><div class="serit"><i></i><i></i></div></div>
@@ -112,7 +114,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 <section id="lobi" class="kat" hidden>
   <div class="ray">
     <h1 class="logo k">Baskın</h1>
-    <div id="lk"><span class="et">Oda kodu</span><div class="kodk"><b id="lKod"></b><button class="dg" id="bLink" style="width:auto;font-size:16px">Linki kopyala</button></div></div>
+    <div id="lk"><span class="et">Oda kodu</span><div class="kodk"><b id="lKod"></b><button class="dg" id="bLink">Linki kopyala</button></div></div>
     <div class="tkm A"><h3><span>Saldırı</span><button data-tk="A">Bu takıma geç</button></h3><ul id="lA"></ul></div>
     <div class="tkm S"><h3><span>Savunma</span><button data-tk="S">Bu takıma geç</button></h3><ul id="lS"></ul></div>
     <p id="lDur" style="color:var(--soluk)"></p>
@@ -156,6 +158,6 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 <section id="yukle" class="kat orta" hidden><div><h2 id="yAd"></h2><p id="yAc"></p><div class="cub"><i id="yC"></i></div><p id="yDur"></p></div></section>
 <section id="tel" class="kat orta" hidden><div><h2>Baskın</h2><p style="font-size:20px">Bu oyun klavye ve fareyle oynanıyor. Linki bilgisayarından aç.</p><button class="dg" id="bTel" style="width:auto;min-width:240px">Linki paylaş</button><button class="dg t" id="bZor">Yine de aç</button></div></section>
 <div id="iml" hidden></div>
-<script src="oyun.js?v=SURUM"></script>
+<script src="oyun.js?v=SURUM" onerror="var u=document.getElementById('uya');u.hidden=false;u.textContent='Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'"></script>
 </body>
 </html>
