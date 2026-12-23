@@ -6,7 +6,7 @@ subprocess.run('node_modules/.bin/esbuild test/gor.js --bundle --outfile=cikti/g
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=os.getcwd()));threading.Thread(target=sv.serve_forever,daemon=True).start()
-ad,cik=sys.argv[1:3];ks=[k if k.startswith('elde') else tuple(map(float,k.split(','))) for k in sys.argv[3:]]
+ad,cik=sys.argv[1:3];ks=[k if k.startswith(('elde','(')) else tuple(map(float,k.split(','))) for k in sys.argv[3:]]
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page();g.on('console',lambda m:print('  js:',m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None);g.on('pageerror',lambda e:print('  hata',e))
     g.goto(f'http://127.0.0.1:{sv.server_port}/test/gor.html');g.wait_for_function('window.hazir');g.evaluate('a=>yukle(a)',ad);im=[]

@@ -63,7 +63,7 @@ vec3 c=textureGrad(uD,q,dx,dy).rgb;gl_FragColor=vec4(c+(gur(gl_FragCoord.xy)-.5)
 
 // Yalnızca derinlik çizilen katman: duman, önündeki ve içindeki şeyleri buradan öğrenir
 export const DERIN = 1;
-export const derinMal = (kemik, uK) => new T.ShaderMaterial({ vertexShader: kemik ? 'attribute float kemik;uniform mat4 uK[KEMIK];void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*uK[int(kemik+.5)]*vec4(position,1.);}' : 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', defines: kemik ? { KEMIK: kemik } : {}, uniforms: kemik ? { uK } : {}, colorWrite: false });
+export const derinMal = (kemik, uK, govde) => new T.ShaderMaterial({ vertexShader: govde ? `attribute float kemik;uniform mat4 uK[KEMIK];\n${govde}\nvoid main(){vec3 q,n;govde(vec3(0.,1.,0.),q,n);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(q,1.);}` : kemik ? 'attribute float kemik;uniform mat4 uK[KEMIK];void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*uK[int(kemik+.5)]*vec4(position,1.);}' : 'void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', defines: kemik ? { KEMIK: kemik, ...(govde ? { GOVDE: 1 } : {}) } : {}, uniforms: kemik ? { uK } : {}, colorWrite: false });
 
 const dokuB = new Map();
 export function doku(ad, o = {}) {

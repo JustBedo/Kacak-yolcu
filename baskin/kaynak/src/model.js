@@ -1,5 +1,6 @@
 // Silah ve oyuncu modelleri: hepsi kodla üretilir.
 import * as T from 'three';
+import { TKG } from './govde.js';
 import { ORT, ORTAK_GLSL, doku } from './cizim.js';
 import { ekTan } from './model2.js';
 const KOD = { plastik: 0, metal: .25, ahsap: .5, kumas: .75, cam: 1 };
@@ -10,9 +11,10 @@ const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = ne
 export class Par {
   constructor() { this.p = []; this.n = []; this.r = []; this.k = []; this.b = 0; this.ox = 0; this.by = []; this.boya = false; }
   kemik(i) { this.b = i; return this; }
+  // es(y): iki kemikle bükülen parçalarda ikinci kemik (govde.js)
   ekle(g, renk, mal, m) {
     if (g.index) g = g.toNonIndexed(); if (m) g.applyMatrix4(m); const p = g.attributes.position, n = g.attributes.normal, c = typeof renk === 'string' ? rk(renk) : renk, a = KOD[mal] ?? 0; let by = 0; if (this.boya && mal !== 'cam' && mal !== 'kumas' && renk !== SR && renk !== '#e8e8e0') { g.computeBoundingBox(); const q = g.boundingBox, d = [q.max.x - q.min.x, q.max.y - q.min.y, q.max.z - q.min.z].sort((x, y) => y - x); if (d[0] > .05 && d[1] > .0195) by = 1; }
-    for (let i = 0; i < p.count; i++) { this.p.push(p.getX(i) + this.ox, p.getY(i), p.getZ(i)); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); this.r.push(c[0], c[1], c[2], a); this.k.push(this.b); this.by.push(by); } g.dispose(); return this;
+    for (let i = 0; i < p.count; i++) { this.p.push(p.getX(i) + this.ox, p.getY(i), p.getZ(i)); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); this.r.push(c[0], c[1], c[2], a); this.k.push(this.b); this.by.push(by); if (this.e) this.e.push(...(this.es ? this.es(p.getY(i)) : [0, 0, 0])); } g.dispose(); return this;
   }
   mat(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) { return new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz)); }
   // Yan profil: pts [(ileri, yukarı)] cm, w genişlik cm, kay yana kayma
@@ -43,13 +45,30 @@ function yuvarlakKutu(x, y, z, r) { // pahlı kutu (24+ üçgen)
 }
 export const KAPLAMA = { value: null }; let kapY; export const kaplamaYukle = () => kapY ||= doku('kaplama', { an: 4 }).then(t => { t.flipY = false; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; KAPLAMA.value = t; return t; }).catch(e => console.warn(e));
 /* ---------- Ortak model gölgelendiricisi ---------- */
+// Eklem yerlerinde köşe iki kemiğin arasında kalır: es = (ikinci kemik, ağırlık, ikinci kemiğe göre y kayması)
+export const GOVDE_GLSL = `#ifdef GOVDE
+attribute vec3 es;
+void govde(vec3 n,out vec3 q,out vec3 nn){mat4 a=uK[int(kemik+.5)];q=(a*vec4(position,1.)).xyz;nn=mat3(a)*n;if(es.y>0.){mat4 b=uK[int(es.x+.5)];q=mix(q,(b*vec4(position+vec3(0.,es.z,0.),1.)).xyz,es.y);nn=mix(nn,mat3(b)*n,es.y);}}
+#endif`;
 const MV = `attribute vec4 renk;attribute float kemik,boya;uniform mat4 uK[KEMIK];varying vec3 vP,vN,vO,vNo;varying vec4 vR;varying float vB;
-void main(){vNo=normal;vB=boya;mat4 k=modelMatrix*uK[int(kemik+.5)];vec4 p=k*vec4(position,1.);vP=p.xyz;vN=mat3(k)*normal;vO=position;vR=renk;gl_Position=projectionMatrix*viewMatrix*p;}`;
-const MF = `varying vec3 vP,vN,vO,vNo;varying vec4 vR;varying float vB;uniform vec3 uAu,uAd,uGr,uVur;uniform float uSv,uKor;uniform int uKap;uniform sampler2D uKapD;
+${GOVDE_GLSL}
+void main(){vNo=normal;vB=boya;
+#ifdef GOVDE
+ vec3 q,nn;govde(normal,q,nn);vec4 p=modelMatrix*vec4(q,1.);vN=mat3(modelMatrix)*nn;
+#else
+ mat4 k=modelMatrix*uK[int(kemik+.5)];vec4 p=k*vec4(position,1.);vN=mat3(k)*normal;
+#endif
+ vP=p.xyz;vO=position;vR=renk;gl_Position=projectionMatrix*viewMatrix*p;}`;
+const MF = `varying vec3 vP,vN,vO,vNo;varying vec4 vR;varying float vB;uniform vec3 uAu,uAd,uGr,uVur;uniform float uSv,uKor,uFer;uniform int uKap;uniform sampler2D uKapD;
 ${ORTAK_GLSL}
 float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float gr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){vec3 n=normalize(vN),v=normalize(uKam-vP),a=vR.rgb;float m=vR.a,sp=.10,gl=14.;
+#ifdef GOVDE
+ // kumaş: kamuflaj lekeleri, dokuma ve kıvrım gölgesi
+ float ya=smoothstep(16.,5.,distance(uKam,vP));if(m>.37&&m<.87){if(m<.62){float k1=gr(vO*vec3(17.,12.,17.)),k2=gr(vO*vec3(29.,21.,29.)+7.);a*=k1>.56?.62:k2>.58?1.3:1.;m=.75;}
+  if(ya>0.){float hy=gr(vO*vec3(24.,31.,24.))+gr(vO*vec3(70.,84.,70.))*.16;vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);vec3 e=sign(dt)*(dFdx(hy)*r1+dFdy(hy)*r2);n=normalize(abs(dt)*n-e*.009*ya);a*=1.-.10*ya*(sin(vO.x*1400.)*sin(vO.y*1400.));}}
+#endif
  vec2 ku=(abs(vNo.x)>.5?vec2(-vO.z,-vO.y):abs(vNo.y)>.5?vec2(-vO.z,vO.x):vec2(vO.x,-vO.y))*6.4,kx=dFdx(ku),ky=dFdy(ku);
  if(uKap>0&&vB>.5){float i=float(uKap-1);vec2 q=(vec2(mod(i,4.),floor(i/4.))+mix(vec2(.008),vec2(.992),fract(ku)))/vec2(4.,3.);vec3 k=textureGrad(uKapD,q,kx/vec2(4.,3.),ky/vec2(4.,3.)).rgb;float kl=clamp(dot(a,vec3(.333))*1.1+.82,.82,1.12);a=k*kl;m=uKap==8||uKap==12?.25:m>.12&&m<.37?.25:.0;if(uKap==8||uKap==9||uKap==7)a*=1.12;}
  if(m>.87){sp=.9;gl=90.;}else if(m>.62){a*=.86+.26*gr(vO*90.);sp=.02;gl=6.;}
@@ -57,12 +76,25 @@ void main(){vec3 n=normalize(vN),v=normalize(uKam-vP),a=vR.rgb;float m=vR.a,sp=.
  else if(m>.12){a*=.86+.2*gr(vO*vec3(60.,60.,14.))+.10*gr(vO*320.);sp=.55;gl=38.;}
  else a*=.92+.14*gr(vO*240.);
  vec3 am=mix(uAd,uAu,n.y*.5+.5)*(1.+.16*dot(n,normalize(vec3(.5,.3,.6))));float d=max(dot(n,uGun),0.);
- vec3 dl=disik(vP,n),L=am*1.08+uGr*uSv*d*.82+dl+vec3(.05);vec3 c=a*L;vec3 h=normalize(uGun+v);
+ vec3 dl=disik(vP,n),L=am*1.08+uGr*uSv*d*.82+dl+vec3(.05);
+#ifdef GOVDE
+ // oyuncular en karanlık köşede bile seçilsin
+ L=max(L,vec3(uFer)*(.72+.28*n.y));
+#endif
+ vec3 c=a*L;vec3 h=normalize(uGun+v);
  float f=pow(1.-max(dot(n,v),0.),3.);vec3 r=reflect(-v,n);vec3 ys=mix(uAd,uAu,smoothstep(-.35,.6,r.y));
  c+=sp*(uGr*uSv*pow(max(dot(n,h),0.),gl)*step(.001,d)*1.3+ys*(.16+1.5*f)*(m>.12&&m<.37?mix(vec3(1.),a*3.,.5):vec3(1.))+dl*.4);
+#ifdef GOVDE
+ c+=(a*.5+.12)*f*(uFer*.8+.25*max(uAu,uAd));
+#endif
  c=mix(c,uVur,uKor);
  gl_FragColor=vec4(bitir(tonla(c),vP),1.);}`;
-export function modelMal(kemik, o = {}) { return new T.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, defines: { KEMIK: kemik }, side: o.cift ? T.DoubleSide : T.FrontSide, uniforms: { ...ORT, uK: { value: Array.from({ length: kemik }, () => new T.Matrix4()) }, uAu: { value: new T.Vector3(.5, .5, .5) }, uAd: { value: new T.Vector3(.3, .3, .3) }, uGr: { value: new T.Vector3() }, uSv: { value: 0 }, uVur: { value: new T.Vector3(1, .2, .1) }, uKor: { value: 0 }, uKap: { value: 0 }, uKapD: KAPLAMA } }); }
+// Gövdelerin en az aydınlığı: haritanın pozlamasına göre ayarlanır
+export const FER = { value: .3 };
+export const CIZGI = { en: { value: new T.Vector2(2 / 960, 2 / 540) } };
+// Takım çizgisi: gövdenin arka yüzleri ekranda sabit kalınlıkta dışa taşar
+export function cizgiMal(kemik, uK) { return new T.ShaderMaterial({ side: T.BackSide, defines: { KEMIK: kemik, GOVDE: 1 }, uniforms: { uK, uEn: CIZGI.en, uR: { value: new T.Color(1, 1, 1) } }, vertexShader: `attribute float kemik;attribute vec3 yonC;uniform mat4 uK[KEMIK];uniform vec2 uEn;${'\n'}${GOVDE_GLSL}${'\n'}void main(){vec3 q,n;govde(yonC,q,n);vec4 g=viewMatrix*modelMatrix*vec4(q,1.),p=projectionMatrix*g,ge=projectionMatrix*(g-vec4(0.,0.,.14,0.));vec4 s=projectionMatrix*viewMatrix*vec4(mat3(modelMatrix)*n,0.);vec2 y=s.xy/uEn;p.xy+=y/max(length(y),1e-4)*uEn*p.w;p.z=ge.z/ge.w*p.w;gl_Position=p;}`, fragmentShader: 'uniform vec3 uR;void main(){gl_FragColor=vec4(uR,1.);}' }); }
+export function modelMal(kemik, o = {}) { return new T.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, defines: { KEMIK: kemik, ...(o.govde ? { GOVDE: 1 } : {}) }, side: o.cift ? T.DoubleSide : T.FrontSide, uniforms: { ...ORT, uK: { value: Array.from({ length: kemik }, () => new T.Matrix4()) }, uAu: { value: new T.Vector3(.5, .5, .5) }, uAd: { value: new T.Vector3(.3, .3, .3) }, uGr: { value: new T.Vector3() }, uSv: { value: 0 }, uVur: { value: new T.Vector3(1, .2, .1) }, uKor: { value: 0 }, uFer: FER, uKap: { value: 0 }, uKapD: KAPLAMA } }); }
 const _o = new Float32Array(7);
 export function isikla(mal, h, x, y, z, k = 1) { h.sonda(x, y, z, _o); const u = mal.uniforms, y1 = u.uAu.value, y2 = u.uAd.value; if (k >= 1) { y1.set(_o[0], _o[1], _o[2]); y2.set(_o[3], _o[4], _o[5]); u.uSv.value = _o[6]; } else { y1.x += (_o[0] - y1.x) * k; y1.y += (_o[1] - y1.y) * k; y1.z += (_o[2] - y1.z) * k; y2.x += (_o[3] - y2.x) * k; y2.y += (_o[4] - y2.y) * k; y2.z += (_o[5] - y2.z) * k; u.uSv.value += (_o[6] - u.uSv.value) * k; } const g = h.m.gun.renk; u.uGr.value.set(g[0], g[1], g[2]); }
 
@@ -178,28 +210,3 @@ export function eller() { if (eB) return eB; const yap = (sag) => { const p = ne
   return eB = { sag: yap(true), sol: yap(false), alt }; }
 const kB = new Map();
 export function kolGeo(tk) { if (!kB.has(tk)) { const p = new Par(), r = TKG[tk]; p.uzuv([0, 0, 0], [0, .3, 0], .036, .056, r.gomlek, 'kumas', 12).ekle(new T.CylinderGeometry(.0385, .0385, .034, 12), '#2c2d2b', 'kumas', p.mat(0, .012, 0)).ekle(new T.CylinderGeometry(.041, .04, .012, 12), r.serit, 'kumas', p.mat(0, .06, 0)); kB.set(tk, p.geo()); } return kB.get(tk); }
-
-/* ---------- Oyuncu gövdesi: 16 kemik ----------
- 0 kalça 1 gövde 2 kafa 3 sağ üst kol 4 sağ ön kol 5 sol üst kol 6 sol ön kol 7 sağ uyluk 8 sağ baldır 9 sağ ayak 10 sol uyluk 11 sol baldır 12 sol ayak 13 sırt çantası(bomba) */
-export const TKG = {
-  A: { gomlek: '#8c6a42', pantolon: '#5b5038', yelek: '#6f4a2a', bas: '#3d3a2c', ten: '#b98a66', bot: '#4a3626', serit: '#e8742c', gog: '#3a2f22' },
-  S: { gomlek: '#4d6b8c', pantolon: '#454f5a', yelek: '#2f4256', bas: '#41566c', ten: '#c49a78', bot: '#23262a', serit: '#4a9fd8', gog: '#1c2126' },
-};
-const gB = new Map();
-export function govdeGeo(tk) {
-  if (gB.has(tk)) return gB.get(tk); const p = new Par(), c = TKG[tk], A = tk === 'A';
-  // kalça (merkez 0)
-  p.kemik(0).kutu(0, 0, 0, .33, .19, .215, c.pantolon, 'kumas', 0, 0, 0, .35).kutu(0, .085, 0, .345, .05, .235, c.bot, 'kumas', 0, 0, 0, .25).kutu(0, .085, -.118, .05, .036, .012, '#8d9297', 'metal').kutu(.17, .02, .01, .06, .11, .1, c.gog, 'plastik').kutu(-.17, .04, -.03, .05, .09, .09, c.yelek, 'kumas');
-  // gövde (merkez: göğüs altı, y 0 = bel)
-  p.kemik(1).kutu(0, .1, 0, .345, .3, .215, c.gomlek, 'kumas', 0, 0, 0, .4).kutu(0, .33, .005, .4, .25, .225, c.gomlek, 'kumas', 0, 0, 0, .42).top(.185, .4, .005, .075, .07, .08, c.gomlek, 'kumas').top(-.185, .4, .005, .075, .07, .08, c.gomlek, 'kumas');
-  p.kutu(0, .275, -.012, .345, .32, .262, c.yelek, 'kumas', 0, 0, 0, .22).kutu(.11, .43, 0, .06, .05, .25, c.yelek, 'kumas').kutu(-.11, .43, 0, .06, .05, .25, c.yelek, 'kumas'); for (const x of [-.105, 0, .105]) p.kutu(x, .17, -.152, .085, .12, .045, c.gog, 'kumas', 0, 0, 0, .2).kutu(x, .222, -.156, .087, .03, .05, c.yelek, 'kumas'); p.kutu(.09, .345, -.15, .09, .07, .03, c.gog, 'kumas').kutu(-.1, .36, -.15, .05, .11, .035, '#1e2022', 'plastik').uzuv([-.1, .41, -.15], [-.115, .53, -.13], .004, .003, '#1e2022', 'plastik', 5).kutu(0, .3, .15, .24, .26, .06, c.gog, 'kumas', 0, 0, 0, .25).kutu(0, .385, -.147, .1, .03, .014, c.serit, 'kumas').kutu(0, .4, .184, .15, .035, .01, c.serit, 'kumas');
-  p.uzuv([0, .42, .005], [0, .53, -.005], .062, .056, A ? c.bas : c.ten, A ? 'kumas' : 'plastik', 10);
-  // kafa (merkez 0 = isabet merkezi)
-  p.kemik(2).top(0, 0, 0, .094, .122, .108, c.ten, 'plastik', 0, 0, 0, 16);
-  if (A) { const P = '#6b5636', P2 = '#8a3a2a'; p.top(0, .032, .006, .1, .102, .114, c.bas, 'kumas', -.12, 0, 0, 16).kutu(0, .02, 0, .198, .036, .222, '#2e2b20', 'kumas', -.1, 0, 0, .35).kutu(0, .03, .118, .05, .03, .012, c.serit, 'kumas'); p.top(0, -.054, -.006, .1, .074, .114, P, 'kumas', .1, 0, 0, 14).kutu(0, -.078, -.092, .1, .07, .045, P, 'kumas', .3, 0, 0, .4).kutu(0, -.136, .008, .2, .075, .205, P, 'kumas', 0, 0, 0, .42).kutu(0, -.045, -.108, .118, .012, .022, P2, 'kumas', .1).kutu(0, -.082, -.114, .1, .01, .02, P2, 'kumas', .3).kutu(0, -.13, .01, .206, .014, .211, P2, 'kumas', 0, 0, 0, .3).uzuv([.06, -.13, .1], [.1, -.3, .15], .03, .018, P, 'kumas', 7); for (const x of [-.036, .036]) p.top(x, .0, -.097, .017, .0095, .011, '#e6e0d4', 'plastik', 0, 0, 0, 8).top(x, .0, -.106, .0072, .0085, .005, '#2a1c12', 'cam', 0, 0, 0, 6); }
-  else { p.top(0, .04, .008, .122, .108, .136, c.bas, 'plastik', 0, 0, 0, 18).kutu(0, .038, -.115, .16, .022, .05, c.bas, 'plastik', .25).kutu(0, .012, .125, .2, .07, .04, c.bas, 'plastik', 0, 0, 0, .4).kutu(.118, -.012, .01, .03, .075, .075, c.gog, 'plastik', 0, 0, 0, .35).kutu(-.118, -.012, .01, .03, .075, .075, c.gog, 'plastik', 0, 0, 0, .35).kutu(0, .008, -.1, .165, .052, .045, '#20262c', 'plastik', 0, 0, 0, .4).kutu(0, .008, -.12, .145, .036, .016, '#4a7f9c', 'cam', 0, 0, 0, .4).kutu(0, -.066, -.075, .13, .075, .08, c.gog, 'kumas', .1, 0, 0, .4).kutu(0, .1, -.1, .045, .04, .03, '#2a3036', 'metal').kutu(0, .098, .132, .1, .03, .01, c.serit, 'kumas'); }
-  // kollar: kemik ekseni +y boyunca (0 -> uzunluk)
-  for (const [u, o] of [[3, 4], [5, 6]]) { p.kemik(u).uzuv([0, 0, 0], [0, .27, 0], .062, .05, c.gomlek, 'kumas', 10).ekle(new T.CylinderGeometry(.061, .064, .05, 12), c.serit, 'kumas', p.mat(0, .1, 0)); p.kemik(o).uzuv([0, 0, 0], [0, .215, 0], .05, .037, c.gomlek, 'kumas', 10).kutu(0, .02, .03, .07, .08, .04, c.gog, 'plastik', 0, 0, 0, .4).kutu(0, .262, 0, .052, .092, .07, '#3a3b38', 'kumas', 0, 0, 0, .4).ekle(new T.CylinderGeometry(.043, .043, .03, 10), '#2c2d2b', 'kumas', p.mat(0, .205, 0)); }
-  for (const [u, b, a, k] of [[7, 8, 9, 1], [10, 11, 12, -1]]) { p.kemik(u).uzuv([0, 0, 0], [0, .42, 0], .104, .076, c.pantolon, 'kumas', 11).kutu(k * .085, .2, 0, .045, .13, .12, c.pantolon, 'kumas', 0, 0, 0, .3); p.kemik(b).uzuv([0, 0, 0], [0, .38, 0], .075, .055, c.pantolon, 'kumas', 10).kutu(0, .01, -.052, .1, .13, .045, A ? c.pantolon : '#22272c', A ? 'kumas' : 'plastik', 0, 0, 0, .4).uzuv([0, .24, .002], [0, .41, .002], .064, .06, c.bot, 'kumas', 10); p.kemik(a).kutu(0, -.045, -.045, .1, .085, .27, c.bot, 'kumas', 0, 0, 0, .35).kutu(0, -.085, -.045, .106, .022, .28, '#17181a', 'plastik', 0, 0, 0, .3); }
-  p.kemik(13).kutu(0, .2, .24, .26, .3, .12, '#3a3c34', 'kumas', 0, 0, 0, .3).kutu(0, .25, .31, .16, .12, .05, '#4a4c42', 'kumas', 0, 0, 0, .3).kutu(.06, .33, .305, .02, .02, .012, '#d83a2a', 'plastik'); const g = p.geo(); gB.set(tk, g); return g;
-}

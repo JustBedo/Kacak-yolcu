@@ -1,6 +1,6 @@
 // Oyunun bütün sayıları: silahlar, para, süreler.
 import { U } from './world.js';
-export const SURUM = 6;
+export const SURUM = 7;
 // desen: atış numarasına göre birikimli sekme (derece): [atış, sağ, yukarı]
 const desen = (n, k) => { const o = []; for (let i = 0; i < n; i++) { let j = 0; while (j < k.length - 2 && k[j + 1][0] < i) j++; const a = k[j], b = k[j + 1], t = Math.min(1, Math.max(0, (i - a[0]) / (b[0] - a[0]))), s = t * t * (3 - 2 * t); o.push([a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s]); } return o; };
 const T = (ad, tur, fiyat, hasar, zirh, rpm, sar, yed, dol, hiz, o) => ({ ad, yuva: tur === 'tabanca' ? 2 : 1, tur, fiyat, hasar, zirh, rpm, sar, yed, dol, hiz, odul: 300, ...o });
@@ -53,6 +53,7 @@ export const SILAH = {
   yem:      { ad: 'Yem', yuva: 4, tur: 'el', fiyat: 50, hiz: 245, odul: 300, cek: .5, azami: 1, acik: 'Sahte silah sesi çıkarır' },
   c4:       { ad: 'Bomba', yuva: 5, tur: 'c4', hiz: 250, odul: 0, cek: .6 },
 };
+// Dışarıdan gelen adlarla bakıldığı için (ör. '__proto__') bu listelerin üst nesnesi yok
 export const SIL = Object.keys(SILAH); SIL.forEach((k, i) => { SILAH[k].id = k; SILAH[k].no = i; });
 export const ELLER = ['he', 'flas', 'sis', 'molotof', 'yangin', 'yem'], EL_AZAMI = 4;
 // Yakıcı bombaların ikisi de aynı davranır
@@ -78,13 +79,47 @@ export const magaza = (t, tk, mod) => [['ekip', ['yelek', 'kask', 'sok', 'kit'].
 // Kaplamalar ve bıçaklar: hepsi herkese açık, yalnızca görünüş
 export const KAP = ['Fabrika', 'Çini', 'Kilim', 'Ebru', 'Çöl', 'Orman', 'Derin deniz', 'Nar', 'Altın', 'Buz', 'Neon', 'Gece', 'Bakır'];
 export const BICAK = { '': 'Kamp bıçağı', sungu: 'Süngü', kerambit: 'Kerambit', kelebek: 'Kelebek', yatagan: 'Yatağan', hancer: 'Hançer' };
+for (const o of [SILAH, EKIP, BICAK]) Object.setPrototypeOf(o, null);
 export const KAPLI = SIL.filter(s => ![4, 5].includes(SILAH[s].yuva));
 // Dışarıdan gelen görünüş bilgisini temizler: {b: bıçak, k: {silah: kaplama}}
 export function kozDuz(z) { const o = { b: typeof z?.b === 'string' && BICAK[z.b] ? z.b : '', k: {} }; for (const s of KAPLI) { const v = z?.k?.[s]; if (Number.isInteger(v) && v > 0 && v < KAP.length) o.k[s] = v; } return o; }
 export const PARA = { bas: 800, azami: 16000, kazan: 3250, bomba: 3500, kayip: [1400, 1900, 2400, 2900, 3400], kurdu: 600, kuran: 300, cozen: 300 };
+// Hücum'un parası: kaybeden daha çok alır, üst sınır düşük
+export const PARA_H = { ...PARA, azami: 10000, kazan: 3500, kayip: [2100, 2850, 3600, 4350, 5100], kule: 300 };
+/* Oyun türleri. ffa: herkes rakip, dogar: ölen geri doğar (tur yok), para: para ve mağaza var, hedefli: kazanmak için tur sayısı seçilir,
+   don ve sure: dondurma ve tur süresi (sn), bomba: el bombası sınırı, tk: takım adları, yarim: devrede takımlar yer değiştirir, c4: bombayı bir saldırgan taşır */
+export const MOD = {
+  bomba: { ad: 'Bomba', acik: 'Saldırı bombayı kurar, savunma engeller', para: 1, c4: 1, hedefli: 1, yarim: 1 },
+  hucum: { ad: 'Hücum', acik: 'Kuleyi alan bir arena ilerler, rakip kaleyi alan kazanır', para: 1, don: 12, sure: 40, bomba: 1, tk: { A: 'Batı', S: 'Doğu' } },
+  geri: { ad: 'Geri alma', acik: 'Bomba kurulu başlar. Saldırı korur, savunma çözer', hedefli: 1, yarim: 1, don: 8 },
+  yaris: { ad: 'Silah yarışı', acik: 'Her iki öldürmede yeni silah gelir, sonuncusu altın bıçak', dogar: 1, tk: { A: 'Turuncu', S: 'Mavi' } },
+  dm: { ad: 'Ölüm maçı', acik: 'Herkes tek başına, 30 öldürme yapan kazanır', dogar: 1, ffa: 1 },
+};
+export const tkAd = (tk, mod) => MOD[mod]?.tk?.[tk] || TKAD[tk];
+// Uzatma: yarı kaç tur sürer, yarı başında kaç para verilir
+export const uzYari = hedef => hedef > 4 ? 3 : 2, UZ_PARA = 10000;
+// Hücum: maçı alan tur sayısı, kuleyi alma süresi, rakip bitince kuleye kalan süre (arena, kale), kale turunun süresi
+export const HUC = { tur: 8, al: 2.5, say: 8, sayK: 14, sureK: 60 };
+// Satın alma bölgesi: Hücum'da oynanan arenanın iki ucu, ötekilerde haritanın kendi bölgesi
+export const alimYeri = (m, tk, ar) => { const k = ar === undefined ? null : m.arena?.[ar]?.k; return k ? tk === 'A' ? [k[0], k[1], k[0] + 5, k[3]] : [k[2] - 5, k[1], k[2], k[3]] : m.alim[tk]; };
+// Silah yarışının sırası: her gruptan bu kadar silah seçilir, en son bıçak
+export const YARIS = [[['kartal', 'akbaba', 'atmaca'], 2], [['kurt', 'pars', 'vasak', 'sirtlan', 'aslan', 'cakal', 'tilki'], 3], [['fil', 'ayi'], 1], [['ari', 'esek', 'kostebek', 'akrep', 'baykus', 'kunduz', 'kirkayak'], 3], [['serce', 'kumru', 'ikiz', 'dogan', 'saksagan', 'engerek', 'tazi', 'sahin', 'boga'], 4], [['kirpi', 'porsuk', 'koc', 'yaban'], 2]], YARIS_SURE = 720;
+// Geri alma kartları: [ad, eşyalar, takımda en çok kaç kişi]. tab: yarının ilk turu, tam: ötekiler. Savunmanın çözme kiti hep vardır.
+export const KART = {
+  tab: {
+    A: [['Engerekçi', ['engerek', 'yelek', 'flas']], ['Şahinci', ['sahin', 'yelek', 'he']], ['Çift tabanca', ['ikiz', 'yelek', 'molotof']], ['Gözcü', ['dogan', 'kask', 'sis']], ['Tazıcı', ['tazi', 'yelek', 'flas']], ['Ağır el', ['boga', 'yelek', 'he']]],
+    S: [['Saksağancı', ['saksagan', 'yelek', 'flas']], ['Şahinci', ['sahin', 'yelek', 'he']], ['Sessiz', ['kumru', 'kask', 'sis', 'flas']], ['Çift tabanca', ['ikiz', 'yelek', 'yangin']], ['Gözcü', ['dogan', 'kask', 'sis']], ['Tazıcı', ['tazi', 'yelek', 'flas']]],
+  },
+  tam: {
+    A: [['Tüfekçi', ['kurt', 'dogan', 'kask', 'flas', 'he']], ['Dürbünlü', ['sirtlan', 'kask', 'molotof']], ['Keskin nişancı', ['kartal', 'engerek', 'kask', 'flas'], 1], ['Baskıncı', ['kirkayak', 'kask', 'molotof', 'flas', 'flas']], ['Makineci', ['fil', 'kask'], 1], ['Pusucu', ['porsuk', 'engerek', 'kask', 'he', 'flas']], ['Tetikçi', ['cakal', 'sahin', 'kask', 'he', 'sis', 'molotof']], ['Çevik nişancı', ['atmaca', 'sahin', 'kask', 'flas', 'flas']]],
+    S: [['Tüfekçi', ['pars', 'dogan', 'kask', 'flas', 'he']], ['Sessiz tüfek', ['vasak', 'kask', 'sis', 'flas']], ['Dürbünlü', ['aslan', 'kask', 'yangin']], ['Keskin nişancı', ['kartal', 'saksagan', 'kask', 'flas'], 1], ['Baskıncı', ['kirkayak', 'kask', 'sis', 'flas', 'flas']], ['Kapı kıran', ['koc', 'saksagan', 'kask', 'sis', 'flas', 'he']], ['Tetikçi', ['tilki', 'sahin', 'kask', 'he', 'sis', 'yangin']], ['Çevik nişancı', ['atmaca', 'sahin', 'kask', 'flas', 'flas']]],
+  },
+};
 export const SUR = { don: 8, satin: 20, tur: 100, c4: 40, kur: 3.2, coz: 10, kit: 5, son: 5.5, ara: 7, sis: 18, ates: 7, el: 1.6, dogum: 2.5, koruma: 1.5, yem: 15 };
 export const BOLGE = ['kafa', 'gövde', 'karın', 'bacak', 'kol'], CARPAN = [4, 1, 1.25, .75, 1];
 export const TKAD = { A: 'Saldırı', S: 'Savunma', I: 'İzleyici' };
+// Takım arkadaşlarının radarda ve işaretlerdeki rengi
+export const TKM = ['#f5d547', '#c792f2', '#72d66a', '#62b7f7', '#f59a4a', '#e6e0cc'];
 export const TKR = { A: '#e8742c', S: '#4a9fd8', I: '#b9b6a8' };
 // Önce ilk 10 ad dağıtılır, onlar bitince yaygın adlar gelir
 export const BOTAD = ['Hüseyin abi', 'Musa', 'Razıkou', 'Abdülmecid', 'Abdırahman', 'Harun', 'Batuhan', 'Bedirhan', 'Furkan', 'Awil Mawel', 'Mehmet', 'Mustafa', 'Ahmet', 'Ali', 'Hasan', 'İbrahim', 'İsmail', 'Osman', 'Yusuf', 'Murat', 'Ömer', 'Ramazan'], BOTAD_ILK = 10;

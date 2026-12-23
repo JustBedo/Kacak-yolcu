@@ -30,3 +30,19 @@ Tarayıcıda oynanan, 2-10 kişilik çevrim içi nişancı oyunu. Sunucusu yoktu
 - `node test/dmdogus.mjs`: ölüm maçında doğduğu anda rakip görenlerin oranı.
 - `node test/botol.mjs`: her zorlukta botun bir insanı kaç saniyede vurduğu. Zorluklar `src/bot.js` içindeki `ZOR` tablosunda (1 çok kolay, 4 zor).
 - `python3 test/t21.py`: zorluk seçimi, bot adları ve konuşan göstergesi.
+
+## Oyuncu modelleri ve takım çizgisi
+
+Gövdeler `src/govde.js` içinde halkalardan örülür (`or`): her halka yükseklik, merkez, yarı genişlik, yarı derinlik ve köşelilik taşır. Dirsek, diz ve bel iki kemikle bükülür (`es` özniteliği). `sade` sürüm uzaktaki oyuncular içindir (yakın model yaklaşık 22 bin üçgen, sade 3,7 bin); eşik uzaklık `istemci.js` `digerleri` içinde görüntü kalitesine göre seçilir. Dış çizgi arka yüzlerin ekranda sabit kalınlıkta şişirilmesidir (`cizgiMal`, kalınlık `CIZGI.en`): takım arkadaşı yeşil, rakip kırmızı. Duvarın arkasından görünmez, ayarlardan kapanır. `FER` gövdelerin en az aydınlığıdır, haritanın pozlamasına göre ayarlanır. Bakmak için: `python3 test/govde.py cikti/g.jpg [harita] [x,y,z]`.
+
+## Ölünce izleme
+
+Ölen oyuncu 1,9 saniye sonra takım arkadaşının gözünden bakar (`gozde`, `izEl`). Eldeki silah modeli izlenenin silahını, ateşini, doldurmasını ve dürbününü gösterir. İzlenen ölünce sıradaki seçilir. Deneme: `python3 test/t22.py`.
+
+## Radar ve işaret
+
+`src/radar.js`: dönen radar, Tab ile bütün harita, X ya da orta tuşla işaret, arka arkaya iki basış tehlike. Rakip yalnızca takımdan biri görürken çıkar, görüş kesilince soru işaretine döner. Radar resimleri `python3 araclar/ikon.py harita` ile çizilir. Deneme: `python3 test/t19.py`.
+
+## Oyun türleri
+
+Tür kuralları `src/turler.js`, seçenekleri `ayar.js` `MOD`. Geri alma bomba kurulu başlar ve silahlar kartla gelir. Silah yarışında iki öldürmede bir yeni silah gelir, sonuncusu altın bıçak. Bomba ve Geri alma türlerinde beraberlikte uzatma açılabilir. Hücum yazıldı ama gizli: Kale haritasının doğuşları birbirini görüyor, `index.html` içindeki düğme `hidden` ve `derle.sh` haritayı yayına koymaz. Deneme: `python3 test/t20.py [hucum geri yaris uzatma]`.
