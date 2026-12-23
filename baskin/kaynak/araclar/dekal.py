@@ -99,6 +99,47 @@ def hedefyeri(ren):
     for a in range(0,360,30): d.arc((8,8,248,248),a,a+20,fill=ren,width=9)
     return asin(im,int(ren[0]),.55)
 P['halka']=hedefyeri((230,226,210,255))
+# ---- yeni haritaların levhaları ve süsleri
+def guvercin():
+    w,h=320,256;im,d=yeni(w,h);d.rounded_rectangle((4,4,w-5,h-5),10,fill=(226,206,176,150))
+    for i in range(6):
+        for j in range(4):
+            x=20+i*48;y=16+j*60;d.rounded_rectangle((x-5,y-5,x+39,y+49),18,fill=(238,226,204,235));d.rounded_rectangle((x,y,x+34,y+46),17,fill=(44,30,20,255));d.rectangle((x,y+24,x+34,y+46),fill=(44,30,20,255));d.rectangle((x,y+42,x+34,y+46),fill=(120,88,58,255))
+            if (i*7+j*3)%5==0: d.ellipse((x+8,y+22,x+27,y+42),fill=(196,196,202,255));d.ellipse((x+19,y+14,x+31,y+26),fill=(166,170,182,255))
+    return asin(im,41,.72)
+P['guvercinlik']=guvercin()
+def kpencere():
+    w,h=160,208;im,d=yeni(w,h);d.rounded_rectangle((6,6,w-7,h-1),62,fill=(204,178,142,190));d.rounded_rectangle((22,24,w-23,h-14),50,fill=(30,20,14,255));d.rectangle((22,110,w-23,h-14),fill=(30,20,14,255));d.rectangle((14,h-18,w-15,h-6),fill=(222,200,166,255));d.rectangle((w/2-3,30,w/2+3,h-16),fill=(92,62,38,255));d.rectangle((24,104,w-25,110),fill=(92,62,38,255));return asin(im,23,.85)
+P['kpencere']=kpencere()
+def kkapi():
+    w,h=208,336;im,d=yeni(w,h);d.rounded_rectangle((4,4,w-5,h-1),84,fill=(206,182,148,215));d.rectangle((4,170,w-5,h-1),fill=(206,182,148,215));d.rounded_rectangle((22,24,w-23,h-1),70,fill=(96,58,32,255));d.rectangle((22,150,w-23,h-1),fill=(96,58,32,255))
+    for x in range(22,w-23,27): d.line((x,40,x,h),fill=(58,34,18,255),width=4)
+    for y in(96,190,284): d.rectangle((22,y,w-23,y+13),fill=(50,44,40,255));[d.ellipse((x-4,y+2,x+5,y+11),fill=(150,142,130,255)) for x in range(36,w-30,27)]
+    d.ellipse((w-66,206,w-46,226),outline=(168,156,132,255),width=5);return asin(im,29,.9)
+P['kkapi']=kkapi()
+def bezeme():
+    w,h=640,104;im,d=yeni(w,h);r1=(158,58,34,255);d.rectangle((0,8,w,16),fill=r1);d.rectangle((0,h-16,w,h-8),fill=r1)
+    for i in range(10):
+        x=i*64;d.polygon([(x,h/2),(x+32,24),(x+64,h/2),(x+32,h-24)],outline=r1,width=6);d.ellipse((x+22,h/2-10,x+42,h/2+10),fill=(196,140,52,255));d.line((x,24,x,h-24),fill=r1,width=5)
+    return asin(im,37,.6)
+P['bezeme']=bezeme()
+def simge(t,ar,on,cizer,w=560,h=128):
+    im=levha(t,ar,on,w,h) if t else yeni(w,h)[0];d=ImageDraw.Draw(im);cizer(d,w,h);return im
+P['insaat']=tab('İNŞAAT ALANI',(236,180,30,255),(26,26,26,255),560,120);P['baret']=levha('BARET TAK',(28,86,160,255),(255,255,255,255),420);P['kat41']=levha('KAT 41',(34,38,42,255),(240,240,232,255),320);P['dusme']=levha('DİKKAT, DÜŞERSİN',(236,180,30,255),(26,26,26,255),560)
+P['cayevi']=tab('YAYLA ÇAY EVİ',(70,44,26,255),(244,226,180,255),520,118);P['degirmen']=tab('DEĞİRMEN',(70,44,26,255),(244,226,180,255),420,112)
+P['santral']=levha('DEREBOYU SANTRALİ',(26,70,92,255),(255,255,255,255),760,112);P['kumanda']=levha('KUMANDA ODASI',(236,232,220,255),(34,38,42,255),480)
+for i in(1,2,3): P[f'turbin{i}']=levha(f'TÜRBİN {i}',(236,232,220,255),(34,38,42,255),380)
+def gerilim():
+    im,d=yeni(224,208);d.polygon([(112,6),(218,200),(6,200)],fill=(236,180,30,255),outline=(20,20,20,255),width=10);d.polygon([(124,58),(84,132),(110,132),(94,184),(142,112),(114,112)],fill=(20,20,20,255));return asin(im,51,.86)
+P['gerilim']=gerilim()
+P['hamam']=tab('KURNALI HAMAM',(24,60,74,255),(244,226,180,255),600,118);P['soyunmalik']=levha('SOYUNMALIK',(24,60,74,255),(255,255,255,255),440);P['kulhan']=levha('KÜLHAN',(150,60,30,255),(255,255,255,255),340)
+def sancak(ar,on,s):
+    w,h=168,440;im,d=yeni(w,h);d.polygon([(0,0),(w,0),(w,h-60),(w/2,h),(0,h-60)],fill=ar);d.line([(10,8),(10,h-66),(w/2,h-14),(w-10,h-66),(w-10,8)],fill=on,width=6)
+    for i in range(3): y=110+i*58;d.polygon([(w/2,y),(w/2+48,y+44),(w/2+48,y+66),(w/2,y+24),(w/2-48,y+66),(w/2-48,y+44)],fill=on)
+    n=gur(w,h,5,s,4);a=np.array(im).astype(float);x=np.arange(w)[None,:];a[...,:3]*=(1+.10*np.sin(x/w*9)+n*.03)[...,None];return Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+P['sancakA']=sancak((206,104,36,255),(250,232,200,255),61);P['sancakS']=sancak((44,104,160,255),(232,240,246,255),62)
+P['graf1']=(lambda q:(lambda f:(f.yaz(q[1],14,118,'BASKIN',(226,74,44,255)),asin(q[0],77,.62))[1])(Yz('sten',128)))(yeni(620,144))
+P['kale_l']=tab('ORTA KALE',(64,40,26,255),(240,214,160,255),420,112)
 # mermi izi, patlama izi, gölge
 def iz(s,ren):
     n=64;y,x=np.mgrid[0:n,0:n]-31.5;d=np.hypot(x,y);t=np.arctan2(y,x);q=np.random.RandomState(s);w=sum(q.rand()*np.sin(t*k+q.rand()*6) for k in(3,5,8,13))*1.6;a=np.clip((17+w-d)/6,0,1)*.62;ic=np.clip((7.5+w*.5-d)/2,0,1);im=np.zeros((n,n,4));im[...,:3]=np.array(ren)[None,None]*(1-ic[...,None])+np.array([14,12,11])*ic[...,None];im[...,3]=np.maximum(a,ic*.95)*255;return Image.fromarray(im.astype(np.uint8))
@@ -136,3 +177,8 @@ def gok(ad,ust,orta,ufuk,yer_,bulut,bren,bgol,gun=None,gren=None,yildiz=0,seed=1
 gok('gunduz',(.20,.38,.70),(.42,.60,.84),(.86,.86,.82),(.62,.56,.46),.34,(1,.985,.95),(.70,.72,.78),(-.52,.66,.42),(1,.9,.7),seed=4)
 gok('aksam',(.20,.27,.46),(.62,.50,.52),(1.0,.70,.42),(.32,.27,.26),.42,(1,.76,.52),(.42,.36,.46),(.80,.36,-.44),(1,.62,.28),seed=9)
 gok('gece',(.016,.024,.058),(.045,.062,.125),(.20,.17,.25),(.05,.05,.08),.26,(.16,.15,.22),(.045,.05,.09),yildiz=1100,seed=12)
+gok('safak',(.27,.42,.72),(.64,.64,.80),(1.0,.80,.62),(.66,.52,.40),.34,(1,.86,.72),(.62,.52,.62),(.72,.34,.30),(1,.72,.42),seed=21)
+gok('sisli',(.60,.68,.76),(.74,.79,.83),(.86,.89,.89),(.60,.66,.62),.52,(.97,.98,.98),(.66,.71,.76),(-.3,.7,.5),(.5,.5,.46),seed=27)
+gok('acik',(.15,.35,.72),(.38,.60,.88),(.80,.88,.93),(.52,.60,.64),.27,(1,1,.99),(.74,.79,.86),(.46,.72,.52),(1,.95,.82),seed=33)
+gok('bulutlu',(.34,.42,.52),(.52,.59,.66),(.78,.79,.78),(.42,.42,.40),.56,(.93,.92,.90),(.46,.50,.56),(.5,.55,-.4),(.8,.7,.5),seed=38)
+gok('kis',(.17,.38,.76),(.44,.66,.90),(.90,.94,.97),(.86,.90,.95),.20,(1,1,1),(.78,.84,.92),(-.55,.42,-.5),(1,.92,.78),seed=44)

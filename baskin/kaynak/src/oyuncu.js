@@ -1,6 +1,6 @@
 // Diğer oyuncuların görünümü: kodla yürüyen iskelet (iki kemikli ters kinematik).
 import * as T from 'three';
-import { govdeGeo, silahGeo, modelMal, isikla } from './model.js';
+import { govdeGeo, silahGeo, modelMal, isikla, modelId } from './model.js';
 import { SILAH } from './ayar.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, kis = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), yum = t => t * t * (3 - 2 * t);
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), BIR = V(1, 1, 1), YUK = V(0, 1, 0), e1 = new T.Euler();
@@ -9,12 +9,12 @@ const a1 = V(), a2 = V(), a3 = V(), a4 = V();
 function ik(a, b, l1, l2, p, j) { a1.subVectors(b, a); let d = a1.length(); const mx = (l1 + l2) * .999; if (d > mx) { a1.multiplyScalar(mx / d); b.addVectors(a, a1); d = mx; } a1.normalize(); const c = kis((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), s = Math.sqrt(1 - c * c); a2.copy(p).addScaledVector(a1, -p.dot(a1)).normalize(); return j.copy(a).addScaledVector(a1, l1 * c).addScaledVector(a2, l1 * s); }
 function kemik(M, a, b, on) { a3.subVectors(b, a).normalize(); if (on) { a4.crossVectors(on, a3).normalize(); a2.crossVectors(a4, a3).normalize(); m1.makeBasis(a4, a3, a2); m1.setPosition(a); M.copy(m1); } else { q1.setFromUnitVectors(YUK, a3); M.compose(a, q1, BIR); } }
 export class OyuncuGor {
-  constructor(sahne, tk) { this.sahne = sahne; this.kok = new T.Group(); this.kok.matrixAutoUpdate = false; this.faz = Math.random(); this.tk = null; this.takim(tk); this.sm = modelMal(3); this.sil = new T.Mesh(silahGeo('bicak').geo, this.sm); this.sil.frustumCulled = false; this.sil.matrixAutoUpdate = false; this.silId = 'bicak'; this.kok.add(this.sil); sahne.add(this.kok); this.vx = this.vz = 0; this.cuk = 0; this.yon = 0; this.hava = 0; this.ol = 0; this.tep = 0; this.dol = 0; this.namlu = V(); this.gor = true; this.isT = 0; this.zx = 0; this.sil2 = 0; }
+  constructor(sahne, tk) { this.sahne = sahne; this.kok = new T.Group(); this.kok.matrixAutoUpdate = false; this.faz = Math.random(); this.tk = null; this.takim(tk); this.sm = modelMal(3); this.sil = new T.Mesh(silahGeo('bicak').geo, this.sm); this.sil.frustumCulled = false; this.sil.matrixAutoUpdate = false; this.silId = this.mid = 'bicak'; this.kok.add(this.sil); sahne.add(this.kok); this.vx = this.vz = 0; this.cuk = 0; this.yon = 0; this.hava = 0; this.ol = 0; this.tep = 0; this.dol = 0; this.namlu = V(); this.gor = true; this.isT = 0; this.zx = 0; this.sil2 = 0; }
   takim(tk) { if (tk === this.tk) return; this.tk = tk; if (this.mesh) this.kok.remove(this.mesh); this.mal ||= modelMal(14); this.mesh = new T.Mesh(govdeGeo(tk), this.mal); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.kok.add(this.mesh); }
-  silah(id) { if (id === this.silId || !SILAH[id]) return; this.silId = id; this.sil.geometry = silahGeo(id).geo; this.cekT = .3; }
+  silah(id, kap = 0, bic = '') { const m = modelId(id, bic); this.sm.uniforms.uKap.value = kap; if (m === this.mid || !SILAH[id]) return; this.silId = id; this.mid = m; this.sil.geometry = silahGeo(m).geo; this.cekT = .3; }
   // d: {x,y,z,yaw,pitch,cuk,yer,vx,vz,silah,dol,canli,c4,olYon}
   guncelle(d, dt, harita, uzak) {
-    const K = this.mal.uniforms.uK.value, sg = silahGeo(this.silId), k0 = 1 - Math.exp(-dt * 10); this.vx += (d.vx - this.vx) * k0; this.vz += (d.vz - this.vz) * k0; this.cuk += ((d.cuk ? 1 : 0) - this.cuk) * (1 - Math.exp(-dt * 13)); this.hava += ((d.yer ? 0 : 1) - this.hava) * (1 - Math.exp(-dt * 12));
+    const K = this.mal.uniforms.uK.value, sg = silahGeo(this.mid || this.silId), k0 = 1 - Math.exp(-dt * 10); this.vx += (d.vx - this.vx) * k0; this.vz += (d.vz - this.vz) * k0; this.cuk += ((d.cuk ? 1 : 0) - this.cuk) * (1 - Math.exp(-dt * 13)); this.hava += ((d.yer ? 0 : 1) - this.hava) * (1 - Math.exp(-dt * 12));
     this.tep = Math.max(0, this.tep - dt * 9); this.cekT = Math.max(0, (this.cekT || 0) - dt); const olu = !d.canli; this.ol = olu ? Math.min(1, this.ol + dt * 1.9) : 0; const c = olu ? lerp(this.cuk, .5, yum(this.ol)) : this.cuk, O = yum(kis(this.ol * 1.15));
     const sn = Math.sin(d.yaw), cs = Math.cos(d.yaw), lx = this.vx * cs - this.vz * sn, lz = this.vx * sn + this.vz * cs, hiz = olu ? 0 : Math.hypot(lx, lz); const f = hiz < .15 ? 0 : 1.15 + hiz * .17; this.faz = (this.faz + dt * f) % 1;
     const yr = kis(hiz / 1.2), L = Math.min(.78, hiz * .5 / Math.max(.6, f) * .62), dx = hiz > .1 ? lx / hiz : 0, dz = hiz > .1 ? lz / hiz : -1; let hy = hiz > .4 ? Math.atan2(-dx, -dz) : 0; if (hy > 1.6) hy -= Math.PI; if (hy < -1.6) hy += Math.PI; this.yon += (kis(hy, -.8, .8) * yr - this.yon) * k0;

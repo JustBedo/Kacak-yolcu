@@ -23,7 +23,7 @@ export class Dokun {
     if (!i.canli && !d) { i.izSonraki(1); return; } if (!d && e.clientX < innerWidth * .42 && ![...this.pr.values()].some(p => p.t === 'cub')) { this.pr.set(e.pointerId, { t: 'cub', x: e.clientX, y: e.clientY }); const s = $('djs').style; s.left = e.clientX + 'px'; s.top = e.clientY + 'px'; s.bottom = 'auto'; $('djs').classList.add('ac'); return; }
     this.pr.set(e.pointerId, { t: d || 'bak', x: e.clientX, y: e.clientY, d, b: performance.now() }); if (d) clearTimeout(this['z' + d]); if (!d) return; this.b[d].classList.add('bas'); const g = this.g;
     switch (d) {
-      case 'ates': case 'ates2': g.fare0 = true; break; case 'nis': g.fare2 = true; break; case 'zip': g.t.Space = true; break; case 'com': this.com = !this.com; g.t.KeyC = this.com; break; case 'dol': i.tus('KeyR'); break;
+      case 'ates': case 'ates2': g.fare0 = true; break; case 'nis': g.fare2 = true; break; case 'zip': g.t.Space = true; break; case 'com': this.com = !this.com; g.t.KeyC = this.com; break; case 'dol': i.tus('KeyR'); g.t.KeyR = true; break;
       case 'kul': if (i.kulYer()) g.t.KeyE = true; else i.tus('KeyE'); break; case 'sat': i.mag.acik ? i.kapaMag() : i.acMag(); break; case 'dur': a.duraklat(); break; case 'soh': a.sohbetAc(); break; case 'mik': a.mikTus(true); break;
     }
   }
@@ -36,7 +36,7 @@ export class Dokun {
     const p = this.pr.get(e.pointerId); if (!p) return; this.pr.delete(e.pointerId); if (p.t === 'cub') { this.jx = this.jy = 0; const s = $('djs').style; s.left = s.top = s.bottom = ''; $('djs').firstElementChild.style.transform = ''; $('djs').classList.remove('ac'); return; } if (!p.d) return; this.b[p.d].classList.toggle('bas', p.d === 'com' && this.com); const g = this.g;
     // Çok kısa dokunuş iki kare arasında kaybolmasın
     const gec = Math.max(0, 100 - (performance.now() - p.b)), B = f => { if (gec) this['z' + p.d] = setTimeout(f, gec); else f(); };
-    switch (p.d) { case 'ates': case 'ates2': B(() => { if (![...this.pr.values()].some(q => q.t === 'ates' || q.t === 'ates2')) g.fare0 = false; }); break; case 'nis': B(() => { g.fare2 = false; }); break; case 'zip': B(() => { g.t.Space = false; }); break; case 'kul': g.t.KeyE = false; break; case 'mik': this.app.mikTus(false); break; }
+    switch (p.d) { case 'ates': case 'ates2': B(() => { if (![...this.pr.values()].some(q => q.t === 'ates' || q.t === 'ates2')) g.fare0 = false; }); break; case 'nis': B(() => { g.fare2 = false; }); break; case 'zip': B(() => { g.t.Space = false; }); break; case 'dol': g.t.KeyR = false; break; case 'kul': g.t.KeyE = false; break; case 'mik': this.app.mikTus(false); break; }
   }
   sifirla() { this.pr.clear(); this.jx = this.jy = 0; this.com = false; for (const b of Object.values(this.b)) b.classList.remove('bas'); $('djs').style.left = $('djs').style.top = $('djs').style.bottom = ''; $('djs').classList.remove('ac'); $('djs').firstElementChild.style.transform = ''; }
   // İsteğe bağlı: telefonu eğerek ince nişan

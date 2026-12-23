@@ -1,0 +1,9 @@
+// node test/simh.mjs harita maç boy -> hedefe ve yola göre kazanma, ölüm yerleri
+import fs from 'fs'; import { Dunya } from '../src/world.js'; import { Nav } from '../src/nav.js'; import { Mac } from '../src/kural.js'; import { Botlar } from '../src/bot.js'; import { BOTAD } from '../src/ayar.js';
+const [ad = 'tashan', N = 6, B = 5] = process.argv.slice(2), m = JSON.parse(fs.readFileSync(`varlik/${ad}.json`)), w = new Dunya(m.carp), nav = new Nav(Uint8Array.from(fs.readFileSync(`varlik/${ad}.nav`)).buffer); let toh = 11, T = 1000; const rast = () => { toh = (toh + 0x6D2B79F5) >>> 0; let t = toh; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const H = {}, Y = {}, sr = {};
+for (let k = 0; k < N; k++) {
+  const mac = new Mac({ harita: m, dunya: w, nav, ayar: { mod: 'bomba', hedef: 7 }, simdi: () => T, rast, gonder: (id, q) => { if (q.t === 'son') { const t = bot.tahta.A, a = t.hedef + (t.tarz === 'bol' ? '*' : (mac.tur * 7) % m.rota[t.hedef].length); (H[a] ||= [0, 0])[q.kaz === 'A' ? 0 : 1]++; } if (q.t === 'ol' && q.k) { const o = mac.pl.get(q.o), l = mac.pl.get(q.k), f = (p) => (m.yerler.find(y => p.x >= y.k[0] && p.x <= y.k[2] && p.z >= y.k[1] && p.z <= y.k[3] && p.y >= y.k[4] - .5 && p.y <= y.k[5]) || { ad: '?' }).ad; const s = `${l.tk}@${f(l)} -> ${f(o)}`; Y[s] = (Y[s] || 0) + 1; } } });
+  const bot = new Botlar(mac, 2); for (let i = 0; i < B * 2; i++) bot.ekle(mac.ekle(i + 1, BOTAD[i], i < B ? 'A' : 'S', 1)); mac.basla(); let g = 0; while (mac.faz !== 'bitti' && g++ < 72000) { T += 1000 / 30; mac.tik(1 / 30); bot.tik(1 / 30); }
+}
+console.log(ad, 'hedef+yol: [saldırı, savunma]', JSON.stringify(H)); console.log(Object.entries(Y).sort((a, b) => b[1] - a[1]).slice(0, 14).map(q => q.join(' ')).join('\n'));

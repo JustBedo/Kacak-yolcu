@@ -1,9 +1,10 @@
 // Yapay zekâ oyuncular. Oda sahibinde çalışır, insanlarla aynı hareket ve silah kurallarına uyar.
 import { hareket, yeniGovde, boy, goz, U, ADIM, R, H_AYAK, HIZ } from './world.js';
-import { SILAH, SIL, sapma } from './ayar.js';
+import { SILAH, SIL, sapma, ELLER } from './ayar.js';
 import { tetik } from './isabet.js';
 import { elAt, EL_HIZ, EL_G } from './atilan.js';
 const ZOR = [null, { tepki: 700, hata: 3.4, don: 190, kafa: .06, kon: 1.6, dik: .8 }, { tepki: 430, hata: 1.8, don: 330, kafa: .25, kon: 3.2, dik: 1 }, { tepki: 260, hata: .85, don: 560, kafa: .55, kon: 6, dik: 1.15 }];
+const AY = globalThis.BOT_AY || { esik: 1.3, ara: 0, tut: .42, sav: .85, sap: .6 };
 const aci = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 export class Botlar {
   constructor(mac, zor) { this.mac = mac; this.zor = ZOR[zor] || ZOR[2]; this.l = new Map(); this.tahta = { A: {}, S: {} }; mac.yeniTur = () => this.yeniTur(); this.sira = 0; }
@@ -24,26 +25,27 @@ class Bot {
   sifirla() { Object.assign(this, { yol: null, yi: 0, hedef: null, he: null, ilk: 0, sonG: 0, sonKon: null, ates: 0, seri: 0, sbek: 0, dolBit: 0, ex: 0, ey: 0, tex: 0, tey: 0, teT: 0, algT: 0, karT: 0, takT: 0, tak: 0, takX: 0, takZ: 0, yan: 0, yanT: 0, rotaI: 0, tutNo: -1, tutT: 0, bakT: 0, bakY: null, satT: 0, kurYer: null, isi: 0, atS: 0, sekX: 0, sekY: 0, durb: 0, elT: 0, cekBit: 0, comel: 0, bekle: 0, silS: null }); this.gorevD = null; }
   dogdu() { const p = this.p; this.sifirla(); this.g = yeniGovde(p.x, p.y, p.z); this.g.yer = true; this.yaw = p.yaw; this.pitch = 0; const n = this.mac.simdi(); this.satT = n + 400 + this.mac.rast() * 2600; this.bekle = this.mac.rast() * (p.tk === 'A' && this.u.tahta.A.tarz === 'yavas' ? 7000 : 900); }
   vuruldu(k) { if (!k || k === this.p) return; const n = this.mac.simdi(); this.g.yavas = .35; if (!this.he) { this.sonKon = { x: k.x, y: k.y, z: k.z, t: n, kesin: 1 }; this.bakY = null; this.uyar = n + 1500; } }
-  duy(s, u, n) { if (this.he) return; const y = 1 + u * .12, r = this.mac.rast; if (!this.sonKon || n - this.sonKon.t > 900 || s.tip === 'at') this.sonKon = { x: s.x + (r() - .5) * y, y: s.y - 1.4, z: s.z + (r() - .5) * y, t: n, kesin: 0, u }; this.uyar = n + 1200; if (this.p.tk === 'S') this.bildir(s.x, s.z, .34, n); }
-  bildir(x, z, k, n) { const t = this.u.tahta.S.al; if (!t) return; for (const h of this.mac.m.hedef) { const d = Math.hypot((h.k[0] + h.k[2]) / 2 - x, (h.k[1] + h.k[3]) / 2 - z); if (d < 19) { const q = t[h.ad] ||= { k: 0, t: n }; q.k = Math.max(0, q.k - (n - q.t) / 5000) + k; q.t = n; } } }
+  duy(s, u, n) { if (this.he) return; const y = 1 + u * .12, r = this.mac.rast; if (!this.sonKon || n - this.sonKon.t > 900 || s.tip === 'at') this.sonKon = { x: s.x + (r() - .5) * y, y: s.y - 1.4, z: s.z + (r() - .5) * y, t: n, kesin: 0, u }; this.uyar = n + 1200; if (this.p.tk === 'S') this.bildir(s.x, s.z, s.tip === 'adim' ? .16 : .34, n, s.y - 1); }
+  bildir(x, z, k, n, y) { const t = this.u.tahta.S.al; if (!t) return; for (const h of this.mac.m.hedef) { const d = Math.hypot((h.k[0] + h.k[2]) / 2 - x, (h.k[1] + h.k[3]) / 2 - z) + Math.max(0, Math.abs(h.k[4] - y) - 2.4) * 9; if (d < 19) { const q = t[h.ad] ||= { k: 0, t: n, s: 0 }; if (n - q.s < AY.ara) continue; q.s = n; q.k = Math.min(4, Math.max(0, q.k - (n - q.t) / 5000) + k); q.t = n; } } }
   /* ---- algı ---- */
   gorur(q, n) { const p = this.p, w = this.mac.w, dx = q.x - p.x, dz = q.z - p.z, u = Math.hypot(dx, dz); if (u > 75) return false; const a = Math.abs(aci(Math.atan2(-dx, -dz) - this.yaw)); if (a > (n < (this.uyar || 0) ? 1.7 : u < 3 ? 1.6 : .95)) return false; const e = p.y + goz(this.g), k = q.egik ? 1.15 : 1.62; if (!w.gorur(p.x, e, p.z, q.x, q.y + k, q.z) && !w.gorur(p.x, e, p.z, q.x, q.y + k * .6, q.z)) return false; return !this.mac.sisKeser(p.x, e, p.z, q.x, q.y + 1.2, q.z); }
   algila(n) {
     const p = this.p; if (n < this.kor) { this.he = null; return; } let en = null, ep = 1e9; for (const q of this.mac.pl.values()) { if (!q.canli || !this.mac.dusman(p, q)) continue; if (!this.gorur(q, n)) continue; const u = Math.hypot(q.x - p.x, q.z - p.z), a = Math.abs(aci(Math.atan2(-(q.x - p.x), -(q.z - p.z)) - this.yaw)), s = u + a * 9 - (q === this.he ? 6 : 0); if (s < ep) { ep = s; en = q; } }
-    if (en) { if (en !== this.he) { const r = this.mac.rast, u = Math.hypot(en.x - p.x, en.z - p.z), taze = n - this.sonG < 1200 && this.sonHe === en.id; this.ilk = n + this.z.tepki * (taze ? .35 : 1) * (this.vardi && p.tk === 'S' ? .62 : 1) * (.75 + r() * .5) * (u > 26 ? 1.25 : 1); const h = this.z.hata * (taze ? 1.2 : 2.6), a = r() * 6.28; this.ex = Math.cos(a) * h; this.ey = Math.sin(a) * h * .5; this.nisanK = r() < this.z.kafa; this.seri = 0; } this.he = en; this.sonHe = en.id; this.sonG = n; this.sonKon = { x: en.x, y: en.y, z: en.z, t: n, kesin: 1 }; if (p.tk === 'S') this.bildir(en.x, en.z, .5, n); }
+    if (en) { if (en !== this.he) { const r = this.mac.rast, u = Math.hypot(en.x - p.x, en.z - p.z), taze = n - this.sonG < 1200 && this.sonHe === en.id; this.ilk = n + this.z.tepki * (taze ? .35 : 1) * (p.tk === 'S' ? (this.vardi ? AY.tut : AY.sav) : 1) * (.75 + r() * .5) * (u > 26 ? 1.25 : 1); const h = this.z.hata * (taze ? 1.2 : 2.6) * (p.tk === 'S' && this.vardi ? AY.sap : 1), a = r() * 6.28; this.ex = Math.cos(a) * h; this.ey = Math.sin(a) * h * .5; this.nisanK = r() < this.z.kafa; this.seri = 0; } this.he = en; this.sonHe = en.id; this.sonG = n; this.sonKon = { x: en.x, y: en.y, z: en.z, t: n, kesin: 1 }; if (p.tk === 'S') this.bildir(en.x, en.z, .5, n, en.y); }
     else if (this.he) { this.he = null; }
   }
   /* ---- satın alma ---- */
   satinAl() {
-    const p = this.p, m = this.mac, r = m.rast, s = k => m.sat(p, k), T = p.tk === 'A' ? 'kurt' : 'pars'; if (m.dm) return; const kz = SILAH[T].fiyat;
-    if (p.para >= 5750 && r() < .16 && (!p.bir || SILAH[p.bir.s].fiyat < 3000)) { s('kartal'); s('kask'); }
+    const p = this.p, m = this.mac, r = m.rast, s = k => m.sat(p, k), A = p.tk === 'A', sec = l => l[Math.floor(r() * l.length)], T = A ? (p.para > 4300 && r() < .22 ? 'sirtlan' : 'kurt') : ('pars'); if (m.dm) return; const kz = SILAH[T].fiyat, ucuz = A ? ['ari', 'ari', 'kostebek', 'kunduz', 'akrep'] : ['esek', 'esek', 'kostebek', 'baykus', 'akrep'], pomp = A ? ['kirpi', 'yaban', 'porsuk'] : ['kirpi', 'koc', 'porsuk'];
+    if (m.ozelAlis?.(this, s)) return;
+    if (p.para >= 5750 && r() < .16 && (!p.bir || SILAH[p.bir.s].fiyat < 3000)) { s(r() < .85 ? 'kartal' : 'akbaba') || s('kartal'); s('kask'); }
     else if (p.para >= kz + 650) { if (!p.bir || SILAH[p.bir.s].fiyat < 2500) s(T); p.para >= 1000 ? s('kask') : s('yelek'); }
     else if (p.bir) { s('kask') || s('yelek'); }
-    else if (p.para >= 2600 && r() < .6) { s(r() < .5 ? 'cakal' : 'ari'); s('yelek'); }
-    else if (p.para >= 1900 && r() < .5) { s(r() < .75 ? 'ari' : 'kirpi'); s('yelek'); }
-    else if (p.para <= 850) { r() < .6 ? s('yelek') : s('dogan'); }
-    else if (r() < .35) s(r() < .5 ? 'sahin' : 'dogan');
-    if (p.tk === 'S' && p.para >= 500 && r() < .7) s('kit'); if (p.para >= 700 && r() < .5) s('he'); if (p.para >= 500 && r() < .5) s('flas'); if (p.para >= 900 && r() < .3) s('molotof');
+    else if (p.para >= 2600 && r() < .6) { s(r() < .55 ? (A ? 'cakal' : 'tilki') : r() < .2 && p.para > 3100 ? 'kirkayak' : sec(ucuz)); s('yelek'); }
+    else if (p.para >= 1900 && r() < .5) { s(r() < .72 ? sec(ucuz) : sec(pomp)); s('yelek'); }
+    else if (p.para <= 850) { r() < .55 ? s('yelek') : s(sec(['dogan', 'dogan', 'ikiz', A ? 'engerek' : 'saksagan'])); }
+    else if (r() < .4) s(sec(['sahin', 'sahin', 'dogan', A ? 'engerek' : 'saksagan', 'tazi']));
+    if (p.tk === 'S' && p.para >= 500 && r() < .7) s('kit'); if (p.para >= 700 && r() < .5) s('he'); if (p.para >= 500 && r() < .5) s('flas'); if (p.para >= 900 && r() < .3) s(A ? 'molotof' : 'yangin'); if (p.para >= 600 && r() < .25) s('sis');
   }
   /* ---- karar ---- */
   git(x, y, z, neden, dag) { const n = this.mac.nav, h = this.hedef; if (h && h.neden === neden && Math.hypot(h.x - x, h.z - z) < .8 && this.yol) return; this.hedef = { x, y, z, neden }; const a = n.yakin(this.p.x, this.p.y, this.p.z), b = n.yakin(x, y, z, 6); this.yol = n.yol(a, b, dag ?? this.p.id); this.yi = 0; this.tak = 0; }
@@ -67,19 +69,19 @@ class Bot {
       if (y === p && !(ins && ins !== p)) { if (d < 1.15) { this.dur(); if (!this.he || kal < sur + 2500) this.kul = true; return; } return this.git(c.x, c.y, c.z, 'coz'); }
       if (!this.kors || this.kors.t !== c.son) { this.kors = this.pusu(c, 3, 9); this.kors.t = c.son; } return this.git(this.kors.x, this.kors.y, this.kors.z, 'cevre');
     }
-    const al = this.u.tahta.S.al || {}; for (const k in al) if (k !== this.gorev && al[k].k > 1.3 && n - al[k].t < 5000 && !(this.kaydi > n) && r() < .35) { this.gorev = k; this.tutNo = -1; this.kaydi = n + 9000; } const T = m.m.tut[this.gorev] || m.m.tut.A;
+    const al = this.u.tahta.S.al || {}, kend = al[this.gorev] && n - al[this.gorev].t < 5000 ? al[this.gorev].k : 0; for (const k in al) if (k !== this.gorev && al[k].k - kend > AY.esik && n - al[k].t < 5000 && !(this.kaydi > n) && r() < .35) { this.gorev = k; this.tutNo = -1; this.kaydi = n + 9000; } const T = m.m.tut[this.gorev] || m.m.tut.A;
     if (this.tutNo < 0 || n > this.tutT) { const dolu = new Set([...this.u.l.values()].filter(b => b !== this && b.gorev === this.gorev && b.p.canli).map(b => b.tutNo)); let i = Math.floor(r() * T.length); for (let q = 0; q < 6 && dolu.has(i); q++) i = Math.floor(r() * T.length); this.tutNo = i; this.tutT = n + 14000 + r() * 16000; } const q = T[this.tutNo % T.length]; this.bakis = [q[3], q[4]]; if (Math.hypot(q[0] - p.x, q[2] - p.z) < 5 && this.yol && m.son - n < 80000) this.yurusun = r() < .5; return this.git(q[0], q[1], q[2], 'tut' + this.gorev + this.tutNo);
   }
   bolgeYeri(h) { const n = this.mac.nav, r = this.mac.rast; for (let i = 0; i < 60; i++) { const x = h.k[0] + 1 + r() * (h.k[2] - h.k[0] - 2), z = h.k[1] + 1 + r() * (h.k[3] - h.k[1] - 2), j = n.yakin(x, h.k[4] + .3, z, 2); if (j >= 0 && Math.abs(n.y[j] - h.k[4] - .2) < .5 && n.x[j] > h.k[0] + .4 && n.x[j] < h.k[2] - .4 && n.z[j] > h.k[1] + .4 && n.z[j] < h.k[3] - .4) return { x: n.x[j], y: n.y[j], z: n.z[j] }; } return { x: (h.k[0] + h.k[2]) / 2, y: h.k[4] + .2, z: (h.k[1] + h.k[3]) / 2 }; }
   pusu(c, a, b) { const n = this.mac.nav, r = this.mac.rast, w = this.mac.w; let en = null, ep = -1; for (let i = 0; i < 40; i++) { const t = r() * 6.28, u = a + r() * (b - a), j = n.yakin(c.x + Math.cos(t) * u, c.y, c.z + Math.sin(t) * u, 2); if (j < 0 || Math.abs(n.y[j] - c.y) > 3.2) continue; let k = 0; for (let q = 0; q < 8; q++) if (n.k[j * 8 + q] < 0) k++; const g = w.gorur(n.x[j], n.y[j] + 1.5, n.z[j], c.x, c.y + .6, c.z) ? 3 : 0, s = g + Math.min(k, 3) + r() * 1.5; if (s > ep) { ep = s; en = { x: n.x[j], y: n.y[j], z: n.z[j] }; } } return en || { x: c.x, y: c.y, z: c.z }; }
-  elDene(n, x, y, z) { const p = this.p, u = Math.hypot(x - p.x, z - p.z); if (n < this.elT || u < 7 || u > 26) return false; const tip = ['flas', 'molotof', 'he'].find(t => p.el[t] && this.mac.rast() < .8); if (!tip) return false; this.elH = { tip, x, y, z, t: n + 500 }; this.elT = n + 5000; return true; }
+  elDene(n, x, y, z) { const p = this.p, u = Math.hypot(x - p.x, z - p.z); if (n < this.elT || u < 7 || u > 26) return false; const tip = ['flas', 'molotof', 'yangin', 'he'].find(t => p.el[t] && this.mac.rast() < .8); if (!tip) return false; this.elH = { tip, x, y, z, t: n + 500 }; this.elT = n + 5000; return true; }
   elAt_(n) { const h = this.elH, p = this.p, e = p.y + goz(this.g), d = Math.hypot(h.x - p.x, h.z - p.z), dy = h.y - e, v = EL_HIZ, k = v ** 4 - EL_G * (EL_G * d * d + 2 * dy * v * v); if (k < 0) { this.elH = null; return; } const a = Math.atan((v * v - Math.sqrt(k)) / (EL_G * d)), pt = (a - .1728) / (a > .1728 ? .89 : 1.11); this.istY = Math.atan2(-(h.x - p.x), -(h.z - p.z)); this.istP = pt; if (n >= h.t && Math.abs(aci(this.istY - this.yaw)) < .06) { const q = elAt([p.x, e, p.z], this.istY, pt, [this.g.vx, 0, this.g.vz], false); if (this.mac.w.isin(p.x, e, p.z, q.v[0] / v, q.v[1] / v, q.v[2] / v, 2.5).t > .98) this.mac.firlat(p, { tip: h.tip, o: q.o, v: q.v }); this.elH = null; this.cekBit = n + 500; } else if (n > h.t + 1500) this.elH = null; }
   /* ---- silah ---- */
   silahSec(n, u) { const p = this.p, b = p.bir, i = p.iki; let s = b && (b.m > 0 || b.y > 0) ? b : i; if (b && !b.m && this.he && u < 16 && i && i.m > 0) s = i; if (!s) return null; if (this.silS !== s.s) { this.silS = s.s; this.cekBit = n + SILAH[s.s].cek * 1000; this.dolBit = 0; this.isi = 0; this.atS = 0; } p.sil = s.s; return s; }
   atesEt(n, dt) {
     const p = this.p, m = this.mac, h = this.he, u = h ? this.uzak(h) : 99, e = this.silahSec(n, u); if (!e) return; const s = SILAH[e.s]; this.isi = Math.max(0, this.isi - dt * s.sap[4] * 6 / Math.max(.2, s.top)); if (n - this.ates > 350) this.atS = Math.max(0, this.atS - dt * 22);
-    if (this.dolBit) { if (n >= this.dolBit) { const a = s.tekTek ? 1 : Math.min(s.sar - e.m, e.y); e.m += a; e.y -= a; if (s.tekTek && e.m < s.sar && e.y > 0 && !this.he) this.dolBit = n + s.dol * 1000; else this.dolBit = 0; } else if (!(s.tekTek && this.he && e.m > 0)) return; else this.dolBit = 0; }
-    if (e.m <= 0 || (!h && e.m < s.sar * .45 && n - this.sonG > 1800)) { if (e.y > 0) this.dolBit = n + s.dol * 1000; return; }
+    if (this.dolBit) { if (n >= this.dolBit) { e.m = s.tekTek ? e.m + 1 : s.sar; e.y--; if (s.tekTek && e.m < s.sar && e.y > 0 && !this.he) this.dolBit = n + s.dol * 1000; else this.dolBit = 0; } else if (!(s.tekTek && this.he && e.m > 0)) return; else this.dolBit = 0; }
+    if (e.m <= 0 || (!h && e.m < s.sar * (s.tekTek ? .75 : .3) && n - this.sonG > 1800)) { if (e.y > 0) this.dolBit = n + s.dol * 1000; return; }
     this.durb = s.durbun && h && u > 7 ? 1 : 0; if (!h || n < this.ilk || n < this.cekBit || m.faz === 'don') return; const by = Math.abs(aci(this.hy - this.yaw)), bp = Math.abs(this.hp - this.pitch), tol = Math.atan(.42 / Math.max(1, u)) + .008; if (by > tol || bp > tol * 1.3) return;
     if (s.durbun && Math.hypot(this.g.vx, this.g.vz) > 1.2) return; if (n < this.ates || n < this.sbek) return;
     const r = m.rast, hizO = Math.hypot(this.g.vx, this.g.vz) / (s.hiz * U), sp = sapma(s, this.g, hizO, this.durb, this.isi) + (u > 20 ? .002 : 0), d = s.desen ? s.desen[Math.min(s.desen.length - 1, Math.floor(this.atS))] : [0, 0], kt = 1 - Math.min(.92, .45 + this.z.kon * .08), D = Math.PI / 180;

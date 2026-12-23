@@ -19,5 +19,12 @@ export const MAL = {
   kumas:    { s: 1.5, c: [200, 200, 200], ses: 'kum', del: 1 },
   cam:      { s: 2.0, c: [52, 62, 70],    ses: 'cam', del: 1 },
   isik:     { s: 1.0, c: [255, 255, 255], ses: 'cam', del: 1 },
+  kaya:     { s: 6.0, c: [214, 192, 164], ses: 'kum', del: 0.15 },   // tüf kaya
+  cim:      { s: 4.0, c: [104, 126, 62],  ses: 'kum', del: 0.2 },
+  mermer:   { s: 3.0, c: [214, 209, 200], ses: 'tas', del: 0.2 },
+  kiremit:  { s: 2.0, c: [168, 92, 66],   ses: 'tas', del: 0.5 },
+  yaprak:   { s: 1.6, c: [76, 100, 48],   ses: 'kum', del: 1 },
+  kar:      { s: 5.0, c: [226, 233, 242], ses: 'kum', del: 0.4 },
+  su:       { s: 4.0, c: [52, 104, 112],  ses: 'su', del: 1 },
 };
 export const MALADI = Object.keys(MAL);

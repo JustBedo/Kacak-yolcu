@@ -14,9 +14,9 @@ export function isinOyuncu(ox, oy, oz, dx, dy, dz, p, mx) {
   let en = null; for (const [b, cx, cz, y0, y1, r] of bolgeler(p)) { const q = kapsul(ox, oy, oz, dx, dy, dz, cx, cz, y0, y1, r, mx); if (q >= 0 && (!en || q < en.t - (b === 0 ? -.12 : 0))) en = { t: q, b }; } return en;
 }
 export function mermi(w, hedef, o, d, s) {
-  let [x, y, z] = o, carp = 1, yol = 0, atla = -1, guc = s.del || .5; const [dx, dy, dz] = d, iz = [], vur = [];
+  let [x, y, z] = o, carp = 1, yol = 0, atla = -1, guc = s.del || .5; const mx = s.menzil || 160; const [dx, dy, dz] = d, iz = [], vur = [];
   for (let k = 0; k < 4; k++) {
-    const q = w.isin(x, y, z, dx, dy, dz, 160, atla), var_ = q.i >= 0, u = var_ ? q.t * 160 : 160, i = q.i, nx = q.nx, ny = q.ny, nz = q.nz; let en = null, kim = null; for (const p of hedef) { const r = isinOyuncu(x, y, z, dx, dy, dz, p, u); if (r && (!en || r.t < en.t)) { en = r; kim = p; } }
+    const q = w.isin(x, y, z, dx, dy, dz, mx, atla), var_ = q.i >= 0, u = var_ ? q.t * mx : mx, i = q.i, nx = q.nx, ny = q.ny, nz = q.nz; let en = null, kim = null; for (const p of hedef) { const r = isinOyuncu(x, y, z, dx, dy, dz, p, u); if (r && (!en || r.t < en.t)) { en = r; kim = p; } }
     if (en) { vur.push([kim.id, en.b, +(yol + en.t).toFixed(1), +carp.toFixed(2), 1]); iz.push({ x: x + dx * en.t, y: y + dy * en.t, z: z + dz * en.t, k: 1, b: en.b }); break; }
     const hx = x + dx * u, hy = y + dy * u, hz = z + dz * u; iz.push({ x: hx, y: hy, z: hz, nx, ny, nz, m: var_ ? w.f[i].m : -1, k: 0 }); if (!var_) break;
     const M = MAL[MALADI[w.f[i].m]], mt = guc * M.del * .7, th = w.kalinlik(i, hx + dx * .004, hy + dy * .004, hz + dz * .004, dx, dy, dz); if (th > mt) break; carp *= .72 - .5 * th / mt; guc *= .55; if (carp < .15) break; yol += u + th; x = hx + dx * (th + .012); y = hy + dy * (th + .012); z = hz + dz * (th + .012); atla = i; if (w.dolu(x, y, z, .001, .001, .001, false) && w.iz.i !== i) break;

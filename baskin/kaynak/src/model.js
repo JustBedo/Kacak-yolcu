@@ -1,17 +1,18 @@
 // Silah ve oyuncu modelleri: hepsi kodla üretilir.
 import * as T from 'three';
-import { ORT, ORTAK_GLSL } from './cizim.js';
+import { ORT, ORTAK_GLSL, doku } from './cizim.js';
+import { ekTan } from './model2.js';
 const KOD = { plastik: 0, metal: .25, ahsap: .5, kumas: .75, cam: 1 };
 const lin = v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 export const rk = h => [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255));
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = new T.Vector3(), _s = new T.Vector3(1, 1, 1);
 // Parça toplayıcı. Koordinatlar: x sağ, y yukarı, -z ileri. Silah profilleri (ileri, yukarı) santimetre olarak yazılır.
 export class Par {
-  constructor() { this.p = []; this.n = []; this.r = []; this.k = []; this.b = 0; }
+  constructor() { this.p = []; this.n = []; this.r = []; this.k = []; this.b = 0; this.ox = 0; this.by = []; this.boya = false; }
   kemik(i) { this.b = i; return this; }
   ekle(g, renk, mal, m) {
-    if (g.index) g = g.toNonIndexed(); if (m) g.applyMatrix4(m); const p = g.attributes.position, n = g.attributes.normal, c = typeof renk === 'string' ? rk(renk) : renk, a = KOD[mal] ?? 0;
-    for (let i = 0; i < p.count; i++) { this.p.push(p.getX(i), p.getY(i), p.getZ(i)); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); this.r.push(c[0], c[1], c[2], a); this.k.push(this.b); } g.dispose(); return this;
+    if (g.index) g = g.toNonIndexed(); if (m) g.applyMatrix4(m); const p = g.attributes.position, n = g.attributes.normal, c = typeof renk === 'string' ? rk(renk) : renk, a = KOD[mal] ?? 0; let by = 0; if (this.boya && mal !== 'cam' && mal !== 'kumas' && renk !== SR && renk !== '#e8e8e0') { g.computeBoundingBox(); const q = g.boundingBox, d = [q.max.x - q.min.x, q.max.y - q.min.y, q.max.z - q.min.z].sort((x, y) => y - x); if (d[0] > .05 && d[1] > .0195) by = 1; }
+    for (let i = 0; i < p.count; i++) { this.p.push(p.getX(i) + this.ox, p.getY(i), p.getZ(i)); this.n.push(n.getX(i), n.getY(i), n.getZ(i)); this.r.push(c[0], c[1], c[2], a); this.k.push(this.b); this.by.push(by); } g.dispose(); return this;
   }
   mat(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) { return new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz)); }
   // Yan profil: pts [(ileri, yukarı)] cm, w genişlik cm, kay yana kayma
@@ -29,19 +30,22 @@ export class Par {
   top(x, y, z, sx, sy, sz, renk, mal, rx = 0, ry = 0, rz = 0, n = 12) { return this.ekle(new T.SphereGeometry(1, n, Math.round(n * .7)), renk, mal, this.mat(x, y, z, rx, ry, rz, sx, sy, sz)); }
   // iki nokta arası kapsül (r0 -> r1)
   uzuv(a, b, r0, r1, renk, mal, n = 9) { const d = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(); d.normalize(); const pts = []; for (let i = 0; i <= 4; i++) { const t = -Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new T.Vector2(Math.cos(t) * r0, Math.sin(t) * r0)); } for (let i = 0; i <= 4; i++) { const t = i / 4 * Math.PI / 2; pts.push(new T.Vector2(Math.cos(t) * r1, L + Math.sin(t) * r1)); } const g = new T.LatheGeometry(pts, n); const q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d); return this.ekle(g, renk, mal, new T.Matrix4().compose(new T.Vector3(...a), q, new T.Vector3(1, 1, 1))); }
-  geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('renk', new T.Float32BufferAttribute(this.r, 4)); g.setAttribute('kemik', new T.Float32BufferAttribute(this.k, 1)); return g; }
+  geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('renk', new T.Float32BufferAttribute(this.r, 4)); g.setAttribute('kemik', new T.Float32BufferAttribute(this.k, 1)); g.setAttribute('boya', new T.Float32BufferAttribute(this.by, 1)); return g; }
 }
 function yuvarlakKutu(x, y, z, r) { // pahlı kutu (24+ üçgen)
   const s = new T.Shape(), a = x / 2, b = y / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.lineTo(a, -b + r); s.lineTo(a, b - r); s.lineTo(a - r, b); s.lineTo(-a + r, b); s.lineTo(-a, b - r); s.lineTo(-a, -b + r); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: Math.max(.0004, z - 2 * r), bevelEnabled: true, bevelSize: r, bevelOffset: -r, bevelThickness: r, bevelSegments: 1 }); g.translate(0, 0, -(z - 2 * r) / 2); return g;
 }
+export const KAPLAMA = { value: null }; let kapY; export const kaplamaYukle = () => kapY ||= doku('kaplama', { an: 4 }).then(t => { t.flipY = false; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; KAPLAMA.value = t; return t; }).catch(e => console.warn(e));
 /* ---------- Ortak model gölgelendiricisi ---------- */
-const MV = `attribute vec4 renk;attribute float kemik;uniform mat4 uK[KEMIK];varying vec3 vP,vN,vO;varying vec4 vR;
-void main(){mat4 k=modelMatrix*uK[int(kemik+.5)];vec4 p=k*vec4(position,1.);vP=p.xyz;vN=mat3(k)*normal;vO=position;vR=renk;gl_Position=projectionMatrix*viewMatrix*p;}`;
-const MF = `varying vec3 vP,vN,vO;varying vec4 vR;uniform vec3 uAu,uAd,uGr,uVur;uniform float uSv,uKor;
+const MV = `attribute vec4 renk;attribute float kemik,boya;uniform mat4 uK[KEMIK];varying vec3 vP,vN,vO,vNo;varying vec4 vR;varying float vB;
+void main(){vNo=normal;vB=boya;mat4 k=modelMatrix*uK[int(kemik+.5)];vec4 p=k*vec4(position,1.);vP=p.xyz;vN=mat3(k)*normal;vO=position;vR=renk;gl_Position=projectionMatrix*viewMatrix*p;}`;
+const MF = `varying vec3 vP,vN,vO,vNo;varying vec4 vR;varying float vB;uniform vec3 uAu,uAd,uGr,uVur;uniform float uSv,uKor;uniform int uKap;uniform sampler2D uKapD;
 ${ORTAK_GLSL}
 float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float gr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){vec3 n=normalize(vN),v=normalize(uKam-vP),a=vR.rgb;float m=vR.a,sp=.10,gl=14.;
+ vec2 ku=(abs(vNo.x)>.5?vec2(-vO.z,-vO.y):abs(vNo.y)>.5?vec2(-vO.z,vO.x):vec2(vO.x,-vO.y))*6.4,kx=dFdx(ku),ky=dFdy(ku);
+ if(uKap>0&&vB>.5){float i=float(uKap-1);vec2 q=(vec2(mod(i,4.),floor(i/4.))+mix(vec2(.008),vec2(.992),fract(ku)))/vec2(4.,3.);vec3 k=textureGrad(uKapD,q,kx/vec2(4.,3.),ky/vec2(4.,3.)).rgb;float kl=clamp(dot(a,vec3(.333))*1.1+.82,.82,1.12);a=k*kl;m=uKap==8||uKap==12?.25:m>.12&&m<.37?.25:.0;if(uKap==8||uKap==9||uKap==7)a*=1.12;}
  if(m>.87){sp=.9;gl=90.;}else if(m>.62){a*=.86+.26*gr(vO*90.);sp=.02;gl=6.;}
  else if(m>.37){float t=gr(vec3(vO.x*90.,vO.y*110.,vO.z*9.));float t2=gr(vec3(vO.x*260.,vO.y*300.,vO.z*26.));a*=.62+.55*t+.18*t2;sp=.16;gl=26.;}
  else if(m>.12){a*=.86+.2*gr(vO*vec3(60.,60.,14.))+.10*gr(vO*320.);sp=.55;gl=38.;}
@@ -52,7 +56,7 @@ void main(){vec3 n=normalize(vN),v=normalize(uKam-vP),a=vR.rgb;float m=vR.a,sp=.
  c+=sp*(uGr*uSv*pow(max(dot(n,h),0.),gl)*step(.001,d)*1.3+ys*(.16+1.5*f)*(m>.12&&m<.37?mix(vec3(1.),a*3.,.5):vec3(1.))+dl*.4);
  c=mix(c,uVur,uKor);
  gl_FragColor=vec4(bitir(tonla(c),vP),1.);}`;
-export function modelMal(kemik, o = {}) { return new T.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, defines: { KEMIK: kemik }, side: o.cift ? T.DoubleSide : T.FrontSide, uniforms: { ...ORT, uK: { value: Array.from({ length: kemik }, () => new T.Matrix4()) }, uAu: { value: new T.Vector3(.5, .5, .5) }, uAd: { value: new T.Vector3(.3, .3, .3) }, uGr: { value: new T.Vector3() }, uSv: { value: 0 }, uVur: { value: new T.Vector3(1, .2, .1) }, uKor: { value: 0 } } }); }
+export function modelMal(kemik, o = {}) { return new T.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, defines: { KEMIK: kemik }, side: o.cift ? T.DoubleSide : T.FrontSide, uniforms: { ...ORT, uK: { value: Array.from({ length: kemik }, () => new T.Matrix4()) }, uAu: { value: new T.Vector3(.5, .5, .5) }, uAd: { value: new T.Vector3(.3, .3, .3) }, uGr: { value: new T.Vector3() }, uSv: { value: 0 }, uVur: { value: new T.Vector3(1, .2, .1) }, uKor: { value: 0 }, uKap: { value: 0 }, uKapD: KAPLAMA } }); }
 const _o = new Float32Array(7);
 export function isikla(mal, h, x, y, z, k = 1) { h.sonda(x, y, z, _o); const u = mal.uniforms, y1 = u.uAu.value, y2 = u.uAd.value; if (k >= 1) { y1.set(_o[0], _o[1], _o[2]); y2.set(_o[3], _o[4], _o[5]); u.uSv.value = _o[6]; } else { y1.x += (_o[0] - y1.x) * k; y1.y += (_o[1] - y1.y) * k; y1.z += (_o[2] - y1.z) * k; y2.x += (_o[3] - y2.x) * k; y2.y += (_o[4] - y2.y) * k; y2.z += (_o[5] - y2.z) * k; u.uSv.value += (_o[6] - u.uSv.value) * k; } const g = h.m.gun.renk; u.uGr.value.set(g[0], g[1], g[2]); }
 
@@ -108,13 +112,13 @@ const TAN = {
     p.prof([[-10, -2.4], [-10, 2.6], [-9, 3.4], [14.6, 3.4], [15.8, 2.2], [15.8, -1.4], [5, -1.8], [3.6, -2.8]], 3.4, S2, 'plastik', { pah: .5 }).kut(-9, 14, 3.3, 4, 1.9, S, 'metal', { pah: .1 }).prof([[-5, -2.4], [1, -2.4], [-.2, -10.6], [-5.2, -10.4]], 2.9, S, 'plastik', { pah: .5 }).prof([[9.8, -1.6], [13.6, -1.6], [13.2, -7.4], [10.2, -7.6]], 2.6, S, 'plastik', { pah: .6 });
     TETIK(p, 3.6, -2.4); p.boru(15.6, 23.4, .8, .95, G2, 'metal').boru(-26, -9.6, .6, .6, S, 'metal', { kay: 1.4 }).boru(-26, -9.6, .6, .6, S, 'metal', { kay: -1.4 }).kut(-27, -25.6, -6, 1.6, 3.4, S, 'plastik'); p.kut(10.4, 11.4, 4, 5.4, .8, S, 'metal').kut(-7.4, -6.4, 4, 5.4, 1.6, S, 'metal'); p.kut(0, 6, .4, 2.2, .4, SR, 'metal', { kay: 1.62, pah: .05 });
     p.kemik(1).prof([[-4.4, -8], [-.6, -8], [-1.4, -21], [-5, -20.8]], 2, G2, 'metal', { pah: .25 }); p.kemik(2).kut(-2, 2, 3.2, 4.6, 1.1, G2, 'metal');
-    return { nam: [0, .008, -.24], sag: [0, -.066, .028], sol: [0, -.045, -.118], arp: .054, boy: .5 };
+    return { nam: [0, .008, -.24], sag: [0, -.066, .028], sol: [0, -.045, -.118], arp: .054, boy: .5, kap: 1, gor: [.115, -.12, -.28], srj: [-.012, -.13, .03] };
   },
   kirkayak(p) {
     p.prof([[-27, -6.4], [-27.6, 1.4], [-26, 2.6], [15, 2.6], [19.6, .8], [20, -1.2], [16.4, -3.4], [14, -8.8], [10.4, -9.8], [7.6, -8.6], [6.6, -4.6], [1.6, -4.4], [-.4, -9.6], [-4.4, -10.2], [-7, -8.6], [-8.4, -6.4]], 4.6, S2, 'plastik', { pah: .9 }).prof([[2.4, -4.6], [6.8, -4.6], [7.4, -8.4], [4, -9.4], [.6, -9]], 1, S, 'plastik', { pah: .1 });
     p.prof([[-6, 4.4], [-5, 6.8], [10, 6.8], [12, 4.4]], 2.6, S, 'metal', { pah: .4 }).boru(4, 10, 6.9, 1.3, S, 'metal').boru(9.8, 10.1, 6.9, 1.1, '#3a5a8a', 'cam').boru(19, 27, 0, .95, S, 'metal').kut(-27.8, -26.8, -6, 1.8, 3.8, SR, 'plastik');
     p.kemik(1).kut(-23, 13.4, 2.5, 4.6, 3.4, '#7a6a4a', 'cam', { pah: .5 }); for (let i = 0; i < 12; i++) p.boru(-21 + i * 2.8, -19 + i * 2.8, 3.5, .55, '#c49a48', 'metal', { n: 6 }); p.kemik(2).kut(-4, 0, .4, 1.6, 5.2, S, 'metal');
-    return { nam: [0, 0, -.275], sag: [0, -.062, .03], sol: [0, -.062, -.11], arp: .07, boy: .55 };
+    return { nam: [0, 0, -.275], sag: [0, -.062, .03], sol: [0, -.062, -.11], arp: .07, boy: .55, kap: 1, gor: [.1, -.14, -.24], srj: [-.02, .04, .05] };
   },
   kirpi(p) {
     p.prof([[-12, -3.2], [-12, 1.8], [-10, 2.6], [9, 2.6], [9.8, 1.6], [9.8, -3.2]], 3.6, S2, 'metal').prof([[-11.6, 1.6], [-11.6, -3], [-16, -4.6], [-20, -5], [-38, -9.6], [-39, -9], [-39, .2], [-37.6, .8], [-20, 1.4]], 3.4, AH2, 'ahsap', { pah: .8 }).kut(-40, -38.8, -9.4, .4, 3.4, SR, 'plastik');
@@ -152,8 +156,11 @@ const TAN = {
   molotof(p) { p.ekle(new T.CylinderGeometry(.033, .034, .1, 14), '#4f7a4a', 'cam', p.mat(0, -.03, 0)).ekle(new T.CylinderGeometry(.013, .033, .04, 14), '#4f7a4a', 'cam', p.mat(0, .04, 0)).ekle(new T.CylinderGeometry(.013, .013, .05, 12), '#4f7a4a', 'cam', p.mat(0, .083, 0)).ekle(new T.CylinderGeometry(.0345, .0345, .035, 14), '#e2d7ba', 'plastik', p.mat(0, -.03, 0)).kutu(.008, .115, 0, .018, .05, .016, '#cfc3a8', 'kumas', .2, 0, -.5).kutu(.028, .1, .004, .016, .045, .014, '#b3a78c', 'kumas', 0, .4, -1); return { nam: [0, .12, 0], sag: [0, 0, 0], sol: null, el: 1, boy: .2 }; },
   c4(p) { for (const x of [-.045, 0, .045]) p.kutu(x, 0, 0, .042, .045, .2, '#c9b48a', 'plastik'); for (const z of [-.06, .06]) p.kutu(0, 0, z, .142, .05, .022, '#2b2d2f', 'kumas'); p.kutu(0, .032, 0, .095, .02, .11, S2, 'plastik').kutu(0, .044, -.03, .07, .006, .03, '#16301c', 'cam').kutu(.034, .045, .042, .012, .008, .012, '#d83a2a', 'plastik'); for (let i = 0; i < 9; i++) p.kutu(-.026 + (i % 3) * .018, .044, .002 + Math.floor(i / 3) * .016, .012, .006, .011, G2, 'plastik'); p.uzuv([.05, .02, -.08], [.02, .04, -.05], .003, .003, '#b8392c', 'plastik', 5).uzuv([-.05, .02, -.08], [-.02, .04, -.05], .003, .003, '#2f6a9c', 'plastik', 5); return { nam: [0, 0, 0], sag: [.06, -.02, .04], sol: [-.06, -.02, .04], c4: 1, boy: .2 }; },
 };
+Object.assign(TAN, ekTan({ T, S, S2, G, G2, AH, AH2, YS, KM, SR, TETIK, DURBUN, kabza }));
 const sB = new Map();
-export function silahGeo(id) { if (!sB.has(id)) { const p = new Par(), b = (TAN[id] || TAN.bicak)(p); sB.set(id, { geo: p.geo(), ...b }); } return sB.get(id); }
+// Bıçak modeli oyuncunun seçimine göre değişir
+export const modelId = (id, bic) => id === 'bicak' && bic ? 'bicak_' + bic : id;
+export function silahGeo(id) { if (!sB.has(id)) { const p = new Par(); p.boya = true; const b = (TAN[id] || TAN.bicak)(p); sB.set(id, { geo: p.geo(), ...b }); } return sB.get(id); }
 
 /* ---------- Eldiven ---------- */
 let eB = null;

@@ -13,6 +13,6 @@ export function elAdim(w, e) {
   if (sek) e.sek++; return sek;
 }
 // Patlama zamanı geldi mi?
-export function elBitti(e) { return e.tip === 'molotof' ? (e.sek > 0 && e.yerde) || e.t > 2.2 : e.tip === 'sis' ? (e.t > 1.5 && e.dur) || e.t > 4 : e.t >= 1.6; }
+export function elBitti(e) { return e.tip === 'molotof' ? (e.sek > 0 && e.yerde) || e.t > 2.2 : e.tip === 'sis' || e.tip === 'yem' ? (e.t > 1.5 && e.dur) || e.t > 4 : e.t >= 1.6; }
 // Atış başlangıcı: tam güç / alttan
 export function elAt(goz, yaw, pitch, hv, hafif) { const p = pitch + (Math.PI / 2 - Math.abs(pitch)) * .11, c = Math.cos(p), g = hafif ? EL_HIZ * .38 : EL_HIZ, d = [-Math.sin(yaw) * c, Math.sin(p), -Math.cos(yaw) * c]; return { o: [goz[0] + d[0] * .3, goz[1] + d[1] * .3 - .05, goz[2] + d[2] * .3], v: [d[0] * g + hv[0] * 1.1, d[1] * g + hv[1] * .8, d[2] * g + hv[2] * 1.1] }; }

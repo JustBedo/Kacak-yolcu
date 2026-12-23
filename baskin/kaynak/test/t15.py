@@ -1,0 +1,4 @@
+exec(open('test/t2.py').read())
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARG);a=sayfa(b,'A',w=1366,h=768);time.sleep(1);a.screenshot(path='cikti/tec0.png');a.click('#bTec');time.sleep(1);a.click('[data-s=kurt]');a.click('[data-k="1"]');time.sleep(1);a.screenshot(path='cikti/tec1.png');a.click('[data-tur=bic]');a.click('[data-b=yatagan]');a.click('[data-k="8"]');time.sleep(.8);a.screenshot(path='cikti/tec2.png');a.click('[data-tur=orta]');a.click('[data-s=yaban]');a.click('#tcM');time.sleep(.5);print(a.evaluate("[$=>0,document.getElementById('tcN').textContent,JSON.stringify(B.tec.A.orta),JSON.stringify(B.koz)].slice(1)"));a.click('#tcK');a.fill('#ad','Bedo');a.click('#bTek');a.wait_for_selector('#lobi:not([hidden])');time.sleep(1.5);a.screenshot(path='cikti/tec3.png');b.close()
+print('hatalar',HATA)

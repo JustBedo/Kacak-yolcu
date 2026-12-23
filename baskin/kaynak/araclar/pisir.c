@@ -9,6 +9,7 @@ typedef struct { float x,y,z; } V;
 static inline V v(float x,float y,float z){V a={x,y,z};return a;}
 static inline V ad(V a,V b){return v(a.x+b.x,a.y+b.y,a.z+b.z);} static inline V sb(V a,V b){return v(a.x-b.x,a.y-b.y,a.z-b.z);}
 static inline V ml(V a,float s){return v(a.x*s,a.y*s,a.z*s);} static inline V mv(V a,V b){return v(a.x*b.x,a.y*b.y,a.z*b.z);} static inline float dt(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+static inline int kotu(V a){union{float f;uint32_t u;}x={a.x},y={a.y},z={a.z};return (x.u&0x7f800000u)==0x7f800000u||(y.u&0x7f800000u)==0x7f800000u||(z.u&0x7f800000u)==0x7f800000u;}
 static inline V nr(V a){return ml(a,1.f/sqrtf(dt(a,a)));} static inline V cr(V a,V b){return v(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);}
 typedef struct { V n; float d; V alb,e; } Pl; typedef struct { V a,b; int np; Pl*p; } Br;
 typedef struct { int px,py,nw,nh; V P,T,B,n,eg,e; int np; float st[24]; } Fc;
@@ -44,18 +45,18 @@ static V lorn(int l_,V p,V n,R*r,V*yon){Fc*l=lm[l_];V q=ad(l->P,ad(ml(l->T,rf(r)
 static int lsec(R*r){float u=rf(r)*ltop;int lo=0,hi=nl-1;while(lo<hi){int m=(lo+hi)/2;if(lcdf[m]<u)lo=m+1;else hi=m;}return lo;}
 // yeniden örneklemeli önem seçimi
 static V lamba(V p,V n,R*r,V*yon){if(!nl)return v(0,0,0);float sw=0,sec_w=0;int sec=-1;const int M=10;for(int k=0;k<M;k++){int i=lsec(r);float pw=(lcdf[i]-(i?lcdf[i-1]:0))/ltop,g=tah(i,p,n,!yon),w=g/pw;sw+=w;if(rf(r)*sw<w){sec=i;sec_w=g;}}if(sec<0||sec_w<=0)return v(0,0,0);return ml(lorn(sec,p,n,r,yon),sw/M/sec_w);}
-static V yol(V o,V d,R*r){V L=v(0,0,0),T=v(1,1,1);for(int b=0;b<5;b++){float t;Pl*p;if(!iz(o,d,1e3,0,&t,&p)){L=ad(L,mv(T,sky(d)));break;}T=mv(T,p->alb);o=ad(ad(o,ml(d,t)),ml(p->n,0.002f));V s=ad(gunis(o,p->n,r),lamba(o,p->n,r,0));float m=fmaxf(s.x,fmaxf(s.y,s.z));if(m>12)s=ml(s,12/m);L=ad(L,mv(T,s));if(b>1){float q=fmaxf(T.x,fmaxf(T.y,T.z));if(rf(r)>q)break;T=ml(T,1/q);}d=cosd(p->n,r);}return L;}
+static V yol(V o,V d,R*r){V L=v(0,0,0),T=v(1,1,1);for(int b=0;b<5;b++){float t;Pl*p;if(!iz(o,d,1e3,0,&t,&p)){L=ad(L,mv(T,sky(d)));break;}T=mv(T,p->alb);o=ad(ad(o,ml(d,t)),ml(p->n,0.002f));V s=ad(gunis(o,p->n,r),lamba(o,p->n,r,0));float m=fmaxf(s.x,fmaxf(s.y,s.z));if(m>12)s=ml(s,12/m);L=ad(L,mv(T,s));if(b>1){float q=fmaxf(T.x,fmaxf(T.y,T.z));if(q<1e-5f||rf(r)>=q)break;T=ml(T,1/q);}d=cosd(p->n,r);}return L;}
 static int cic(Fc*f,float x,float y){int c=0;for(int i=0,j=f->np-1;i<f->np;j=i++){float xi=f->st[i*2],yi=f->st[i*2+1],xj=f->st[j*2],yj=f->st[j*2+1];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
 static int sira=0,ssira=0;static pthread_mutex_t mt=PTHREAD_MUTEX_INITIALIZER;
 static void yuz(Fc*f,int fi){R r={0x9E3779B97F4A7C15ull*(fi+1)};int n=f->nw*f->nh;V*ind=calloc(n,sizeof(V)),*dr=calloc(n,sizeof(V)),*tmp=calloc(n,sizeof(V));unsigned char*g=calloc(n,1);float*cd=malloc(nl*4+4);
  for(int j=0;j<f->nh;j++)for(int i=0;i<f->nw;i++){int k=j*f->nw+i;V I=v(0,0,0);int ni=0;
   int top=SPP;for(int s=0;s<top;s++){float u=(i+rf(&r))/f->nw,w=(j+rf(&r))/f->nh;if(f->np!=4||1){if(!cic(f,u,w)){continue;}}V p=ad(ad(f->P,ad(ml(f->T,u),ml(f->B,w))),ml(f->n,0.004f));if(ici(p))continue;
-    V L=yol(p,cosd(f->n,&r),&r);float m=fmaxf(L.x,fmaxf(L.y,L.z));if(m>10)L=ml(L,10/m);I=ad(I,L);ni++;}
+    V L=yol(p,cosd(f->n,&r),&r);if(kotu(L))continue;float m=fmaxf(L.x,fmaxf(L.y,L.z));if(m>10)L=ml(L,10/m);I=ad(I,L);ni++;}
   if(ni>=SPP/8){g[k]=1;ind[k]=ml(I,1.f/ni);
     // güneş ve lamba ayrı ortalama: yeniden hesapla
-    V G=v(0,0,0),Lm=v(0,0,0);int ng=0;for(int s=0;s<SDIR;s++){float u=(i+rf(&r))/f->nw,w=(j+rf(&r))/f->nh;if(!cic(f,u,w))continue;V p=ad(ad(f->P,ad(ml(f->T,u),ml(f->B,w))),ml(f->n,0.004f));if(ici(p))continue;G=ad(G,gunis(p,f->n,&r));ng++;}
+    V G=v(0,0,0),Lm=v(0,0,0);int ng=0;for(int s=0;s<SDIR;s++){float u=(i+rf(&r))/f->nw,w=(j+rf(&r))/f->nh;if(!cic(f,u,w))continue;V p=ad(ad(f->P,ad(ml(f->T,u),ml(f->B,w))),ml(f->n,0.004f));if(ici(p))continue;V gg=gunis(p,f->n,&r);if(kotu(gg))continue;G=ad(G,gg);ng++;}
     if(ng)G=ml(G,1.f/ng);if(nl){V pc=ad(ad(f->P,ad(ml(f->T,(i+.5f)/f->nw),ml(f->B,(j+.5f)/f->nh))),ml(f->n,0.004f));float tp=0;for(int q=0;q<nl;q++){tp+=tah(q,pc,f->n,1);cd[q]=tp;}int NS=SPP*3/2,m=0;for(int s=0;s<NS;s++){float u=(i+rf(&r))/f->nw,w=(j+rf(&r))/f->nh;if(!cic(f,u,w))continue;V p=ad(ad(f->P,ad(ml(f->T,u),ml(f->B,w))),ml(f->n,0.004f));if(ici(p))continue;m++;if(tp<=0)continue;float z=(s+rf(&r))/NS*tp;int lo=0,hi=nl-1;while(lo<hi){int o=(lo+hi)/2;if(cd[o]<z)lo=o+1;else hi=o;}float pr=(cd[lo]-(lo?cd[lo-1]:0))/tp;if(pr<=0)continue;Lm=ad(Lm,ml(lorn(lo,p,f->n,&r,0),1/pr));}if(m)Lm=ml(Lm,1.f/m);}
-    dr[k]=G;ind[k]=ad(ind[k],Lm);}
+    if(kotu(Lm))Lm=v(0,0,0);dr[k]=G;ind[k]=ad(ind[k],Lm);}
  }
  // dolaylı ışığı yumuşat (3 geçiş, komşu farkına duyarlı)
  for(int pas=0;pas<4;pas++){int st=1<<(pas>2?2:pas);for(int j=0;j<f->nh;j++)for(int i=0;i<f->nw;i++){int k=j*f->nw+i;if(!g[k]){tmp[k]=ind[k];continue;}float sw=0;V s=v(0,0,0);float lk=ind[k].x+ind[k].y+ind[k].z+0.02f;for(int b=-2;b<=2;b++)for(int a=-2;a<=2;a++){int x=i+a*st,y=j+b*st;if(x<0||y<0||x>=f->nw||y>=f->nh)continue;int q=y*f->nw+x;if(!g[q])continue;float lq=ind[q].x+ind[q].y+ind[q].z+0.02f,dl=(lq-lk)/(lk+lq);float w=expf(-(a*a+b*b)*0.35f-dl*dl*(nl?22.f:9.f));s=ad(s,ml(ind[q],w));sw+=w;}tmp[k]=ml(s,1/sw);}V*z=ind;ind=tmp;tmp=z;}
@@ -64,7 +65,7 @@ static void yuz(Fc*f,int fi){R r={0x9E3779B97F4A7C15ull*(fi+1)};int n=f->nw*f->n
  int say=0,PAD=2,x0=f->px-PAD,y0=f->py-PAD,x1=f->px+f->nw+PAD,y1=f->py+f->nh+PAD;for(int it=0;it<4000;it++){int de=0;static __thread int*dl=0,dc=0;int nd2=0;for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++){if(x<0||y<0||x>=W||y>=H)continue;int q=y*W+x;if(gec[q])continue;float s[3]={0,0,0};int c=0;for(int b=-1;b<=1;b++)for(int a=-1;a<=1;a++){int X=x+a,Y=y+b;if(X<x0||Y<y0||X>=x1||Y>=y1||X<0||Y<0||X>=W||Y>=H)continue;int p=Y*W+X;if(gec[p]==1){for(int m=0;m<3;m++)s[m]+=out[p*3+m];c++;}}if(c){for(int m=0;m<3;m++)out[q*3+m]=s[m]/c;if(nd2>=dc){dc=dc?dc*2:4096;dl=realloc(dl,dc*4);}dl[nd2++]=q;}}
   for(int a=0;a<nd2;a++)gec[dl[a]]=1;de=nd2;say+=de;if(!de)break;}
  free(ind);free(dr);free(tmp);free(g);free(cd);}
-static void sond(int i){R r={0xD1B54A32D192ED03ull*(i+7)};V p=sonda[i];float*o=&sout[i*8];if(ici(p)){o[7]=0;return;}V U=v(0,0,0),D=U,LU=U,LD=U;int nu=0,nd_=0;for(int s=0;s<320;s++){float z=rf(&r)*2-1,f=6.2831853f*rf(&r),q=sqrtf(1-z*z);V d=v(cosf(f)*q,z,sinf(f)*q);V L=yol(p,d,&r);float m=fmaxf(L.x,fmaxf(L.y,L.z));if(m>8)L=ml(L,8/m);if(z>0){U=ad(U,L);nu++;}else{D=ad(D,L);nd_++;}
+static void sond(int i){R r={0xD1B54A32D192ED03ull*(i+7)};V p=sonda[i];float*o=&sout[i*8];if(ici(p)){o[7]=0;return;}V U=v(0,0,0),D=U,LU=U,LD=U;int nu=0,nd_=0;for(int s=0;s<320;s++){float z=rf(&r)*2-1,f=6.2831853f*rf(&r),q=sqrtf(1-z*z);V d=v(cosf(f)*q,z,sinf(f)*q);V L=yol(p,d,&r);if(kotu(L))L=v(0,0,0);float m=fmaxf(L.x,fmaxf(L.y,L.z));if(m>8)L=ml(L,8/m);if(z>0){U=ad(U,L);nu++;}else{D=ad(D,L);nd_++;}
    if(nl){V y;V l=lamba(p,p,&r,&y);if(y.y>0)LU=ad(LU,l);else LD=ad(LD,l);}}
  U=ad(ml(U,1.f/nu),ml(LU,0.6f/320));D=ad(ml(D,1.f/nd_),ml(LD,0.6f/320));float sv=0;for(int s=0;s<24;s++){V a,b;taban(sun,&a,&b);float u=sqrtf(rf(&r))*sunr*2,f=6.2831853f*rf(&r);V d=nr(ad(sun,ad(ml(a,cosf(f)*u),ml(b,sinf(f)*u))));V pp=ad(p,v((rf(&r)-.5f)*.3f,(rf(&r)-.5f)*.5f,(rf(&r)-.5f)*.3f));float t;Pl*q;if(!iz(pp,d,1e3,1,&t,&q))sv+=1;}
  o[0]=U.x;o[1]=U.y;o[2]=U.z;o[3]=D.x;o[4]=D.y;o[5]=D.z;o[6]=kap?0:sv/24;o[7]=1;}

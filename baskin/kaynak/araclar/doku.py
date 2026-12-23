@@ -119,9 +119,44 @@ def kumas():
 def cam():
     n=256;y,x=np.mgrid[0:n,0:n];a=gur(n,2,171,4);c=np.ones((n,n,3))*np.array([.20,.24,.27]);sr=np.clip(1-np.abs(((x+y)%n)/n-.5)*7,0,1);c*=(1+a*.10+sr*.30)[...,None];yaz('cam',c,88)
 def isik(): Image.new('RGB',(8,8),(255,255,255)).save('varlik/d_isik.webp')
-h=[tas,siva,parke,toprak,ahsap,sandik,beton,asfalt,oluklu,sac,metal,fayans,karo,balast,tugla,duz,kumas,cam,isik]
+def kaya():
+    # tüf kaya: yumuşak yüzey, belli belirsiz katmanlar, seyrek oyuklar, dikey akıntı izleri
+    n=1024;y,x=np.mgrid[0:n,0:n];a=gur(n,2,201,7,.62);ka=gur(n,2,208,3,.5);sat=np.sin((y/n*7+ka*.33)*2*np.pi)*.5+np.sin((y/n*17+ka*.55)*2*np.pi)*.22;ince=gur(n,60,203,3,.8)
+    ak=gur(n,9,209,4,.6,(2.6,.35));d1,d2,i=vor(n,6,204);cat=np.clip(1-((d2-d1)+gur(n,14,205,4)*5)/2.6,0,1)*0
+    d3,_,j=vor(n,15,207,1);yc=rs(210).uniform(4,15,225)[j]*(rs(211).rand(225)[j]>.74);oy=np.clip(1-(d3+gur(n,20,212,3)*2.2)/np.maximum(yc,.1),0,1)*(yc>0);oy=blur(oy,1.6)
+    H=a*.16+sat*.11+ince*.012+ak*.03-cat*.35-oy*.55
+    c=renkle(.52+a*.14+sat*.13+ak*.05,[.70,.60,.49],[.92,.86,.77]);c*=np.array([1,1,1])+(ka*.009)[...,None]*np.array([1.2,0,-1.0]);c*=(1-cat*.30)[...,None];c*=(1-oy*.34)[...,None];c*=(1+ince*.028)[...,None];c*=np.clip(isikla(blur(H,1.3),3.6),.62,1.32)[...,None];yaz('kaya',c)
+def cim():
+    n=1024;r=rs(211);a=gur(n,4,212,6,.6);y,x=np.mgrid[0:n,0:n];H=np.zeros((n,n));t=np.zeros((n,n))
+    for q in range(3): g=gur(n,46,213+q,3,.75,((.55,2.2),(1.6,.9),(.9,1.5))[q]);H=np.maximum(H,g*.5+.2*q*0);t+=g*.33
+    c=renkle(.45+a*.13+t*.16,[.20,.30,.12],[.50,.60,.27]);sr=np.clip(gur(n,5,217,5)-.9,0,1);c=c*(1-sr[...,None]*.5)+np.array([.62,.58,.32])*sr[...,None]*.5;tp=np.clip((gur(n,6,218,5,.6)-1.55)*2,0,1);c=c*(1-tp[...,None]*.7)+np.array([.44,.34,.22])*tp[...,None]*.7
+    cc=vor(n,26,219,1);ck=np.clip(1-cc[0]/3.0,0,1)*(rs(220).rand(676)[cc[2]]>.86);c=c*(1-ck[...,None])+np.array([.93,.92,.86])*ck[...,None];c*=np.clip(isikla(blur(H,.8),1.5),.5,1.5)[...,None];yaz('cim',c)
+def mermer():
+    n=1024;a=gur(n,2,231,6,.55);w=np.abs(gur(n,2,232,6,.62)+a*.35);dm=np.clip(1-w/.10,0,1)**1.5;w2=np.abs(gur(n,4,233,5,.6)+a*.3);dm2=np.clip(1-w2/.06,0,1)**1.5*.45;c=renkle(.5+a*.13,[.78,.76,.72],[.95,.94,.92]);c*=(1-dm*.26-dm2*.16)[...,None]*np.array([1,.985,.96])
+    y,x=np.mgrid[0:n,0:n]
+    for ax in(x,y): d=np.minimum(ax%(n//2),n//2-1-ax%(n//2));c*=(1-np.clip(1-d/1.8,0,1)*.38)[...,None]
+    t=rs(234).uniform(-1,1,4)[(y//(n//2))*2+x//(n//2)];c*=(1+t*.035)[...,None];yaz('mermer',c,86)
+def kiremit():
+    n=512;y,x=np.mgrid[0:n,0:n].astype(float);sr=12;st=14;sy=n/sr;sx=n/st;r=(y//sy).astype(int);xx=(x+(r%2)*sx/2)%n;q=(xx//sx).astype(int);u=(xx%sx)/sx-.5;v=(y%sy)/sy;h=np.sqrt(np.clip(1-(u*2)**2,0,1))*(.65+.35*v);t=rs(241).uniform(-1,1,sr*st)[(r%sr)*st+q]
+    c=renkle(.5+t*.28+gur(n,30,242,4,.7)*.07,[.50,.24,.15],[.80,.46,.32]);c*=(.45+.55*np.clip(h*1.4,0,1))[...,None];c*=(1-np.clip(1-v/.10,0,1)*.45)[...,None];ys=np.clip((gur(n,4,243,5,.6)-1.1)*1.4,0,1);c=c*(1-ys[...,None]*.45)+np.array([.42,.42,.28])*ys[...,None]*.45;c*=np.clip(isikla(blur(h,1.2),5,(-.7,-.5)),.5,1.45)[...,None];yaz('kiremit',c)
+def yaprak():
+    from PIL import ImageDraw
+    n=1024;r=rs(251);im=Image.new('RGB',(n,n),(24,34,16));dr=ImageDraw.Draw(im);N=5200
+    for q in range(N):
+        k=q/N;x,y=r.rand(2)*n;a=r.rand()*6.283;L=r.uniform(24,44);w=L*r.uniform(.26,.38);b=.34+.66*k**1.2;t=r.rand();c=np.array([.26+.24*t,.40+.16*t,.13+.06*t])*b*(1+.25*np.cos(a-2.2));col=tuple(int(v) for v in np.clip(c*255*1.15,0,255));cs,sn=np.cos(a),np.sin(a)
+        P=[(-L/2,0),(-L*.2,-w/2),(L*.15,-w*.46),(L/2,0),(L*.15,w*.46),(-L*.2,w/2)];ko=tuple(int(v*.72) for v in col)
+        for ox in(-n,0,n):
+            for oy in(-n,0,n):
+                if not(-60<x+ox<n+60 and -60<y+oy<n+60): continue
+                p=[(x+ox+u*cs-v*sn,y+oy+u*sn+v*cs) for u,v in P];dr.polygon(p,fill=col);dr.polygon([p[0],p[1],p[2],p[3]],fill=ko)
+    c=np.asarray(im.resize((512,512),Image.LANCZOS),float)/255;yaz('yaprak',c)
+def kar():
+    n=512;a=gur(n,3,261,6,.55);b=gur(n,60,262,3,.8);c=renkle(.6+a*.13,[.84,.88,.95],[.99,.995,1.0]);c*=np.clip(isikla(a*.10+b*.012,2.6),.86,1.12)[...,None];sm=vor(n,80,263,1);p=np.clip(1-sm[0]/1.2,0,1)*(rs(264).rand(6400)[sm[2]]>.93);c=np.clip(c+p[...,None]*.06,0,1);yaz('kar',c,88)
+def su():
+    n=512;a=gur(n,5,271,4,.6);b=gur(n,16,272,3,.6);c=np.ones((n,n,3))*np.array([.16,.36,.40]);c*=(1+a*.07+b*.04)[...,None];yaz('su',c,86)
+h=[tas,siva,parke,toprak,ahsap,sandik,beton,asfalt,oluklu,sac,metal,fayans,karo,balast,tugla,duz,kumas,cam,isik,kaya,cim,mermer,kiremit,yaprak,kar,su]
 for f in h:
     if len(sys.argv)<2 or f.__name__ in sys.argv[1:]: f()
-ad=[f.__name__ for f in h if f is not isik];sh=Image.new('RGB',(256*6,256*3))
+ad=[f.__name__ for f in h if f is not isik];sh=Image.new('RGB',(256*6,256*5))
 for i,a in enumerate(ad): sh.paste(Image.open(f'cikti/on_{a}.png'),(i%6*256,i//6*256))
 sh.save('cikti/dokular.png')
