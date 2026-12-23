@@ -21,7 +21,19 @@ export class DuzenCiz {
     const A = s.a.map(v => v - ek), B = s.b.map(v => v + ek), kom = C.filter((f, i) => !sec.has(i) && f.f !== 1 && f.a.every((v, k) => v < B[k] + .1) && f.b.every((v, k) => v > A[k] - .1));
     const kose = q => [P[ix[q] * 3], P[ix[q] * 3 + 1], P[ix[q] * 3 + 2]], sig = v => v.every((q, k) => q > A[k] && q < B[k]);
     for (const q of bas) { const mt = q.materialIndex; for (let t = q.start; t < q.start + q.count; t += 3) { const a = kose(t), b = kose(t + 1), c = kose(t + 2); if (!sig(a) || !sig(b) || !sig(c)) continue; if (F.some(f => [a, b, c].every(v => icinde(f, ...v, .05))) || cok && !kom.some(f => [a, b, c].every(v => icinde(f, ...v, .02)))) l.push([t, mt]); } }
+    if (Math.max(s.b[0] - s.a[0], s.b[2] - s.a[2]) < 6) { const var_ = new Set(l.map(q => q[0])); for (const p of this.takili(F, sec, s)) for (const q of p.t) if (!var_.has(q[0])) l.push(q); }
     const dk = []; this.h.m0.dek.forEach((d, i) => { const v = [0, 3, 6, 9].map(k => d.v.slice(k, k + 3)); if (F.some(f => v.every(q => icinde(f, ...q, .06)))) dk.push(i); }); const r = { t: l, dk }; this.uy.set(an, r); return r;
+  }
+  // Çarpışması olmayan süsler (tezgâhın direği, tentesi, malları): köşesi ortak üçgenler bir parça sayılır
+  susler() {
+    if (this.su) return this.su; const C = this.h.m0.carp, P = this.g.attributes.position.array, ix = this.ix, kok = new Map(), L = [], G = new Map(), kr = 4, an = (x, z) => Math.floor(x / kr) * 1000 + Math.floor(z / kr); C.forEach(f => { for (let x = Math.floor((f.a[0] - .1) / kr); x <= Math.floor((f.b[0] + .1) / kr); x++) for (let z = Math.floor((f.a[2] - .1) / kr); z <= Math.floor((f.b[2] + .1) / kr); z++) { const k = x * 1000 + z; if (!G.has(k)) G.set(k, []); G.get(k).push(f); } });
+    const ata = []; const bul = i => { while (ata[i] !== i) i = ata[i] = ata[ata[i]]; return i; };
+    for (const q of this.g.groups) for (let t = q.start; t < q.start + q.count; t += 3) { const v = [0, 1, 2].map(k => { const i = ix[t + k] * 3; return [P[i], P[i + 1], P[i + 2]]; }), F = G.get(an(v[0][0], v[0][2])); if (F?.some(f => v.every(w => w.every((u, k) => u > f.a[k] - .05 && u < f.b[k] + .05)) && v.every(w => icinde(f, ...w, .05)))) continue; const no = ata.length; ata.push(no); L.push([t, q.materialIndex, v]); for (const w of v) { const k = w.map(u => Math.round(u * 500)).join(); if (kok.has(k)) ata[bul(no)] = bul(kok.get(k)); else kok.set(k, no); } }
+    const S = new Map(); L.forEach(([t, g, v], i) => { const k = bul(i); let p = S.get(k); if (!p) S.set(k, p = { t: [], a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9] }); p.t.push([t, g]); for (const w of v) for (let u = 0; u < 3; u++) { p.a[u] = Math.min(p.a[u], w[u]); p.b[u] = Math.max(p.b[u], w[u]); } }); return this.su = [...S.values()].filter(p => Math.max(p.b[0] - p.a[0], p.b[2] - p.a[2]) < 6);
+  }
+  // Seçilen parçalara değen süsler. Taşma payı .6 m; yandaki başka bir duvara değen süs (kepenk, denizlik) o duvarındır
+  takili(F, sec, s) {
+    const deg = (p, q, e = .03) => p.a.every((v, k) => v < q.b[k] + e) && p.b.every((v, k) => v > q.a[k] - e), C = this.h.m0.carp, ad = this.susler().filter(p => p.a[0] > s.a[0] - .6 && p.a[2] > s.a[2] - .6 && p.b[0] < s.b[0] + .6 && p.b[2] < s.b[2] + .6 && p.a[1] > s.a[1] - .1 && !C.some((f, i) => !sec.has(i) && f.f !== 1 && f.b[1] > p.a[1] + .1 && deg(p, f, .01))), l = ad.filter(p => F.some(f => deg(p, f))), al = new Set(l); for (let i = 0; i < l.length; i++) for (const p of ad) if (!al.has(p) && deg(p, l[i])) { al.add(p); l.push(p); } return l;
   }
   isik(p, n) { const o = this.o ||= new Float32Array(7), g = this.h.m0.gun, G = this.G ||= new T.Vector3(...g.yon).normalize(); this.h.sonda(p[0] + n[0] * .3, p[1] + n[1] * .3 + .15, p[2] + n[2] * .3, o); const u = n[1] * .5 + .5, d = Math.max(0, n[0] * G.x + n[1] * G.y + n[2] * G.z) * o[6]; return [0, 1, 2].map(k => o[3 + k] * (1 - u) + o[k] * u + g.renk[k] * d * .8); }
   uygula(D) {

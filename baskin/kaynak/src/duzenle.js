@@ -1,7 +1,7 @@
 // Harita düzenleyici: şifreyle açılır. Değişiklikler bu tarayıcıda saklanır ve yalnızca bu tarayıcıdan kurulan odalarda geçerlidir.
 import * as T from 'three';
 import { ORT } from './cizim.js';
-import { MAL } from './malzeme.js';
+import { MAL, MALADI } from './malzeme.js';
 import { Dunya } from './world.js';
 import { $, kac } from './arayuz.js';
 import { TABELA, boyut4, normal4 } from './duzenciz.js';
@@ -10,6 +10,7 @@ import { ozu, dogrula, carpUygula, firca, sinir, donusum, denetle, taban, KUTU_M
 const TUZ = 'baskin-duzen', OZET = 'df36c060b1fb9b8b41c351a80439ffaac692f54e32b3a5c1172b5c73118a6a6f';
 export async function sifreOzet(s) { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(s), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode(TUZ), iterations: 400000 }, k, 256); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
 export const sifreDogru = async s => await sifreOzet(s.trim()) === OZET;
+const YAPI = new Set(['tas', 'siva', 'parke', 'toprak', 'beton', 'asfalt', 'fayans', 'karo', 'balast', 'tugla', 'kaya', 'cim', 'mermer', 'kiremit', 'kar', 'su']);
 const r3 = v => Math.round(v * 1e3) / 1e3, yuv = v => Math.round(v * 20) / 20, D2 = Math.PI / 180, AZ = 40000;
 export class Duzenleyici {
   constructor(app, o) {
@@ -57,7 +58,8 @@ export class Duzenleyici {
   }
   birak() { if (this.bak) { this.bak = null; return; } if (this.sur?.ba) this.panel(); this.sur = null; }
   // Çift tık: birbirine değen küçük parçaları (tezgâh, üst üste kutular) birlikte seçer
-  cift(e) { const s = this.bul(e); if (!s?.i) return; const C = this.m.carp, ku = f => f.f !== 1 && Math.max(f.b[0] - f.a[0], f.b[2] - f.a[2]) < 4.5 && f.b[1] - f.a[1] < 4, l = [s.i[0]]; if (!ku(C[l[0]])) return; for (let q = 0; q < l.length && l.length < 30; q++) { const a = C[l[q]]; C.forEach((b, i) => { if (!l.includes(i) && !this.gid.has(i) && ku(b) && a.a.every((v, k) => v < b.b[k] + .03) && a.b.every((v, k) => v > b.a[k] - .03)) l.push(i); }); } this.sec = { i: l }; this.panel(); this.cerceve(); if (l.length > 1) this.yaz(`${l.length} parça birlikte seçildi.`); }
+  // Taş ve duvar parçaları taşınabilir eşyayla karışmaz, küme de 5,5 metreyi aşmaz: yoksa bir kutudan kemere, oradan bütün avluya yayılıyor
+  cift(e) { const s = this.bul(e); if (!s?.i) return; const C = this.m.carp, ku = f => f.f !== 1 && Math.max(f.b[0] - f.a[0], f.b[2] - f.a[2]) < 4.5 && f.b[1] - f.a[1] < 4, l = [s.i[0]], yakin = (l, b) => { const s = sinir([...l.map(i => C[i]), b]); return Math.max(s.b[0] - s.a[0], s.b[2] - s.a[2]) <= 5.5; }; if (!ku(C[l[0]])) return; const ya = f => YAPI.has(MALADI[f.m]), tur = ya(C[l[0]]); for (let q = 0; q < l.length && l.length < 30; q++) { const a = C[l[q]]; C.forEach((b, i) => { if (!l.includes(i) && !this.gid.has(i) && ku(b) && ya(b) === tur && yakin(l, b) && a.a.every((v, k) => v < b.b[k] + .03) && a.b.every((v, k) => v > b.a[k] - .03)) l.push(i); }); } this.sec = { i: l }; this.panel(); this.cerceve(); if (l.length > 1) this.yaz(`${l.length} parça birlikte seçildi.`); }
   merkez(o) { if (o.b) return o.p; const t = donusum(o, this.m.carp); return t.o.map((v, k) => v + o.d[k]); }
   koy(o, x, y, z) { if (o.b) o.p = [r3(x), r3(y), r3(z)]; else { const t = donusum(o, this.m.carp).o; o.d = [r3(x - t[0]), r3(y - t[1]), r3(z - t[2])]; } }
   dekKur(p, n, en, boy) { const [T1, B1] = taban(n), T0 = Math.abs(n[1]) > .9 ? [Math.cos(this.kay.yaw), 0, -Math.sin(this.kay.yaw)] : T1, U = Math.abs(n[1]) > .9 ? [-Math.sin(this.kay.yaw), 0, -Math.cos(this.kay.yaw)] : B1, v = []; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (let k = 0; k < 3; k++) v.push(r3(p[k] + n[k] * .008 + T0[k] * a * en / 2 + U[k] * b * boy / 2)); return v; }

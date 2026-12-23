@@ -10,15 +10,14 @@
 <meta name="description" content="Tarayıcıda açılan, linkle girilen takım nişancı oyunu.">
 <meta property="og:title" content="Baskın"><meta property="og:description" content="Linke gir, takımını seç, bombayı kur ya da engelle."><meta property="og:image" content="varlik/k_tashan.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b2016'/%3E%3Cpath d='M8 6h9a5 5 0 0 1 3 9 5.500 5.500 0 0 1-3 11H8z' fill='%23e9e3d0'/%3E%3Cpath d='M14 4h3v24h-3z' fill='%231b2016'/%3E%3C/svg%3E">
+<link rel="preload" href="varlik/font/saira-stencil-one-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="varlik/font/saira-semi-condensed-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="varlik/font/saira-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Sten;src:url(varlik/font/saira-stencil-one-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0;font-display:swap}
-@font-face{font-family:Sten;src:url(varlik/font/saira-stencil-one-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F;font-display:swap}
-@font-face{font-family:Sai;font-weight:500;src:url(varlik/font/saira-semi-condensed-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:Sai;font-weight:500;src:url(varlik/font/saira-semi-condensed-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
-@font-face{font-family:Sai;font-weight:600;src:url(varlik/font/saira-semi-condensed-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:Sai;font-weight:600;src:url(varlik/font/saira-semi-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
-@font-face{font-family:Sai;font-weight:700;src:url(varlik/font/saira-semi-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:Sai;font-weight:700;src:url(varlik/font/saira-semi-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:Sten;src:url(varlik/font/saira-stencil-one-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Sai;font-weight:500;src:url(varlik/font/saira-semi-condensed-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Sai;font-weight:600;src:url(varlik/font/saira-semi-condensed-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Sai;font-weight:700;src:url(varlik/font/saira-semi-condensed-700.woff2) format("woff2");font-display:swap}
 :root{--koyu:#1b2016;--zey:#272e20;--zey2:#363f2c;--cizgi:#4a5440;--kum:#ece6d3;--soluk:#b3b39c;--a:#f08a3c;--s:#62b1ea;--sari:#f2c14e;--kirmizi:#ef5a43;--yesil:#8fce5a;--st:Sten,"Arial Narrow",Impact,sans-serif;--sa:Sai,"Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--koyu);color:var(--kum);font:500 17px/1.4 var(--sa);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
