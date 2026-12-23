@@ -1,6 +1,7 @@
 // İkili paketler: konum bilgisi küçük ve hızlı gitsin diye.
 import { SIL } from './ayar.js';
-export const OL = 300, TAU = Math.PI * 2; const ay = a => Math.round((((a % TAU) + TAU) % TAU) / TAU * 65535) & 65535, ks = v => Math.max(-32767, Math.min(32767, Math.round(v * OL)));
+// Konum birimi: 1/170 m; ±192 m içindeki haritalar sığar
+export const OL = 170, TAU = Math.PI * 2; const ay = a => Math.round((((a % TAU) + TAU) % TAU) / TAU * 65535) & 65535, ks = v => Math.max(-32767, Math.min(32767, Math.round(v * OL)));
 export function durumYaz(s, sira) { const u = new Uint8Array(19), d = new DataView(u.buffer); u[0] = 2; u[1] = s.dn; u[2] = s.bay; u[3] = s.sil; d.setInt16(4, ks(s.x)); d.setInt16(6, ks(s.y)); d.setInt16(8, ks(s.z)); d.setUint16(10, ay(s.yaw)); d.setInt16(12, Math.round(s.pitch * 10000)); u[14] = s.m; u[15] = Math.min(255, s.y2); d.setUint16(16, sira & 65535); return u; }
 export function durumOku(u) { const d = new DataView(u.buffer, u.byteOffset, u.length); return { dn: u[1], bay: u[2], sil: u[3], x: d.getInt16(4) / OL, y: d.getInt16(6) / OL, z: d.getInt16(8) / OL, yaw: d.getUint16(10) / 65535 * TAU, pitch: d.getInt16(12) / 10000, m: u[14], y2: u[15], sira: d.getUint16(16) }; }
 export function kareYaz(t, l) { const u = new Uint8Array(6 + l.length * 13), d = new DataView(u.buffer); u[0] = 1; d.setUint32(1, Math.round(t) >>> 0); u[5] = l.length; let o = 6; for (const p of l) { u[o] = p.id; u[o + 1] = (p.bay & ~129) | (p.canli ? 1 : 0) | (p.c4 ? 128 : 0); u[o + 2] = SIL.indexOf(p.sil); d.setInt16(o + 3, ks(p.x)); d.setInt16(o + 5, ks(p.y)); d.setInt16(o + 7, ks(p.z)); d.setUint16(o + 9, ay(p.yaw)); d.setInt16(o + 11, Math.round(p.pitch * 10000)); o += 13; } return u; }

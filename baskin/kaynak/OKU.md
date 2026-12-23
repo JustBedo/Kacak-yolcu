@@ -45,4 +45,4 @@ Gövdeler `src/govde.js` içinde halkalardan örülür (`or`): her halka yüksek
 
 ## Oyun türleri
 
-Tür kuralları `src/turler.js`, seçenekleri `ayar.js` `MOD`. Geri alma bomba kurulu başlar ve silahlar kartla gelir. Silah yarışında iki öldürmede bir yeni silah gelir, sonuncusu altın bıçak. Bomba ve Geri alma türlerinde beraberlikte uzatma açılabilir. Hücum yazıldı ama gizli: Kale haritasının doğuşları birbirini görüyor, `index.html` içindeki düğme `hidden` ve `derle.sh` haritayı yayına koymaz. Deneme: `python3 test/t20.py [hucum geri yaris uzatma]`.
+Tür kuralları `src/turler.js`, seçenekleri `ayar.js` `MOD`. Geri alma bomba kurulu başlar ve silahlar kartla gelir. Silah yarışında iki öldürmede bir yeni silah gelir, sonuncusu altın bıçak. Bomba ve Geri alma türlerinde beraberlikte uzatma açılabilir. Hücum yalnız Kale haritasında oynanır: yedi arena, kuleyi alan bir arena ilerler, rakip kaleyi alan kazanır. Her arenada doğuşların önünde yüksek perde duvar vardır, iki takım birbirini doğduğu yerden göremez. Konumlar 1/170 m biriminde yollanır (`paket.js` `OL`), harita ±192 m içinde kalmalıdır. Deneme: `python3 test/t20.py [hucum geri yaris uzatma]`.

@@ -58,10 +58,10 @@ export class Isaretler {
   yer(K, x, y, z, W, H) { V.set(x, y, z).applyMatrix4(K.matrixWorldInverse); const f = 1 / Math.tan(K.fov * Math.PI / 360), on = V.z < -.1, b = on ? -V.z : Math.max(.1, Math.abs(V.z)); return [W / 2 + V.x * f / b * H / 2, H / 2 - V.y * f / b * H / 2, on]; }
   // l: canlı takım arkadaşları { id, ad, r, x, y (baş üstü), z, gor: arada duvar yok, acik: adı hep yazılsın }
   kare(K, n, g, l, dar) {
-    const W = innerWidth, H = innerHeight, var_ = new Set(); if (l.length || this.p.size) { K.updateMatrixWorld(); }
+    const W = innerWidth, H = innerHeight, var_ = new Set(), adY = []; if (l.length || this.p.size) { K.updateMatrixWorld(); }
     for (const q of l) {
       const [x, y, on] = this.yer(K, q.x, q.y, q.z, W, H), u = Math.hypot(q.x - g.x, q.z - g.z); if (!on || u < 1.4 || x < -20 || x > W + 20 || y < -20 || y > H + 20) continue; var_.add(q.id); let o = this.d.get(q.id); if (!o) { const e = document.createElement('div'); e.className = 'ds'; e.innerHTML = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M2 2h16l-8 9z"/></svg><p></p>'; this.k.append(e); this.d.set(q.id, o = { e, p: e.lastChild }); } if (o.r !== q.r) o.e.style.color = o.r = q.r; if (o.ad !== q.ad) o.p.textContent = o.ad = q.ad;
-      const m = Math.hypot(x - W / 2, y - H / 2) / H, yak = q.acik || m < .13, s = u < 9 ? 1 : Math.max(.8, 1 - (u - 9) / 90); if (o.yak !== yak) o.e.classList.toggle('ac', o.yak = yak); o.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)})`; o.e.style.opacity = ((q.gor ? 1 : .55) * (dar ? Math.min(1, .15 + m * 4) : Math.min(1, .35 + m * 9))).toFixed(2);
+      const m = Math.hypot(x - W / 2, y - H / 2) / H, yak = q.acik || m < .13, s = u < 9 ? 1 : Math.max(.8, 1 - (u - 9) / 90); if (o.yak !== yak) o.e.classList.toggle('ac', o.yak = yak); let kat = 0; if (yak) { const g2 = o.p.offsetWidth * s / 2, bh = o.p.offsetHeight * s + 2; while (kat < 4 && adY.some(b => Math.abs(b[0] - x) < b[2] + g2 && Math.abs(b[1] - (y - kat * bh)) < bh)) kat++; adY.push([x, y - kat * bh, g2]); } if (o.kat !== kat) o.p.style.marginTop = (o.kat = kat) ? -kat * (o.p.offsetHeight + 2) + 'px' : ''; o.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(2)})`; o.e.style.opacity = ((q.gor ? 1 : .55) * (dar ? Math.min(1, .15 + m * 4) : Math.min(1, .35 + m * 9))).toFixed(2);
     }
     for (const i of [...this.d.keys()]) if (!var_.has(i)) this.sil(this.d, i);
     for (const q of [...this.p.values()]) {

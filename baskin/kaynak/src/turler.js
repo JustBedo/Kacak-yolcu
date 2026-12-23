@@ -8,7 +8,7 @@ const hucum = {
   kale(m) { return m.hc.ar === 0 || m.hc.ar === 6; },
   // Arena kimin yarısında: ortadaki kimsenin değil
   sahip(m) { return m.hc.ar < 3 ? 'A' : m.hc.ar > 3 ? 'S' : null; },
-  yerler(m) { const a = this.arena(m); return { A: m.karis(a.A).map(p => [...p, -Math.PI / 2]), S: m.karis(a.S).map(p => [...p, Math.PI / 2]) }; },
+  yerler(m) { const a = this.arena(m); const [, z0, , z1] = a.k, bak = (p, d) => { const o = (z0 + z1) / 2, ust = p[2] === o ? m.rast() < .5 : p[2] < o; return [...p, Math.atan2(-d * 1.8, -((ust ? z0 + 3 : z1 - 3) - p[2]))]; }; return { A: m.karis(a.A).map(p => bak(p, 1)), S: m.karis(a.S).map(p => bak(p, -1)) }; }, // perdenin yakın ucuna bakarak doğulur
   yer(m, p) { return m.sec(this.yerler(m)[p.tk]); },
   sure(m) { return this.kale(m) ? HUC.sureK : m.mo.sure; },
   oldu(m, v, p) { m.hc.kendi = !p; },

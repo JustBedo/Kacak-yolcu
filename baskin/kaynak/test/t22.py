@@ -11,7 +11,7 @@ with sync_playwright() as p:
         g.evaluate("document.getElementById('bBas').click()");bek(g,"B.ist&&B.ist.d&&B.ek==='hud'&&B.sun.mac.pl.size===10",90);time.sleep(1.5);g.evaluate("document.getElementById('bDev').click()");time.sleep(1)
         g.evaluate("(()=>{const i=B.ist,p=[...i.k.values()].filter(p=>p.id!==B.benId&&p.tk===i.bk().tk&&p.ciz).sort((a,b)=>Math.hypot(a.ciz.x-i.g.x,a.ciz.z-i.g.z)-Math.hypot(b.ciz.x-i.g.x,b.ciz.z-i.g.z))[1];i.yaw=Math.atan2(-(p.ciz.x-i.g.x),-(p.ciz.z-i.g.z));i.pitch=-.05})()");time.sleep(1);g.screenshot(path=f'cikti/t22_{ad}_dost.png')
         tamam('çizgi renkleri',g.evaluate("[...B.ist.k.values()].filter(p=>p.gor&&p.ciz).every(p=>p.gor.czR===(p.tk===B.ist.bk().tk?'#4dff7c':'#ff4a38'))"))
-        bek(g,"B.ist.d.faz==='oyun'",60);time.sleep(4);g.evaluate("(()=>{const m=B.sun.mac,v=m.pl.get(B.benId);v.can=0;m.oldur(v,v,'he',{})})()");bek(g,'!B.ist.canli',5);bek(g,'B.ist.gozde',12);time.sleep(1)
+        bek(g,"B.ist.d.faz==='oyun'",60);time.sleep(4);g.evaluate("(()=>{const m=B.sun.mac,v=m.pl.get(B.benId);v.can=0;m.oldur(v,v,'he',{});m.hasar=()=>{};m.son+=9e5})()");bek(g,'!B.ist.canli',5);bek(g,'B.ist.gozde',12);time.sleep(1)
         kap=[]
         for i in range(5):
             s=g.evaluate(IZ);kap.append(s);
