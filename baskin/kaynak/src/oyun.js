@@ -5,7 +5,9 @@ import { Istemci } from './istemci.js';
 import { Sunucu, EN_COK } from './sunucu.js';
 import { Konuk, rid } from './ag.js';
 import { Ses } from './ses.js';
-import { SURUM, TKAD } from './ayar.js';
+import { SURUM, TKAD, SIL } from './ayar.js';
+import { OyuncuGor } from './oyuncu.js';
+import { silahGeo } from './model.js';
 import { $, Hud, kac, htm } from './arayuz.js';
 const LS = { g(k, v) { try { const x = JSON.parse(localStorage.getItem('baskin_' + k)); return x ?? v; } catch (e) { return v; } }, s(k, v) { try { localStorage.setItem('baskin_' + k, JSON.stringify(v)); } catch (e) { } } };
 const HRT = [['tashan', 'Taşhan', 'Taş sokaklar ve han avlusu'], ['liman', 'Liman', 'Gün batımında konteyner sahası'], ['metro', 'Metro', 'İki katlı kapalı istasyon'], ['cati', 'Çatı', 'Gece, dar ve hızlı. 1v1 için']];
@@ -43,9 +45,17 @@ function al(m) {
 }
 const ikili = u => { if (app.ist) app.ist.ikili(u); };
 /* ---------- maç ---------- */
+// İlk atışta ya da ilk karşılaşmada takılma olmasın diye gölgelendiriciler ve modeller yükleme ekranında hazırlanır
+async function isit(ist) {
+  if (app.ucYok) return; const e = ist.elde, s = app.sahne, l = []; app.isin ||= ['A', 'S'].map(t => new OyuncuGor(new T.Scene(), t)); for (const q of app.isin) s.add(q.kok);
+  try {
+    await Promise.race([Promise.all([r.compileAsync(s, app.kam), r.compileAsync(e.sah, e.kam)]), new Promise(c => setTimeout(c, 5000))]); for (const k of [s, e.sah]) k.traverse(o => { l.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+    const g = e.sil.geometry; r.render(s, app.kam); for (const id of SIL) { e.sil.geometry = silahGeo(id).geo; r.render(e.sah, e.kam); } e.sil.geometry = g;
+  } catch (x) { console.warn(x); } for (const [o, v, f] of l) { o.visible = v; o.frustumCulled = f; } for (const q of app.isin) s.remove(q.kok);
+}
 async function macYukle(m) {
   const b = HRT.find(h => h[0] === m.harita); if (app.ist) { app.ist.yoket(); app.ist = null; } app.ses.ac(); $('yAd').textContent = b[1]; $('yAc').textContent = m.mod === 'dm' ? 'Ölüm maçı' : 'Bomba kurma'; $('yC').style.width = '4%'; $('yDur').textContent = 'Harita yükleniyor'; $('yukle').style.backgroundImage = `url(varlik/k_${m.harita}.webp)`; ekran('yukle');
-  try { const h = await app.harita(m.harita, v => { $('yC').style.width = Math.round(v * 100) + '%'; }); if (app.ek !== 'yukle') return; app.ist = new Istemci(app, h, m.mod); boyut(true); $('yDur').textContent = 'Diğer oyuncular bekleniyor'; app.gonder({ t: 'hazir' }); app.magAc = true; const bek = () => { if (!app.ist) return; if (app.ist.d) { ekran('hud'); durakla(!app.kilitli, true); } else setTimeout(bek, 60); }; bek(); } catch (e) { console.error(e); cik('Harita yüklenemedi. Bağlantını kontrol edip tekrar dene.'); }
+  try { const h = await app.harita(m.harita, v => { $('yC').style.width = Math.round(v * 100) + '%'; }); if (app.ek !== 'yukle') return; const ist = app.ist = new Istemci(app, h, m.mod); boyut(true); $('yDur').textContent = 'Hazırlanıyor'; await isit(ist); if (app.ist !== ist) return; $('yDur').textContent = 'Diğer oyuncular bekleniyor'; app.gonder({ t: 'hazir' }); app.magAc = true; const bek = () => { if (!app.ist) return; if (app.ist.d) { ekran('hud'); durakla(!app.kilitli, true); } else setTimeout(bek, 60); }; bek(); } catch (e) { console.error(e); cik('Harita yüklenemedi. Bağlantını kontrol edip tekrar dene.'); }
 }
 function macBit() { if (app.ist) { app.ist.yoket(); app.ist = null; } if (document.pointerLockElement) document.exitPointerLock(); app.skorGoster(false); lobiAc(); lobiCiz(); }
 /* ---------- oda ---------- */
