@@ -1,5 +1,6 @@
 # Saklayıcı denemesi: ilk açılış, sitesiz açılış, harita oynama, yeni sürüme geçiş, kopuk bağlantı, saklayıcısız tarayıcı
 import atexit, json, os, re, shutil, subprocess, sys, time, urllib.request
+SAYI = json.load(open('yayin/liste.json'))['dosya'].__len__() + 1  # listedeki dosyalar ve kökün kendisi
 from playwright.sync_api import sync_playwright
 P = 8790; ANA = f'http://127.0.0.1:{P}'; O = ANA + '/Kacak-yolcu/baskin/'
 al = lambda y: urllib.request.urlopen(ANA + y).read().decode()
@@ -18,8 +19,8 @@ with sync_playwright() as p:
     c, s = ac(); al('/__s'); t = time.time(); s.goto(O); s.wait_for_function(HZ, timeout=60000); ok('ilk açılış', True, f'{time.time()-t:.1f} sn'); ok('saklayıcı devrede', s.evaluate('()=>!!navigator.serviceWorker.controller'))
     q = json.loads(al('/__s')); cift = {k: v for k, v in q.items() if v > 1}; ok('çift indirme yok', not [k for k in cift if k.endswith('.js') and 'oyun' in k or '.webp' in k], cift)
     SAY = "async()=>(await (await caches.open('baskin-dosya')).keys()).length"; t = time.time()
-    while s.evaluate(SAY) < 127 and time.time() - t < 120: time.sleep(.5)
-    ok('bütün dosyalar arka planda saklandı', s.evaluate(SAY) == 127, f'{s.evaluate(SAY)} kayıt, {time.time()-t:.1f} sn')
+    while s.evaluate(SAY) < SAYI and time.time() - t < 120: time.sleep(.5)
+    ok('bütün dosyalar arka planda saklandı', s.evaluate(SAY) == SAYI, f'{s.evaluate(SAY)} kayıt, {time.time()-t:.1f} sn')
     al('/__k?mod=kop'); s.reload(); s.wait_for_function(HZ, timeout=60000); ok('site kapalıyken açıldı', True)
     s.evaluate("()=>{document.getElementById('bTek').click()}"); s.wait_for_function("()=>B.sun&&B.ek==='lobi'"); s.evaluate("()=>{B.gonder({t:'ayar',a:{harita:'metro',bot:2}});document.getElementById('bBas').click()}"); s.wait_for_function("()=>B.ist&&B.ist.d&&B.ek==='hud'", timeout=120000); ok('site kapalıyken Metro oynanıyor', s.evaluate("()=>B.ist.m.ad") == 'metro')
     s.evaluate("()=>{B.sun&&document.getElementById('bCik2').click()}"); s.wait_for_function("()=>B.ek==='menu'")
