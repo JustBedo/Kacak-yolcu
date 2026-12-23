@@ -1,6 +1,7 @@
 // Diğer oyuncuların görünümü: kodla yürüyen iskelet (iki kemikli ters kinematik).
 import * as T from 'three';
 import { govdeGeo, silahGeo, modelMal, isikla, modelId } from './model.js';
+import { DERIN, derinMal } from './cizim.js';
 import { SILAH } from './ayar.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, kis = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), yum = t => t * t * (3 - 2 * t);
 const m1 = new T.Matrix4(), m2 = new T.Matrix4(), q1 = new T.Quaternion(), BIR = V(1, 1, 1), YUK = V(0, 1, 0), e1 = new T.Euler();
@@ -8,10 +9,11 @@ const a1 = V(), a2 = V(), a3 = V(), a4 = V();
 // a -> hedef b, uzunluklar l1,l2, dirsek yönü p. Orta eklemi j'ye yazar, b'yi erişime kırpar.
 function ik(a, b, l1, l2, p, j) { a1.subVectors(b, a); let d = a1.length(); const mx = (l1 + l2) * .999; if (d > mx) { a1.multiplyScalar(mx / d); b.addVectors(a, a1); d = mx; } a1.normalize(); const c = kis((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), s = Math.sqrt(1 - c * c); a2.copy(p).addScaledVector(a1, -p.dot(a1)).normalize(); return j.copy(a).addScaledVector(a1, l1 * c).addScaledVector(a2, l1 * s); }
 function kemik(M, a, b, on) { a3.subVectors(b, a).normalize(); if (on) { a4.crossVectors(on, a3).normalize(); a2.crossVectors(a4, a3).normalize(); m1.makeBasis(a4, a3, a2); m1.setPosition(a); M.copy(m1); } else { q1.setFromUnitVectors(YUK, a3); M.compose(a, q1, BIR); } }
+const derin = (g, k, u) => { const m = new T.Mesh(g, derinMal(k, u)); m.frustumCulled = false; m.matrixAutoUpdate = false; m.layers.set(DERIN); return m; };
 export class OyuncuGor {
-  constructor(sahne, tk) { this.sahne = sahne; this.kok = new T.Group(); this.kok.matrixAutoUpdate = false; this.faz = Math.random(); this.tk = null; this.takim(tk); this.sm = modelMal(3); this.sil = new T.Mesh(silahGeo('bicak').geo, this.sm); this.sil.frustumCulled = false; this.sil.matrixAutoUpdate = false; this.silId = this.mid = 'bicak'; this.kok.add(this.sil); sahne.add(this.kok); this.vx = this.vz = 0; this.cuk = 0; this.yon = 0; this.hava = 0; this.ol = 0; this.tep = 0; this.dol = 0; this.namlu = V(); this.gor = true; this.isT = 0; this.zx = 0; this.sil2 = 0; }
-  takim(tk) { if (tk === this.tk) return; this.tk = tk; if (this.mesh) this.kok.remove(this.mesh); this.mal ||= modelMal(14); this.mesh = new T.Mesh(govdeGeo(tk), this.mal); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.kok.add(this.mesh); }
-  silah(id, kap = 0, bic = '') { const m = modelId(id, bic); this.sm.uniforms.uKap.value = kap; if (m === this.mid || !SILAH[id]) return; this.silId = id; this.mid = m; this.sil.geometry = silahGeo(m).geo; this.cekT = .3; }
+  constructor(sahne, tk) { this.sahne = sahne; this.kok = new T.Group(); this.kok.matrixAutoUpdate = false; this.faz = Math.random(); this.tk = null; this.takim(tk); this.sm = modelMal(3); this.sil = new T.Mesh(silahGeo('bicak').geo, this.sm); this.sil.frustumCulled = false; this.sil.matrixAutoUpdate = false; this.silId = this.mid = 'bicak'; this.silD = derin(this.sil.geometry, 3, this.sm.uniforms.uK); this.silD.matrix = this.sil.matrix; this.kok.add(this.sil, this.silD); sahne.add(this.kok); this.vx = this.vz = 0; this.cuk = 0; this.yon = 0; this.hava = 0; this.ol = 0; this.tep = 0; this.dol = 0; this.namlu = V(); this.gor = true; this.isT = 0; this.zx = 0; this.sil2 = 0; }
+  takim(tk) { if (tk === this.tk) return; this.tk = tk; if (this.mesh) this.kok.remove(this.mesh, this.derM); this.mal ||= modelMal(14); this.mesh = new T.Mesh(govdeGeo(tk), this.mal); this.mesh.frustumCulled = false; this.mesh.matrixAutoUpdate = false; this.derM?.material.dispose(); this.derM = derin(this.mesh.geometry, 14, this.mal.uniforms.uK); this.kok.add(this.mesh, this.derM); }
+  silah(id, kap = 0, bic = '') { const m = modelId(id, bic); this.sm.uniforms.uKap.value = kap; if (m === this.mid || !SILAH[id]) return; this.silId = id; this.mid = m; this.sil.geometry = this.silD.geometry = silahGeo(m).geo; this.cekT = .3; }
   // d: {x,y,z,yaw,pitch,cuk,yer,vx,vz,silah,dol,canli,c4,olYon}
   guncelle(d, dt, harita, uzak) {
     const K = this.mal.uniforms.uK.value, sg = silahGeo(this.mid || this.silId), k0 = 1 - Math.exp(-dt * 10); this.vx += (d.vx - this.vx) * k0; this.vz += (d.vz - this.vz) * k0; this.cuk += ((d.cuk ? 1 : 0) - this.cuk) * (1 - Math.exp(-dt * 13)); this.hava += ((d.yer ? 0 : 1) - this.hava) * (1 - Math.exp(-dt * 12));
@@ -25,7 +27,7 @@ export class OyuncuGor {
     // silah
     const G = this.sil.matrix, tp = this.tep * .035, ck = this.cekT / .3; let pv, of; if (sg.c4) { pv = [0, by - .42, -.1]; of = [0, 0, -.26]; } else if (sg.el || this.silId === 'bicak') { pv = [.2, by - .26, -.02]; of = [0, this.at ? .25 : 0, -.36]; } else if (sg.tab) { pv = [.035, by - .14, 0]; of = [0, .02, -.49 + tp]; } else { pv = [.115, by - .185, -.03]; of = [-.03, .035, -.31 + tp]; }
     m1.compose(a1.set(...pv), q1.setFromEuler(e1.set((olu ? -.9 * O : d.pitch) + this.tep * .05 - ck * .8 - (this.dol ? .25 : 0), sg.tab || sg.el ? 0 : .05, this.dol ? .35 : 0, 'YXZ')), BIR); m2.makeTranslation(...of); G.multiplyMatrices(m1, m2); if (this.silId === 'bicak') G.multiply(m2.makeRotationX(.6));
-    this.sil.visible = !olu; this.at = Math.max(0, (this.at || 0) - dt * 3); this.dol = d.dol ? this.dol + dt : 0; const SK = this.sm.uniforms.uK.value; if (this.dol && !sg.tekTek) { const t = this.dol % 2.4, y = t > .5 && t < 1.2 ? -.3 : 0; SK[1].makeTranslation(0, y, 0); } else SK[1].identity();
+    this.sil.visible = this.silD.visible = !olu; this.at = Math.max(0, (this.at || 0) - dt * 3); this.dol = d.dol ? this.dol + dt : 0; const SK = this.sm.uniforms.uK.value; if (this.dol && !sg.tekTek) { const t = this.dol % 2.4, y = t > .5 && t < 1.2 ? -.3 : 0; SK[1].makeTranslation(0, y, 0); } else SK[1].identity();
     // kollar
     const sag = a4.clone().set(...(sg.sag || [0, 0, 0])), sol = V(...(sg.sol || [-.3, -.1, .1])); if (olu) { sag.set(.42 * O + .1, pel + .25, -.25 + .3 * O); sol.set(-.45 * O - .1, pel + .3, -.2 + .25 * O); } else { sag.applyMatrix4(G); if (sg.sol) { if (this.dol) { const t = (this.dol % 1.6) / 1.6, q = Math.sin(t * Math.PI); sol.x -= .06 * q; sol.y -= .2 * q; sol.z += .16 * q; } sol.applyMatrix4(G); } else sol.set(-.24, by - .55, -.2); }
     for (const [u, o, s, h, p] of [[3, 4, .185, sag, V(.75, -1, .25)], [5, 6, -.185, sol, V(-.7, -1, .15)]]) { const om = V(s, .4, .005).applyMatrix4(K[1]), j = ik(om, h, .27, .262, p, V()); kemik(K[u], om, j); a3.subVectors(h, j); kemik(K[o], j, h, V(0, 0, 1)); }
@@ -41,5 +43,5 @@ export class OyuncuGor {
     this.isT -= dt; if (this.isT <= 0 || this.ilk === undefined) { this.isT = uzak ? .12 : .05; const k = this.ilk === undefined ? 1 : .35; this.ilk = 1; isikla(this.mal, harita, d.x, d.y + 1.1, d.z, k); isikla(this.sm, harita, d.x, d.y + 1.1, d.z, k); }
   }
   ates() { this.tep = 1; } vurulma() { this.sil2 = 1; }
-  yoket() { this.sahne.remove(this.kok); this.mal.dispose(); this.sm.dispose(); }
+  yoket() { this.sahne.remove(this.kok); this.mal.dispose(); this.sm.dispose(); this.derM.material.dispose(); this.silD.material.dispose(); }
 }
