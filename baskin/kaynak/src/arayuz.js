@@ -4,7 +4,8 @@ export const $ = i => document.getElementById(i);
 export const kac = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const IK = ['bicak', 'serce', 'kumru', 'dogan', 'sahin', 'ari', 'kirkayak', 'kirpi', 'cakal', 'kurt', 'pars', 'atmaca', 'kartal', 'he', 'flas', 'sis', 'molotof', 'c4', 'kafa', 'dus', 'yelek', 'kask', 'kit'];
 export const ikon = (id, ek = '') => { const i = Math.max(0, IK.indexOf(id)); return `<span class="ik ${ek}" style="background-position:${i % 5 * 25}% ${Math.floor(i / 5) * 25}%"></span>`; };
-const yazd = (e, v) => { if (e._v !== v) { e._v = v; e.textContent = v; } }, htm = (e, v) => { if (e._v !== v) { e._v = v; e.innerHTML = v; } }, gst = (e, v) => { if (e.hidden === !!v) e.hidden = !v; };
+export const htm = (e, v) => { if (e._v !== v) { e._v = v; e.innerHTML = v; } };
+const yazd = (e, v) => { if (e._v !== v) { e._v = v; e.textContent = v; } }, gst = (e, v) => { if (e.hidden === !!v) e.hidden = !v; };
 const sure = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 export const NEDEN = { oldu: 'Rakip takım tükendi', sure: 'Süre doldu', patladi: 'Bomba patladı', cozuldu: 'Bomba çözüldü' };
 export class Hud {

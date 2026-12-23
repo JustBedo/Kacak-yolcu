@@ -27,7 +27,7 @@ export class Mac {
     this.yer.clear(); this.eller = []; this.duman = []; this.ates = []; this.kuran = null; this.c4 = { d: 'yok' }; this.sesler = [];
     this.yeniTur?.(); const l = { A: this.karis(this.m.dogA), S: this.karis(this.m.dogS) }; for (const p of this.pl.values()) this.dogur(p, false, l[p.tk].pop() || this.m['dog' + p.tk][0]);
     const a = this.hepsi('A', true), ins = a.filter(p => !p.bot), t = this.sec(ins.length && this.rast() < .5 ? ins : a); if (t) { t.c4 = true; this.c4 = { d: 'tas', t: t.id }; }
-    this.faz = 'don'; const n = this.simdi(); this.son = n + SUR.don * 1000; this.satinSon = n + (SUR.don + SUR.satin) * 1000; for (const p of this.pl.values()) this.env(p); this.durum(); this.gonder(null, { t: 'tur', n: this.tur });
+    this.faz = 'don'; const n = this.simdi(), don = SUR.don + (this.tur === 1 ? 6 : 0); this.son = n + don * 1000; this.satinSon = n + (don + SUR.satin) * 1000; for (const p of this.pl.values()) this.env(p); this.durum(); this.gonder(null, { t: 'tur', n: this.tur });
   }
   karis(d) { const a = d.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rast() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   sec(d) { return d[Math.floor(this.rast() * d.length)]; }

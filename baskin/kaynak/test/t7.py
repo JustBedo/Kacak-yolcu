@@ -3,7 +3,7 @@ sp=sunucu()
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=ARG);a,k=baslat(b,har='tashan',ayar="{hedef:4}");bek(a,"B.ist.d.faz==='oyun'",20)
-    print('--- konuk sayfayı yeniler');k.evaluate("(()=>{})()");a.evaluate("(()=>{const m=B.sun.mac.pl;const q=[...m.values()].find(x=>x.ad==='Musa');q.k=5;q.d=2;q.para=4321})()");u=k.url;k.goto('about:blank');time.sleep(1.2);print('ayrılınca',a.evaluate("[B.ist.d.faz,B.ist.d.sk,B.sun.k.size]"),a.inner_text('#msj'));k.goto(u);k.wait_for_function('window.B&&B.h',timeout=60000);k.fill('#ad','Musa');k.click('#bGir');k.wait_for_selector('#hud:not([hidden])',timeout=60000);k.click('#bDev');bek(a,"B.sun.mac.pl.size===2",20);bek(k,"B.ist.d&&B.ist.d.faz!=='bekle'",20);print('dönünce',D(k),k.evaluate("[B.ist.bk().k,B.ist.bk().d,B.ist.env.para]"),D(a))
+    print('--- konuk sayfayı yeniler');k.evaluate("(()=>{})()");a.evaluate("(()=>{const m=B.sun.mac.pl;const q=[...m.values()].find(x=>x.ad==='Musa');q.k=5;q.d=2;q.para=4321})()");u=k.url;k.goto('about:blank');time.sleep(1.2);print('ayrılınca',a.evaluate("[B.ist.d.faz,B.ist.d.sk,B.sun.k.size]"),a.inner_text('#msj'));k.goto(u);k.wait_for_function('window.B&&B.h',timeout=60000);k.fill('#ad','Musa');k.click('#bDav');k.wait_for_selector('#hud:not([hidden])',timeout=60000);k.click('#bDev');bek(a,"B.sun.mac.pl.size===2",20);bek(k,"B.ist.d&&B.ist.d.faz!=='bekle'",20);print('dönünce',D(k),k.evaluate("[B.ist.bk().k,B.ist.bk().d,B.ist.env.para]"),D(a))
     print('--- takım değiştirme');print(a.evaluate("[B.ist.bk().tk]"));a.evaluate("B.gonder({t:'tk',tk:B.ist.bk().tk==='A'?'S':'A'})");time.sleep(1);print(a.evaluate("[B.ist.bk().tk]"),a.inner_text('#sohl'))
     print('--- devre ve maç sonu');
     for i in range(9):

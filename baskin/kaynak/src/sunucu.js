@@ -1,5 +1,5 @@
 // Oda sahibinin tarafı: lobi, oyuncu listesi, maç ve botlar.
-import { Kurucu } from './ag.js';
+import { Kurucu, sayac } from './ag.js';
 import { Mac } from './kural.js';
 import { Botlar } from './bot.js';
 import { Dunya } from './world.js';
@@ -14,7 +14,7 @@ export class Sunucu {
     Object.assign(this, o); this.k = new Map(); this.no = 1; this.durum = 'lobi'; this.eski = new Map(); this.mac = null; this.bot = null; this.son = performance.now(); this.kareT = 0; this.sonLobi = 0;
     this.ben = this.yeni(o.ad, o.tok, null); if (o.agli) this.ag = new Kurucu(o.kod, { ad: b => this.kabul(b), katil: (b, v) => this.katil(b, v), ayril: (b, y) => this.ayril(b, y), mesaj: (b, m) => { if (b.oy) this.mesaj(b.oy.id, m); }, ikili: (b, u) => this.ikili(b, u), mod: () => this.lobi(), durum: () => o.agDurum?.(this.ag?.posta?.acik() || 0) });
     // Sekme arkada kalsa da oyun yürüsün diye sayaç ayrı iş parçacığında
-    try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/60)'], { type: 'text/javascript' }))); w.onmessage = () => this.tik(); this.isci = w; } catch (e) { this.iv = setInterval(() => this.tik(), 1000 / 60); }
+    this.dur = sayac(0, () => this.tik());
   }
   yeni(ad, tok, bag) { const id = this.no++ % 250 || this.no++; ad = temiz(ad); let a = ad, i = 2; while ([...this.k.values()].some(q => q.ad.toLocaleLowerCase('tr') === a.toLocaleLowerCase('tr'))) a = ad.slice(0, 13) + ' ' + i++; const e = this.eski.get(tok), n = t => [...this.k.values()].filter(q => q.tk === t).length; const oy = { id, ad: a, tok, bag, tk: e?.tk || (n('A') <= n('S') ? 'A' : 'S'), hazir: false, ping: 0 }; this.k.set(id, oy); return oy; }
   kabul(b) { if (b.sur !== SURUM) return 'surum'; if ([...this.k.values()].filter(q => q.tok !== b.tok).length >= EN_COK) return 'dolu'; return null; }
@@ -55,5 +55,5 @@ export class Sunucu {
     for (const q of this.k.values()) { const p = M.pl.get(q.id); if (p) p.ping = Math.round(q.bag?.rtt || 0); } let k = dt; while (k > 0) { const a = Math.min(k, 1 / 20); M.tik(a); this.bot.tik(a); k -= a; }
     const u = kareYaz(n, [...M.pl.values()]); this.kareT++; for (const q of this.k.values()) { if (!q.hazir) continue; if (!q.bag) this.yerelIkili(u); else if (q.bag.dog || this.kareT % 3 === 0) q.bag.hizli(u.slice()); }
   }
-  kapat() { this.isci?.terminate(); clearInterval(this.iv); this.ag?.kapat(); this.mac = null; }
+  kapat() { this.dur(); this.ag?.kapat(); this.mac = null; }
 }

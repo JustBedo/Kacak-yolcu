@@ -7,6 +7,13 @@ const SUNUCU = AYAR.mqtt || [['wss://broker.emqx.io:8084/mqtt'], ['wss://broker.
 const PEER = AYAR.peer === undefined ? 'wss://0.peerjs.com/peerjs?key=peerjs' : AYAR.peer;
 const ICE = AYAR.ice || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
 const simdi = () => performance.now();
+/* Ortak sayaç: tarayıcılar arkadaki sekmede setInterval'ı kısar, ayrı iş parçacığındakini kısmaz */
+const say = { l: new Set(), w: null };
+export function sayac(ms, f) {
+  const k = { ms, f, s: simdi() }; say.l.add(k);
+  if (!say.w) { const tik = () => { const n = simdi(); for (const q of [...say.l]) if (n - q.s >= q.ms - 4) { q.s = n; try { q.f(); } catch (e) { console.error(e); } } }; try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/60)'], { type: 'text/javascript' }))); w.onmessage = tik; say.w = () => w.terminate(); } catch (e) { const i = setInterval(tik, 16); say.w = () => clearInterval(i); } }
+  return () => { say.l.delete(k); if (!say.l.size && say.w) { say.w(); say.w = null; } };
+}
 
 /* ---- Küçük MQTT 3.1.1 istemcisi (QoS 0) ---- */
 class Hat {
@@ -14,30 +21,30 @@ class Hat {
   str(s) { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; }
   pkt(h, b) { let n = b.length; const l = []; do { const d = n % 128; n = n >> 7; l.push(n ? d | 128 : d); } while (n); const r = new Uint8Array(1 + l.length + b.length); r[0] = h; r.set(l, 1); r.set(b, 1 + l.length); return r; }
   bag() {
-    if (this.bitti) return; clearTimeout(this.rt); clearInterval(this.pt); this.buf = new Uint8Array(0); let ws; try { ws = this.ws = new WebSocket(this.url, 'mqtt'); } catch (e) { return this.tekrar(); } ws.binaryType = 'arraybuffer';
+    if (this.bitti) return; clearTimeout(this.rt); this.pt?.(); this.buf = new Uint8Array(0); let ws; try { ws = this.ws = new WebSocket(this.url, 'mqtt'); } catch (e) { return this.tekrar(); } ws.binaryType = 'arraybuffer';
     const zam = setTimeout(() => { if (!this.ok && ws === this.ws) this.koptu(ws); }, 9000);
     ws.onopen = () => ws.send(this.pkt(0x10, [...this.str('MQTT'), 4, 2 | (this.kul ? 0xC0 : 0), 0, 30, ...this.str('bskn' + rid(14)), ...(this.kul ? [...this.str(this.kul), ...this.str(this.sif)] : [])]));
     ws.onmessage = e => { if (ws !== this.ws) return; this.last = Date.now(); const a = new Uint8Array(e.data), b = new Uint8Array(this.buf.length + a.length); b.set(this.buf); b.set(a, this.buf.length); this.buf = b; this.oku(); }; ws.onclose = () => { clearTimeout(zam); this.koptu(ws); }; ws.onerror = () => { };
   }
-  koptu(ws) { if (ws !== this.ws) return; this.ws = null; const e = this.ok; this.ok = false; clearInterval(this.pt); try { ws.close(); } catch (e) { } if (e) this.onst(false); this.tekrar(); }
+  koptu(ws) { if (ws !== this.ws) return; this.ws = null; const e = this.ok; this.ok = false; this.pt?.(); try { ws.close(); } catch (e) { } if (e) this.onst(false); this.tekrar(); }
   tekrar() { if (this.bitti) return; clearTimeout(this.rt); this.rt = setTimeout(() => this.bag(), this.w); this.w = Math.min(this.w * 1.8, 20000); }
   oku() {
     for (;;) {
       const b = this.buf; let n = 0, m = 1, i = 1; for (;;) { if (i >= b.length) return; const d = b[i++]; n += (d & 127) * m; m *= 128; if (!(d & 128)) break; if (i > 4) return this.koptu(this.ws); } if (b.length < i + n) return; const h = b[0], p = b.slice(i, i + n); this.buf = b.slice(i + n);
-      if (h >> 4 === 2) { if (p[1] !== 0) return this.koptu(this.ws); this.ws.send(this.pkt(0x82, [0, 1, ...this.str(this.konu), 0])); this.pt = setInterval(() => { if (Date.now() - this.last > 45000) this.koptu(this.ws); else if (this.ws?.readyState === 1) this.ws.send(new Uint8Array([0xC0, 0])); }, 15000); }
+      if (h >> 4 === 2) { if (p[1] !== 0) return this.koptu(this.ws); this.ws.send(this.pkt(0x82, [0, 1, ...this.str(this.konu), 0])); this.pt?.(); this.pt = sayac(15000, () => { if (Date.now() - this.last > 45000) this.koptu(this.ws); else if (this.ws?.readyState === 1) this.ws.send(new Uint8Array([0xC0, 0])); }); }
       else if (h >> 4 === 9) { this.ok = true; this.w = 1000; this.onst(true); } else if (h >> 4 === 3) { const tl = p[0] << 8 | p[1]; this.onmsg(p.slice(2 + tl)); }
     }
   }
   yay(k, u) { if (!this.ok || this.ws?.readyState !== 1 || this.ws.bufferedAmount > 60000) return false; const t = te.encode(k), b = new Uint8Array(2 + t.length + u.length); b[0] = t.length >> 8; b[1] = t.length & 255; b.set(t, 2); b.set(u, 2 + t.length); this.ws.send(this.pkt(0x30, b)); return true; }
-  kapat() { this.bitti = true; clearTimeout(this.rt); clearInterval(this.pt); try { this.ws?.close(); } catch (e) { } }
+  kapat() { this.bitti = true; clearTimeout(this.rt); this.pt?.(); try { this.ws?.close(); } catch (e) { } }
 }
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, u64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 /* ---- PeerServer hattı: yalnızca tanışma mesajları ---- */
 class PeerHat {
   constructor(id, tok, onmsg, onst) { Object.assign(this, { id, tok, onmsg, onst, ok: false, w: 1500, bitti: false }); this.bag(); }
-  bag() { if (this.bitti) return; let ws; try { ws = this.ws = new WebSocket(`${PEER}&id=${this.id}&token=${this.tok}&version=1.5.5`); } catch (e) { return; } ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.type === 'OPEN') { this.ok = true; this.w = 1500; this.onst(true); } else if (m.type === 'OFFER' && m.payload?.v) { try { this.onmsg(u64(m.payload.v)); } catch (x) { } } }; ws.onclose = () => { if (ws !== this.ws) return; this.ok = false; clearInterval(this.pt); if (!this.bitti) { this.rt = setTimeout(() => this.bag(), this.w); this.w = Math.min(this.w * 2, 30000); } }; ws.onerror = () => { }; clearInterval(this.pt); this.pt = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); }
+  bag() { if (this.bitti) return; let ws; try { ws = this.ws = new WebSocket(`${PEER}&id=${this.id}&token=${this.tok}&version=1.5.5`); } catch (e) { return; } ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.type === 'OPEN') { this.ok = true; this.w = 1500; this.onst(true); } else if (m.type === 'OFFER' && m.payload?.v) { try { this.onmsg(u64(m.payload.v)); } catch (x) { } } }; ws.onclose = () => { if (ws !== this.ws) return; this.ok = false; this.pt?.(); if (!this.bitti) { this.rt = setTimeout(() => this.bag(), this.w); this.w = Math.min(this.w * 2, 30000); } }; ws.onerror = () => { }; this.pt?.(); this.pt = sayac(5000, () => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }); }
   yay(dst, u) { if (this.ok && this.ws.readyState === 1) this.ws.send(JSON.stringify({ type: 'OFFER', dst, payload: { v: b64(u) } })); }
-  kapat() { this.bitti = true; clearTimeout(this.rt); clearInterval(this.pt); try { this.ws?.close(); } catch (e) { } }
+  kapat() { this.bitti = true; clearTimeout(this.rt); this.pt?.(); try { this.ws?.close(); } catch (e) { } }
 }
 /* ---- Şifreli posta: kontrol mesajları bütün hatlardan, oyun verisi tek hattan ---- */
 class Posta {
@@ -89,7 +96,7 @@ const SURE = 10000;
 /* ---- Oda sahibi ---- */
 export class Kurucu {
   // olay: {ad(bilgi)->red nedeni|null, katil(bag,bilgi), ayril(bag), mesaj(bag,o), ikili(bag,u8), mod?, durum?}
-  constructor(kod, olay) { this.olay = olay; this.bag = new Map(); this.ot = rid(6); this.posta = new Posta(kod, 'h', (k, t, v, i) => this.al(k, t, v, i), () => olay.durum?.()); this.posta.basla(); this.iv = setInterval(() => this.tik(), 50); }
+  constructor(kod, olay) { this.olay = olay; this.bag = new Map(); this.ot = rid(6); this.posta = new Posta(kod, 'h', (k, t, v, i) => this.al(k, t, v, i), () => olay.durum?.()); this.posta.basla(); this.dur = sayac(50, () => this.tik()); }
   al(k, tip, v, i) {
     let b = this.bag.get(k); if (tip === 1) {
       if (v.t === 'sel') { if (!b || b.ot !== v.o) { const red = this.olay.ad(v); if (red) return this.posta.kontrol(k, { t: 'red', n: red, o: v.o }); if (b) { b.kapat(); this.bag.delete(k); this.olay.ayril(b, true); } b = new Bag(this, k, v.o); if (i >= 0) b.hat = i; this.bag.set(k, b); this.olay.katil(b, v); } this.posta.kontrol(k, { t: 'selam', o: v.o, h: this.ot }); return; }
@@ -99,12 +106,12 @@ export class Kurucu {
   at(k) { const b = this.bag.get(k); if (!b) return; b.kapat(); this.bag.delete(k); this.olay.ayril(b); }
   tik() { const n = simdi(); for (const [k, b] of this.bag) { b.tik(n); if (n - b.sonAl > SURE) this.at(k); } }
   herkese(o) { for (const b of this.bag.values()) b.gonder(o); }
-  kapat() { for (const b of this.bag.values()) { b.gonder({ t: 'kapandi' }); } clearInterval(this.iv); setTimeout(() => { this.bag.forEach(b => b.kapat()); this.posta.kapat(); }, 400); }
+  kapat() { for (const b of this.bag.values()) { b.gonder({ t: 'kapandi' }); } this.dur(); setTimeout(() => { this.bag.forEach(b => b.kapat()); this.posta.kapat(); }, 400); }
 }
 /* ---- Konuk ---- */
 export class Konuk {
   // olay: {baglandi(), koptu(), red(neden), mesaj(bag,o), ikili(bag,u8), mod?, durum?}
-  constructor(kod, bilgi, olay) { this.olay = olay; this.bilgi = bilgi; this.cid = rid(8); this.ot = rid(6); this.b = null; this.bas = simdi(); this.posta = new Posta(kod, this.cid, (k, t, v, i) => this.al(k, t, v, i), () => olay.durum?.()); this.posta.basla(); this.sonS = -1e9; this.iv = setInterval(() => this.tik(), 50); }
+  constructor(kod, bilgi, olay) { this.olay = olay; this.bilgi = bilgi; this.cid = rid(8); this.ot = rid(6); this.b = null; this.bas = simdi(); this.posta = new Posta(kod, this.cid, (k, t, v, i) => this.al(k, t, v, i), () => olay.durum?.()); this.posta.basla(); this.sonS = -1e9; this.dur = sayac(50, () => this.tik()); }
   al(k, tip, v, i) {
     if (k !== 'h') return; const b = this.b; if (tip === 1) {
       if (v.t === 'red' && v.o === this.ot) { this.olay.red(v.n); return; }
@@ -117,5 +124,5 @@ export class Konuk {
     this.b.tik(n); if (n - this.b.sonAl > SURE) { this.b.kapat(); this.b = null; this.ot = rid(6); this.sonS = -1e9; this.olay.koptu(); return; }
     if (!this.b.dog && this.b.sonDen && n - this.b.sonDen > (this.b.den < 3 ? 11000 : 40000)) this.b.teklif();
   }
-  kapat() { try { if (this.b?.dog) this.b.hizli(new Uint8Array([252])); } catch (e) { } this.posta.kontrol('h', { t: 'gule' }); clearInterval(this.iv); const b = this.b; setTimeout(() => { b?.kapat(); this.posta.kapat(); }, 350); }
+  kapat() { try { if (this.b?.dog) this.b.hizli(new Uint8Array([252])); } catch (e) { } this.posta.kontrol('h', { t: 'gule' }); this.dur(); const b = this.b; setTimeout(() => { b?.kapat(); this.posta.kapat(); }, 350); }
 }
