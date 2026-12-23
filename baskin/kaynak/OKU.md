@@ -46,3 +46,13 @@ Gövdeler `src/govde.js` içinde halkalardan örülür (`or`): her halka yüksek
 ## Oyun türleri
 
 Tür kuralları `src/turler.js`, seçenekleri `ayar.js` `MOD`. Geri alma bomba kurulu başlar ve silahlar kartla gelir. Silah yarışında iki öldürmede bir yeni silah gelir, sonuncusu altın bıçak. Bomba ve Geri alma türlerinde beraberlikte uzatma açılabilir. Hücum yalnız Kale haritasında oynanır: yedi arena, kuleyi alan bir arena ilerler, rakip kaleyi alan kazanır. Her arenada doğuşların önünde yüksek perde duvar vardır, iki takım birbirini doğduğu yerden göremez. Konumlar 1/170 m biriminde yollanır (`paket.js` `OL`), harita ±192 m içinde kalmalıdır. Deneme: `python3 test/t20.py [hucum geri yaris uzatma]`.
+
+## Harita düzenleyici
+
+Ana menüde "Geliştirici", yalnızca bilgisayarda. Şifre kodda açık yazmaz, `src/duzenle.js` içinde özeti durur. Kod herkese açık olduğu için bu yalnızca bir menü kilididir: düzen, onu yapanın tarayıcısında saklanır ve yalnızca o kişinin kurduğu odalarda geçerlidir.
+
+- `src/duzen.js`: düzen listesinin biçimi, doğrulama, çarpışma ve bot yolları, uyarılar. DOM kullanmaz, hakem de kullanır.
+- `src/duzenciz.js`: taşınan parçaların ve yazıların çizimi. `src/duzenle.js`: arayüz.
+- Oda sahibi listeyi `yukle` iletisiyle konuklara yollar, konuk listeyi yeniden doğrular. Konuktan düzen kabul edilmez.
+- Haritanın tarifi değişince eski düzenler geçersiz olur (`ozu`). Pişmiş gölgeler ve radar resmi düzenle değişmez, botlar yeni açılan geçitleri kullanmaz.
+- Deneme: `SIFRE=... python3 test/t23.py`
