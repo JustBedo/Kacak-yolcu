@@ -4,7 +4,8 @@ import { MAL, MALADI } from './malzeme.js';
 export const LMOL = 4;
 export const KOK = { v: 'varlik/' };
 const yuk = u => fetch(KOK.v + u).then(r => { if (!r.ok) throw Error('Yüklenemedi: ' + u); return r; });
-export const G_AZ = 12, I_AZ = 6;
+export const MOBIL = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
+export const G_AZ = MOBIL ? 5 : 12, I_AZ = MOBIL ? 3 : 6;
 // Bütün malzemelerin ortak değişkenleri
 export const ORT = {
   uKam: { value: new T.Vector3() }, uGun: { value: new T.Vector3(0, 1, 0) }, uSis: { value: new T.Color() }, uSisA: { value: new T.Vector2(40, 200) }, uPoz: { value: 1 },
@@ -52,7 +53,7 @@ const dokuB = new Map();
 export function doku(ad, o = {}) {
   if (dokuB.has(ad)) return dokuB.get(ad);
   const s = new Promise((ok, no) => new T.TextureLoader().load(KOK.v + ad + '.webp', t => {
-    t.colorSpace = o.duz ? T.NoColorSpace : T.SRGBColorSpace; if (o.sar !== false) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = o.an ?? 8;
+    t.colorSpace = o.duz ? T.NoColorSpace : T.SRGBColorSpace; if (o.sar !== false) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = o.an ?? (MOBIL ? 4 : 8);
     if (o.lm) { t.flipY = false; t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 1; } ok(t);
   }, undefined, () => no(Error('Doku yüklenemedi: ' + ad)))); dokuB.set(ad, s); return s;
 }

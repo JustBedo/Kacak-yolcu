@@ -13,7 +13,7 @@ export class Hud {
   sifirla() { $('olay').innerHTML = ''; this.kanA = 0; this.yonL.forEach(y => y.e.remove()); this.yonL = []; $('kan').style.opacity = 0; $('flas').style.opacity = 0; this.mesaj('', '', 0); $('sohl').innerHTML = ''; this.ipucu(''); this.ilerleme(null); this.izle(null); }
   can(c, z, k) { const a = $('hC'), b = $('hZ'); yazd(a.children[1], Math.max(0, c)); a.classList.toggle('az', c <= 25); a.querySelector('i').style.width = Math.max(0, c) + '%'; yazd(b.children[1], z); yazd(b.firstChild, k ? 'Zırh, kask' : 'Zırh'); b.querySelector('i').style.width = z + '%'; }
   mermi(id, e, el) { const s = SILAH[id], M = $('mer'); yazd(M.firstElementChild, s?.ad || ''); htm(M.children[1], e ? `${e.m} <small>/ ${e.y}</small>` : s?.yuva === 4 ? `${el}` : ''); M.classList.toggle('az', !!e && e.m <= s.sar * .2); }
-  silahlar(env, sec) { let h = ''; const S = (id, n) => { h += `<div class="${id === sec ? 'sec' : ''}">${ikon(id)}<span>${n}</span></div>`; }; if (env.bir) S(env.bir.s, 1); if (env.iki) S(env.iki.s, 2); S('bicak', 3); for (const e of ['he', 'flas', 'sis', 'molotof']) for (let i = 0; i < (env.el[e] || 0); i++) S(e, 4); if (env.c4) S('c4', 5); htm($('slh'), h); }
+  silahlar(env, sec) { let h = ''; const S = (id, n) => { h += `<div data-id="${id}" data-n="${n}" class="${id === sec ? 'sec' : ''}">${ikon(id)}<span>${String(n)[0]}</span></div>`; }; if (env.bir) S(env.bir.s, 1); if (env.iki) S(env.iki.s, 2); S('bicak', 3); for (const e of ['he', 'flas', 'sis', 'molotof']) for (let i = 0; i < (this.dk ? Math.min(1, env.el[e] || 0) : env.el[e] || 0); i++) S(e, this.dk && env.el[e] > 1 ? '4" data-ad="' + env.el[e] : 4); if (env.c4) S('c4', 5); htm($('slh'), h); }
   para(p, dm) { yazd($('par'), dm ? '' : p + ' ₺'); }
   ust(d, saat) { const kal = (d.son - saat) / 1000, k = d.faz === 'kurulu', e = $('sure'); yazd($('skA'), d.mod === 'dm' ? d.dmB : d.sk[0]); yazd($('skS'), d.mod === 'dm' ? d.dmE : d.sk[1]); yazd(e, k ? 'BOMBA' : d.faz === 'bekle' ? '...' : d.faz === 'bitti' ? 'SON' : sure(kal)); e.className = 'sr' + (k ? ' b' : kal < 11 && d.faz !== 'don' ? ' az' : ''); }
   canlar(l, dm) { if (dm) { htm($('cA'), '<b>Sen</b>'); htm($('cS'), '<b>En iyi rakip</b>'); return; } for (const [t, i] of [['A', 'cA'], ['S', 'cS']]) htm($(i), l.filter(p => p.tk === t).sort((a, b) => b.canli - a.canli).map(p => `<i class="${p.canli ? '' : 'o'}"></i>`).join('')); }
@@ -36,9 +36,9 @@ export function skorYaz(d, l, ben, baslik, ek, son) {
 }
 /* ---- mağaza ---- */
 export class Magaza {
-  constructor(al, dokun) { this.al = al; this.sec = -1; this.x = innerWidth / 2; this.y = innerHeight / 2; this.uz = null; this.dokun = dokun; }
+  constructor(al, dokun, dk) { this.dk = dk; this.al = al; this.sec = -1; this.x = innerWidth / 2; this.y = innerHeight / 2; this.uz = null; this.dokun = dokun; }
   get acik() { return !$('mag').hidden; }
-  ac(env, tk, dm) { this.sec = -1; this.x = innerWidth / 2; this.y = innerHeight * .55; this.ciz(env, tk, dm); $('mag').hidden = false; $('iml').hidden = false; this.tasi(0, 0); }
+  ac(env, tk, dm) { this.sec = -1; this.x = innerWidth / 2; this.y = innerHeight * .55; this.ciz(env, tk, dm); $('mag').hidden = false; $('iml').hidden = !!this.dk; this.tasi(0, 0); }
   kapat() { $('mag').hidden = true; $('iml').hidden = true; }
   liste(tk, dm) { return MAGAZA.map(([ad, l]) => [ad, l.filter(s => dm || !(EKIP[s] || SILAH[s]).tk || (EKIP[s] || SILAH[s]).tk === tk)]); }
   ciz(env, tk, dm) {
