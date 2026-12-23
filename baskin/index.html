@@ -76,6 +76,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 #sag2{left:50%;top:62px;transform:translateX(-50%);display:flex;gap:120px}#sag2 span{display:flex;gap:4px;min-width:90px}#sag2 span:first-child{justify-content:flex-end}#sag2 i{width:12px;height:12px;background:var(--a);box-shadow:0 0 0 1px rgba(0,0,0,.6)}#sag2 span+span i{background:var(--s)}#sag2 i.o{opacity:.22}#sag2 b{font:600 15px/1.35 var(--sa);white-space:nowrap;background:rgba(20,24,16,.6);padding:1px 8px;border-radius:3px}
 #rad{left:18px;top:16px;width:212px;height:212px;border-radius:50%;background:rgba(27,32,22,.62);overflow:hidden}#yer{left:18px;top:235px;width:212px;text-align:center;font-size:16px}#yer:not(:empty):after{content:""}#par{left:20px;bottom:126px;background:rgba(20,24,16,.66);border-radius:3px;padding:6px 12px;text-shadow:none;font:700 27px/1 var(--sa);color:var(--yesil)}
 #olay{right:18px;top:16px;display:grid;gap:5px;justify-items:end}#olay div{background:rgba(20,24,16,.82);padding:3px 11px;border-radius:3px;display:flex;gap:9px;align-items:center;font-size:17px;height:32px;text-shadow:none}#olay div.b{outline:2px solid var(--kirmizi);outline-offset:-2px}#olay .ik{height:23px;width:61px}#olay .ik.kc{height:20px;width:53px;margin:0 -14px}
+#kons{left:20px;top:300px;display:grid;gap:5px;justify-items:start}#kons div{display:flex;gap:8px;align-items:center;background:rgba(20,24,16,.78);border-radius:3px;padding:3px 12px 3px 8px;text-shadow:none;font-size:17px}.hop{width:19px;height:19px;flex:none;fill:currentColor}.tkm li i{line-height:0}.tkm li .hop{color:var(--yesil)}.ssl{list-style:none;margin:6px 0 0;padding:0;max-height:150px;overflow:auto}.ssl li{display:flex;gap:10px;align-items:center;min-height:34px;border-bottom:1px solid var(--zey2)}.ssl li button{margin-left:auto;background:none;border:0;color:var(--soluk);text-decoration:underline;cursor:pointer;font-size:15px;padding:6px 0}#mikA{color:var(--soluk);font-size:14px}
 .cA{color:var(--a)}.cS{color:var(--s)}
 #soh{left:20px;bottom:176px;width:min(420px,36vw);display:grid;gap:3px;font-size:17px}#soh p{overflow-wrap:anywhere}#sohg{pointer-events:auto;margin-top:6px}
 #msj{left:50%;top:19%;transform:translateX(-50%);text-align:center;max-width:90vw;background:rgba(20,24,16,.74);border-radius:4px;padding:12px 34px 13px;text-shadow:none;transition:opacity .18s}#msj b{display:block;font:400 clamp(34px,4.400vw,56px)/1.05 var(--st);white-space:nowrap}#msj span{font-size:19px}
@@ -118,6 +119,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
     <div id="lk"><span class="et">Oda kodu</span><div class="kodk"><b id="lKod"></b><button class="dg" id="bLink">Linki kopyala</button></div></div>
     <div class="tkm A"><h3><span>Saldırı</span><button data-tk="A">Bu takıma geç</button></h3><ul id="lA"></ul></div>
     <div class="tkm S"><h3><span>Savunma</span><button data-tk="S">Bu takıma geç</button></h3><ul id="lS"></ul></div>
+    <div id="lSes" class="yig" style="gap:4px"><button class="dg i" id="bMik">Mikrofonu aç</button><small id="mikA"></small></div>
     <p id="lDur" style="color:var(--soluk)"></p>
     <div class="alt"><button class="dg t" id="bCik">Odadan çık</button><button class="dg t" id="bAyar2">Ayarlar</button><button class="dg t" id="bTus2">Tuşlar</button></div>
   </div>
@@ -128,6 +130,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
       <div id="aHd"><span class="et">Kazanmak için</span><div class="sg" data-a="hedef"><button data-v="4">4 tur</button><button data-v="7">7 tur</button><button data-v="13">13 tur</button></div></div>
       <div><span class="et">Botlar</span><div class="sg" data-a="bot"><button data-v="0">Yok</button><button data-v="1">Kolay</button><button data-v="2">Orta</button><button data-v="3">Zor</button></div></div>
       <div id="aBy"><span class="et">Takım başına</span><div class="sg" data-a="boy"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
+      <div id="aSs"><span class="et">Sesli sohbet</span><div class="sg" data-a="ses"><button data-v="hep">Herkes</button><button data-v="takim">Takım</button></div></div>
       <button class="dg bas" id="bBas">Başlat</button>
     </div>
   </div>
@@ -140,6 +143,7 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
   <div class="p" id="ust"><span class="sk A" id="skA">0</span><span class="sr" id="sure">0:00</span><span class="sk S" id="skS">0</span></div><div class="p" id="sag2"><span id="cA"></span><span id="cS"></span></div>
   <div class="p" id="olay"></div>
   <div class="p" id="msj"><b></b><span></span></div><div class="p" id="ipu"></div><div class="p" id="ilr" hidden><p></p><div class="cub"><i></i></div></div>
+  <div class="p" id="kons"></div>
   <div class="p" id="soh"><div id="sohl"></div><input id="sohg" class="gr" maxlength="120" hidden></div>
   <div class="p" id="par"></div>
   <div class="p" id="sag"><div id="hC"><small>Can</small><div class="byk"></div><div class="cbk"><i></i></div></div><div id="hZ"><small>Zırh</small><div class="byk"></div><div class="cbk"><i></i></div></div></div>
@@ -148,17 +152,18 @@ label.et,.et{display:block;font-weight:600;font-size:15px;color:var(--soluk);mar
 </section>
 <section id="mag" class="kat" hidden><div><header><h2>Satın al</h2><span class="pr" id="mPr"></span><p id="mSr"></p></header><div class="mgk" id="mgk"></div></div></section>
 <section id="skr" class="kat" hidden><div><header><h2 id="skB"></h2><span id="skK"></span></header><div id="skT"></div><div class="sira" id="skD" hidden><button class="dg" id="bYen">Yeni maç</button><button class="dg i" id="bLob">Lobiye dön</button></div><p id="skBek" hidden>Oda sahibi yeni maçı başlatacak.</p></div></section>
-<section id="dura" class="kat dya" hidden><div><h2 id="dB">Oyun sürüyor</h2><p id="dA">Maç devam ediyor. Oynamak için tıkla.</p><button class="dg" id="bDev">Oyuna dön</button><div class="sira"><button class="dg i" id="bTkm" style="flex:1">Takım değiştir</button><button class="dg i" id="bTam" style="flex:1">Tam ekran</button></div><div class="sira" id="dSah" hidden><button class="dg i" id="bLob2" style="flex:1">Maçı bitir, lobiye dön</button></div><div class="alt" style="margin:0"><button class="dg t" id="bAyar3">Ayarlar</button><button class="dg t" id="bTus3">Tuşlar</button><button class="dg t" id="bLink2">Oda linkini kopyala</button><button class="dg t" id="bCik2">Odadan çık</button></div></div></section>
+<section id="dura" class="kat dya" hidden><div><h2 id="dB">Oyun sürüyor</h2><p id="dA">Maç devam ediyor. Oynamak için tıkla.</p><button class="dg" id="bDev">Oyuna dön</button><div class="sira"><button class="dg i" id="bTkm" style="flex:1">Takım değiştir</button><button class="dg i" id="bTam" style="flex:1">Tam ekran</button></div><div class="sira" id="dSah" hidden><button class="dg i" id="bLob2" style="flex:1">Maçı bitir, lobiye dön</button></div><div id="dSes"><div class="sira"><button class="dg i" id="bMik2" style="flex:1">Mikrofonu aç</button></div><ul id="dSl" class="ssl"></ul></div><div class="alt" style="margin:0"><button class="dg t" id="bAyar3">Ayarlar</button><button class="dg t" id="bTus3">Tuşlar</button><button class="dg t" id="bLink2">Oda linkini kopyala</button><button class="dg t" id="bCik2">Odadan çık</button></div></div></section>
 <section id="ayar" class="kat dya" hidden><div role="dialog" aria-label="Ayarlar"><h2>Ayarlar</h2>
   <div class="kay" id="ayl"></div>
   <div><span class="et">Görüntü</span><div class="sg" id="aKal"><button data-v="1">Düşük</button><button data-v="2">Orta</button><button data-v="3">Yüksek</button></div></div>
   <div><span class="et">Nişangâh rengi</span><div class="sg" id="aNis"></div></div>
   <div><label class="onay"><input type="checkbox" id="aIsr">Vurunca işaret göster</label><label class="onay"><input type="checkbox" id="aTam">Oyuna girince tam ekran yap</label><label class="onay"><input type="checkbox" id="aFps">Hız ve gecikmeyi göster</label></div>
+  <div id="aSes"><span class="et">Mikrofon</span><div class="sira"><div class="sg" id="aSm"><button data-v="bas">Bas konuş (V)</button><button data-v="acik">Sürekli açık</button></div><div class="cub" id="aOl" style="flex:1;width:auto;align-self:center"><i style="transition:none"></i></div></div><select id="aCh" class="gr" style="margin-top:8px" hidden aria-label="Mikrofon seç"></select></div>
   <button class="dg" id="bAyK">Tamam</button></div></section>
 <section id="tus" class="kat dya" hidden><div role="dialog" aria-label="Tuşlar"><h2>Tuşlar</h2><div class="tus" id="tusl"></div><button class="dg" id="bTuK">Tamam</button></div></section>
 <section id="yukle" class="kat orta" hidden><div><h2 id="yAd"></h2><p id="yAc"></p><div class="cub"><i id="yC"></i></div><p id="yDur"></p></div></section>
 <section id="tel" class="kat orta" hidden><div><h2>Baskın</h2><p style="font-size:20px">Bu oyun klavye ve fareyle oynanıyor. Linki bilgisayarından aç.</p><button class="dg" id="bTel" style="width:auto;min-width:240px">Linki paylaş</button><button class="dg t" id="bZor">Yine de aç</button></div></section>
 <div id="iml" hidden></div>
-<script src="oyun.js?v=1798024936" onerror="var u=document.getElementById('uya');u.hidden=false;u.textContent='Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'"></script>
+<script src="oyun.js?v=1798028272" onerror="var u=document.getElementById('uya');u.hidden=false;u.textContent='Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Oyunun bütün sayıları: silahlar, para, süreler.
 import { U } from './world.js';
-export const SURUM = 3;
+export const SURUM = 4;
 // desen: atış numarasına göre birikimli sekme (derece): [atış, sağ, yukarı]
 const desen = (n, k) => { const o = []; for (let i = 0; i < n; i++) { let j = 0; while (j < k.length - 2 && k[j + 1][0] < i) j++; const a = k[j], b = k[j + 1], t = Math.min(1, Math.max(0, (i - a[0]) / (b[0] - a[0]))), s = t * t * (3 - 2 * t); o.push([a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s]); } return o; };
 // sap: ayakta, çömelik, hareketli(ek), havada(ek), atış başına(ek) sapma [binde bir radyan]; top: toparlanma sn

@@ -5,7 +5,7 @@ export const rid = n => { const a = new Uint32Array(n); crypto.getRandomValues(a
 const AYAR = globalThis.BASKIN_AG || {};
 const SUNUCU = AYAR.mqtt || [['wss://broker.emqx.io:8084/mqtt'], ['wss://broker.hivemq.com:8884/mqtt'], ['wss://public.cloud.shiftr.io/mqtt', 'public', 'public'], ['wss://test.mosquitto.org:8081/mqtt']];
 const PEER = AYAR.peer === undefined ? 'wss://0.peerjs.com/peerjs?key=peerjs' : AYAR.peer;
-const ICE = AYAR.ice || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
+export const ICE = AYAR.ice || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
 const simdi = () => performance.now();
 /* Ortak sayaç: tarayıcılar arkadaki sekmede setInterval'ı kısar, ayrı iş parçacığındakini kısmaz */
 const say = { l: new Set(), w: null };

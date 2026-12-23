@@ -24,7 +24,7 @@ export class Sunucu {
   ver(id, m) { const oy = this.k.get(id); if (!oy) return; if (oy.bag) oy.bag.gonder(m); else queueMicrotask(() => this.yerel(m)); }
   hepsi(m) { for (const oy of this.k.values()) this.ver(oy.id, m); }
   yaz(x) { this.hepsi({ t: 'yazi', x }); }
-  lobi() { this.sonLobi = performance.now(); const m = this.mac; this.hepsi({ t: 'lobi', kod: this.kod, d: this.durum, ayar: this.ayar, sahip: this.ben.id, k: [...this.k.values()].map(q => ({ id: q.id, ad: q.ad, tk: m?.pl.get(q.id)?.tk || q.tk, ping: Math.round(q.bag?.rtt || 0), mod: q.bag ? q.bag.mod : 'sahip', h: q.hazir ? 1 : 0 })) }); }
+  lobi() { this.sonLobi = performance.now(); const m = this.mac; this.hepsi({ t: 'lobi', kod: this.kod, d: this.durum, ayar: this.ayar, sahip: this.ben.id, k: [...this.k.values()].map(q => ({ id: q.id, ad: q.ad, tk: m?.pl.get(q.id)?.tk || q.tk, mik: q.mik ? 1 : 0, ping: Math.round(q.bag?.rtt || 0), mod: q.bag ? q.bag.mod : 'sahip', h: q.hazir ? 1 : 0 })) }); }
   ikili(b, u) { if (u[0] === 252) { this.ag.at(b.uz); return; } if (u[0] !== 2 || !b.oy || !this.mac) return; const s = durumOku(u); if (b.sira !== undefined && ((s.sira - b.sira) & 65535) > 32768) return; b.sira = s.sira; this.mac.konum(b.oy.id, s); }
   yerelDurum(u) { if (this.mac) this.mac.konum(this.ben.id, durumOku(u)); }
   mesaj(id, m) {
@@ -34,8 +34,11 @@ export class Sunucu {
       case 'ad': oy.ad = temiz(m.ad); return this.lobi(); case 'sohbet': { const x = String(m.x || '').slice(0, 120).trim(), n = performance.now(); if (!x || n - (oy.sohT || 0) < 500) return; oy.sohT = n; return this.hepsi({ t: 'sohbet', i: id, ad: oy.ad, tk: this.mac?.pl.get(id)?.tk || oy.tk, x }); }
       case 'ayar': if (sahip && this.durum === 'lobi') { Object.assign(this.ayar, m.a); this.lobi(); } return; case 'basla': if (sahip) this.basla(); return; case 'lobiye': if (sahip) this.lobiyeDon(); return; case 'at': if (m.kisi) { if (sahip) { const q = this.k.get(m.kisi); if (q?.bag) { q.bag.gonder({ t: 'atildin' }); const u = q.bag.uz; setTimeout(() => this.ag?.at(u), 300); } } return; } break;
       case 'hazir': return this.hazir(oy);
+      // sesli sohbet: mikrofon durumu, konuşma işareti ve iki oyuncu arasındaki tanışma mesajı
+      case 'mik': oy.mik = !!m.v; return this.lobi(); case 'kon': for (const q of this.k.values()) if (q !== oy && this.duyar(oy, q)) this.ver(q.id, { t: 'kon', i: id, v: m.v ? 1 : 0 }); return; case 'sesl': if (this.k.has(m.k) && m.k !== id) this.ver(m.k, { t: 'sesl', i: id, m: m.m }); return;
     } this.mac?.mesaj(id, m);
   }
+  duyar(a, b) { const M = this.mac; if (this.ayar.ses !== 'takim' || !M || M.dm || M.faz === 'bitti' || M.faz === 'bekle') return true; return M.pl.get(a.id)?.tk === M.pl.get(b.id)?.tk; }
   /* ---- maç ---- */
   yeterli() { const n = this.k.size; return n >= 2 || this.ayar.bot > 0; }
   yukleMesaji() { return { t: 'yukle', harita: this.ayar.harita, mod: this.ayar.mod }; }
