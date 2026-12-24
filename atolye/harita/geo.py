@@ -15,13 +15,15 @@ class Cerceve:
 def cephe(p0, p1, y=0): """(x,z) -> (x,z) duvar çizgisi; dışı p0'dan p1'e giderken sağ el (yukarı bakışta saat yönünün tersi) tarafı"""; a = np.array([p1[0] - p0[0], 0, p1[1] - p0[1]], float); return Cerceve([p0[0], y, p0[1]], a), float(np.hypot(a[0], a[2]))
 def yatay(o=(0, 0, 0)): """zemin çerçevesi: s doğu, h kuzey, d yukarı"""; return Cerceve(o, [1, 0, 0], [0, 0, -1])
 class Sahne:
-    def __init__(k, tohum=7): k.r = np.random.default_rng(tohum); k.yig = defaultdict(list); k.kati = []; k.nesne = []; k.isik = []; k.bolge = 'genel'; k.say = 0; k.ton = .5; k.yog = 1.
+    def __init__(k, tohum=7): k.r = np.random.default_rng(tohum); k.yig = defaultdict(list); k.kati = []; k.nesne = []; k.isik = []; k.bolge = 'genel'; k.say = 0; k.ton = .5; k.yog = 1.; k.tek = None
     def ekle(k, mal, P, N, U, T, L, kir=0., iki=0., ton=None, hid=None, yog=None):
         """P,N köşe; U metre cinsinden doku yeri; L ışık haritası yeri (metre); hid: köşe başına parça sırası (yoksa hepsi tek parça)"""
         n = len(P)
         if not n or not len(T): return
-        C = np.empty((n, 4), 'f4'); C[:, 0] = kir; C[:, 1] = iki; C[:, 2] = k.ton if ton is None else ton; C[:, 3] = 1; h = np.full(n, k.say) if hid is None else np.asarray(hid) + k.say; k.say = int(h.max()) + 1
+        C = np.empty((n, 4), 'f4'); C[:, 0] = kir; C[:, 1] = iki; C[:, 2] = k.ton if ton is None else ton; C[:, 3] = 1; h = np.full(n, k.tek) if k.tek is not None else np.full(n, k.say) if hid is None else np.asarray(hid) + k.say; k.say = max(k.say, int(h.max()) + 1)
         k.yig[k.bolge, mal].append((np.asarray(P, 'f4'), np.asarray(N, 'f4'), np.asarray(U, 'f4'), np.asarray(T, 'i4'), np.asarray(L, 'f4'), C, h.astype('i4'), np.full(n, k.yog if yog is None else yog, 'f4')))
+    def tekBasla(k): k.tek = k.say; k.say += 1
+    def tekBit(k): k.tek = None
     def engel(k, c, lo, hi, m='tas'): """çerçeve eksenlerine paralel kutu engel"""; lo, hi = np.minimum(lo, hi), np.maximum(lo, hi); q = np.array([[a, b, d] for a in (lo[0], hi[0]) for b in (lo[1], hi[1]) for d in (lo[2], hi[2])]); k.kati.append((m, c.nok(q)))
     def govde(k, cokgen, y0, y1, m='tas'):
         """(x,z) çokgeninden dik gövde: dışbükey parçalara bölünür"""
@@ -80,14 +82,15 @@ def _cross(ad, q, lo, hi):
     if ad == 'ust': return np.stack([s, hi[..., 1] + D], -1)
     if ad == 'alt': return np.stack([s, lo[..., 1] - D], -1)
     return np.stack([hi[..., 0] + (hi[..., 2] - lo[..., 2]) + hi[..., 0] - s, h], -1)
-def kutular(S, mal, c, lo, hi, pah=.008, yok=('arka',), uv=None, ton=None, don=False, egim=None, **q):
-    """n adet pahlı kutu; lo, hi (n,3) çerçeve yerinde. yok: çizilmeyecek yüzler. uv: (n,2) doku kayması. don: dokuyu 90 derece çevir"""
-    lo = np.atleast_2d(np.asarray(lo, float)); hi = np.atleast_2d(np.asarray(hi, float)); lo, hi = np.minimum(lo, hi), np.maximum(lo, hi); n = len(lo); b = np.minimum(np.broadcast_to(np.asarray(pah, float), (n,)), (hi - lo).min(1) * .49)[:, None]; L = lo + b; H = hi - b; P, N, X, T, m = [], [], [], [], 0; kose = {}
+def kutular(S, mal, c, lo, hi, pah=.008, yok=('arka',), uv=None, ton=None, don=False, egim=None, gizli=(), **q):
+    """n adet pahlı kutu; lo, hi (n,3) çerçeve yerinde. yok: çizilmeyecek yüzler; gizli: yüzü çizilmez ama pahı kalır (derz). uv: (n,2) doku kayması. don: dokuyu 90 derece çevir"""
+    lo = np.atleast_2d(np.asarray(lo, float)); hi = np.atleast_2d(np.asarray(hi, float)); lo, hi = np.minimum(lo, hi), np.maximum(lo, hi); n = len(lo); b = np.minimum(np.broadcast_to(np.asarray(pah, float), (n,)), (hi - lo).min(1) * .49)[:, None]; L = lo + b; H = hi - b; P, N, X, T, m = [], [], [], [], 0; kose = {}; G = {}
     for ad, ((i, si), (j, sj), (k, sk)) in _Y.items():
         if ad in yok: continue
         for x, (a, w) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
             p = np.empty((n, 3)); p[:, i] = np.where((a == 1) == (si > 0), H[:, i], L[:, i]); p[:, j] = np.where((w == 1) == (sj > 0), H[:, j], L[:, j]); p[:, k] = hi[:, k] if sk > 0 else lo[:, k]; e = np.zeros(3); e[k] = sk; P.append(p); N.append(np.tile(e, (n, 1))); X.append(_cross(ad, p, lo, hi)); kose[ad, i, (a == 1) == (si > 0), j, (w == 1) == (sj > 0)] = m; kose[ad, j, (w == 1) == (sj > 0), i, (a == 1) == (si > 0)] = m; m += 1
-        T += [[m - 4, m - 3, m - 2], [m - 4, m - 2, m - 1]]
+        if ad in gizli: G[ad] = (m - 4, m)
+        else: T += [[m - 4, m - 3, m - 2], [m - 4, m - 2, m - 1]]
     kk = {}
     for f, g in _KOM: # pah şeritleri
         if f in yok or g in yok: continue
@@ -105,7 +108,13 @@ def kutular(S, mal, c, lo, hi, pah=.008, yok=('arka',), uv=None, ton=None, don=F
                 sh = _Y[g][2][1] > 0; ss = _Y[w][2][1] > 0; sd = _Y[f][2][1] > 0; A = kose[f, 0, ss, 1, sh]; B = kose[g, 0, ss, 2, sd]; C = kose[w, 1, sh, 2, sd]
                 if f == 'arka': B2 = kk[g, 'arka'][1][1 if ss else 0]; C2 = kk[g, w][1][1 if sd else 0]; A, C = B2, C2
                 y = np.array([1 if ss else -1, 1 if sh else -1, 1 if sd else -1], float); nn = np.cross(P[B][0] - P[A][0], P[C][0] - P[A][0]); T.append([A, B, C] if nn @ y > 0 else [A, C, B])
-    P = np.stack(P, 1); N = np.stack(N, 1); X = np.stack(X, 1); T = np.array(T); v = P.shape[1]; U = X.copy()
+    P = np.stack(P, 1); N = np.stack(N, 1); X = np.stack(X, 1); T = np.array(T); v = P.shape[1]; U = X.copy(); kul = np.unique(T)
+    for ad, (a, w) in G.items():
+        if ad == 'ust': X[:, a:w, 1] = np.minimum(X[:, a:w, 1], hi[:, 1:2] + b)
+        elif ad == 'alt': X[:, a:w, 1] = np.maximum(X[:, a:w, 1], lo[:, 1:2] - b)
+        elif ad == 'sag': X[:, a:w, 0] = np.minimum(X[:, a:w, 0], hi[:, :1] + b)
+        elif ad == 'sol': X[:, a:w, 0] = np.maximum(X[:, a:w, 0], lo[:, :1] - b)
+    if len(kul) < v: yeni = np.full(v, -1); yeni[kul] = np.arange(len(kul)); T = yeni[T]; P, N, X, U = P[:, kul], N[:, kul], X[:, kul], U[:, kul]; v = len(kul)
     if don: U = U[..., ::-1]
     if uv is None: uv = S.r.random((n, 2)) * 3
     U = U + np.asarray(uv, float).reshape(-1, 1, 2)
@@ -113,24 +122,24 @@ def kutular(S, mal, c, lo, hi, pah=.008, yok=('arka',), uv=None, ton=None, don=F
     t = np.broadcast_to(np.asarray(S.ton if ton is None else ton, float), (n,)); S.ekle(mal, c.nok(P.reshape(-1, 3)), c.yon(N.reshape(-1, 3)), U.reshape(-1, 2), (T[None] + np.arange(n)[:, None, None] * v).reshape(-1, 3), X.reshape(-1, 2), ton=np.repeat(t, v), hid=np.repeat(np.arange(n), v), **q)
 def kutu(S, mal, c, s0, s1, h0, h1, d0, d1, pah=.008, yok=(), uv=None, **q): kutular(S, mal, c, [[s0, h0, d0]], [[s1, h1, d1]], pah, yok, None if uv is None else [uv], **q)
 # ---- prizma ----
-def prizma(S, mal, c, p, d1, d0, pah=.006, yan=None, arka=False, uv=None, yumusak=35, on=True, don=0., **q):
-    """dışbükey ya da içbükey çokgeni (s,h) d1 yüzünden d0'a uzatır, ön kenarları pahlar. yan: kenar başına yan yüz çizilsin mi"""
-    p = np.asarray(p, float); a = p; e = np.roll(p, -1, 0) - p
-    if (p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]).sum() < 0: p = p[::-1]; e = np.roll(p, -1, 0) - p; yan = None if yan is None else np.roll(np.asarray(yan)[::-1], -1)
-    n = len(p); w = np.linalg.norm(e, axis=1); m = np.c_[e[:, 1], -e[:, 0]] / np.maximum(w, 1e-9)[:, None]; yan = np.ones(n, bool) if yan is None else np.asarray(yan, bool); mo = np.roll(m, 1, 0); j = (m + mo) / np.maximum(.3, 1 + (m * mo).sum(1))[:, None]; ic = p - j * pah; uv = S.r.random(2) * 3 if uv is None else np.asarray(uv, float); sg = 1 if d1 >= d0 else -1; ca, sa = np.cos(don), np.sin(don); R = np.array([[ca, sa], [-sa, ca]])
+def prizma(S, mal, c, p, d1, d0, pah=.006, der=None, arka=False, uv=None, yumusak=35, on=True, don=0., ton=None, **q):
+    """çokgeni (s,h) d1 yüzünden d0'a uzatır, ön kenarları pahlar. der: kenar başına yan duvar derinliği (None: d0'a kadar, 0: yalnız pah, -1: hiç)"""
+    p = np.asarray(p, float); n = len(p); der = [None] * n if der is None else list(der)
+    if (p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]).sum() < 0: p = p[::-1]; der = der[::-1]; der = der[1:] + der[:1]
+    e = np.roll(p, -1, 0) - p; w = np.linalg.norm(e, axis=1); m = np.c_[e[:, 1], -e[:, 0]] / np.maximum(w, 1e-9)[:, None]; mo = np.roll(m, 1, 0); j = (m + mo) / np.maximum(.3, 1 + (m * mo).sum(1))[:, None]; ic = p - j * pah; uv = S.r.random(2) * 3 if uv is None else np.asarray(uv, float); sg = 1 if d1 >= d0 else -1; ca, sa = np.cos(don), np.sin(don); R = np.array([[ca, sa], [-sa, ca]])
     P, N, X, T, k = [], [], [], [], 0
     def koy(q3, nr, x, t): nonlocal k; P.append(q3); N.append(nr); X.append(x); T.append(np.asarray(t) + k); k += len(q3)
     if on: V, t = ucgenle(Polygon(ic)); koy(np.c_[V, np.full(len(V), d1)], np.tile([0, 0, 1.], (len(V), 1)), V, t)
-    nk = m.copy(); nx = np.roll(m, -1, 0); cs = np.cos(np.radians(yumusak)); a0 = np.where(((m * mo).sum(1) > cs)[:, None], birim(m + mo), m); a1 = np.where(((m * nx).sum(1) > cs)[:, None], birim(m + nx), m)
+    nx = np.roll(m, -1, 0); cs = np.cos(np.radians(yumusak)); a0 = np.where(((m * mo).sum(1) > cs)[:, None], birim(m + mo), m); a1 = np.where(((m * nx).sum(1) > cs)[:, None], birim(m + nx), m)
     for i in range(n):
-        if not yan[i]: continue
+        if der[i] is not None and der[i] < 0: continue
         i2 = (i + 1) % n; b0, b1 = np.r_[a0[i], 0], np.r_[a1[i], 0]; z = d1 - pah * sg
         if pah: koy(np.array([np.r_[ic[i], d1], np.r_[p[i], z], np.r_[p[i2], z], np.r_[ic[i2], d1]]), np.array([[0, 0, 1.], b0, b1, [0, 0, 1.]]), np.array([ic[i], p[i], p[i2], ic[i2]]), [[0, 1, 2], [0, 2, 3]])
-        D = abs(z - d0)
-        if D > 1e-6: koy(np.array([np.r_[p[i], z], np.r_[p[i], d0], np.r_[p[i2], d0], np.r_[p[i2], z]]), np.array([b0, b0, b1, b1]), np.array([p[i], p[i] + m[i] * D, p[i2] + m[i] * D, p[i2]]), [[0, 1, 2], [0, 2, 3]])
+        D = abs(z - d0) if der[i] is None else max(0, der[i] - pah)
+        if D > 1e-6: zz = z - sg * D; koy(np.array([np.r_[p[i], z], np.r_[p[i], zz], np.r_[p[i2], zz], np.r_[p[i2], z]]), np.array([b0, b0, b1, b1]), np.array([p[i], p[i] + m[i] * D, p[i2] + m[i] * D, p[i2]]), [[0, 1, 2], [0, 2, 3]])
     if arka: V, t = ucgenle(Polygon(p)); koy(np.c_[V, np.full(len(V), d0)], np.tile([0, 0, -1.], (len(V), 1)), np.c_[V[:, 0] + np.ptp(p[:, 0]) + 2 * abs(d1 - d0) + .1, V[:, 1]], t[:, ::-1])
     if not P: return
-    P = np.concatenate(P); X = np.concatenate(X); S.ekle(mal, c.nok(P), c.yon(np.concatenate(N)), X @ R.T + uv, np.concatenate(T), X, **q)
+    P = np.concatenate(P); X = np.concatenate(X); S.ekle(mal, c.nok(P), c.yon(np.concatenate(N)), X @ R.T + uv, np.concatenate(T), X, ton=ton, **q)
 # ---- süpürme ----
 def supur(S, mal, pr, yol, dis, yuk=YUK, kapali=False, sert=35, uv=None, ara=0, uc=True, prkapali=False, **q):
     """pr (m,2): (dışa, yukarı) kesiti yol (k,3) boyunca taşır; dis: parça başına dış yön (k-1,3) ya da tek yön. Köşeler gönyeli"""
