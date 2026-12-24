@@ -25,6 +25,13 @@ class FP:
         for i, k_ in enumerate(E.kem[1:], 1): koy(k_, H[:, :3, :3] @ Q[:, i], uygula(H[:, :3, :3], T[:, i]) + H[:, :3, 3])
         # burulma kemikleri
         koy('lowerarm_twist_' + q, R2 @ eks(e2, t), B + (bil - B) * .5); koy('lowerarm_orta_' + q, R2 @ eks(e2, t / 2), B + (bil - B) * .5); koy('upperarm_twist_' + q, R1, A); s.bur = t; s.fi = fi; return u / (l1 + l2)
+    def kolDirsek(s, q, H, Q, ev, omuz, lim=36., tlim=48.):
+        """dirsek görünmez, ön kol görünür: ön kol evden (ev noktası) gelir ama bilek en çok lim kadar bükülür; fazla burulmayı üst kolun dönmesi karşılar"""
+        I, E, F = s.I, s.E[q], s.F; H = np.broadcast_to(H, (F, 4, 4)); y = E.y; a, b, c = y['upperarm_' + q], y['lowerarm_' + q], y['hand_' + q]; l1, l2 = np.linalg.norm(b - a), np.linalg.norm(c - b); bil = uygula(H[:, :3, :3], E.p0[0]) + H[:, :3, 3]; j = E.no['middle_01_' + q]; el = birim(uygula(H[:, :3, :3], E.p0[j] - E.p0[0])); f0 = -el; f1 = birim(np.broadcast_to(np.asarray(ev, float), (F, 3)) - bil); ac_ = np.arccos(np.clip((f0 * f1).sum(1), -1, 1)); ya = lim * D2 * np.tanh(ac_ / (lim * D2)); ek_ = np.cross(f0, f1); ek_ = ek_ / np.maximum(np.linalg.norm(ek_, axis=1, keepdims=True), 1e-9); f = np.stack([eks(ek_[i], ya[i]) @ f0[i] for i in range(F)]); d = bil + f * l2; g = birim(np.broadcast_to(np.asarray(omuz, float), (F, 3)) - d)
+        def coz(g): o = d + g * l1 * .999; e = birim(bil - o); k = d - o; k = birim(k - e * (k * e).sum(1, keepdims=True)); u = s.kol(q, H, Q, o, k, esneme=1.0, sinir=0.); return u
+        coz(g); t = s.bur.copy(); he = tlim * D2 * np.tanh(t / (tlim * D2)); don = lambda i_: np.stack([eks(f[i], i_[i]) @ g[i] for i in range(F)]); coz(don(t - he)); t2 = s.bur.copy()
+        if np.abs(t2 - he).max() > .15: coz(don(he - t))
+        s.bilek = np.degrees(ya); return s.bur
 _E = {}
 def elNesne(I, q):
     if q not in _E: _E[q] = El(I, q)

@@ -55,12 +55,12 @@ func at(tur: String, p: Vector3, h: Vector3, r: Color, boy: float, omur: float) 
 	_p[tur].emit_particle(Transform3D(Basis.IDENTITY, p), h, r, Color(randf() * TAU, 0, boy, omur), HEP)
 static func _rv(a: float) -> Vector3: return Vector3(randf_range(-a, a), randf_range(-a, a), randf_range(-a, a))
 # ---- mermi izleri ----
-func iz(p: Vector3, n: Vector3, ad: String, boy: float, orm := true, omur := 0.0) -> void:
+func iz(p: Vector3, n: Vector3, ad: String, boy: float, orm := true, don := INF) -> void: # don: izin duvardaki açısı, verilmezse rastgele
 	var d: Decal
 	if _iz.size() < IZ_AZAMI: d = Decal.new(); d.cull_mask = DUNYA_K; d.distance_fade_enabled = true; d.distance_fade_begin = 28; d.distance_fade_length = 10; d.upper_fade = 1e-3; d.lower_fade = 1e-3; d.normal_fade = .3; add_child(d); _iz.append(d)
 	else: d = _iz[_izs]
 	_izs = (_izs + 1) % IZ_AZAMI
-	var y := n.normalized(); var x := y.cross(Vector3.UP if absf(y.y) < .9 else Vector3.RIGHT).normalized(); d.transform = Transform3D(Basis(x, y, x.cross(y)).rotated(y, randf() * TAU if ad.left(3) != "d_a" else (PI if randf() < .5 else 0.0)), p); d.size = Vector3(boy, .12, boy); d.texture_albedo = _t(ad); d.texture_normal = _t(ad + "_nor") if orm else null; d.texture_orm = _t(ad + "_orm") if orm else null
+	var y := n.normalized(); var x := y.cross(Vector3.UP if absf(y.y) < .9 else Vector3.RIGHT).normalized(); d.transform = Transform3D(Basis(x, y, x.cross(y)).rotated(y, don if is_finite(don) else randf() * TAU if ad.left(3) != "d_a" else (PI if randf() < .5 else 0.0)), p); d.size = Vector3(boy, .12, boy); d.texture_albedo = _t(ad); d.texture_normal = _t(ad + "_nor") if orm else null; d.texture_orm = _t(ad + "_orm") if orm else null
 const IZBOY := {"tas": .135, "siva": .17, "ahsap": .10, "metal": .085, "toprak": .16, "cam": .20}
 func carpma(p: Vector3, n: Vector3, m: String, cikis := false) -> void:
 	var M: Dictionary = Dunya.MAL.get(m, Dunya.MAL.tas); var c: Color = M.toz
@@ -72,6 +72,15 @@ func carpma(p: Vector3, n: Vector3, m: String, cikis := false) -> void:
 		for i in (10 if met else 4): at("kivilcim", p + n * .01, (n + _rv(.8)).normalized() * randf_range(3, 9), Color(9, 5.2, 1.9, 1), randf_range(.008, .016), randf_range(.12, .4))
 	if not met:
 		for i in 7: at("kirinti", p + n * .02, n * randf_range(1.2, 4.2) + _rv(1.5) + Vector3(0, randf() * 1.6, 0), Color(c.r, c.g, c.b, 1), randf_range(.010, .032), randf_range(.4, .8))
+# bıçağın duvarda bıraktığı çizik; aci: kesiğin yatayla yaptığı açı
+func kesik(p: Vector3, n: Vector3, m: String, aci: float) -> void:
+	var M: Dictionary = Dunya.MAL.get(m, Dunya.MAL.tas); var c: Color = M.toz; var met := m == "metal"
+	if M.iz: iz(p, n, ("d_kesm%d" if met else "d_kest%d") % (randi() % 2), randf_range(.20, .27), true, aci + randf_range(-.15, .15))
+	for i in 3: at("duman", p + n * .02, n * randf_range(.3, 1.2) + _rv(.35), Color(c.r, c.g, c.b, .15 if met else .40), randf_range(.05, .11), randf_range(.3, .7))
+	if met or m in ["tas", "siva", "tugla"]:
+		for i in (9 if met else 4): at("kivilcim", p + n * .01, (n + _rv(1.1)).normalized() * randf_range(1.5, 5), Color(9, 5.2, 1.9, 1), randf_range(.005, .010), randf_range(.10, .30))
+	if not met:
+		for i in 4: at("kirinti", p + n * .02, n * randf_range(.6, 2.2) + _rv(.9), Color(c.r, c.g, c.b, 1), randf_range(.006, .016), randf_range(.3, .6))
 func kan(p: Vector3, d: Vector3, kafa: bool) -> void:
 	for i in (7 if kafa else 5): at("duman", p, d * randf_range(-.4, 2.2) + _rv(.7), Color(.30, .018, .014, .75), randf_range(.06, .13), randf_range(.25, .55))
 	for i in (12 if kafa else 7): at("kirinti", p, d * randf_range(-1, 4.0) + _rv(1.6) + Vector3(0, randf(), 0), Color(.22, .010, .008, 1), randf_range(.006, .018), randf_range(.35, .7))

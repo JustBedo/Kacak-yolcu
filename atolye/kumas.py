@@ -91,7 +91,7 @@ def _coz(x, v, w, ei, ej, el, ec, D, o, h, dmin, dmax, kare, alt, dt, gz, surt, 
                         g = 3. / sp2 ** .5
                         for k in range(3): v[i, k] *= g
     return x
-def benzet(o, alan, pim=None, buyu=None, dmin=.003, dmax=None, kare=60, alt=16, egil=2e-3, kayma=2e-5, gerilme=1e-7, yercekim=1., surt=.6, sonum=.985, kendi=.006, kendiAra=6, tohum=1, titre=.0008, hedef=None, hedefW=None, x0=None):
+def benzet(o, alan, pim=None, buyu=None, dmin=.003, dmax=None, kare=60, alt=16, egil=2e-3, kayma=2e-5, gerilme=1e-7, yercekim=1., surt=.6, sonum=.985, kendi=.006, kendiAra=6, tohum=1, titre=.0008, hedef=None, hedefW=None, x0=None, enaz=None):
     """o: kumaş örgüsü (bol kesilmiş hali). pim: sabit köşeler (True). buyu: fn(orta nokta, yön) -> kumaş uzama çarpanı. egil: eğilme yumuşaklığı (büyük = ince kumaş)"""
     t0 = time.time(); x = (noktalar(o) if x0 is None else x0).astype(np.float64).copy(); n = len(x); rs = np.random.default_rng(tohum); R = noktalar(o).astype(np.float64); e = kenarlar(o); m = o.data
     ls = np.empty(len(m.polygons), np.int32); m.polygons.foreach_get('loop_total', ls); d4 = []
@@ -100,6 +100,7 @@ def benzet(o, alan, pim=None, buyu=None, dmin=.003, dmax=None, kare=60, alt=16, 
     A = komsu(o); ip, ix = A.indptr, A.indices; B = _egilme(ip, ix, R)
     E = np.concatenate([e, cap, B]); C = np.concatenate([np.full(len(e), gerilme), np.full(len(cap), kayma), np.full(len(B), egil)]); d = R[E[:, 0]] - R[E[:, 1]]; L = np.linalg.norm(d, axis=1); d /= np.maximum(L, 1e-9)[:, None]
     if buyu is not None: L = L * buyu((R[E[:, 0]] + R[E[:, 1]]) / 2, d)
+    if enaz is not None: L = np.maximum(L, np.linalg.norm(enaz[E[:, 0]] - enaz[E[:, 1]], axis=1)) # enaz: bu pozda da gerilmesin (önceden kıvrık kesim)
     ort = L[:len(e)].mean(); C = C * 1.0; r = rs.permutation(len(e)); sir = np.concatenate([r, len(e) + rs.permutation(len(cap)), len(e) + len(cap) + rs.permutation(len(B))]); E, L, C = E[sir], L[sir], C[sir]
     w = np.ones(n); 
     if pim is not None: w[np.asarray(pim, bool)] = 0

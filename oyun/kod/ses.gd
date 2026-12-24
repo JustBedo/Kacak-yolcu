@@ -28,6 +28,10 @@ func cal(ad: String, guc := 1.0, hiz := 1.0, yanki := false) -> void:
 	var s := al(ad)
 	if s == null: return
 	var p := _2[_i2]; _i2 = (_i2 + 1) % _2.size(); p.stream = s; p.bus = "Dunya" if yanki else "Master"; p.volume_db = linear_to_db(maxf(guc, .001)); p.pitch_scale = hiz * randf_range(.97, 1.03); p.play()
+# yarıda kesilen hareketin düz çalan sesini kapatır
+func sustur(on: String) -> void:
+	for p in _2:
+		if p.playing and p.stream and p.stream.resource_path.get_file().begins_with(on): p.stop()
 # birim: sesin tam duyulduğu uzaklık; azami: duyulmaz olduğu uzaklık
 func cal3(ad: String, k: Vector3, guc := 1.0, birim := 4.0, azami := 70.0, hiz := 1.0) -> void:
 	var s := al(ad); var d := dinleyen.global_position.distance_to(k) if dinleyen else 0.0

@@ -4,6 +4,9 @@ extends Node3D
 # Bu düğüm kameranın çocuğudur; dar görüş açısı malzemede verilir, böylece dünya açısı değişse de silah bozulmaz
 signal olay(ad: String)
 const ACI := 54.0 # silahın görüş açısı (dikey)
+const MODEL := {"bicak": "karambit"} # silah adı -> model
+const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir"]
+const KESILEN := ["cek", "incele"] # yarıda kalırsa sesi de susar
 var isk: Skeleton3D
 var kol: MeshInstance3D
 var silah: Node3D
@@ -45,6 +48,7 @@ func _init() -> void:
 func takim(tk: String) -> void:
 	kol.mesh = load("res://varlik/fp_%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(kol, true)
 func sec(yeni: String) -> void:
+	yeni = MODEL.get(yeni, yeni)
 	if ad != yeni:
 		ad = yeni; bilgi = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
 		for c in parca.values(): silah.remove_child(c); c.queue_free()
@@ -52,15 +56,21 @@ func sec(yeni: String) -> void:
 		for g in bilgi.gruplar:
 			var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); o.extra_cull_margin = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silah.add_child(o); Malzeme.ver(o, true); parca[g] = o
 		for k in kit.get_animation_list(): kit.remove_animation(k)
-		for k in ["dur", "ates", "cek", "doldur", "doldurbos"]:
+		for k in KLIP:
 			var y := "res://varlik/k_fp_%s_%s.res" % [ad, k]
 			if ResourceLoader.exists(y): kit.add_animation(k, load(y))
 	oyna("cek")
 func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
 	if not kit.has_animation(k): return
+	if _hareket in KESILEN and oyn.is_playing(): olay.emit("k_sus")
 	oyn.stop(true); oyn.play(k, gecis, hiz); _hareket = k; _olaylar = kit.get_animation(k).get_meta("olay", []).duplicate(); _t0 = 0
 func _bitti(k: StringName) -> void:
 	if k != &"dur": oyna("dur", .12)
+# elde bakılan silahı incele; ateş, doldurma ve silah değiştirme anında keser
+func incele() -> void:
+	if _hareket == "dur" or _hareket == "incele": oyna("incele", .10)
+func carpti(agir: bool) -> void: # bıçak bir şeye değdi
+	var g := 1.5 if agir else 1.0; ty.it(Vector3(-.12, -.05, .22) * g); ta.it(Vector3(-.25, .35, .5) * g)
 func ates(s: Dictionary) -> void:
 	if _hareket != "doldur" and _hareket != "doldurbos": oyna("ates", .0)
 	var g: float = {"tabanca": 1.25, "pompali": 2.6, "nisanci": 2.4, "agir": .9}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)

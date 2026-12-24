@@ -2,6 +2,7 @@ class_name Oyuncu
 extends Node3D
 # Yerel oyuncu: bakış, hareket, silah kullanma ve kamera. Maç kurallarını bilmez, olanları sinyalle bildirir
 signal atti(b: Dictionary) # s: silah, o: göz, iz, vur
+signal kesti(b: Dictionary) # bıçak değdi: agir, kim, ark, p, n, m
 signal ses(ad: String, guc: float)
 signal adim(malzeme: String, guc: float)
 signal indi(hiz: float)
@@ -44,6 +45,8 @@ var sars := 0.0
 var _tet := false
 var _erken := 0.0
 var _dol_ok := false
+var _bic := {} # yolda olan bıçak vuruşu: {t, agir, aci}
+var _bic2 := false # hızlı vuruşlar sırayla iki ayrı hareket
 # kamera ara değeri
 var _y0 := Vector3.ZERO
 var _g0 := Govde.GOZ_AYAK
@@ -79,15 +82,22 @@ func ver(a: String) -> void:
 func sec(a: String, zorla := false) -> void:
 	if a == sil and not zorla or not var_mi(a): return
 	if sil: onceki = sil
-	sil = a; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; elde.sec(a); _katman(elde); silah_degisti.emit(a)
-	var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
+	sil = a; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; elde.sec(a); _katman(elde); silah_degisti.emit(a)
+	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
+func teker(d: int) -> void: # fare tekerleği: çantadaki sıradaki silah
+	var L := []
+	if bir: L.append(bir.s)
+	if iki: L.append(iki.s)
+	L.append("bicak"); L.append_array(el.keys().filter(func(k): return el[k] > 0)); sec(L[posmod(L.find(sil) + d, L.size())])
+func incele() -> void:
+	if sil and dol_bit <= 0 and _bic.is_empty() and simdi() >= maxf(cek_bit, sonraki): elde.incele()
 func doldur() -> void:
 	var e = mer(); var s := Ayar.silah(sil); var n := simdi()
 	if e == null or dol_bit > 0 or e.m >= s.sar or e.y <= 0 or n < cek_bit: return
 	dol_bas = n; dol_bit = n + s.dol; _dol_ok = false; elde.oyna("doldurbos" if e.m == 0 and elde.kit.has_animation("doldurbos") else "doldur", .08)
 func _olay(a: String) -> void:
 	if a == "otur": _doldu()
-	ses.emit("s_" + a, .55)
+	ses.emit(a if a.begins_with("k_") else "s_" + a, .55)
 func _doldu() -> void:
 	var e = mer()
 	if e and dol_bit > 0 and not _dol_ok: e.m = int(Ayar.silah(sil).sar); e.y -= 0 if yedek_bitmez else 1; _dol_ok = true
@@ -99,6 +109,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if ev.is_action("doldur"): doldur()
 		elif ev.is_action("s1") and bir: sec(bir.s)
 		elif ev.is_action("s2") and iki: sec(iki.s)
+		elif ev.is_action("s3"): sec("bicak")
+		elif ev.is_action("incele"): incele()
+		elif ev.is_action("ust"): teker(-1)
+		elif ev.is_action("alt"): teker(1)
 		elif ev.is_action("onceki") and var_mi(onceki): sec(onceki)
 # ---- hareket: sabit adım ----
 func _physics_process(dt: float) -> void:
@@ -134,7 +148,8 @@ func el_yeri(k: String) -> Vector3:
 	var v := kam.global_transform.affine_inverse() * elde.nokta(k); var o := tan(fov * D2 / 2) / tan(Elde.ACI * D2 / 2); return kam.global_transform * Vector3(v.x * o, v.y * o, v.z)
 # ---- ateş ----
 func _ates(n: float) -> void:
-	var s := Ayar.silah(sil); var bas := girdi and Input.is_action_pressed("ates") and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _penceresiz); var ilk := bas and not _tet; _tet = bas; var e = mer()
+	var s := Ayar.silah(sil); var acik := girdi and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _penceresiz); var bas := acik and Input.is_action_pressed("ates"); var ilk := bas and not _tet; _tet = bas; var e = mer()
+	if s.tur == "bicak": _kes(n, bas, acik and Input.is_action_pressed("ikinci")); return
 	if e == null or not s.has("rpm"): return
 	if e.m <= 0:
 		if ilk and n >= sonraki: ses.emit("bos", .5); sonraki = n + .2
@@ -158,6 +173,18 @@ func _ates(n: float) -> void:
 		var L: Array = s.desen; var i := mini(L.size() - 1, int(at_s)); var A: Array = L[i]; var B: Array = L[mini(L.size() - 1, i + 1)]; pun += Vector2(B[0] - A[0] + randf_range(-.08, .08), B[1] - A[1] + (.25 if i == 0 else 0.0))
 	else: pun += Vector2(randf_range(-.5, .5) * s.get("itme", 1.0) * .35, s.get("itme", 1.0))
 	at_s += 1; isi = minf(120, maxf(s.get("isiA", 0), isi + s.sap[4])); ses.emit(s.ses, .85); atti.emit({"s": sil, "o": o, "iz": t.iz, "vur": t.vur})
+# ---- bıçak ----
+func _kes(n: float, hizli: bool, agir: bool) -> void:
+	if _bic and n >= _bic.t:
+		var b := Bicak.vur(w, hedefler.call() if hedefler else [], kam.global_position, yaw, pitch, _bic.agir)
+		if b:
+			b.agir = _bic.agir; elde.carpti(b.agir)
+			if b.kim == null: ef.kesik(b.p, b.n, b.m, _bic.aci)
+			else: ef.kan(b.p, -b.n, b.agir)
+			kesti.emit(b)
+		_bic = {}
+	if not (hizli or agir) or kilit or n < sonraki or n < cek_bit: return
+	sonraki = n + Bicak.ARA[int(agir)]; _bic2 = not _bic2; elde.oyna("agir" if agir else "vur1" if _bic2 else "vur2", .03); _bic = {"t": n + Bicak.AN[int(agir)], "agir": agir, "aci": -.55 if agir else -.1 if _bic2 else .7}
 # çarpma izleri ve mermi çizgisi (kendi atışım, başkaları ve botlar için ortak)
 static func izler(ef_: Efekt, L: Array, namlu: Vector3, s: Dictionary) -> void:
 	for iz in L:

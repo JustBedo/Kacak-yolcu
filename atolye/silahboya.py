@@ -18,12 +18,14 @@ def isinla(fn, P, N, V, F, isin, R0):
     k = np.array_split(np.arange(len(P)), 4)
     with get_context('fork').Pool(4) as h: return np.concatenate(h.map(fn, [(P[i], N[i], V, F, isin, R0, j) for j, i in enumerate(k)]))
 G = gurultu
-def asinma(c, esik, siddet=1.): return yum(esik, esik + .20, c.disb * 1.25 * siddet + .22 * G(c.p, .012, 4, 201) + .12 * G(c.p, .0016, 2, 202))
-def cizik(c, tohum, yon=(1, .045, 1), esik=.62): q = G(c.p * np.array(yon), .0011, 2, tohum); m = yum(.05, .55, G(c.p, .030, 3, tohum + 1)); return yum(esik, esik + .18, q) * m
+def asinma(c, esik, siddet=1.):
+    """kenar aşınması her yerde aynı değil: elin ve kılıfın sürttüğü bölgelerde toplanır"""
+    yer = yum(-.30, .60, G(c.p, .055, 3, 203)); return yum(esik, esik + .24, c.disb * 1.25 * siddet * (.66 + .34 * yer) + .22 * G(c.p, .012, 4, 201) + .14 * G(c.p, .0016, 2, 202)) * (.30 + .70 * yer)
+def cizik(c, tohum, yon=(1, .045, 1), esik=.70): q = G(c.p * np.array(yon), .0011, 2, tohum); m = yum(.05, .55, G(c.p, .030, 3, tohum + 1)); return yum(esik, esik + .18, q) * m
 def bitir(c, a, r, m, h, kir=.35, tozc='5b4d3a', tozm=.05):
     k = c.cuk; g = G(c.p, .02, 4, 211); a = a * (1 - .55 * kir * 1.6 * k.clip(0, 1))[:, None]; t = np.clip(tozm * (.4 + 1.8 * k + .6 * np.clip(g, 0, 1)), 0, .5); a = a * (1 - t)[:, None] + srgb(tozc) * t[:, None]; r = r + .20 * k * kir * 2 + .3 * t; m = m * (1 - np.clip(t * 1.6 + .35 * k * kir, 0, .8)); return a * (.72 + .28 * c.ao)[:, None], r, m, h
 def celik(c, b=(.058, .060, .066), pur=.40, esik=.66):
-    g1, g2, g3 = G(c.p, .06, 4, 221), G(c.p, .006, 3, 222), G(c.p, .0009, 2, 223); el = yum(.1, .9, G(c.p, .035, 3, 224)); a = np.float32(b) * (1 + .12 * g1 + .07 * g2)[:, None]; w = asinma(c, esik); cz = cizik(c, 225); w2 = np.clip(w + .55 * cz * (c.cuk < .2), 0, 1); a = a * (1 - w2)[:, None] + np.float32([.36, .355, .345]) * (w2 * (.85 + .15 * g3))[:, None]; r = pur + .07 * g1 + .05 * g2 + .05 * el - .12 * w2; return bitir(c, a, r, .96 + 0 * r, .000010 * g3 + .000012 * g2 - .000018 * cz)
+    g1, g2, g3 = G(c.p, .06, 4, 221), G(c.p, .006, 3, 222), G(c.p, .0009, 2, 223); el = yum(.1, .9, G(c.p, .035, 3, 224)); a = np.float32(b) * (1 + .12 * g1 + .07 * g2)[:, None]; w = asinma(c, esik); cz = cizik(c, 225); w2 = np.clip(.85 * w + .26 * cz * (c.cuk < .2), 0, 1); a = a * (1 - w2)[:, None] + np.float32([.30, .295, .285]) * (w2 * (.85 + .15 * g3))[:, None]; r = pur + .07 * g1 + .05 * g2 + .05 * el - .12 * w2; return bitir(c, a, r, .96 + 0 * r, .000010 * g3 + .000012 * g2 - .000018 * cz)
 def parlak(c):
     g1, g2 = G(c.p, .03, 3, 231), G(c.p * [1, .12, 1], .0010, 2, 232); a = np.float32([.40, .395, .385]) * (1 + .06 * g1 + .10 * g2)[:, None]; return bitir(c, a, .27 + .06 * g1 + .07 * g2, 1 + 0 * g1, .000008 * g2, .5, '3a3026', .03)
 def aluminyum(c, b=(.040, .041, .044), esik=.70):
@@ -33,7 +35,7 @@ def polimer(c, b=(.017, .0172, .018), pur=.56, desen=0):
     if desen: # baklava kesme: el tutan yüzeyler
         u, v = (c.p[:, 1] + c.p[:, 2]) / .0021, (c.p[:, 1] - c.p[:, 2]) / .0021; q = np.minimum(np.abs((u % 1) - .5), np.abs((v % 1) - .5)) * 2; h = h + .00030 * yum(.05, .75, q); a = a * (.72 + .38 * yum(.1, .8, q))[:, None]; r = r + .08
     return bitir(c, a, r, 0 * r, h, .3, '6a5a45', .05)
-def ahsap(c, b1='7c4423', b2='4a2412', cila=.34):
+def ahsap(c, b1='6b3f24', b2='3a2013', cila=.42):
     """cilalı lamine ağaç: damar f boyunca, katman çizgileri, kenarda cila atmış"""
     p = c.p; eg = .0035 * G(p * [1, .25, 1], .035, 2, 261); d = np.stack([p[:, 0] + eg, p[:, 1] * .055, p[:, 2] + eg], 1); g1, g2, g3 = G(d, .0060, 4, 262), G(d, .0016, 3, 263), G(d * [1, .5, 1], .0006, 2, 264); kat = yum(.86, 1., np.abs((((p[:, 0] + eg * .3) / .0036) % 1) - .5) * 2); t = np.clip(.5 + .55 * g1 + .25 * g2, 0, 1); a = srgb(b1) * t[:, None] + srgb(b2) * (1 - t)[:, None]; a = a * (1 - .30 * kat)[:, None]; por = yum(.45, .9, g3); a = a * (1 - .35 * por)[:, None]; w = asinma(c, .60, 1.1); vur = yum(.55, .70, G(p, .008, 3, 266)) * yum(.0, .6, G(p, .05, 3, 267)); a = a * (1 - w)[:, None] + srgb('a87a4c') * (w * (.75 + .35 * t))[:, None]; a = a * (1 - .45 * vur)[:, None]; r = cila + .05 * g2 + .28 * w + .22 * vur + .10 * por; h = -.000030 * por - .00005 * vur - .000016 * kat; return bitir(c, a, r, 0 * r, h, .35, '3a2a1a', .03)
 def lastik(c): g1, g2 = G(c.p, .02, 3, 271), G(c.p, .0009, 2, 272); return bitir(c, np.float32([.012, .012, .0125]) * (1 + .12 * g1 + .1 * g2)[:, None], .82 + .05 * g1, 0 * g1, .00003 * g2, .3, '6a5a45', .06)

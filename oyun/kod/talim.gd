@@ -22,8 +22,15 @@ func dogus() -> Array: return [Vector3(0, .05, 13), 0.0]
 func adamlar() -> Array: # [takım, a, b, hız, çömelme]
 	return [["A", Vector3(-6, 0, -3), Vector3(6, 0, -3), 5.4, 0.0], ["A", Vector3(-9, 0, -9), Vector3(-2, 0, -12), 2.8, 0.0], ["A", Vector3(3.2, 0, -6), Vector3(3.2, 0, -6), 0.0, 1.0], ["A", Vector3(7, 0, -11), Vector3(7, 0, 2), 5.4, 0.0], ["S", Vector3(-4.5, 0, 9), Vector3(-4.5, 0, 9), 0.0, 0.0], ["A", Vector3(0, 0, -13), Vector3(0, 0, -13), 0.0, 0.0]]
 func _sesler() -> void:
-	oy.ses.connect(func(a, g): ses.cal(Ses.OLAY.get(a, a), g, 1.0, not a.begins_with("s_"))); oy.adim.connect(func(m, g): ses.cal("a_" + Dunya.MAL[m].ses, g)); oy.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
+	oy.ses.connect(_ses_cal); oy.kesti.connect(_kesti); oy.adim.connect(func(m, g): ses.cal("a_" + Dunya.MAL[m].ses, g)); oy.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
 	ef.kovan_sesi = func(p, _m): ses.cal3("sek", p, .10, 1.5, 12, 2.4)
+func _ses_cal(a: String, g: float) -> void:
+	if a == "k_sus": ses.sustur("k_don"); ses.sustur("k_cek")
+	else: ses.cal(Ses.OLAY.get(a, a), g, 1.0, a.left(2) not in ["s_", "k_"])
+func _kesti(b: Dictionary) -> void:
+	if b.kim == null: ses.cal(Bicak.SES[Dunya.MAL[b.m].ses], .6); return
+	var h: Dictionary = hed[b.kim - 1]; h.can -= Ayar.zirhla(Bicak.hasar(b.agir, b.ark), Ayar.silah("bicak").zirh, 100, true)[0]; gos.isaret = 1; gos.isaret_kafa = false; ses.cal("k_et", .8); h.k.vuruldu(Isabet.bakis(oy.yaw, oy.pitch), false)
+	if h.can <= 0: ses.cal("oldur", .5); h.t = 2.5; h.k.agac.active = false
 func _hedefler() -> Array: return hed.filter(func(h): return h.can > 0 and h.tk != takim)
 func _atti(b: Dictionary) -> void:
 	var s := Ayar.silah(b.s)

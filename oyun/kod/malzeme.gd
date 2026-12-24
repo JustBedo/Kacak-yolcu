@@ -8,6 +8,7 @@ static func al(ad: String, el := false) -> ORMMaterial3D:
 	if _d.has(k): return _d[k]
 	var m := ORMMaterial3D.new(); m.albedo_texture = doku(ad + "_renk"); m.orm_texture = doku(ad + "_orm"); m.normal_enabled = true; m.normal_texture = doku(ad + "_nor"); m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	m.ao_light_affect = .35; m.roughness = 1.0; m.metallic = 1.0
+	if ad.begins_with("fp_"): m.metallic_specular = .30 # kumaş ve mat deri: çevreyi parlak yansıtmasın
 	if el: m.use_fov_override = true; m.fov_override = Elde.ACI; m.use_z_clip_scale = true; m.z_clip_scale = .12
 	_d[k] = m; return m
 static func ver(o: MeshInstance3D, el := false) -> void:
