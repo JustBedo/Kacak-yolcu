@@ -176,8 +176,16 @@ def camasir(S, a, b, n=5, sark=.18):
     for i in range(n):
         t = (i + .7 + S.r.uniform(-.15, .15)) / (n + .4); o = np.asarray(a, float) + (np.asarray(b, float) - a) * t; o[1] -= sark * 4 * t * (1 - t); w, h = S.r.uniform(.35, .62), S.r.uniform(.45, .85); u, v = np.meshgrid(np.linspace(-.5, .5, 7), np.linspace(0, 1, 7)); f = S.r.random(2) * 6; q = o + (u * w)[..., None] * y + (-v * h)[..., None] * YUK + (.05 * v * np.sin(u * 11 + f[0]) + .06 * v * np.sin(f[1]))[..., None] * d; kafes(S, S.r.choice(['bez1', 'bez2', 'bez3', 'bez4']), q, U=np.stack([u * w, v * h], -1), cift=True, yog=.6)
 # ---- örtülü geçit ----
+def ucUzat(L_, o, a, r, L, w, hs, K, pay=.05, dis=.012):
+    """geçidin L ucunu cephe kemerinin arkasına pay kadar sokar: aradaki ince boşluktan gök görünmesin. L_: ekle() kayıtları"""
+    e_ = Kemer(w, K).egri(60)
+    for i, v in enumerate(L_):
+        P, N = v[0], v[1]; q = P.astype(float) - o; t = q @ a; e = q @ r; h = q[:, 1]; uc = (t > L - .025) & (t < L + .035); dv = uc & (np.abs(np.abs(e) - w / 2) < .035) & (h > -.02) & (h < hs + .001); tz = uc & (h > hs + .001) & (np.min(np.hypot(e[:, None] - e_[None, :, 0], h[:, None] - hs - e_[None, :, 1]), 1) < .02 if uc.any() else uc)
+        if not (dv | tz).any(): continue
+        P = P.copy(); P[dv] += (a * pay + r * np.sign(e[dv])[:, None] * dis).astype('f4'); P[tz] += (a * pay - N[tz] * dis).astype('f4'); L_[i] = (P, *v[1:])
 def gecit(S, p0, p1, w, y0, hs, K, mal='kesme', tip='kesme', zem='arnavut', takviye=(), ust=None, fenerler=(), engel=True, bitir=True):
     """p0-p1 ekseni boyunca tonozlu geçit: iki yan duvar, beşik tonoz, takviye kemerleri, zemin. ust: üst dolgu tepesi (engel için)"""
+    bas = {k: len(v) for k, v in S.yig.items()}
     a = birim([p1[0] - p0[0], 0, p1[1] - p0[1]]); r = np.cross(a, YUK); L = float(np.hypot(p1[0] - p0[0], p1[1] - p0[1])); q = lambda t, e: (p0[0] + a[0] * t + r[0] * e, p0[1] + a[2] * t + r[2] * e); m_, tas = TIP.get(tip, (tip, None)); DD = []
     for (u, v) in ((q(0, -w / 2), q(L, -w / 2)), (q(L, w / 2), q(0, w / 2))): D = Duvar(S, u, v, y0, y0 + hs, m_, .4, tas=tas, engel=engel); DD.append(D)
     besik(S, mal, p0, p1, w, y0 + hs, K); besikEngel(S, p0, p1, w, y0 + hs, K, ust or y0 + hs + K + .4)
@@ -186,7 +194,10 @@ def gecit(S, p0, p1, w, y0, hs, K, mal='kesme', tip='kesme', zem='arnavut', takv
         o = q(t, 0); g = .5; c = Cerceve([o[0], y0 + hs, o[1]], r); kemerTasi(S, c.kay(0, 0, g / 2), Kemer(w - .44, K - .20), 0, 0, .5, 0, -g, arka=-g, gen=.3); [ayak(S, *q(t, e * (w / 2 - .11)), .5, .22, y0, y0 + hs, tuple(a), taban=False) for e in (-1, 1)]
     zemin(S, Polygon([q(-.0, -w / 2 - .1), q(L, -w / 2 - .1), q(L, w / 2 + .1), q(-.0, w / 2 + .1)]), y0, zem)
     for t in fenerler: o = q(t, 0); fener(S, o[0], y0 + hs + K - .95, o[1], ask=.55)
-    if bitir: bitirHep(DD)
+    if bitir:
+        bitirHep(DD)
+        for k_, v in S.yig.items():
+            if k_[1] in (mal, m_, 'harc', 'tas'): b = bas.get(k_, 0); y = v[b:]; ucUzat(y, np.array([p0[0], y0, p0[1]]), a, r, L, w, hs, K); v[b:] = y
     return DD
 def bitirHep(L): [D.bitir() for D in L]
 # ---- kendi kendine düzenlenen ev ----

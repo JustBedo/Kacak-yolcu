@@ -17,9 +17,10 @@ const MAL := { # del: merminin geçebileceği pay, ses: adım/isabet sesi, iz: m
 	"su": {"del": 1.0, "ses": "su", "iz": "", "toz": Color(.7, .78, .8)},
 }
 var uzay: PhysicsDirectSpaceState3D
+var rid: RID # gövdelerin gireceği fizik alanı
 var _q := PhysicsRayQueryParameters3D.new()
 var _n := PhysicsPointQueryParameters3D.new()
-func _init(u: PhysicsDirectSpaceState3D) -> void: uzay = u; _q.collision_mask = KATI; _n.collision_mask = KATI
+func _init(u: PhysicsDirectSpaceState3D, r := RID()) -> void: uzay = u; rid = r; _q.collision_mask = KATI; _n.collision_mask = KATI
 # boş sözlük: engel yok. Değilse position, normal, collider
 func isin(a: Vector3, b: Vector3) -> Dictionary: _q.from = a; _q.to = b; return uzay.intersect_ray(_q)
 func gorur(a: Vector3, b: Vector3) -> bool: return isin(a, b).is_empty()

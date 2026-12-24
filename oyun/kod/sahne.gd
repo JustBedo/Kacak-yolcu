@@ -1,0 +1,37 @@
+class_name Sahne
+extends Node3D
+# Oynanan sahnelerin ortak yanı: ortam, çarpışma sorguları, efekt, ses, yerel oyuncu, gösterge, duraklatma menüsü
+var w: Dunya
+var ef: Efekt
+var oy: Oyuncu # her şey hazır olunca atanır
+var gos: Gosterge
+var ort: Ortam
+var ses: Ses
+var menu := Menu.new()
+static func denemede() -> bool: return OS.get_cmdline_user_args().has("deneme")
+func _ready() -> void:
+	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); await _alan()
+	var o := Oyuncu.new(w, ef); add_child(o); ses.dinleyen = o.kam; _sesler(o); _hazirla(o)
+	var c := CanvasLayer.new(); add_child(c); gos = _gosterge(o); c.add_child(gos); c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); oy = o; _ayar()
+	if not denemede(): Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _alan() -> void: pass # harita ya da alan kurulur
+func _hazirla(_o: Oyuncu) -> void: pass # oyuncu doğar, silahını alır
+func _gosterge(o: Oyuncu) -> Gosterge: return Gosterge.new(o)
+func _sesler(o: Oyuncu) -> void:
+	o.ses.connect(_ses_cal); o.kesti.connect(_kesti); o.adim.connect(func(m, g): ses.cal("a_" + Dunya.MAL[m].ses, g)); o.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
+	ef.kovan_sesi = func(p, _m): ses.cal3("sek", p, .10, 1.5, 12, 2.4)
+func _ses_cal(a: String, g: float) -> void:
+	if a == "k_sus": ses.sustur("k_don"); ses.sustur("k_cek")
+	else: ses.cal(Ses.OLAY.get(a, a), g, 1.0, a.left(2) not in ["s_", "k_"])
+func _kesti(b: Dictionary) -> void: ses.cal("k_et" if b.kim != null else Bicak.SES[Dunya.MAL[b.m].ses], .8 if b.kim != null else .6)
+func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps
+func _unhandled_input(ev: InputEvent) -> void:
+	if oy == null: return
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if ev.keycode == KEY_ESCAPE:
+			if menu.visible: menu.kapat()
+			else: oy.girdi = false; menu.ac()
+		elif ev.keycode == KEY_F11: Ayarlar.d.tam = not Ayarlar.d.tam; Ayarlar.kaydet(); _ayar()
+	elif ev is InputEventMouseButton and ev.pressed and not menu.visible and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _notification(n: int) -> void:
+	if n == NOTIFICATION_APPLICATION_FOCUS_OUT and oy and not menu.visible and not denemede(): oy.girdi = false; menu.ac()

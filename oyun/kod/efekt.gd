@@ -25,6 +25,8 @@ func _init(d: Dunya) -> void:
 	_p["duman"] = _sistem(260, _mal("duman", {"doku": _t("e_duman"), "nor": _t("e_duman_nor")}), {"surt": 2.6, "donme": .7}, kare)
 	_p["kirinti"] = _sistem(320, _mal("kirinti", {"doku": _t("e_kirinti")}), {"yercekimi": 13.0, "surt": .5, "donme": 14.0}, kare)
 	_p["kivilcim"] = _sistem(260, _mal("kivilcim", {"doku": _t("e_isik")}), {"yercekimi": 9.0, "surt": 1.6}, kare); _p.kivilcim.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Y_TO_VELOCITY
+	_p["ates"] = _sistem(120, _mal("ates", {"doku": _t("e_duman"), "nor": _t("e_duman_nor")}), {"surt": 3.4, "donme": .9, "yercekimi": -2.2}, kare)
+	_p["kurum"] = _sistem(140, _mal("duman", {"doku": _t("e_duman"), "nor": _t("e_duman_nor"), "yumusak": .8, "buyume": 3.0}), {"surt": 1.5, "donme": .35, "yercekimi": -.55}, kare)
 	for i in 40:
 		var m := MeshInstance3D.new(); m.mesh = _serit(); m.material_override = _mal("iz", {}) if i == 0 else _cz[0].material_override; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 200; add_child(m); _cz.append(m); _czv.append(null)
 	for i in 6:
@@ -102,6 +104,21 @@ func isik(p: Vector3, guc: float, sure: float, r := Color(1, .68, .36), menzil :
 	var l := _isik[i]; l.global_position = p; l.light_color = r; l.omni_range = menzil; l.light_energy = guc; l.light_cull_mask = katman; l.visible = true; _isikv[i] = [guc, sure, sure]
 func namlu_dumani(p: Vector3, d: Vector3, sessiz := false) -> void:
 	for i in (1 if sessiz else 2): at("duman", p + d * .05, d * randf_range(.8, 2.0) + Vector3(0, .3, 0) + _rv(.15), Color(.62, .60, .58, .20 if sessiz else .30), randf_range(.05, .09), randf_range(.5, .9))
+# ---- patlama ---- (boy 1: el bombası, 2,4: C4)
+func patlama(p: Vector3, boy := 1.0) -> void:
+	var o := w.isin(p + Vector3(0, .3, 0), p - Vector3(0, 2.4, 0)); var z: Vector3 = o.position if o else p; var m := Dunya.malzeme(o); var c: Color = Dunya.MAL[m].toz; var kk := sqrt(boy)
+	isik(p + Vector3(0, .9 * kk, 0), 34 * boy, .11, Color(1, .90, .74), 17 * boy); isik(p + Vector3(0, 1.1 * boy, 0), 11 * boy, .95, Color(1, .46, .16), 11 * boy)
+	for i in int(12 + 13 * boy): # ateş topu
+		var d := _rv(1).normalized(); d.y = absf(d.y) * .9 + .08; at("ates", p + d * randf_range(.1, .5) * boy, d * randf_range(2.5, 9.5) * kk, Color(randf_range(.86, 1.0), randf_range(1.5, 2.6), randf_range(.05, .11), .95), randf_range(.42, .95) * boy, randf_range(.55, 1.25) * kk)
+	for i in int(8 + 9 * boy): # yükselen kurum dumanı
+		var d := _rv(1); d.y = absf(d.y) + .5; var g := randf_range(.10, .21); at("kurum", p + d * .35 * boy, d * randf_range(1.0, 3.4) * kk, Color(g, g * .95, g * .89, randf_range(.7, 1.0)), randf_range(.6, 1.15) * boy, randf_range(3.2, 6.5) * kk)
+	if o:
+		var n := int(12 + 9 * boy)
+		for i in n: # yerden dışarı savrulan toz halkası
+			var a := TAU * (i + randf()) / n; var d := Vector3(cos(a), 0, sin(a)); at("duman", z + d * .5 * boy + Vector3(0, .15, 0), d * randf_range(7, 13) * kk + Vector3(0, randf_range(.2, 1.6), 0), Color(c.r, c.g, c.b, .9), randf_range(.38, .72) * boy, randf_range(1.3, 3.0) * kk)
+		for i in int(26 * boy): var d := _rv(1); d.y = absf(d.y) * 1.6 + .25; at("kirinti", z + Vector3(d.x, .1, d.z) * .3, d.normalized() * randf_range(4, 13) * kk, Color(c.r, c.g, c.b, 1) * randf_range(.5, 1.0), randf_range(.018, .07) * kk, randf_range(.8, 1.7))
+		iz(z, o.normal, "d_yanik", 2.3 * boy, false, randf() * TAU)
+	for i in int(40 * boy): var d := _rv(1).normalized(); d.y = absf(d.y) * .85 + .05; at("kivilcim", p + d * .15, d * randf_range(8, 27) * kk, Color(16, 8.2, 2.6, 1), randf_range(.014, .034) * kk, randf_range(.35, 1.25))
 # ---- kovan ----
 func kovan(p: Vector3, h: Vector3, olcek := 1.0, katman := 1) -> void:
 	var k: Dictionary = _kov[_kovs]; _kovs = (_kovs + 1) % _kov.size(); k.d.visible = true; k.d.layers = katman; k.d.global_transform = Transform3D(Basis.from_euler(_rv(3)).scaled(Vector3.ONE * olcek), p); k.h = h; k.a = _rv(26); k.t = 0.0; k.dur = false; k.sek = 0

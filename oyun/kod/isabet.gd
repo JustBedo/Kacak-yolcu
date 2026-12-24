@@ -18,8 +18,8 @@ static func _kapsul(o: Vector3, d: Vector3, c: Vector2, y0: float, y1: float, r:
 		var t := -b - sqrt(q)
 		if t > 0 and t < mx and (en < 0 or t < en): en = t
 	return en
-# p: {id, y (ayak), yaw, cuk}. Dönen [uzaklık, bölge] ya da boş
-static func oyuncu(o: Vector3, d: Vector3, p: Dictionary, mx: float) -> Array:
+# p: id, y (ayak), yaw ve cuk taşıyan sözlük ya da nesne. Dönen [uzaklık, bölge] ya da boş
+static func oyuncu(o: Vector3, d: Vector3, p, mx: float) -> Array:
 	var k: Vector3 = p.y; var f := k + Vector3(0, .9, 0) - o; var t := f.dot(d)
 	if t < -1 or t > mx + 1.2 or (f - d * t).length_squared() > 1.4: return []
 	var on := Vector2(-sin(p.yaw), -cos(p.yaw)); var c: float = p.cuk; var en := []

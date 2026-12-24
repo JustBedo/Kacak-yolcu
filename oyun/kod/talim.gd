@@ -1,35 +1,20 @@
 class_name Talim
-extends Node3D
-# Talim alanı: yürüme, ateş etme ve hareketli hedefler. Harita bitene kadar her şey burada denenir
-var w: Dunya
-var ef: Efekt
-var oy: Oyuncu
-var gos: Gosterge
-var ort: Ortam
-var ses: Ses
-var menu := Menu.new()
+extends Sahne
+# Talim alanı: yürüme, ateş etme ve hareketli hedefler. Yeni silah ve hareketler önce burada denenir
 var hed: Array = [] # {id, k: Karakter, y, yaw, cuk, h, can, yol, u, t}
-func _ready() -> void:
-	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); await _alan()
-	var o := Oyuncu.new(w, ef); add_child(o); o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); var d := dogus(); o.dog(d[0], d[1]); ses.dinleyen = o.kam; oy = o; _sesler(); oy.sec("kurt"); oy.atti.connect(_atti)
-	var c := CanvasLayer.new(); add_child(c); gos = Gosterge.new(oy); c.add_child(gos); c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); _ayar()
+func _hazirla(o: Oyuncu) -> void:
+	o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); var d := dogus(); o.dog(d[0], d[1]); o.sec("kurt"); o.atti.connect(_atti)
 	for q in adamlar():
 		var k := Karakter.new(); add_child(k); k.takim(q[0]); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
-	if not OS.get_cmdline_user_args().has("deneme"): Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 # haritaya göre değişenler
 var takim := "S" # oyuncunun takımı; karşı takımdakiler vurulur
 func dogus() -> Array: return [Vector3(0, .05, 13), 0.0]
 func adamlar() -> Array: # [takım, a, b, hız, çömelme]
 	return [["A", Vector3(-6, 0, -3), Vector3(6, 0, -3), 5.4, 0.0], ["A", Vector3(-9, 0, -9), Vector3(-2, 0, -12), 2.8, 0.0], ["A", Vector3(3.2, 0, -6), Vector3(3.2, 0, -6), 0.0, 1.0], ["A", Vector3(7, 0, -11), Vector3(7, 0, 2), 5.4, 0.0], ["S", Vector3(-4.5, 0, 9), Vector3(-4.5, 0, 9), 0.0, 0.0], ["A", Vector3(0, 0, -13), Vector3(0, 0, -13), 0.0, 0.0]]
-func _sesler() -> void:
-	oy.ses.connect(_ses_cal); oy.kesti.connect(_kesti); oy.adim.connect(func(m, g): ses.cal("a_" + Dunya.MAL[m].ses, g)); oy.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
-	ef.kovan_sesi = func(p, _m): ses.cal3("sek", p, .10, 1.5, 12, 2.4)
-func _ses_cal(a: String, g: float) -> void:
-	if a == "k_sus": ses.sustur("k_don"); ses.sustur("k_cek")
-	else: ses.cal(Ses.OLAY.get(a, a), g, 1.0, a.left(2) not in ["s_", "k_"])
 func _kesti(b: Dictionary) -> void:
-	if b.kim == null: ses.cal(Bicak.SES[Dunya.MAL[b.m].ses], .6); return
-	var h: Dictionary = hed[b.kim - 1]; h.can -= Ayar.zirhla(Bicak.hasar(b.agir, b.ark), Ayar.silah("bicak").zirh, 100, true)[0]; gos.isaret = 1; gos.isaret_kafa = false; ses.cal("k_et", .8); h.k.vuruldu(Isabet.bakis(oy.yaw, oy.pitch), false)
+	super(b)
+	if b.kim == null: return
+	var h: Dictionary = hed[b.kim - 1]; h.can -= Ayar.zirhla(Bicak.hasar(b.agir, b.ark), Ayar.silah("bicak").zirh, 100, true)[0]; gos.isaret = 1; gos.isaret_kafa = false; h.k.vuruldu(Isabet.bakis(oy.yaw, oy.pitch), false)
 	if h.can <= 0: ses.cal("oldur", .5); h.t = 2.5; h.k.agac.active = false
 func _hedefler() -> Array: return hed.filter(func(h): return h.can > 0 and h.tk != takim)
 func _atti(b: Dictionary) -> void:
@@ -55,16 +40,6 @@ func _physics_process(dt: float) -> void:
 			if h.u > 1 or h.u < 0: h.u = clampf(h.u, 0, 1); h.yon *= -1
 			hiz = d / L * h.v * h.yon; h.y = h.a + d * h.u
 		var f: Vector3 = oy.g.y - h.y; h.yaw = lerp_angle(h.yaw, atan2(-f.x, -f.z), 1 - exp(-dt * 6)); k.position = h.y; k.guncelle(dt, hiz, h.yaw, atan2(oy.g.y.y + 1.3 - 1.4, Vector2(f.x, f.z).length()), h.cuk)
-func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps
-func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo:
-		if ev.keycode == KEY_ESCAPE:
-			if menu.visible: menu.kapat()
-			else: oy.girdi = false; menu.ac()
-		elif ev.keycode == KEY_F11: Ayarlar.d.tam = not Ayarlar.d.tam; Ayarlar.kaydet(); _ayar()
-	elif ev is InputEventMouseButton and ev.pressed and not menu.visible and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-func _notification(n: int) -> void:
-	if n == NOTIFICATION_APPLICATION_FOCUS_OUT and oy and not menu.visible and not OS.get_cmdline_user_args().has("deneme"): oy.girdi = false; menu.ac()
 # ---- alan ----
 static func ph(ad: String, olcek := 1.0) -> ORMMaterial3D:
 	var m := ORMMaterial3D.new(); m.albedo_texture = load("res://doku/ph_%s_renk.jpg" % ad); m.normal_enabled = true; m.normal_texture = load("res://doku/ph_%s_nor.jpg" % ad); m.orm_texture = load("res://doku/ph_%s_orm.jpg" % ad); m.uv1_scale = Vector3.ONE / olcek; m.ao_light_affect = .3; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; return m

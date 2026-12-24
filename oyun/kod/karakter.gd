@@ -11,6 +11,7 @@ var agac := AnimationTree.new()
 var oyn := AnimationPlayer.new()
 var el := BoneAttachment3D.new()
 var silah := Node3D.new()
+var parca: Array[MeshInstance3D] = [] # silahın parçaları
 var nisan := Nisan.new()
 var ad := ""
 var bilgi: Dictionary
@@ -46,9 +47,10 @@ func takim(tk: String) -> void:
 func sec(yeni: String) -> void:
 	if ad == yeni: return
 	ad = yeni; bilgi = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
-	for c in silah.get_children(): silah.remove_child(c); c.queue_free()
+	for c in parca: silah.remove_child(c); c.queue_free()
+	parca.clear()
 	for g in bilgi.gruplar:
-		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); silah.add_child(o); Malzeme.ver(o)
+		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); silah.add_child(o); Malzeme.ver(o); parca.append(o)
 	var t: Array = bilgi.elde; silah.transform = Transform3D(Basis(Vector3(t[0], t[4], t[8]), Vector3(t[1], t[5], t[9]), Vector3(t[2], t[6], t[10])), Vector3(t[3], t[7], t[11]))
 	_sinif("tufek")
 # hareket kümesi: silah sınıfına göre
@@ -89,6 +91,10 @@ func guncelle(dt: float, h: Vector3, yaw: float, egim: float, cuk_: float) -> vo
 	agac["parameters/adim/blend_position"] = d * clampf(v, YURU * 1.001, KOS); agac["parameters/cokadim/blend_position"] = d * COK
 	agac["parameters/hiz/scale"] = clampf(v / clampf(v, YURU, KOS), .35, 1.25); agac["parameters/cokhiz/scale"] = clampf(v / COK, .4, 1.6)
 	var w := smoothstep(.15, 1.3, v); agac["parameters/ayakta/blend_amount"] = w; agac["parameters/cokuk/blend_amount"] = w; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
+func dondur() -> void: # ölünce: hareket durur, omurganın o anki eğimi pozda kalır
+	agac.active = false
+	if nisan.active: nisan.active = false; nisan._process_modification_with_delta(0)
+func canlan() -> void: isk.reset_bone_poses(); agac.active = true; nisan.active = true
 func ates(g := 1.0) -> void: nisan.tep.it(Vector3(1.1, 0, 0) * g)
 # yon: merminin gidiş yönü (dünya)
 func vuruldu(yon: Vector3, kafa: bool) -> void:

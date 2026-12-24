@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Baskın"
 config/features=PackedStringArray("4.8", "Forward Plus")
-run/main_scene="res://talim.tscn"
+run/main_scene="res://ana.tscn"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.05, 0.05, 0.06, 1)
 

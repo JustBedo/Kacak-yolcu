@@ -1,0 +1,29 @@
+# Maç sahnesini yazılı komutlarla oynatır ve resim çeker: -- deneme <resim öneki> "komut;komut;..."
+# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | hiz:<kat> | bas (hazırlığı bitir) | yaz:<ifade>
+extends Node3D
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args(); Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3); var vp := get_viewport(); vp.disable_3d = true; var t: Oyun = load("res://oyun.tscn").instantiate(); add_child(t)
+	while t.oy == null: await get_tree().process_frame
+	var o := t.oy; vp.disable_3d = true; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; var t0 := Time.get_ticks_msec()
+	for q in a[2].split(";", false):
+		var c := q.strip_edges().split(":"); var ben: Mac.Kisi = t.mac.kisiler[t.ben]
+		match c[0]:
+			"bekle":
+				for i in int(float(c[1]) * 60): await get_tree().process_frame
+			"tus":
+				if c[2] == "1": Input.action_press(c[1])
+				else: Input.action_release(c[1])
+			"bak": o.yaw = deg_to_rad(float(c[1])); o.pitch = deg_to_rad(float(c[2]))
+			"yer": var y := c[1].split_floats(","); o.g.y = Vector3(y[0], y[1], y[2]); o.g.h = Vector3.ZERO; ben.y = o.g.y
+			"resim", "resim3":
+				vp.disable_3d = c[0] == "resim"
+				for i in 3: await get_tree().process_frame
+				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(a[1] + c[1] + ".png"); vp.disable_3d = true
+			"bomba":
+				for p in t.mac.hepsi(): p.c4 = false
+				ben.c4 = true; t.mac.c4 = {"d": "tas", "tas": ben.id}; t.mac.env(ben); t.mac.durum()
+			"can": ben.can = float(c[1]); t.mac.env(ben)
+			"oldur": t.mac.hasar(ben, t.mac.hepsi("S" if ben.tk == "A" else "A", true)[0], 400, "kurt", 0, {})
+			"bas": t.mac.son = 0.0
+			"yaz": var e := Expression.new(); e.parse(c[1], ["t", "o", "ben"]); print(c[1], " = ", e.execute([t, o, ben]))
+	print("bitti ", (Time.get_ticks_msec() - t0) / 1000.0, " sn, faz ", t.d.faz, " skor ", t.d.skor, " ben ", t.bk()); get_tree().quit()
