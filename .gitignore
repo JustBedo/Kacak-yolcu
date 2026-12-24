@@ -1,0 +1,14 @@
+onbellek/*.pkl
+onbellek/atki1.blend
+onbellek/atki2.blend
+onbellek/bot0.blend
+onbellek/gomlek1.blend
+onbellek/kapuson1.blend
+onbellek/kapuson2.blend
+onbellek/mont1.blend
+onbellek/pantolon1.blend
+onbellek/pantolon3.blend
+onbellek/pantolon5.blend
+cikti/*
+__pycache__/
+*.blend1
