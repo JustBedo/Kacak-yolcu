@@ -11,9 +11,10 @@ var _dur := Vector3.ZERO # yan yatmış duruş
 var _don := Vector3.ZERO
 var yuz: BombaYuz # bombanın göstergesi
 var _yan := 0.0
-func _init(d: Dunya, ad: String, p: Vector3, o: Vector3, h: Vector3, yaw_: float) -> void:
-	w = d; son = p; yaw = yaw_; var m := Ayar.model(ad); var b := Ayar.bilgi(m); var ic := Node3D.new(); var P := {}; add_child(ic)
-	for g in b.gruplar: var e := MeshInstance3D.new(); e.mesh = load("res://varlik/s_%s_%s.res" % [m, g]); e.layers = Efekt.KISI_K; ic.add_child(e); Malzeme.ver(e); P[g] = e
+var ad := ""
+func _init(d: Dunya, ad_: String, p: Vector3, o: Vector3, h: Vector3, yaw_: float) -> void:
+	w = d; ad = ad_; son = p; yaw = yaw_; var m := Ayar.model(ad); var b := Ayar.bilgi(m); var ic := Node3D.new(); var P := {}; add_child(ic)
+	for g in b.gruplar.filter(func(q): return q != "fisek" or b.gruplar.has("sarjor")): var e := MeshInstance3D.new(); e.mesh = load("res://varlik/s_%s_%s.res" % [m, g]); e.layers = Efekt.KISI_K; ic.add_child(e); Malzeme.ver(e); P[g] = e
 	if m == "c4": yuz = BombaYuz.new(b.nokta, P.led, false); ic.add_child(yuz); yuz.get_child(0).layers = Efekt.KISI_K; yuz.yaz(" ")
 	else: ic.rotation.z = PI / 2; ic.position.y = .035 # silah yan yatar
 	if h.length() > .3: u = Atilan.new(o, h); position = o; _don = Vector3(randf_range(-6, 6), randf_range(-4, 4), 0)

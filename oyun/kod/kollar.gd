@@ -56,6 +56,8 @@ var egim := 0.0 # yukarı bakış: silahın kayması bakışla birlikte döner
 var birak := 0.0 # 0-1: silah yere, ayakların önüne iner
 var _yere := false # bomba kuruluyor: hareketin sonunda yerde kalır
 var _sarjor := false
+var _tek := false # fişekleri tek tek dolduruyor
+var _elde_fisek := false # fişek yalnız doldururken görünür (şarjörsüz silah)
 var _eldeki := Vector3.ZERO # şarjörün eldeki kayması (silahta)
 var _bel := -1
 var _cep: Vector3 # yelekteki şarjörlük, bel kemiğinde
@@ -78,7 +80,8 @@ var _pk := []
 var _don := [] # dinlenme dönmeleri
 
 func tut(model: String, bilgi: Dictionary, s: Node3D, p: Dictionary) -> void:
-	_model = model; silah = s; parca = p; _elde = Transform3D(_mat(bilgi.elde)); _sag = _elde.affine_inverse(); _solvar = bilgi.has("sol"); _k = null; _at = null; _g = 0; _olay = []; birak = 0; silah.transform = _elde
+	_model = model; silah = s; parca = p; _elde = Transform3D(_mat(bilgi.elde)); _sag = _elde.affine_inverse(); _solvar = bilgi.has("sol"); _k = null; _at = null; _g = 0; _olay = []; birak = 0; silah.transform = _elde; _tek = false; _elde_fisek = bilgi.gruplar.has("fisek") and not bilgi.gruplar.has("sarjor"); _son = ""
+	if _elde_fisek: p.fisek.visible = false
 	if _solvar: _sol = _mat(bilgi.sol)
 	_parmak = [_dort(bilgi.get("sagp", [])), _dort(bilgi.get("solp", []))]
 static func _mat(t: Array) -> Transform3D: return Transform3D(Basis(Vector3(t[0], t[4], t[8]), Vector3(t[1], t[5], t[9]), Vector3(t[2], t[6], t[10])), Vector3(t[3], t[7], t[11]))
@@ -89,9 +92,13 @@ static func _dort(l: Array) -> Array[Quaternion]:
 func oyna(klip: String, hiz := 1.0) -> void:
 	var y := kayit(_model, klip)
 	if y == null: return
-	_k = y; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _sarjor = klip.begins_with("doldur"); _eldeki = Vector3.ZERO; birak = 0
+	_k = y; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _sarjor = klip.begins_with("dol"); _eldeki = Vector3.ZERO; birak = 0; _tek = klip == "dolbas" or klip == "dolbir" and _tek
+func yeter(bosdu: bool) -> void: # tek tek doldurma bitti: eldeki fişeği tak, tutuşa dön
+	if _tek: _tek = false; _son = "dolsonbos" if bosdu else "dolson"
+var _son := ""
 func kes() -> void: _cik = true; _olay = []
 func atis() -> void:
+	_son = ""
 	if _k == null: _at = kayit(_model, "ates"); _att = 0
 
 func _kur(s: Skeleton3D) -> void:
@@ -113,6 +120,7 @@ func _process_modification_with_delta(dt: float) -> void:
 		_t += dt * _hiz
 		while _olay and _t >= float(_olay[0][0]): var o: String = _olay[0][1]; _olay.remove_at(0); olay.emit(o)
 		if _yere: birak = smoothstep(2.5, 3.1, _t) * _g; _t = minf(_t, _k.sure - .001)
+		if _t >= _k.sure and (_tek or _son): var a := "dolbir" if _tek else _son; _son = ""; oyna(a)
 		if _t >= _k.sure or _cik and _g <= 0: _k = null; _g = 0; _parcalar(null, 0, 0, 0); silah.transform = _elde
 		else: _g = move_toward(_g, 0.0 if _cik else 1.0, dt / .10)
 	if _k == null:
@@ -138,7 +146,7 @@ func _process_modification_with_delta(dt: float) -> void:
 func _parcalar(k: Kayit, i: int, j: int, f: float) -> void:
 	for a in parca:
 		if a == "govde": continue
-		(parca[a] as Node3D).visible = true; (parca[a] as Node3D).transform = (k.parca[a][i] as Transform3D).interpolate_with(k.parca[a][j], f) if k and k.parca.has(a) else Transform3D()
+		(parca[a] as Node3D).visible = not (a == "fisek" and _elde_fisek) or k != null and _sarjor; (parca[a] as Node3D).transform = (k.parca[a][i] as Transform3D).interpolate_with(k.parca[a][j], f) if k and k.parca.has(a) else Transform3D()
 func _parmakla(s: Skeleton3D, q: int, l: Array) -> void:
 	for i in l.size(): s.set_bone_pose_rotation(_pk[q][i], l[i])
 # iki kemikli kol: el verilen yere gider, dirsek bulunduğu yana bükülür; burulma kemikleri yeniden dağıtılır. Dönen: elin vardığı yer

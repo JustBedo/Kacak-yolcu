@@ -8,6 +8,7 @@ signal adim(malzeme: String, guc: float)
 signal indi(hiz: float)
 signal dustu(hasar: float)
 signal silah_degisti(ad: String)
+signal mod(uclu: bool) # atış biçimi değişti
 const D2 := PI / 180
 var w: Dunya
 var g: Govde
@@ -22,6 +23,7 @@ var fov := 73.74 # dikey (16:9'da yatay 106)
 var canli := true
 var kilit := false # dondurma süresi: yürünmez, ateş edilmez
 var girdi := true # menü açıkken false
+var dukkan := false # satın alma ekranı açık: yürünür ama bakılmaz, ateş edilmez
 var hedefler: Callable # vurulabilecek oyuncular
 var yedek_bitmez := false # talim alanı: şarjör biter, yedek bitmez
 # çanta: bir, iki {s, m, y}; el {ad: sayı}
@@ -44,6 +46,11 @@ var vk := Vector2.ZERO # görüş sarsıntısı
 var _pk := Vector2.ZERO # kameraya yansıyan sekme: mermiler pun'u hemen, göz iki üç karede izler
 var sars := 0.0
 var _tet := false
+var _tet2 := false
+var durb := 0 # dürbün basamağı, 0 kapalı
+var _durb_geri := 0 # sürgü çekilirken dürbünden çıkılır, sonra aynı basamağa dönülür
+var uclu := {} # silah -> üçlü atış açık
+var _seri := 0 # üçlü atıştan kalan mermi
 var _erken := 0.0
 var _dol_ok := false
 var _bic := {} # yolda olan bıçak vuruşu: {t, agir, aci}
@@ -66,7 +73,7 @@ func _katman(n: Node) -> void:
 	for c in n.get_children(): _katman(c)
 func _exit_tree() -> void: g.birak()
 func dog(p: Vector3, y: float) -> void:
-	g.y = p; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; yaw = y; pitch = 0; _y0 = p; _g0 = Govde.GOZ_AYAK; _g1 = _g0; _adim = Vector3.ZERO; pun = Vector2.ZERO; _pk = pun; vk = Vector2.ZERO; canli = true
+	g.y = p; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; yaw = y; pitch = 0; _y0 = p; _g0 = Govde.GOZ_AYAK; _g1 = _g0; _adim = Vector3.ZERO; pun = Vector2.ZERO; _pk = pun; vk = Vector2.ZERO; canli = true; durbun(0); _durb_geri = 0; _seri = 0
 static var _penceresiz := DisplayServer.get_name() == "headless" # denemelerde fare yakalanamaz
 static var _saat := 100.0 # oyun saati (saniye); kare süreleri birikir
 static func simdi() -> float: return _saat
@@ -83,7 +90,7 @@ func ver(a: String) -> void:
 func sec(a: String, zorla := false) -> void:
 	if a == sil and not zorla or not var_mi(a): return
 	if sil: onceki = sil
-	sil = a; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; elde.sec(a); _katman(elde); silah_degisti.emit(a)
+	sil = a; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; durbun(0); _durb_geri = 0; _seri = 0; elde.sec(a); _katman(elde); silah_degisti.emit(a)
 	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 func teker(d: int) -> void: # fare tekerleği: çantadaki sıradaki silah
 	var L := []
@@ -92,23 +99,37 @@ func teker(d: int) -> void: # fare tekerleği: çantadaki sıradaki silah
 	L.append("bicak"); L.append_array(el.keys().filter(func(k): return el[k] > 0))
 	if c4: L.append("c4")
 	sec(L[posmod(L.find(sil) + d, L.size())])
+# dürbün: 0 kapat, 1.. basamak. Bakarken silah görünmez
+func durbun(b: int) -> void:
+	if b != durb: ses.emit("durbun", .5)
+	durb = b; elde.visible = canli and b == 0
+static func dikey(yatay: float) -> float: return rad_to_deg(2 * atan(tan(deg_to_rad(yatay) / 2) * .75)) # 4:3'teki yatay açı -> dikey
 func incele() -> void:
-	if sil and dol_bit <= 0 and _bic.is_empty() and simdi() >= maxf(cek_bit, sonraki): elde.incele()
+	if durb == 0 and sil and dol_bit <= 0 and _bic.is_empty() and simdi() >= maxf(cek_bit, sonraki): elde.incele()
 func doldur() -> void:
 	var e = mer(); var s := Ayar.silah(sil); var n := simdi()
 	if e == null or dol_bit > 0 or e.m >= s.sar or e.y <= 0 or n < cek_bit: return
-	dol_bas = n; dol_bit = n + s.dol; _dol_ok = false; elde.oyna("doldurbos" if e.m == 0 and elde.kit.has_animation("doldurbos") else "doldur", .08)
+	durbun(0); _durb_geri = 0; _seri = 0; dol_bas = n; _dol_ok = false
+	if s.has("tekTek"): var k: int = s.sar - e.m; dol_bit = INF; elde.tek(k if yedek_bitmez else mini(k, e.y), e.m == 0); return
+	dol_bit = n + s.dol; elde.oyna("doldurbos" if e.m == 0 and elde.kit.has_animation("doldurbos") else "doldur", .08)
 func _olay(a: String) -> void:
 	if a == "otur": _doldu()
+	elif a == "kovan": _kovan(); return
+	elif a == "fisek":
+		var e = mer()
+		if e: e.m += 1; e.y -= 0 if yedek_bitmez else 1
 	ses.emit(Ses.olay(sil, a), .55)
+func _kovan() -> void:
+	var on := Isabet.bakis(yaw, pitch); var s := Ayar.silah(sil); var b := kam.global_basis
+	ef.kovan(el_yeri("kovan") if durb == 0 else kam.global_position + b.x * .16 - b.y * .10 + on * .3, b.x * randf_range(1.8, 2.6) + b.y * randf_range(1.0, 1.8) - on * randf_range(0, .5) + g.h, .62, Efekt.DUNYA_K, s.tur == "pompali")
 func _doldu() -> void:
 	var e = mer()
 	if e and dol_bit > 0 and not _dol_ok: e.m = int(Ayar.silah(sil).sar); e.y -= 0 if yedek_bitmez else 1; _dol_ok = true
 # ---- bakış ----
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion and girdi and canli and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var d: Vector2 = ev.screen_relative * duyarlik * .022 * D2; yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -1.55, 1.55); _d += d
-	elif girdi and canli and ev.is_pressed() and not ev.is_echo():
+		var d: Vector2 = ev.screen_relative * duyarlik * .022 * D2 * (float(Ayar.silah(sil).durbun[durb - 1]) / 90 if durb else 1.0); yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -1.55, 1.55); _d += d
+	elif girdi and canli and not dukkan and ev.is_pressed() and not ev.is_echo():
 		if ev.is_action("doldur"): doldur()
 		elif ev.is_action("s1") and bir: sec(bir.s)
 		elif ev.is_action("s2") and iki: sec(iki.s)
@@ -122,7 +143,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _physics_process(dt: float) -> void:
 	if not canli: return
 	var s := Ayar.silah(sil) if sil else {"hiz": 250}; var A := girdi; _y0 = g.y; _g0 = _g1
-	var gi := {"ileri": Input.get_axis("geri", "ileri") if A else 0.0, "yan": Input.get_axis("sol", "sag") if A else 0.0, "zipla": A and Input.is_action_pressed("zipla"), "comel": A and Input.is_action_pressed("comel"), "yuru": A and Input.is_action_pressed("yuru"), "kilit": kilit, "yaw": yaw, "azami": s.hiz * Ayar.U}
+	var gi := {"ileri": Input.get_axis("geri", "ileri") if A else 0.0, "yan": Input.get_axis("sol", "sag") if A else 0.0, "zipla": A and Input.is_action_pressed("zipla"), "comel": A and Input.is_action_pressed("comel"), "yuru": A and Input.is_action_pressed("yuru"), "kilit": kilit, "yaw": yaw, "azami": (s.get("hizD", s.hiz) if durb else s.hiz) * Ayar.U}
 	g.adim(gi, dt); _g1 = g.goz
 	if g.kay != Vector3.ZERO: _adim += g.kay; _y0 += g.kay; g.kay = Vector3.ZERO # kamera ara konumu sıçramasın
 	if g.inis > 3.2: _inis = g.inis; vk.y -= minf(4, g.inis * .16); indi.emit(g.inis)
@@ -144,37 +165,53 @@ func _process(dt: float) -> void:
 		if s.has("rpm"):
 			if n - son_at > 60.0 / s.rpm * 1.25: pun *= exp(-dt * (7.5 if s.has("desen") else 6.5)); at_s *= exp(-dt * 6)
 			if not s.has("isiA") or n - son_at > .22: isi *= exp(-dt / maxf(.05, s.get("top", .3) * .42))
-		if dol_bit > 0 and n >= dol_bit: _doldu(); dol_bit = 0
+		if dol_bit > 0:
+			if s.has("tekTek"): dol_bit = dol_bit if elde.dolduruyor else 0.0
+			elif n >= dol_bit: _doldu(); dol_bit = 0
+		if _durb_geri and dol_bit <= 0 and n >= sonraki - .12: durbun(_durb_geri); _durb_geri = 0
 	_pk = _pk.lerp(pun, 1 - exp(-dt * 38)); vk *= exp(-dt * 9); sars = maxf(0, sars - dt * 1.7); var r := sars * sars * .05
-	kam.rotation = Vector3(pitch + (_pk.y * .45 + vk.y) * D2 + randf_range(-r, r), yaw - (_pk.x * .45 + vk.x * .4) * D2 + randf_range(-r, r), randf_range(-r, r) * .6); kam.fov = fov
+	kam.rotation = Vector3(pitch + (_pk.y * .45 + vk.y) * D2 + randf_range(-r, r), yaw - (_pk.x * .45 + vk.x * .4) * D2 + randf_range(-r, r), randf_range(-r, r) * .6); kam.fov = lerpf(kam.fov, dikey(Ayar.silah(sil).durbun[durb - 1]) if durb else fov, 1 - exp(-dt * 32)) if durb or absf(kam.fov - fov) > .05 else fov
 	elde.guncelle(dt, {"hiz": minf(1, Vector2(g.h.x, g.h.z).length() / 6.2), "yer": g.yer, "dx": _d.x, "dy": _d.y, "cuk": g.cuk, "inis": _inis, "pun": pun}); _d = Vector2.ZERO; _inis = 0
 # birinci şahıs silahındaki bir noktanın dünyada göründüğü yer (silahın görüş açısı dardır)
 func el_yeri(k: String) -> Vector3:
 	var v := kam.global_transform.affine_inverse() * elde.nokta(k); var o := tan(fov * D2 / 2) / tan(Elde.ACI * D2 / 2); return kam.global_transform * Vector3(v.x * o, v.y * o, v.z)
 # ---- ateş ----
 func _ates(n: float) -> void:
-	var s := Ayar.silah(sil); var acik := girdi and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _penceresiz); var bas := acik and Input.is_action_pressed("ates"); var ilk := bas and not _tet; _tet = bas; var e = mer()
+	var s := Ayar.silah(sil); var acik := girdi and not dukkan and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _penceresiz); var bas := acik and Input.is_action_pressed("ates"); var ilk := bas and not _tet; _tet = bas; var bas2 := acik and Input.is_action_pressed("ikinci"); var ilk2 := bas2 and not _tet2; _tet2 = bas2; var e = mer()
 	if s.tur == "bicak": _kes(n, bas, acik and Input.is_action_pressed("ikinci")); return
 	if e == null or not s.has("rpm"): return
+	if ilk2 and not kilit and n >= cek_bit and dol_bit <= 0:
+		if s.has("durbun"):
+			if n < sonraki - .12: _durb_geri = 0 if _durb_geri else 1
+			else: durbun((durb + 1) % (s.durbun.size() + 1))
+		elif s.has("seri"): uclu[sil] = not uclu.get(sil, false); ses.emit("durbun", .5); mod.emit(uclu[sil])
 	if e.m <= 0:
+		_seri = 0
 		if ilk and n >= sonraki: ses.emit("bos", .5); sonraki = n + .2
 		if dol_bit <= 0 and n > sonraki + .06: doldur()
 		return
-	if not (bas and (s.has("oto") or ilk or _erken > 0 and n - _erken < .12)): return
+	if _seri <= 0 and not (bas and (s.has("oto") or ilk or _erken > 0 and n - _erken < .12)): return
 	if n < sonraki or n < cek_bit:
 		if ilk: _erken = n
 		return
-	if dol_bit > 0 or kilit: return
-	_erken = 0; var ar: float = 60.0 / s.rpm; sonraki = maxf(n - .008, sonraki if sonraki + ar > n else 0.0) + ar; son_at = n; e.m -= 1
-	var hO: float = Vector2(g.h.x, g.h.z).length() / (s.hiz * Ayar.U); var sp := Ayar.sapma(s, g.cuk, g.yer, hO, false, isi); var o := kam.global_position; var t := Isabet.tetik(w, hedefler.call() if hedefler else [], o, yaw - pun.x * D2, clampf(pitch + pun.y * D2, -1.55, 1.55), s, sp)
+	if kilit: return
+	if dol_bit > 0: # tek tek doldurulan silahta ateş, doldurmayı keser
+		if not (s.has("tekTek") and ilk): return
+		dol_bit = 0
+	_erken = 0; var ar: float = 60.0 / s.rpm
+	if s.has("seri") and uclu.get(sil, false): _seri = (_seri if _seri > 0 else int(s.seri[0])) - 1; ar = 60.0 / s.seri[1] if _seri > 0 and e.m > 1 else .42
+	var baktim := durb; sonraki = maxf(n - .008, sonraki if sonraki + ar > n else 0.0) + ar; son_at = n; e.m -= 1
+	var hO: float = Vector2(g.h.x, g.h.z).length() / (s.hiz * Ayar.U); var sp := Ayar.sapma(s, g.cuk, g.yer, hO, durb > 0, isi); var o := kam.global_position; var t := Isabet.tetik(w, hedefler.call() if hedefler else [], o, yaw - pun.x * D2, clampf(pitch + pun.y * D2, -1.55, 1.55), s, sp)
+	if durb and s.has("elKur"): _durb_geri = durb; durbun(0)
 	elde.ates(s)
-	var nm := el_yeri("namlu")
+	var nm := el_yeri("namlu") if baktim == 0 else o + Isabet.bakis(yaw, pitch) * .9 - kam.global_basis.y * .06
 	var on := Isabet.bakis(yaw, pitch)
 	if not s.has("sessiz"):
 		alev.yak(.30 if s.tur != "tabanca" else .2)
 		ef.isik(o + on * .6 + kam.global_basis.x * .12, 1.5, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K); ef.isik(o + on * .75 + kam.global_basis.x * .14, .22, .05, Color(1, .72, .44), 3.0, Efekt.EL_K)
 	ef.namlu_dumani(nm, on)
-	ef.kovan(el_yeri("kovan"), kam.global_basis.x * randf_range(1.8, 2.6) + kam.global_basis.y * randf_range(1.0, 1.8) - on * randf_range(0, .5) + g.h, .62, Efekt.DUNYA_K); izler(ef, t.iz, nm, s)
+	if not s.has("elKur"): _kovan()
+	izler(ef, t.iz, nm, s)
 	if s.has("desen"):
 		var L: Array = s.desen; var i := mini(L.size() - 1, int(at_s)); var A: Array = L[i]; var B: Array = L[mini(L.size() - 1, i + 1)]; pun += Vector2(B[0] - A[0] + randf_range(-.08, .08), B[1] - A[1] + (.25 if i == 0 else 0.0))
 	else: pun += Vector2(randf_range(-.5, .5) * s.get("itme", 1.0) * .35, s.get("itme", 1.0))

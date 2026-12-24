@@ -62,7 +62,7 @@ def isikKur(guc=1.0, arka=(.32, .34, .37)):
 def kamera(yer, hedef, mm=70):
     s = bpy.context.scene; c = bpy.data.cameras.new('k'); c.lens = mm; o = bpy.data.objects.new('k', c); s.collection.objects.link(o); o.location = yer; o.rotation_euler = (Vector(hedef) - Vector(yer)).to_track_quat('-Z', 'Y').to_euler(); s.camera = o; return o
 def cek(yol, w=960, h=960, orn=48, gorunum='AgX'):
-    s = bpy.context.scene; s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100; s.cycles.samples = orn; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .03; s.cycles.use_denoising = True; s.cycles.max_bounces = 5
+    s = bpy.context.scene; s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100; s.cycles.samples = orn; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .03; s.cycles.use_denoising = True; s.cycles.max_bounces = max(5, s.cycles.transmission_bounces if s.cycles.transmission_bounces == 16 else 0)
     try: s.view_settings.view_transform = gorunum
     except Exception: pass
     s.render.filepath = yol; s.render.image_settings.file_format = 'JPEG' if yol.endswith('jpg') else 'PNG'; t = time.time(); bpy.ops.render.render(write_still=True); print('kare', yol, round(time.time() - t, 1), 'sn', flush=True)

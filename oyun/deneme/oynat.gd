@@ -16,6 +16,7 @@ func _ready() -> void:
 			elif k.begins_with("sec_"): o.sec(k.trim_prefix("sec_"))
 			elif k.begins_with("ver_"): o.ver(k.trim_prefix("ver_")); o.sec(k.trim_prefix("ver_"))
 			elif k.begins_with("mer_"): o.mer().m = int(k.trim_prefix("mer_"))
+			elif k == "yaz": print("%.2f " % (Engine.get_process_frames() / 60.0), o.mer(), " dürbün ", o.durb, " açı %.1f" % o.kam.fov, " üçlü ", o.uclu, " ", o.elde._hareket, " silah görünür ", o.elde.visible)
 			elif k == "kurma": o.elde.oyna("kur", .1)
 			elif k.begins_with("yer_"): var y := k.trim_prefix("yer_").split_floats(","); o.dog(Vector3(y[0], y[1], y[2]), deg_to_rad(float(q[1]))); o.pitch = deg_to_rad(float(q[2]))
 			elif k == "menu": t.oy.girdi = false; t.menu.ac()

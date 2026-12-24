@@ -44,14 +44,23 @@ func _sistem(n: int, m: Material, v: Dictionary, orgu: Mesh) -> GPUParticles3D:
 static func _serit() -> ArrayMesh:
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3(1, 1, 0), Vector3.UP]); a[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]); a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3]); var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
 static var _kvo: ArrayMesh
+static var _fso: ArrayMesh
 static func _kovan_orgu() -> ArrayMesh:
-	if _kvo: return _kvo
-	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var P := [[0, 0], [.0052, 0], [.0056, .0012], [.0046, .0022], [.0055, .0034], [.0053, .026], [.0038, .031], [.0038, .037], [.0032, .037], [.0032, .030]]; var n := 12
+	if _kvo == null: _kvo = ArrayMesh.new(); _torna(_kvo, [[0, 0], [.0052, 0], [.0056, .0012], [.0046, .0022], [.0055, .0034], [.0053, .026], [.0038, .031], [.0038, .037], [.0032, .037], [.0032, .030]], .018, _pirinc())
+	return _kvo
+static func _fisek_orgu() -> ArrayMesh: # atılmış av fişeği: pirinç dip, kırmızı gövde, açılmış ağız
+	if _fso == null:
+		_fso = ArrayMesh.new(); _torna(_fso, [[0, 0], [.0105, 0], [.0110, .0012], [.0101, .0024], [.0101, .013]], .030, _pirinc()); var m := StandardMaterial3D.new(); m.albedo_color = Color(.52, .045, .035); m.roughness = .42; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_torna(_fso, [[.0099, .013], [.0099, .058], [.0103, .064], [.0094, .064], [.0088, .050], [0, .046]], .030, m)
+	return _fso
+static func _pirinc() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(.78, .55, .24); m.metallic = 1; m.roughness = .28; return m
+static func _torna(o: ArrayMesh, P: Array, orta: float, mal: Material) -> void: # P: [yarıçap, boy]
+	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 12
 	for i in P.size() - 1:
 		for j in n:
-			var a0 := TAU * j / n; var a1 := TAU * (j + 1) / n; var A := Vector3(P[i][0] * cos(a0), P[i][1] - .018, P[i][0] * sin(a0)); var B := Vector3(P[i][0] * cos(a1), P[i][1] - .018, P[i][0] * sin(a1)); var D := Vector3(P[i + 1][0] * cos(a0), P[i + 1][1] - .018, P[i + 1][0] * sin(a0)); var E := Vector3(P[i + 1][0] * cos(a1), P[i + 1][1] - .018, P[i + 1][0] * sin(a1))
+			var a0 := TAU * j / n; var a1 := TAU * (j + 1) / n; var A := Vector3(P[i][0] * cos(a0), P[i][1] - orta, P[i][0] * sin(a0)); var B := Vector3(P[i][0] * cos(a1), P[i][1] - orta, P[i][0] * sin(a1)); var D := Vector3(P[i + 1][0] * cos(a0), P[i + 1][1] - orta, P[i + 1][0] * sin(a0)); var E := Vector3(P[i + 1][0] * cos(a1), P[i + 1][1] - orta, P[i + 1][0] * sin(a1))
 			for v in [A, D, B, B, D, E]: s.set_smooth_group(i); s.add_vertex(v)
-	s.generate_normals(); var m := StandardMaterial3D.new(); m.albedo_color = Color(.78, .55, .24); m.metallic = 1; m.roughness = .28; s.set_material(m); _kvo = s.commit(); return _kvo
+	s.generate_normals(); s.set_material(mal); s.commit(o)
 const HEP := GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY | GPUParticles3D.EMIT_FLAG_COLOR | GPUParticles3D.EMIT_FLAG_CUSTOM
 func at(tur: String, p: Vector3, h: Vector3, r: Color, boy: float, omur: float) -> void:
 	_p[tur].emit_particle(Transform3D(Basis.IDENTITY, p), h, r, Color(randf() * TAU, 0, boy, omur), HEP)
@@ -120,8 +129,8 @@ func patlama(p: Vector3, boy := 1.0) -> void:
 		iz(z, o.normal, "d_yanik", 2.3 * boy, false, randf() * TAU)
 	for i in int(40 * boy): var d := _rv(1).normalized(); d.y = absf(d.y) * .85 + .05; at("kivilcim", p + d * .15, d * randf_range(8, 27) * kk, Color(16, 8.2, 2.6, 1), randf_range(.014, .034) * kk, randf_range(.35, 1.25))
 # ---- kovan ----
-func kovan(p: Vector3, h: Vector3, olcek := 1.0, katman := 1) -> void:
-	var k: Dictionary = _kov[_kovs]; _kovs = (_kovs + 1) % _kov.size(); k.d.visible = true; k.d.layers = katman; k.d.global_transform = Transform3D(Basis.from_euler(_rv(3)).scaled(Vector3.ONE * olcek), p); k.h = h; k.a = _rv(26); k.t = 0.0; k.dur = false; k.sek = 0
+func kovan(p: Vector3, h: Vector3, olcek := 1.0, katman := 1, fisek := false) -> void:
+	var k: Dictionary = _kov[_kovs]; k.d.mesh = _fisek_orgu() if fisek else _kovan_orgu(); _kovs = (_kovs + 1) % _kov.size(); k.d.visible = true; k.d.layers = katman; k.d.global_transform = Transform3D(Basis.from_euler(_rv(3)).scaled(Vector3.ONE * olcek), p); k.h = h; k.a = _rv(26); k.t = 0.0; k.dur = false; k.sek = 0
 func _process(dt: float) -> void:
 	for i in _cz.size(): if _czv[i]: _cizgi(i, dt)
 	for i in _isik.size():

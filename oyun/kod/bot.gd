@@ -142,8 +142,24 @@ func _karar(n: float) -> void:
 	if emir: # insanın işaretiyle gelen istek
 		if n > emir.t or mac.faz == "kurulu" and emir.faz != "kurulu" or p.c4: emir = {}
 		else: git(emir.y, "emir"); return
+	if _silah_ara(n): return
 	if p.tk == "A": _saldir(n)
 	else: _savun(n)
+# yakındaki daha iyi silahı almaya gider
+var _ara_t := 0.0
+func _silah_ara(n: float) -> bool:
+	if he or n < _ara_t or mac.faz == "don" or Botlar.iyi(p.bir) or p.c4 and mac.son - n < 40: return false
+	var en := {}; var eu := 10.0
+	for d in mac.yer.values():
+		var S := Ayar.silah(d.s)
+		if S.yuva != 1 or n < d.bas or p.bir and S.fiyat < Ayar.silah(p.bir.s).fiyat + 600: continue
+		var q := uzak(d.p)
+		if q < eu: eu = q; en = d
+	if en.is_empty(): _ara_t = n + 1.0; return false
+	if eu < 1.6: mac.mesaj(p.id, {"t": "al", "id": en.id}); return false
+	git(en.p, "silah%d" % en.id)
+	if yol_p.is_empty(): _ara_t = n + 6; return false # yol yok
+	return true
 func _yakin_bot(tk: String, q: Vector3) -> Mac.Kisi: # bu noktaya en yakın canlı bot
 	var en: Mac.Kisi = null; var eu := INF
 	for k: Mac.Kisi in mac.kisiler.values():
@@ -226,7 +242,7 @@ func _ates(n: float, dt: float) -> void:
 		else:
 			e.m = e.m + 1 if tek else int(s.sar); e.y -= 1; dol_bit = n + s.dol if tek and e.m < s.sar and e.y > 0 and he == null else 0.0
 	if e.m <= 0 or he == null and e.m < s.sar * (.75 if tek else .3) and n - son_g > 1.8:
-		if e.y > 0: dol_bit = n + s.dol
+		if e.y > 0: dol_bit = n + s.dol + (.25 if tek else 0.0)
 		return
 	durb = s.has("durbun") and he != null and uz > 7
 	if he == null or n < ilk or n < cek_bit or mac.faz == "don" or n < ates_t or n < sbek: return
@@ -317,4 +333,4 @@ func _yolda(n: float) -> Vector3:
 func _yeniden(cesit: int) -> void:
 	if hedef: var h := hedef; hedef = {}; var t := tak; git(h.y, h.neden, cesit); tak = t
 func _yaz() -> void:
-	p.y = g.y; p.h = g.h; p.yaw = yaw; p.pitch = pitch; p.cuk = g.cuk; p.egik = g.egik; p.yerde = g.yer; p.kul = kul; p.dol = dol_bit > 0; p.durb = durb; p.kon_t = mac.simdi.call()
+	p.y = g.y; p.h = g.h; p.yaw = yaw; p.pitch = pitch; p.cuk = g.cuk; p.egik = g.egik; p.yerde = g.yer; p.kul = kul; p.dol = dol_bit > 0; p.durb = int(durb); p.kon_t = mac.simdi.call()

@@ -27,6 +27,8 @@ var _saat := 0.0
 var _bip := 0.0
 var _tus := 0.0
 var _gor_t := 0.0
+var magaza: Magaza
+var yakin := {} # E ile alınabilecek yerdeki silah
 func _alan() -> void:
 	if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
 	if kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
@@ -37,10 +39,10 @@ func tk() -> String: return bk().get("tk", kurulum.taraf)
 func dostlar() -> Array: return ot.values().filter(func(o): return o.b.tk == tk())
 func _hazirla(o: Oyuncu) -> void:
 	o.hedefler = _hedefler; o.atti.connect(_atti); o.dustu.connect(func(h): gonder({"t": "dus", "h": h})); o.canli = false; o.elde.visible = false; izle = Izle.new(w); add_child(izle); izle.position = Vector3(38, 14, 44); izle.rotation = Vector3(-.35, 0, 0)
-	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.tum_silah = {"A": "kurt", "S": "pars"}; mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := 2
+	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := 2
 	for t in ["A", "S"]:
 		for i in int(kurulum.kisi) - (1 if t == kurulum.taraf else 0): botlar.ekle(no, t); no += 1
-func _gosterge(o: Oyuncu) -> Gosterge: return MacGosterge.new(o, self)
+func _gosterge(o: Oyuncu) -> Gosterge: var q := MacGosterge.new(o, self); magaza = Magaza.new(q); q.add_child(magaza); return q
 func _exit_tree() -> void:
 	if mac: mac.haber.disconnect(_haber)
 	if botlar: botlar.birak()
@@ -62,7 +64,7 @@ func al(m: Dictionary) -> void:
 		"ol": _ol(m)
 		"yere": _yere(m.d)
 		"yerden": if yerde.has(m.id): yerde[m.id].queue_free(); yerde.erase(m.id)
-		"aldin": ses.cal("s_tak" if m.get("yer") else "para", .5); if m.s == "c4": g().ipucu_ver("Bomba sende. A ya da B alanında E'yi basılı tutarak kur", 4)
+		"aldin": _aldin(m.s, m.get("yer", false))
 		"iade": ses.cal("para", .4, .8)
 		"kuruldu": ses.cal("kuruldu", .55); g().mesaj("BOMBA KURULDU", "%s alanı. %s" % [m.alan, "Çözmek için 40 saniyen var" if tk() == "S" else "Patlayana kadar koru"], 4, Color(.95, .30, .22)); _bip = 0
 		"patladi": ef.patlama(m.p + Vector3(0, .1, 0), 3.2); ses.cal3("bomba", m.p + Vector3(0, .4, 0), 2.2, 26, 300); oy.sars = maxf(oy.sars, 2.2 * maxf(0, 1 - kam().global_position.distance_to(m.p) / 60))
@@ -71,6 +73,22 @@ func al(m: Dictionary) -> void:
 		"bitti": g().mesaj("MAÇI %s KAZANDI" % MacGosterge.buyuk(Ayar.v.takim[m.kaz]), "", 6, MacGosterge.TK[m.kaz]); ses.cal("kazan" if m.kaz == tk() else "kayip", .6)
 		"yazi": g().sohbet("", m.x, Color(.8, .8, .78))
 func g() -> MacGosterge: return gos
+func _aldin(s: String, yerden: bool) -> void:
+	ses.cal("s_tak" if yerden else "para", .5)
+	if s == "c4": g().ipucu_ver("Bomba sende. A ya da B alanında E'yi basılı tutarak kur", 4); return
+	var y: int = Ayar.v.silah[s].yuva if Ayar.v.silah.has(s) else 0
+	if not y in [1, 2]: return
+	var q := "bir" if y == 1 else "iki"; var bos: bool = oy.sil == "bicak" or y == 1 and oy.iki != null and oy.sil == oy.iki.s; var e = env.get(q)
+	if e: oy.set(q, {"s": e.s, "m": e.m, "y": e.y}); if not yerden or bos or oy.sil == s or not oy.var_mi(oy.sil): oy.sec(s, true)
+# en yakındaki ya da bakılan yerdeki silah
+func _yakindaki() -> Dictionary:
+	var en := {}; var ep := 0.0; var on := Isabet.bakis(oy.yaw, oy.pitch)
+	for id in yerde:
+		var y: Yerdeki = yerde[id]; var v := y.global_position - oy.goz; var yatay := Vector2(v.x, v.z).length()
+		if yatay > 1.9 or absf(y.global_position.y - oy.g.y.y) > 1.6: continue
+		var p := maxf(1 - yatay / .9, 0) * .5 + maxf(0, (v.normalized().dot(on) - .86) / .14)
+		if p > ep and (oy.bir == null or oy.bir.s != y.ad) and (oy.iki == null or oy.iki.s != y.ad): ep = p; en = {"id": id, "s": y.ad}
+	return en
 # ---- maç durumu ----
 func _durum(m: Dictionary) -> void:
 	var es := tk() if satir else ""; d = m; satir = {}
@@ -118,19 +136,24 @@ func _tur(m: Dictionary) -> void:
 # ---- olaylar ----
 func _hedefler() -> Array: return ot.values().filter(func(o): return o.canli and o.visible and o.b.tk != tk()).map(func(o): return {"id": o.id, "y": o.y, "yaw": o.yaw, "cuk": o.cuk})
 func _atti(b: Dictionary) -> void:
-	if kendi: kendi.k.ates()
+	if kendi: kendi.k.ates(Ayar.silah(b.s).has("elKur"))
 	_carpma_sesi(b.iz); gonder({"t": "at", "s": b.s, "o": b.o, "iz": b.iz, "vur": b.vur})
 func _kesti(b: Dictionary) -> void: super(b); gonder({"t": "bic", "agir": b.agir, "h": b.kim if b.kim != null else 0})
 func _carpma_sesi(L: Array) -> void:
 	for iz in L:
 		if iz and iz[0].m and randf() < 1.4 / L.size(): ses.cal3("c_" + Dunya.MAL[iz[0].m].ses, iz[0].p, .5, 3, 45)
 func _ot_adim(o: Oteki) -> void: ses.cal3("a_" + Dunya.MAL[Dunya.malzeme(w.isin(o.y + Vector3(0, .3, 0), o.y - Vector3(0, .4, 0)))].ses if w.isin(o.y + Vector3(0, .3, 0), o.y - Vector3(0, .4, 0)) else "a_tas", o.y + Vector3(0, .1, 0), .95, 3.2, 26)
+func _ot_kovan(o: Oteki) -> void: # başkasının silahından düşen kovan (uzakta görünmez)
+	if o.gizli or not o.k.bilgi or not o.k.bilgi.nokta.has("kovan") or kam().global_position.distance_to(o.y) > 22: return
+	var b := Basis(Vector3.UP, o.yaw); ef.kovan(o.k.nokta("kovan"), b.x * randf_range(1.8, 2.6) + b.y * randf_range(1.0, 1.8) + b.z * randf_range(0, .5) + o.h, 1.0, Efekt.DUNYA_K, Ayar.silah(o.sil).tur == "pompali")
 func _ot_olay(o: Oteki, a: String) -> void: # başkasının silahından gelen ses
+	if a == "kovan": _ot_kovan(o); return
 	if a == "k_sus" or izle.kim == o and not oy.canli: return
 	ses.cal3(Ses.olay(o.sil, a), o.y + Vector3(0, 1.2, 0), .6, 2, 20)
 func _at(m: Dictionary) -> void:
 	if m.i == ben or not ot.has(m.i): return
 	var o: Oteki = ot[m.i]; var s := Ayar.silah(m.s); var goz := izle.kim == o and not oy.canli; var nm := izle.el_yeri("namlu") if goz and izle.elde.bilgi.nokta.has("namlu") else o.namlu(); o.ates(s); var ses_s: bool = s.has("sessiz")
+	if not s.has("elKur"): _ot_kovan(o)
 	if goz: izle.ates(s)
 	if not ses_s: ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
 	Oyuncu.izler(ef, m.iz, nm, s); _carpma_sesi(m.iz); ses.cal3(Ses.atis(s), nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
@@ -164,13 +187,13 @@ func _physics_process(dt: float) -> void:
 	if oy == null: return
 	_saat += dt; _is_yap(); oy.kilit = kul != "" or d.get("faz", "bekle") in ["don", "bekle", "bitti"]
 	if oy.canli:
-		_ayir(dt); var s := {"dn": dn, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "egik": oy.g.egik, "yerde": oy.g.yer, "kul": kul != "", "sil": oy.sil}; var e = oy.mer()
+		_ayir(dt); var s := {"dn": dn, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "egik": oy.g.egik, "yerde": oy.g.yer, "kul": kul != "", "sil": oy.sil, "dol": oy.dol_bit > 0, "durb": oy.durb}; var e = oy.mer()
 		if e: s.m = e.m; s.yed = e.y
 		mac.konum(ben, s)
-		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != ""})
+		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != "", "durb": oy.durb})
 	mac.tik(dt); botlar.tik(_saat, dt)
 	for p: Mac.Kisi in mac.kisiler.values():
-		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul})
+		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul, "durb": int(p.durb)})
 func _is_yap() -> void: # E (ya da bomba eldeyken ateş) basılı tutulunca kurma ve çözme; kurmak için bomba ele alınır
 	var ist := bolge() if oy.girdi and oy.g.yer and (Input.is_action_pressed("kullan") or oy.sil == "c4" and Input.is_action_pressed("ates")) else ""
 	if ist == "kur" and oy.sil != "c4": _once = oy.sil; oy.sec("c4")
@@ -187,6 +210,7 @@ func sonraki(yon: int) -> void:
 	var L := izlenen(); if L and izle.gecen > .7: izle.sec(L[posmod(L.find(izle.kim) + yon, L.size())])
 func _process(dt: float) -> void:
 	if oy == null: return
+	yakin = _yakindaki() if oy.canli and yerde and d.get("faz", "") != "don" else {}
 	var T := an() - gecikme
 	for o: Oteki in ot.values(): o.guncelle(T, dt)
 	if kendi: kendi.guncelle(T, dt)
@@ -208,6 +232,16 @@ func _gorunenler() -> void:
 			var v: Vector3 = o.y - a[0]
 			if Vector2(v.x, v.z).length() < 60 and absf(angle_difference(a[1], atan2(-v.x, -v.z))) < .95 and w.gorur(a[0], o.y + Vector3(0, 1.5, 0)) and not mac.sis_keser(a[0], o.y + Vector3(0, 1.3, 0)): goruldu[o.id] = {"t": an(), "y": o.y}; break
 func _unhandled_input(ev: InputEvent) -> void:
+	if oy and magaza.visible and ev.is_pressed() and not ev.is_echo():
+		if ev is InputEventKey and ev.keycode == KEY_ESCAPE: magaza.kapat(); return
+		for i in 5: if ev.is_action_pressed("s%d" % (i + 1)): magaza.tus(i); return
 	super(ev)
-	if oy and oy.canli and oy.girdi and ev.is_action_pressed("birak") and env.get("c4"): gonder({"t": "brk", "s": "c4"})
+	if oy and oy.canli and oy.girdi and not ev.is_echo():
+		if ev.is_action_pressed("birak"):
+			if oy.sil == "c4" and env.get("c4") or oy.mer(): gonder({"t": "brk", "s": oy.sil})
+		elif ev.is_action_pressed("kullan") and yakin and bolge() == "": gonder({"t": "al", "id": yakin.id})
+		elif ev.is_action_pressed("magaza"):
+			if magaza.visible: magaza.kapat()
+			elif Magaza.acik(self): magaza.ac()
+			else: g().ipucu_ver("Satın alma yalnız turun başında, doğduğun yerde açılır", 2.5)
 	if oy and not oy.canli and not menu.visible and ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]: sonraki(1 if ev.button_index == MOUSE_BUTTON_LEFT else -1)

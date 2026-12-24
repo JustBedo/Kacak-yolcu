@@ -7,6 +7,6 @@ func _init() -> void:
 	f.close()
 	for ad in a.slice(1):
 		var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
-		for g in b.gruplar:
+		for g in b.gruplar.filter(func(q): return q != "fisek" or b.gruplar.has("sarjor")):
 			var o: Mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); f = FileAccess.open("%s/ikon_%s_%s.bin" % [a[0], ad, g], FileAccess.WRITE); f.store_buffer(o.get_faces().to_byte_array()); f.close()
 	quit()

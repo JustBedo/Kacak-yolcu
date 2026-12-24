@@ -4,7 +4,7 @@ extends Node3D
 # Bu düğüm kameranın çocuğudur; dar görüş açısı malzemede verilir, böylece dünya açısı değişse de silah bozulmaz
 signal olay(ad: String)
 const ACI := 54.0 # silahın görüş açısı (dikey)
-const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur"]
+const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur", "dolbas", "dolbir", "dolson", "dolsonbos"]
 const KESILEN := ["cek", "incele"] # yarıda kalırsa sesi de susar
 var isk: Skeleton3D
 var kol: MeshInstance3D
@@ -19,6 +19,8 @@ var bos := false # şarjör boş: tabancanın sürgüsü geride kalır
 var _kilit := 0.0 # sürgünün geride durduğu yer (m)
 var _geri := 0.0
 var _fisek := 0.0 # boş şarjör değişirken yenisinin göründüğü an
+var _tek := 0 # tek tek doldurulan silahta sıradaki fişekler
+var _bosdu := false
 var _olaylar: Array = []
 var _hareket := ""
 var _t0 := 0.0
@@ -76,7 +78,17 @@ func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
 		for o in _olaylar: if o[1] == "cikar" or o[1] == "tak": _fisek += float(o[0]) / 2 # eskisi gözden çıkmış, yenisi gelmemişken
 	if parca.has("fisek"): parca.fisek.visible = _fisek <= 0
 func _bitti(k: StringName) -> void:
-	if k != &"dur" and k != &"kur": oyna("dur", .12) # kurulan bomba yerde kalır
+	match String(k):
+		"dur", "kur": pass # kurulan bomba yerde kalır
+		"dolbas", "dolbir":
+			if k == &"dolbir": _tek -= 1
+			oyna("dolbir" if _tek > 0 else "dolsonbos" if _bosdu else "dolson", 0)
+		_: oyna("dur", .12)
+# fişekleri tek tek yükleme: hazırlan, n kez yükle, tutuşa dön (silah boştuysa bir kez pompala). Her fişekte "fisek" olayı gelir
+func tek(n: int, bosdu: bool) -> void: _tek = n; _bosdu = bosdu; oyna("dolbas", .10)
+func tek_yeter() -> void: _tek = mini(_tek, 1)
+var dolduruyor: bool:
+	get: return _hareket.begins_with("dol")
 # boş şarjörde sürgü son atıştan sonra geride kalır
 func _surgu() -> void:
 	if not bos or _kilit <= 0 or _hareket == "doldurbos": return
@@ -87,8 +99,8 @@ func incele() -> void:
 func carpti(agir: bool) -> void: # bıçak bir şeye değdi
 	var g := 1.5 if agir else 1.0; ty.it(Vector3(-.12, -.05, .22) * g); ta.it(Vector3(-.25, .35, .5) * g)
 func ates(s: Dictionary) -> void:
-	if _hareket != "doldur" and _hareket != "doldurbos": oyna("ates", .0)
-	var g: float = {"tabanca": 1.0 + .35 * s.get("itme", 1.0), "pompali": 2.6, "nisanci": 2.4, "agir": .9}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)
+	if not _hareket.begins_with("doldur"): oyna("ates", .0)
+	var g: float = {"tabanca": 1.0 + .35 * s.get("itme", 1.0), "pompali": 1.3, "nisanci": 1.2, "agir": .9, "smg": .8}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)
 	ty.it(Vector3(r * .14, .10 + .06 * r2, .62 + .10 * r2) * g); ta.it(Vector3(.62 + .20 * r2, r * -.30, -.25 - r * .85) * g)
 # d: dt, hiz (0-1), yer, dx/dy (bu karedeki bakış farkı, radyan), cuk, inis, pun (mermilerin kaydığı açı, derece)
 func guncelle(dt: float, d: Dictionary) -> void:

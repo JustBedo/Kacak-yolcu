@@ -46,6 +46,10 @@ func en(f: Font, s: String, b: int) -> float: return f.get_string_size(s, HORIZO
 func duz(f: Font, p: Vector2, s: String, b: int, r: Color, hiza := 0.0) -> void: draw_string(f, p - Vector2(en(f, s, b) * hiza, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, b, r)
 static func kisa(ad: String) -> String: return buyuk(ad.trim_prefix("BOT ")).substr(0, 2)
 func _process(dt: float) -> void:
+	var z := oyn.izle
+	if oy.canli: durbun_ciz(oy.durb, oy.sil, Vector2(oy.yaw, oy.pitch), oy.g.h, oy.g.cuk, oy.g.yer, oy.isi, dt)
+	elif z.kim: durbun_ciz(z.durb, z.kim.sil, Vector2(z.kim.yaw, z.kim.pitch), z.kim.h, z.kim.cuk, z.kim.yerde, 0.0, dt)
+	else: mercek.visible = false
 	_z += dt; _kiz = maxf(0, _kiz - dt * 1.1); isaret = maxf(0, isaret - dt * 4)
 	for h in _hasar: h.t += dt
 	_hasar = _hasar.filter(func(h): return h.t < 1.1); _olay = _olay.filter(func(o): return _z - o.t < 7); _soz = _soz.filter(func(s): return _z < s.son)
@@ -53,10 +57,12 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	if oyn.d.is_empty(): return
 	var k := _k; var d := oyn.d; var biten: bool = d.faz == "bitti"
-	_dostlar(k); _nisan(k); _yonler(k); _ust(k); _olaylar(k)
+	if not oyn.magaza.visible: _dostlar(k); _nisan(k)
+	_yonler(k); _ust(k); _olaylar(k)
 	if oy.canli: _can(k); _silahlar(k)
 	elif not biten: _izleme(k)
-	_iletiler(k); _is(k)
+	if not oyn.magaza.visible: _iletiler(k)
+	_is(k)
 	if fps_goster: yazi(f_orta, Vector2(size.x - 14 * k, size.y - 10 * k), "%d kare/sn" % Engine.get_frames_per_second(), int(17 * k), Color(YAZI, .55), 2)
 	if Input.is_action_pressed("skor") and oy.girdi or biten: _tablo(k)
 # ---- nişangâh ve hasar yönü ----
@@ -64,7 +70,7 @@ func _nisan(k: float) -> void:
 	var c := (size / 2).round(); var s := Ayar.silah(oy.sil) if oy.canli and oy.sil else {}
 	if oy.canli or oyn.izle.kim:
 		var sp := Ayar.sapma(s, oy.g.cuk, oy.g.yer, Vector2(oy.g.h.x, oy.g.h.z).length() / (s.hiz * Ayar.U), false, oy.isi) * 1000 if s.has("sap") else 0.0; var b := round((3.5 + clampf((sp - 4) * .16, 0, 26)) * k); var n := maxf(2, round(2 * k)); var u := round(8 * k)
-		for v: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		for v: Vector2 in [] if (s if oy.canli else Ayar.silah(oyn.izle.kim.sil)).has("durbun") else [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 			var y := Vector2(absf(v.y), absf(v.x)) * n / 2; var r := Rect2(c + v * b, Vector2.ZERO).expand(c + v * (b + u)).grow_individual(y.x, y.y, y.x, y.y); draw_rect(r.grow(1), Color(0, 0, 0, .55)); draw_rect(r, Color(.35, 1, .5, .95))
 	if isaret > 0:
 		for v: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * 7 * k, c + v * 14 * k, Color(KIRMIZI if isaret_kafa else Color.WHITE, isaret), 2.2 * k, true)
@@ -136,13 +142,13 @@ func _can(k: float) -> void:
 	resim(ikon("can"), x + 2 * k, y - 37 * k, 27 * k, r); duz(f_kalin, Vector2(x + 40 * k, y - 8 * k), str(can), int(50 * k), r); kutu(x + 110 * k, y - 22 * k, 62 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 110 * k, y - 22 * k, .62 * k * can, 6 * k, r)
 	resim(ikon("kask" if e.get("kask") else "zirh"), x + 190 * k, y - 38 * k, 29 * k, Color(YAZI, .95 if zirh else .35)); duz(f_kalin, Vector2(x + 228 * k, y - 8 * k), str(zirh), int(50 * k), Color(YAZI, 1.0 if zirh else .45)); kutu(x + 296 * k, y - 22 * k, 56 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 296 * k, y - 22 * k, .56 * k * zirh, 6 * k, YAZI)
 	if e.get("kit"): resim(ikon("kit"), x + 372 * k, y - 42 * k, 32 * k, TK.S)
-	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): duz(f_kalin, Vector2(x - 6 * k, y - 72 * k), "%d ₺" % int(e.get("para", 0)), int(32 * k), Color(.62, .87, .50))
+	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): duz(f_kalin, Vector2(x - 6 * k, y - 72 * k), Magaza.para(int(e.get("para", 0))), int(32 * k), Color(.62, .87, .50))
 	var i := 0
 	for s in _soz: var al := clampf((s.son - _z) * 1.5, 0, 1); yazi(f_orta, Vector2(x - 6 * k, y - (120 + 26 * (_soz.size() - 1 - i)) * k), (s.ad + ": " if s.ad else "") + s.x, int(20 * k), Color(s.r, al)); i += 1
 func _silahlar(k: float) -> void:
 	var y := size.y - 30 * k; var sx := size.x - 32 * k; var e = oy.mer(); var s := Ayar.silah(oy.sil) if oy.sil else {}
 	if e:
-		var yed := str(int(e.y * s.sar)) if not s.has("tekTek") else str(e.y); var g := en(f_orta, "/ " + yed, int(30 * k)); kutu(sx - 206 * k, y - 56 * k, 216 * k, 66 * k, ZEMIN); duz(f_kalin, Vector2(sx - 4 * k - g - 12 * k, y - 8 * k), str(e.m), int(54 * k), YAZI if e.m > s.sar * .2 else KIRMIZI, 1); duz(f_orta, Vector2(sx - 4 * k - g, y - 8 * k), "/ " + yed, int(30 * k), Color(YAZI, .7))
+		var yed := str(int(e.y * s.sar)) if not s.has("tekTek") else str(e.y); var g := en(f_orta, "/ " + yed, int(30 * k)); kutu(sx - 206 * k, y - 56 * k, 216 * k, 66 * k, ZEMIN); duz(f_kalin, Vector2(sx - 4 * k - g - 12 * k, y - 8 * k), str(e.m), int(54 * k), YAZI if e.m > s.sar * .2 else KIRMIZI, 1); duz(f_orta, Vector2(sx - 4 * k - g, y - 8 * k), "/ " + yed, int(30 * k), Color(YAZI, .7)); if oy.uclu.get(oy.sil): duz(f_orta, Vector2(sx - 200 * k, y - 10 * k), "ÜÇLÜ", int(18 * k), Color(1, .86, .62, .9))
 	var L := [] # yuvalar: [tuş, ad, seçili]
 	for q in [["1", oy.bir], ["2", oy.iki]]: if q[1]: L.append([q[0], q[1].s])
 	L.append(["3", "bicak"]); for a in Ayar.v.eller: if oy.el.get(a, 0) > 0: L.append(["4", a])
@@ -178,6 +184,8 @@ func _iletiler(k: float) -> void:
 		match oyn.bolge():
 			"kur": ip = "Bombayı kurmak için E'yi basılı tut"
 			"coz": ip = "Bombayı çözmek için E'yi basılı tut"
+			_: if oyn.yakin: ip = "E: %s" % Ayar.silah(oyn.yakin.s).ad
+	if ip == "" and oyn.d.faz == "don" and not oyn.magaza.visible and Magaza.acik(oyn): ip = "B: Satın al"
 	if ip: var g := en(f_orta, ip, int(25 * k)) + 44 * k; kutu(x - g / 2, size.y * .735, g, 42 * k, ZEMIN); duz(f_orta, Vector2(x, size.y * .735 + 29 * k), ip, int(25 * k), YAZI, .5)
 # bomba kurma ve çözme çubuğu: yapan ya da onu izleyen görür
 func _is(k: float) -> void:

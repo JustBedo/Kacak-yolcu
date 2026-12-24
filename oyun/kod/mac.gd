@@ -38,7 +38,7 @@ class Kisi extends RefCounted:
 	var yerde := true
 	var kul := false # kullan tuşu basılı
 	var dol := false # silahını dolduruyor
-	var durb := false # dürbüne bakıyor
+	var durb := 0 # dürbün basamağı
 	var dn := 0 # doğuş numarası; eskiden kalan konum haberleri sayılmaz
 	var kon_t := 0.0
 	var jeton := 5.0
@@ -194,7 +194,7 @@ func konum(id: int, s: Dictionary) -> void:
 	var p: Kisi = kisiler.get(id)
 	if p == null or not p.canli or s.dn != p.dn: return
 	if faz == "don" and Vector2(s.y.x - p.y.x, s.y.z - p.y.z).length() > 1.2: return
-	p.y = s.y; p.h = s.h; p.yaw = s.yaw; p.pitch = s.pitch; p.cuk = s.cuk; p.egik = s.egik; p.yerde = s.yerde; p.kul = s.kul; p.kon_t = simdi.call()
+	p.y = s.y; p.h = s.h; p.yaw = s.yaw; p.pitch = s.pitch; p.cuk = s.cuk; p.egik = s.egik; p.yerde = s.yerde; p.kul = s.kul; p.dol = s.get("dol", false); p.durb = s.get("durb", 0); p.kon_t = simdi.call()
 	if s.sil == "bicak" or p.silahi(s.sil) or p.el.get(s.sil, 0) > 0 or s.sil == "c4" and p.c4: p.sil = s.sil
 	var e = p.silahi(p.sil)
 	if e and s.has("m") and s.m <= Ayar.silah(p.sil).sar: # şarjör değiştirme oyuncuda işler

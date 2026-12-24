@@ -12,14 +12,17 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _goz := 0.0
 var _dol := false
+var _dolbos := false
+var durb := 0 # izlenenin dürbün basamağı
+var aci := 74.0 # dürbünsüz görüş açısı
 var _kur := false
 func _init(d: Dunya) -> void: w = d; near = .03; far = 600; add_child(elde); elde.silah.add_child(alev); elde.visible = false
 var _olen: Oteki # düşen: izlemeye geçene kadar ona arkasından bakılır
-func ol(o: Oteki, goz: Vector3, yaw: float, pitch: float, acı: float) -> void: _olen = o; _o = goz; _yaw = yaw; _pitch = pitch; gecen = 0; fov = acı; sec(null); global_position = goz; make_current()
+func ol(o: Oteki, goz: Vector3, yaw: float, pitch: float, acı: float) -> void: _olen = o; _o = goz; _yaw = yaw; _pitch = pitch; gecen = 0; aci = acı; fov = acı; sec(null); global_position = goz; make_current()
 func sec(o: Oteki) -> void:
 	if kim == o: return
 	if kim: kim.gizle(false)
-	kim = o; elde.visible = o != null
+	kim = o; elde.visible = o != null; durb = 0; fov = aci
 	if o == null: return
 	o.gizle(true); elde.takim(o.b.tk); _yaw = o.yaw; _pitch = o.pitch; _goz = lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, o.cuk); _dol = o.dol; _kur = false; _silah()
 func _silah() -> void:
@@ -44,6 +47,14 @@ func guncelle(dt: float) -> void:
 	if elde.ad != Ayar.model(kim.sil): _silah()
 	if kim.kur != _kur: _kur = kim.kur; elde.oyna("kur" if _kur else "dur", .1)
 	elde.bos = kim.bos
-	if kim.dol and not _dol: elde.oyna("doldurbos" if kim.bos and elde.kit.has_animation("doldurbos") else "doldur", .08)
+	if kim.dol != _dol:
+		var tek := Ayar.silah(kim.sil).has("tekTek")
+		if kim.dol:
+			_dolbos = kim.bos
+			if tek: elde.tek(99, _dolbos)
+			else: elde.oyna("doldurbos" if _dolbos and elde.kit.has_animation("doldurbos") else "doldur", .08)
+		elif tek: elde.tek_yeter()
+	if kim.durb != durb: durb = kim.durb; elde.visible = durb == 0
+	fov = lerpf(fov, Oyuncu.dikey(Ayar.silah(kim.sil).durbun[durb - 1]) if durb and Ayar.silah(kim.sil).has("durbun") else aci, 1 - exp(-dt * 32))
 	_dol = kim.dol; var q := 1 - exp(-dt * 30); var dy := angle_difference(_yaw, kim.yaw) * q; var dp := (kim.pitch - _pitch) * q; _yaw = wrapf(_yaw + dy, -PI, PI); _pitch += dp; _goz = lerpf(_goz, lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, kim.cuk), 1 - exp(-dt * 14)); global_position = Vector3(kim.y.x, kim._yy + _goz, kim.y.z); rotation = Vector3(_pitch, _yaw, 0)
 	elde.guncelle(dt, {"hiz": minf(1, Vector2(kim.h.x, kim.h.z).length() / 6.2), "yer": kim.yerde, "dx": -dy, "dy": -dp, "cuk": kim.cuk, "inis": 0.0})

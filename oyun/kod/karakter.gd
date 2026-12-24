@@ -106,7 +106,10 @@ func dondur() -> void: # ölünce: hareket durur, omurganın o anki eğimi pozda
 	agac.active = false
 	if nisan.active: nisan.active = false; kol.active = false; nisan._process_modification_with_delta(0); kol._process_modification_with_delta(0)
 func canlan() -> void: isk.reset_bone_poses(); agac.active = true; nisan.active = true; kol.active = true
-func ates(g := 1.0) -> void: nisan.tep.it(Vector3(1.1, 0, 0) * g); kol.atis()
+func ates(el := false) -> void: # el: atıştan sonra sürgüyü ya da pompayı elle çeker
+	nisan.tep.it(Vector3(1.1, 0, 0))
+	if el: kol.oyna("ates")
+	else: kol.atis()
 # yon: merminin gidiş yönü (dünya)
 func vuruldu(yon: Vector3, kafa: bool) -> void:
 	var y := Basis(Vector3.UP, -rotation.y) * yon; nisan.sars.it(Vector3(y.z, 0, -y.x) * (5.5 if kafa else 3.2) + Vector3(0, randf_range(-1, 1), 0))
