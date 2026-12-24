@@ -87,9 +87,9 @@ def halka(S, mal, c, w, d, h, pr, **q):
     k = np.array([(-w / 2, d / 2), (w / 2, d / 2), (w / 2, -d / 2), (-w / 2, -d / 2)]); supur(S, mal, pr, c.nok(np.c_[k[:, 0], np.full(4, h), k[:, 1]]), [c.n, c.a, -c.n, -c.a], c.b, True, **q)
 class Duvar:
     def __init__(k, S, p0, p1, y0, y1, mal='kesme', kal=.5, kafes_=.7, uv=None, engel=True, arka=False, ton=None, iki=0., tas=None): k.ort_ = []; k.tas = tas; k.S = S; k.c, k.L = cephe(p0, p1, y0); k.H = y1 - y0; k.y0 = y0; k.mal = mal; k.kal = kal; k.g = kafes_; k.uv = S.r.random(2) * 9 if uv is None else uv; k.engel = engel; k.arka = arka; k.ac_ = []; k.p = box(0, 0, k.L, k.H); k.ton = S.ton + S.r.uniform(-.06, .06) if ton is None else ton; k.iki = iki
-    def ac(k, p, der=.25, mal=None, dip=None, dipton=None, perv=True, gecit=None):
-        """açıklık. der: iç derinlik, dip: arka yüzün malzemesi, perv: yan yüz çizilsin mi, gecit: engelde de boşluk olsun mu"""
-        p = shapely.geometry.polygon.orient(p); k.ac_.append((p, der, der >= .3 if gecit is None else gecit)); k.S.delik.append((k.c.o, k.c.a, k.c.n, np.asarray(p.exterior.coords))); q = np.asarray(p.exterior.coords)
+    def ac(k, p, der=.25, mal=None, dip=None, dipton=None, perv=True, gecit=None, ark=None):
+        """açıklık. der: iç derinlik, dip: arka yüzün malzemesi, perv: yan yüz çizilsin mi, gecit: insan da geçer mi, ark: (kapayan yüzün malzemesi, derinliği) mermi için"""
+        p = shapely.geometry.polygon.orient(p); k.ac_.append((p, der, der >= .3 and ark is None and dip is None if gecit is None else gecit, ark or (k.mal, der))); k.S.delik.append((k.c.o, k.c.a, k.c.n, np.asarray(p.exterior.coords))); q = np.asarray(p.exterior.coords)
         if der > .33: a0, _, a1, _ = p.bounds; o_ = k.c.nok([(a0 - .06, 0, .1), (a1 + .06, 0, .1), (a1 + .06, 0, -der - .06), (a0 - .06, 0, -der - .06)]); k.S.oyuk.append(Polygon(o_[:, [0, 2]])) # derin oyuk gölge gövdesinden çıkarılır
         if perv:
             i = [j for j in range(len(q) - 1) if not (abs(q[j, 1]) < 1e-6 and abs(q[j + 1, 1]) < 1e-6)]; b = [i[0]]; y = []
@@ -106,14 +106,22 @@ class Duvar:
         if k.tas is not None: tasOrgu(S, k.mal, k.c, p.difference(unary_union(k.ort_)) if k.ort_ else p, **k.tas); derz(S, k.c, p, uc=(k.L, k.H))
         else: duzlem(S, k.mal, k.c, p, 0, k.g, uv=k.uv, o=o, ton=k.ton, iki=k.iki)
         if k.arka: q = affinity.scale(p, -1, 1, origin=(k.L / 2, 0)); (tasOrgu(S, k.mal, k.c.ters(k.L, -k.kal), q, **k.tas), derz(S, k.c.ters(k.L, -k.kal), q, uc=(k.L, k.H))) if k.tas is not None else duzlem(S, k.mal, k.c.ters(k.L, -k.kal), q, 0, k.g, uv=k.uv + 3, o=o, ton=k.ton)
+        for dn in (k.c.kay(0, 0, -min(.06, k.kal / 2)),): duzlem(S, 'golge', dn, p, 0, 50., yog=.02) # duvarın kendisi gölge düşürür: dipten güneş sızmaz
         if k.engel:
-            D = sorted({min(a[1], k.kal) for a in k.ac_ if a[2]}); s0 = 0.
-            for s1 in D + ([k.kal] if not D or D[-1] < k.kal - 1e-6 else []):
-                q = k.p.difference(unary_union([shapely.simplify(a[0], .03) for a in k.ac_ if a[2] and a[1] >= s1 - 1e-6]))
-                for w in getattr(q, 'geoms', [q]):
-                    if w.geom_type == 'Polygon' and w.area > 1e-4: [S.kati.append((k.mal, np.concatenate([k.c.nok(np.c_[v, np.full(len(v), -d)]) for d in (s0, s1)]))) for v in disbukey(w)]
-                s0 = s1
+            nis = [a for a in k.ac_ if not a[2] and a[3][1] >= .06]; k.govde('y:' if nis else '', [(shapely.simplify(a[0], .03), a[1]) for a in k.ac_ if a[2]]) # yürürken girintilere takılınmaz
+            if nis: # mermi girintinin dibini görür
+                k.govde('m:', [(shapely.simplify(a[0], .03), a[1] if a[2] else a[3][1]) for a in k.ac_ if a[2] or a[3][1] >= .06])
+                for p, _, _, (m, d) in nis:
+                    for v in disbukey(shapely.simplify(p, .03).buffer(.01, join_style=2)): [S.kati.append(('m:' + m_, np.concatenate([k.c.nok(np.c_[v, np.full(len(v), -e)]) for e in de]))) for m_, de in ((m, (d - .004, d + .04)),) + (((k.mal, (d, d + .2)),) if d + .04 > k.kal else ())]
         return k
+    def govde(k, on, L):
+        """duvarın dolu kısmı, derinlik derinlik dışbükey parçalar. L: (açıklık, derinlik)"""
+        kal = max([k.kal] + [d for _, d in L if d < 2.5]); D = sorted({min(d, kal) for _, d in L}); s0 = 0.
+        for s1 in D + ([kal] if not D or D[-1] < kal - 1e-6 else []):
+            q = k.p.difference(unary_union([p for p, d in L if d >= s1 - 1e-6]))
+            for w in getattr(q, 'geoms', [q]):
+                if w.geom_type == 'Polygon' and w.area > 1e-4: [k.S.kati.append((on + k.mal, np.concatenate([k.c.nok(np.c_[v, np.full(len(v), -d)]) for d in (s0, s1)]))) for v in disbukey(w)]
+            s0 = s1
 # ---- silmeler ----
 SILME = {
     'ince': [(0, 0), (.03, .012), (.045, .035), (.045, .075), (.03, .09), (0, .1)],
@@ -164,7 +172,7 @@ SOVE = [(0, -.01), (0, .045), (.022, .06), (.045, .046), (.110, .046), (.124, .0
 ALIN = [(0, 0), (.025, 0), (.03, .03), (.018, .045), (.045, .075), (.09, .095), (.12, .10), (.12, .135), (.105, .15), (0, .16)]
 def pencere(D, s, h, w=.95, hh=1.55, alin=True, parmak=True, kepenk=None, dogr='mavi', friz=True, aci=(172, 168)):
     """oymalı taş çerçeveli pencere: söve, denizlik, friz, taçlı sivri alınlık, demir parmaklık, doğrama, kepenk"""
-    S, c = D.S, D.c; a, b = s - w / 2, s + w / 2; D.ac(box(a, h, b, h + hh), .27); D.ort(box(a - .15, h - .1, b + .15, h + hh + .15 + (.22 if friz else 0))); supur(S, 'tas', SOVE, c.nok([(a, h, 0), (a, h + hh, 0), (b, h + hh, 0), (b, h, 0)]), [-c.a, c.b, c.a], c.n); kutu(S, 'tas', c, a - .22, b + .22, h - .115, h, -.27, .105, .014, ('arka',)); kutu(S, 'tas', c, a - .18, b + .18, h - .165, h - .115, -.02, .06, .01, ('arka', 'ust')); t = h + hh + .16
+    S, c = D.S, D.c; a, b = s - w / 2, s + w / 2; D.ac(box(a, h, b, h + hh), .27, ark=('cam', .21)); D.ort(box(a - .15, h - .1, b + .15, h + hh + .15 + (.22 if friz else 0))); supur(S, 'tas', SOVE, c.nok([(a, h, 0), (a, h + hh, 0), (b, h + hh, 0), (b, h, 0)]), [-c.a, c.b, c.a], c.n); kutu(S, 'tas', c, a - .22, b + .22, h - .115, h, -.27, .105, .014, ('arka',)); kutu(S, 'tas', c, a - .18, b + .18, h - .165, h - .115, -.02, .06, .01, ('arka', 'ust')); t = h + hh + .16
     if friz:
         kutu(S, 'tas', c, a - .16, b + .16, t, t + .22, -.02, .032, .006, ('arka',)); supur(S, 'tas', ALIN, c.nok([(a - .19, t + .22, .012), (b + .19, t + .22, .012)]), c.n, c.b)
         for i in np.linspace(a + .02, b - .02, 3): prizma(S, 'tas', c, yildiz(8, .075, .045, (i, t + .11)), .05, .03, .006)
@@ -183,7 +191,7 @@ def kapiKanat(S, c, a, b, h0, h1, d, mal='kapi', civi=True, tokmak=0):
     if tokmak: x = b - .13 if tokmak > 0 else a + .13; o = c.nok([x, h0 + H * .57, d + .012]); torna(S, 'demir', [(.05, 0), (.048, .008), (.02, .014), (.018, .03), (0, .034)], o, 14, eksen=c.n, yog=.4); f = np.linspace(0, 2 * np.pi, 17)[:-1]; boru(S, 'demir', c.nok(np.c_[x + np.sin(f) * .06, h0 + H * .57 - .052 + np.cos(f) * .06, np.full(16, d + .035)]), .008, 6, True, yog=.3)
 def kapi(D, s, w=1.2, hs=1.95, r=None, h0=0., t=.34, der=.34, kanat='ahsap', acik=0, basamak=True, tac=False, dip='karanlik'):
     """kemerli taş kapı: almaşık söve blokları, kemer halkası, iki kanatlı ahşap kapı, eşik"""
-    S, c = D.S, D.c; K = Kemer(w, r or w * .42); a, b = s - w / 2, s + w / 2; D.ac(K.aciklik(s, h0, hs, 8), der, 'tas', None, gecit=False); n = max(3, int(round((hs - h0) / .33))); H = np.linspace(h0, hs, n + 1); lo, hi = [], []
+    S, c = D.S, D.c; K = Kemer(w, r or w * .42); a, b = s - w / 2, s + w / 2; D.ac(K.aciklik(s, h0, hs, 8), der, 'tas', None, ark=('ahsap', der - .06)); n = max(3, int(round((hs - h0) / .33))); H = np.linspace(h0, hs, n + 1); lo, hi = [], []
     for i in range(n): u = t if i % 2 else t * 1.45; j = S.r.uniform(-.004, .004); lo += [[a - u, H[i], 0], [b, H[i], 0]]; hi += [[a, H[i + 1], .03 + j], [b + u, H[i + 1], .03 - j]]; D.ort(box(a - u + .02, H[i] - .001, b + u - .02, H[i + 1] + .001))
     kutular(S, 'tas', c, lo, hi, .009, ('arka',), ton=np.clip(.5 + S.r.normal(0, .1, len(lo)), .1, .9)); kemerTasi(S, c, K, s, hs, t, .03, -.02, gen=.27); D.ort(K.dilim(s, hs, 6, t - .02)); d = -der + .06
     if tac: q = K.egri(10, t + .02) + [s, hs]; supur(S, 'tas', [(0, 0), (0, .06), (.02, .075), (.05, .055), (.08, .05), (.09, .02), (.09, 0)], c.nok(np.c_[q, np.full(len(q), .0)]), c.yon(np.c_[birim(np.c_[-np.diff(q[:, 1]), np.diff(q[:, 0])]), np.zeros(len(q) - 1)]), c.n)

@@ -14,9 +14,9 @@ def savunma(S):
 def gecitler(S):
     """üst kottaki kısa tonozlu geçitler: B geçit, taç kapı içi, Kemer, A geçit; dükkan odası"""
     y = Y1; S.bolge = 'savunma'; gecit(S, (28.2, 6.4), (27.1, 6.4), 2.4, y, 2.05, 1.15, zem='parke'); gecit(S, (37.8, 13.8), (37.8, 11.4), 4.6, y, 2.6, 2.2, zem='parke', takviye=(1.2,), fenerler=(1.9,)); gecit(S, (46.2, 6.6), (49.8, 6.6), 3.6, y, 2.4, 1.9, zem='parke', takviye=(1.8,), fenerler=(2.7,))
-    S.bolge = 'carsi'; DD = gecit(S, (27.1, 19.2), (30.4, 19.2), 2.9, y, 2.45, 1.65, zem='parke', fenerler=(1.7,), bitir=False); G = DD[1]; k = Kemer(1.25, .45); s = 30.4 - 28.85; G.ac(k.aciklik(s, 0, 1.85), .6, 'tas', gecit=True); kemerTasi(S, G.c, k, s, 1.85, .26, .025, -.02, gen=.24); sove(S, G.c, s, 1.25, 0, 1.85, .24, .025, D=G); G.ort(k.dilim(s, 1.85, 6, .24)); bitirHep(DD)
+    S.bolge = 'carsi'; DD = gecit(S, (27.1, 19.2), (30.58, 19.2), 2.9, y, 2.45, 1.65, zem='parke', fenerler=(1.7,), bitir=False); G = DD[1]; k = Kemer(1.25, .45); s = 30.58 - 28.85; G.ac(k.aciklik(s, 0, 1.85), .6, 'tas', gecit=True); kemerTasi(S, G.c, k, s, 1.85, .26, .025, -.02, gen=.24); sove(S, G.c, s, 1.25, 0, 1.85, .24, .025, D=G); G.ort(k.dilim(s, 1.85, 6, .24)); bitirHep(DD)
     # dükkan odası
-    x0, x1, z0, z1 = 27.1, 30.6, 21.25, 29.3; H = 3.35; K_ = Duvar(S, (x0, z0), (x1, z0), y, y + H, 'sivaduz', .3); K_.ac(k.aciklik(28.85 - x0, 0, 1.85), .02, 'tas', perv=False, gecit=True); B_ = Duvar(S, (x0, z1), (x0, z0), y, y + H, 'sivaduz', .3, engel=False); B_.ac(box(z1 - 25.2, 1.05, z1 - 23.2, 2.6), .02, perv=False); D_ = Duvar(S, (x1, z0), (x1, z1), y, y + H, 'sivaduz', .3, engel=False); D_.ac(box(23.2 - z0, 1.05, 25.2 - z0, 2.6), .02, perv=False); G_ = Duvar(S, (x1, z1), (x0, z1), y, y + H, 'sivaduz', .4); bitirHep([K_, B_, D_, G_])
+    x0, x1, z0, z1 = 27.1, 30.6, 21.25, 29.3; H = 3.35; K_ = Duvar(S, (x0, z0), (x1, z0), y, y + H, 'sivaduz', .3); K_.ac(k.aciklik(28.85 - x0, 0, 1.85), .3, 'tas', perv=False, gecit=True); B_ = Duvar(S, (x0, z1), (x0, z0), y, y + H, 'sivaduz', .3); B_.ac(box(z1 - 25.2, 1.05, z1 - 23.2, 2.6), .3, perv=False); D_ = Duvar(S, (x1, z0), (x1, z1), y, y + H, 'sivaduz', .3); D_.ac(box(23.2 - z0, 1.05, 25.2 - z0, 2.6), .3, perv=False); G_ = Duvar(S, (x1, z1), (x0, z1), y, y + H, 'sivaduz', .4); bitirHep([K_, B_, D_, G_])
     for x in np.arange(z0 + .5, z1, .72): kutu(S, 'ahsap', Cerceve([x0, y + H - .17, x], [1, 0, 0]), 0, x1 - x0, -.09, .09, -.07, .07, .01, ('sag', 'sol'), don=True)
     c = Cerceve([x0, y + H, z0], [1, 0, 0], [0, 0, 1], [0, -1, 0]); tahtalar(S, 'ahsap2', c, 0, x1 - x0, 0, z1 - z0, .02, .02, .19, .002, dik=False, yog=.6); doseme(S, x0 - .02, x1 + .02, z0 - .65, z1, y, (.5, .8), .40, 'parke', yon='z'); S.govde(box(x0 - .4, z0 - .65, x1 + .4, z1 + .3), y - .5, y); S.engel(Cerceve([0, 0, 0], [1, 0, 0]), (x0 - .3, y + H, z0 - .3), (x1 + .3, y + H + .3, z1 + .3))
     for z, s in ((z1 - .02, -1),):
@@ -27,7 +27,7 @@ def gecitler(S):
     fener(S, 28.85, y + 2.2, 25.2, ask=.75)
 def tacKapi(S, p0, p1, y):
     """hanın çarşıya bakan anıtsal kapısı"""
-    H = 8.8; D = Duvar(S, p0, p1, y, y + H, 'kesme', .8, tas=IRI); c = D.c; s = D.L / 2; k = Kemer(2.9, 1.65); D.ac(k.aciklik(s, 0, 2.45), .8, 'tas', gecit=True); kemerTasi(S, c, k, s, 2.45, .42, .06, -.05, iki='bazalt', gen=.28); sove(S, c, s, 2.9, 0, 2.45, .36, .06, D=D); D.ort(k.dilim(s, 2.45, 6, .40)); k2 = Kemer(4.0, 2.55); e = k2.egri(12); yy = np.r_[[[-2.0, -2.15]], e, [[2.0, -2.15]]] + [s, 2.45]; dd = np.diff(yy, axis=0); supur(S, 'tas', [(0, 0), (0, .10), (.05, .13), (.09, .09), (.15, .09), (.18, .04), (.18, 0)], c.nok(np.c_[yy, np.zeros(len(yy))]), c.yon(np.c_[birim(np.c_[-dd[:, 1], dd[:, 0]]), np.zeros(len(dd))]), c.n, ara=.5) # dış silme
+    H = 8.8; D = Duvar(S, p0, p1, y, y + H, 'kesme', .8, tas=IRI); c = D.c; s = D.L / 2; k = Kemer(2.9, 1.65); D.ac(k.aciklik(s, 0, 2.45), .8, 'tas', gecit=True); kemerTasi(S, c, k, s, 2.45, .42, .06, -.05, iki='bazalt', gen=.28); sove(S, c, s, 2.9, 0, 2.45, .36, .06, D=D); D.ort(k.dilim(s, 2.45, 6, .40)); k2 = Kemer(4.0, 2.55); e = k2.egri(12); yy = np.r_[[[-2.0, -2.15]], e, [[2.0, -2.15]]] + [s, 2.45]; dd = np.diff(yy, axis=0); supur(S, 'tas', [(0, 0), (0, .10), (.05, .13), (.09, .09), (.15, .09), (.18, .04), (.18, 0)][::-1], c.nok(np.c_[yy, np.zeros(len(yy))]), c.yon(np.c_[birim(np.c_[-dd[:, 1], dd[:, 0]]), np.zeros(len(dd))]), c.n, ara=.5) # dış silme
     for x in (s - 1.62, s + 1.62): rozet(S, c, x, 4.62, .24); D.ort(shapely.Point(x, 4.62).buffer(.2))
     tabela(S, c, s, 5.35, 2.5, .62, 4, d=.09, kal=.08, cerceve='tas'); D.ort(box(s - 1.2, 5.4, s + 1.2, 5.9))
     for x in np.linspace(s - 1.9, s + 1.9, 9): korNis(D, x, 6.35, .30, .62)
@@ -35,6 +35,7 @@ def tacKapi(S, p0, p1, y):
     D.bitir(); silme(S, [p0, p1], y + 6.1, 'kat'); silme(S, [p0, p1], y + 7.15, 'ince'); silme(S, [p0, p1], y + H - .43, 'sacak'); P = Duvar(S, p0, p1, y + H, y + H + .35, 'kesme', .4, engel=False, tas=TAS); P.bitir(); L = D.L; n = 7
     for i in range(n): x = L * (i + .5) / n; prizma(S, 'tas', c.kay(0, H + .35, 0), [(x - .24, 0), (x + .24, 0), (x + .24, .24), (x + .10, .50), (x, .62), (x - .10, .50), (x - .24, .24)], .02, -.30, .02, arka=True) # dendan
     for e in (0, 1): yanDuvar(S, D, e, y + 4., y + H + .35, 3.)
+    duzlem(S, 'kesme', c.ters(D.L, -.36), box(0, H - 3.4, D.L, H + .36), 0, 1.6, yog=.3) # avludan görünen arka yüz
     for e in (-1, 1): duvarFeneri(S, c, s + e * 2.12, 2.95)
 def korNis(D, s, h, w, hh):
     S, c = D.S, D.c; k = Kemer(w, w * .62); D.ac(k.aciklik(s, h, h + hh - w * .62, 5), .10, 'tas', 'tas')
@@ -72,7 +73,7 @@ def meydan(S):
     S.bolge = 'meydan'; y = Y1; o = dict(m=1)
     dizi(S, (50.4, 3.6), (57.8, 3.5), y, [1], [dict(tip='kesme', alt='ikidukkan', ust='pencere', H=8.6, tab=10, renk='mavi')], uza=(.15, 0), tepe=(None, y + 7.6))
     # çeşmeli anıtsal cephe
-    def an(D, s): k = Kemer(3.4, 2.2); D.ac(k.aciklik(s, 0, 2.2), .55, 'tas', 'tas2', gecit=False); kemerTasi(S, D.c, k, s, 2.2, .42, .06, -.02, iki='bazalt'); sove(S, D.c, s, 3.4, 0, 2.2, .38, .06, D=D); D.ort(k.dilim(s, 2.2, 6, .4)); [torna(S, 'pas', [(.014, 0), (.014, .12), (.024, .14), (.024, .18), (0, .19)], D.c.nok([s + e, 1.25, -.55]), 8, eksen=D.c.n) for e in (-.9, 0, .9)]; [rozet(S, D.c, s + e, 1.75, .22, -.55) for e in (-.9, 0, .9)]; rozet(S, D.c, s, 3.0, .42, -.55); yalak(S, D.c.kay(0, 0, -.27), s, 3.3, 1.25, .58, .14); [kutu(S, 'tas', D.c, s + e * 2.45 - .22, s + e * 2.45 + .22, 0, .46, 0, .55, .02, ('arka',)) for e in (-1, 1)]
+    def an(D, s): k = Kemer(3.4, 2.2); D.ac(k.aciklik(s, 0, 2.2), .55, 'tas', 'tas2', gecit=False); kemerTasi(S, D.c, k, s, 2.2, .42, .06, -.02, iki='bazalt'); sove(S, D.c, s, 3.4, 0, 2.2, .38, .06, D=D); D.ort(k.dilim(s, 2.2, 6, .4)); [torna(S, 'pas', [(.014, 0), (.014, .12), (.024, .14), (.024, .18), (0, .19)], D.c.nok([s + e, 1.25, -.55]), 8, eksen=D.c.n) for e in (-.9, 0, .9)]; [rozet(S, D.c, s + e, 1.75, .22, -.55) for e in (-.9, 0, .9)]; rozet(S, D.c, s, 3.0, .42, -.55); yalak(S, D.c.kay(0, 0, -.27), s, 3.3, 1.25, .58, .14); [(kutu(S, 'tas', D.c, s + e * 2.45 - .22, s + e * 2.45 + .22, 0, .46, 0, .55, .02, ('arka',)), S.engel(D.c, (s + e * 2.45 - .22, 0, 0), (s + e * 2.45 + .22, .46, .55))) for e in (-1, 1)]
     ev(S, (57.8, 3.5), (68.0, 3.35), y, 7.6, 'iri', [('ac', 6.8, dict(f=an)), ('kapi', 2.0, dict(w=1.3, hs=2.1, t=.32, h0=.02, **o)), ('kor', 2.0, dict(w=1.0, h0=4.9, hs=5.6, r=.6, der=.12, **o)), ('kor', 6.8, dict(w=1.0, h0=5.2, hs=5.8, r=.6, der=.12, **o)), ('kor', 9.4, dict(w=1.0, h0=4.9, hs=5.6, r=.6, der=.12, **o)), ('kor', 4.3, dict(w=1.0, h0=4.9, hs=5.6, r=.6, der=.12, **o))], bant=(4.75,), yan=(None, None), taban=.5)
     dizi(S, (68.0, 3.35), (72.0, 3.2), y, [1], [dict(tip='sivatas', alt='kapi', ust='balkon', H=8.8, sacak='ahsap', renk='mavi')], uza=(0, .15), tepe=(y + 7.6, None))
     dizi(S, (72.0, 3.2), (72.0, 19.2), y, [7.6, 8.4], [dict(tip='moloz', alt='ikidukkan', ust='pencere', H=7.7, tab=13, renk='yesil'), dict(tip='sivasari', alt='kapi', ust='cumba', H=7.0, sacak='ahsap', renk='mavi')], uza=(.15, 0), tepe=(None, y + 8.2))
@@ -80,7 +81,8 @@ def meydan(S):
     # balkon
     D = Duvar(S, (63.6, 15.1), (53.9, 15.1), y, Y2, 'kesme', .5, tas=IRI); [korKemer(D, s, 1.5, .25, .85, .62, .16) for s in (1.6, 4.0, 6.4, 8.6)]; D.bitir(); E = Duvar(S, (63.6, 19.2), (63.6, 15.1), y, Y2, 'kesme', .5, tas=IRI); E.bitir(); silme(S, [(63.6, 19.2), (63.6, 15.1), (53.9, 15.1)], Y2 - .12, 'ince'); c, L = cephe((63.6, 15.1), (53.9, 15.1), Y2)
     korkulukTas(S, c, 0, 1.9, 0, .95, 0, .18); korkulukTas(S, c, 4.6, L, 0, .95, 0, .18); c2, L2 = cephe((63.6, 19.2), (63.6, 15.1), Y2); korkulukTas(S, c2, 0, L2 - .1, 0, .95, 0, .18)
-    merdiven(S, (50.4, 15.5), (50.4, 19.3), y, 10, .18, .36); doseme(S, 53.96, 63.62, 15.08, 19.25, Y2, (.5, .9), .42, 'tas'); S.govde(box(53.95, 15.1, 63.6, 19.5), y - .5, Y2)
+    merdiven(S, (50.4, 15.5), (50.4, 19.3), y, 10, .18, .36); yn, _ = cephe((54.0, 15.52), (50.4, 15.52), y); p = unary_union([box(3.6 - (i + 1) * .36 - 1e-4, 0, 3.6 - i * .36, i * .18 - .03) for i in range(1, 10)]); tasOrgu(S, 'kesme', yn, p, **TAS); derz(S, yn, p); u = Duvar(S, (53.9, 15.1), (53.9, 15.56), y, Y2, 'kesme', .1, engel=False, tas=TAS); u.bitir() # merdivenin yan yüzü, duvarın başı
+    doseme(S, 53.96, 63.62, 15.08, 19.25, Y2, (.5, .9), .42, 'tas'); S.govde(box(53.95, 15.55, 63.15, 19.5), y - .5, Y2)
     dizi(S, (63.6, 19.2), (60.0, 19.2), Y2, [1], [dict(tip='kesme', alt='kapi', ust='pencere', H=6.4, renk='mavi')], uza=(0, 0)); dizi(S, (54.0, 19.2), (50.4, 19.2), y, [1], [dict(tip='kesme', alt='duz', ust='pencere', H=8.2, renk='mavi')], uza=(0, .15))
     # zemin: çınar çevresinde halka, taş döşeme
     cx, cz = CINAR; d = Polygon(cember(8, 3.7 / np.cos(np.pi / 8), (cx, cz), np.pi / 8)); halkaDoseme(S, cx, cz, y, 2.05, 3.2); halkaDoseme(S, cx, cz, y, 3.2, 3.7, adet=4, mal=('bazalt',)); doseme(S, 49.8, 72.3, 3.0, 15.12, y, (.6, 1.05), .48, 'mermer', delik=d, ton=.14); doseme(S, 63.55, 72.3, 15.12, 19.2, y, (.6, 1.05), .48, 'mermer', ton=.14); S.govde(box(49.8, 3.0, 72.4, 19.5), y - .5, y); cinarYeri(S, cx, cz, y)
@@ -135,14 +137,14 @@ def asagi(S):
 def abbara(S):
     """batı geçidi: tonozlu abbara, aydınlık, birleşme odası, alt geçit, B merdiveni"""
     S.bolge = 'abbara'; y = Y1; o = dict(m=1); g = dict(w=4.4, hs=2.0, K=2.0, der=.6); gecit(S, (9, 58.2), (9, 53.1), 4.4, 0, 2.0, 2.0, takviye=(2.5,), fenerler=(1.2, 3.9)); ev(S, (12.15, 52.5), (5.85, 52.5), 0, 7.6, 'moloz', [('gecit', 3.15, g), ('sade', 1.6, dict(h=5.1, w=.9, hh=1.3, kepenk='mavi', **o)), ('sade', 4.7, dict(h=5.1, w=.9, hh=1.3, kepenk='mavi', **o))], bant=(4.6,), taban=.4)
-    dizi(S, (6, 52.5), (6, 47.2), 0, [1], [dict(tip='sivatas', alt='kapi', ust='balkon', H=7.8, renk='mavi')]); dizi(S, (12, 47.2), (12, 52.5), 0, [1], [dict(tip='kesme', alt='kapi', ust='pencere', H=7.4, renk='mavi')]); ev(S, (5.85, 47.2), (12.15, 47.2), 0, 7.6, 'kesme', [('gecit', 3.15, g), ('sade', 1.6, dict(h=5.1, w=.9, hh=1.3, kepenk='yesil', **o)), ('sade', 4.7, dict(h=5.1, w=.9, hh=1.3, kepenk='yesil', **o))], bant=(4.6,), taban=.4)
-    sokakZemin(S, 5.9, 12.1, 47.2, 52.6, 0); zemin(S, box(6.4, 46.1, 11.6, 47.3), 0, 'arnavut'); zemin(S, box(6.4, 52.4, 11.6, 53.2), 0, 'arnavut'); zemin(S, box(6.4, 58.1, 11.6, 58.9), 0, 'arnavut')
+    dizi(S, (6, 52.5), (6, 47.2), 0, [1], [dict(tip='sivatas', alt='kapi', ust='balkon', H=7.8, renk='mavi')]); dizi(S, (12, 47.2), (12, 52.5), 0, [1], [dict(tip='kesme', alt='kapi', ust='pencere', H=7.4, renk='mavi')]); ev(S, (5.85, 47.2), (12.15, 47.2), 0, 7.6, 'kesme', [('gecit', 3.15, dict(g, der=1.04)), ('sade', 1.6, dict(h=5.1, w=.9, hh=1.3, kepenk='yesil', **o)), ('sade', 4.7, dict(h=5.1, w=.9, hh=1.3, kepenk='yesil', **o))], bant=(4.6,), taban=.4)
+    sokakZemin(S, 5.9, 12.1, 47.2, 52.6, 0); zemin(S, box(6.4, 45.6, 11.6, 47.3), 0, 'arnavut'); zemin(S, box(6.4, 52.4, 11.6, 53.2), 0, 'arnavut'); zemin(S, box(6.4, 58.1, 11.6, 58.9), 0, 'arnavut')
     # birleşme odası: iki çapraz tonoz
     hs = 2.3; Kt = 2.0; H = hs + Kt + .3; kap = lambda D, s, w, h_, K_, t=.34: (lambda k: (D.ac(k.aciklik(s, 0, h_), .6, 'tas', gecit=True), kemerTasi(S, D.c, k, s, h_, t, .04, -.02), D.ort(k.dilim(s, h_, 6, t - .02)), sove(S, D.c, s, w, 0, h_, t * .9, .04, D=D)))(Kemer(w, K_))
     A = Duvar(S, (6, 45.6), (6, 39.6), 0, H, 'kesme', .5, tas=TAS); B = Duvar(S, (6, 39.6), (19.2, 39.6), 0, H, 'kesme', .6, tas=TAS); C = Duvar(S, (19.2, 39.6), (19.2, 45.6), 0, H, 'kesme', .6, tas=TAS); D = Duvar(S, (19.2, 45.6), (6, 45.6), 0, H, 'kesme', .5, tas=TAS); kap(B, 10.2, 4.2, 2.1, 1.9); kap(C, 2.4, 3.0, 2.0, 1.35); kap(D, 10.2, 4.4, 2.0, 2.0); kapi(A, 3.0, 1.2, 1.9, h0=.02, t=.3); kapi(D, 3.4, 1.3, 2.0, h0=.02, t=.3); pencereKucuk_(B, 3.4, 1.9); bitirHep([A, B, C, D])
     for x0, x1 in ((6, 12.6), (12.6, 19.2)): caprazTonoz(S, 'kesme', x0, x1, 39.6, 45.6, hs, Kt)
     c = Cerceve([12.6, hs, 45.38], [0, 0, -1]); kemerTasi(S, c, Kemer(6 - .44, Kt - .22), (6 - .44) / 2, 0, .5, .26, -.26, arka=-.26, gen=.3); [ayak(S, 12.6, z, .52, .30, 0, hs, taban=False) for z in (39.72, 45.48)]
-    for x, z in ((6.1, 39.7), (6.1, 45.5), (19.1, 39.7), (19.1, 45.5)): ayak(S, x, z, .42, .42, 0, hs, taban=False, engel=False)
+    for x, z in ((6.1, 39.7), (6.1, 45.5), (19.1, 39.7), (19.1, 45.5)): ayak(S, x, z, .42, .42, 0, hs, taban=False)
     doseme(S, 5.95, 19.3, 39.0, 45.65, 0, (.5, .9), .42, 'parke', ton=.12); S.govde(box(5.9, 39.0, 19.8, 46.2), -.5, 0); S.engel(Cerceve([0, 0, 0], [1, 0, 0]), (5.6, H, 39.0), (19.6, H + .3, 46.)); fener(S, 9.3, 2.75, 42.6, ask=.9); fener(S, 15.9, 2.75, 42.6, ask=.9)
     gecit(S, (19.8, 42), (34.1, 42), 3.0, 0, 2.0, 1.35, zem='parke', takviye=(3.4, 7.1, 10.8), fenerler=(5.2, 9.0)); zemin(S, box(34.0, 40.4, 34.8, 43.6), 0, 'parke')
     # B merdiveni
@@ -175,8 +177,10 @@ PARCA = dict(han=[han], sokak=[savunma, gecitler, carsi, kisa, meydan, uzun, ort
 def ek(ad): """eşyaların köşe gölgesi için duvar ve zeminler"""; return [pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')) for a in ('han', 'sokak')] if ad == 'esya' else []
 if __name__ == '__main__':
     from aktar import *
+    import mermikati
     import donati; PARCA['esya'] = donati.HEPSI
     for ad in sys.argv[1:] or PARCA:
         t = time.time(); S = Sahne(7 if ad == 'han' else 11)
         for f in PARCA[ad]: a = time.time(); f(S); print('  %s %.1f' % (f.__name__, time.time() - a))
-        D = birles(S); boya(D, ek=ek(ad)); pickle.dump(D, open(f'/tmp/D_{ad}.pkl', 'wb')); pickle.dump(dict(delik=S.delik, cepheler=S.cepheler, isik=S.isik, nesne=S.nesne, kati=S.kati), open(f'/tmp/C_{ad}.pkl', 'wb')); print(yerlestir(D)); kutula(S, D, ad); print('%s %.1f sn' % (ad, time.time() - t))
+        if ad == 'esya': mermikati.ekle(S, [pickle.load(open(f'/tmp/C_{a}.pkl', 'rb'))['kati'] for a in ('han', 'sokak')])
+        D = birles(S); boya(D, ek=ek(ad)); D = bolumle(D); pickle.dump(D, open(f'/tmp/D_{ad}.pkl', 'wb')); pickle.dump(dict(delik=S.delik, cepheler=S.cepheler, isik=S.isik, nesne=S.nesne, kati=S.kati), open(f'/tmp/C_{ad}.pkl', 'wb')); print('%s %.1f sn' % (ad, time.time() - t))

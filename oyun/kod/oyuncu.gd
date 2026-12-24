@@ -22,6 +22,7 @@ var canli := true
 var kilit := false # dondurma süresi: yürünmez, ateş edilmez
 var girdi := true # menü açıkken false
 var hedefler: Callable # vurulabilecek oyuncular
+var yedek_bitmez := false # talim alanı: şarjör biter, yedek bitmez
 # çanta: bir, iki {s, m, y}; el {ad: sayı}
 var bir = null
 var iki = null
@@ -38,6 +39,7 @@ var at_s := 0.0
 var isi := 0.0
 var pun := Vector2.ZERO # sağ, yukarı (derece)
 var vk := Vector2.ZERO # görüş sarsıntısı
+var _pk := Vector2.ZERO # kameraya yansıyan sekme: mermiler pun'u hemen, göz iki üç karede izler
 var sars := 0.0
 var _tet := false
 var _erken := 0.0
@@ -46,7 +48,7 @@ var _dol_ok := false
 var _y0 := Vector3.ZERO
 var _g0 := Govde.GOZ_AYAK
 var _g1 := Govde.GOZ_AYAK
-var _adim_y := 0.0
+var _adim := Vector3.ZERO
 var _yol := 0.0
 var _d := Vector2.ZERO
 var _inis := 0.0
@@ -60,7 +62,8 @@ func _katman(n: Node) -> void:
 	for c in n.get_children(): _katman(c)
 func _exit_tree() -> void: g.birak()
 func dog(p: Vector3, y: float) -> void:
-	g.y = p; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; yaw = y; pitch = 0; _y0 = p; _g0 = Govde.GOZ_AYAK; _g1 = _g0; _adim_y = 0; pun = Vector2.ZERO; vk = Vector2.ZERO; canli = true
+	g.y = p; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; yaw = y; pitch = 0; _y0 = p; _g0 = Govde.GOZ_AYAK; _g1 = _g0; _adim = Vector3.ZERO; pun = Vector2.ZERO; _pk = pun; vk = Vector2.ZERO; canli = true
+static var _penceresiz := DisplayServer.get_name() == "headless" # denemelerde fare yakalanamaz
 static var _saat := 100.0 # oyun saati (saniye); kare süreleri birikir
 static func simdi() -> float: return _saat
 var goz: Vector3:
@@ -87,7 +90,7 @@ func _olay(a: String) -> void:
 	ses.emit("s_" + a, .55)
 func _doldu() -> void:
 	var e = mer()
-	if e and dol_bit > 0 and not _dol_ok: e.m = int(Ayar.silah(sil).sar); e.y -= 1; _dol_ok = true
+	if e and dol_bit > 0 and not _dol_ok: e.m = int(Ayar.silah(sil).sar); e.y -= 0 if yedek_bitmez else 1; _dol_ok = true
 # ---- bakış ----
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion and girdi and canli and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -103,7 +106,7 @@ func _physics_process(dt: float) -> void:
 	var s := Ayar.silah(sil) if sil else {"hiz": 250}; var A := girdi; _y0 = g.y; _g0 = _g1
 	var gi := {"ileri": Input.get_axis("geri", "ileri") if A else 0.0, "yan": Input.get_axis("sol", "sag") if A else 0.0, "zipla": A and Input.is_action_pressed("zipla"), "comel": A and Input.is_action_pressed("comel"), "yuru": A and Input.is_action_pressed("yuru"), "kilit": kilit, "yaw": yaw, "azami": s.hiz * Ayar.U}
 	g.adim(gi, dt); _g1 = g.goz
-	if g.kay != 0: _adim_y += g.kay; g.kay = 0
+	if g.kay != Vector3.ZERO: _adim += g.kay; _y0 += g.kay; g.kay = Vector3.ZERO # kamera ara konumu sıçramasın
 	if g.inis > 3.2: _inis = g.inis; vk.y -= minf(4, g.inis * .16); indi.emit(g.inis)
 	if g.dusus > 0: dustu.emit(g.dusus); g.dusus = 0
 	var v := Vector2(g.h.x, g.h.z).length()
@@ -114,24 +117,24 @@ func _physics_process(dt: float) -> void:
 			if v > 3.4 and not g.egik: adim.emit(altindaki(), .3)
 func altindaki() -> String: return Dunya.malzeme(w.isin(g.y + Vector3(0, .3, 0), g.y - Vector3(0, .4, 0)))
 func _process(dt: float) -> void:
-	_saat += dt; var n := simdi(); var a := Engine.get_physics_interpolation_fraction(); _adim_y *= exp(-dt * 13)
+	_saat += dt; var n := simdi(); var a := Engine.get_physics_interpolation_fraction(); _adim *= exp(-dt * 13)
 	if canli:
-		kam.global_position = _y0.lerp(g.y, a) + Vector3(0, lerpf(_g0, _g1, a) - _adim_y, 0)
+		kam.global_position = _y0.lerp(g.y, a) + Vector3(0, lerpf(_g0, _g1, a), 0) - _adim
 		if sil: _ates(n)
 		var s := Ayar.silah(sil) if sil else {}
 		if s.has("rpm"):
 			if n - son_at > 60.0 / s.rpm * 1.25: pun *= exp(-dt * (7.5 if s.has("desen") else 6.5)); at_s *= exp(-dt * 6)
 			if not s.has("isiA") or n - son_at > .22: isi *= exp(-dt / maxf(.05, s.get("top", .3) * .42))
 		if dol_bit > 0 and n >= dol_bit: _doldu(); dol_bit = 0
-	vk *= exp(-dt * 9); sars = maxf(0, sars - dt * 1.7); var r := sars * sars * .05
-	kam.rotation = Vector3(pitch + (pun.y * .45 + vk.y) * D2 + randf_range(-r, r), yaw - (pun.x * .45 + vk.x * .4) * D2 + randf_range(-r, r), randf_range(-r, r) * .6); kam.fov = fov
-	elde.guncelle(dt, {"hiz": minf(1, Vector2(g.h.x, g.h.z).length() / 6.2), "yer": g.yer, "dx": _d.x, "dy": _d.y, "cuk": g.cuk, "inis": _inis}); _d = Vector2.ZERO; _inis = 0
+	_pk = _pk.lerp(pun, 1 - exp(-dt * 38)); vk *= exp(-dt * 9); sars = maxf(0, sars - dt * 1.7); var r := sars * sars * .05
+	kam.rotation = Vector3(pitch + (_pk.y * .45 + vk.y) * D2 + randf_range(-r, r), yaw - (_pk.x * .45 + vk.x * .4) * D2 + randf_range(-r, r), randf_range(-r, r) * .6); kam.fov = fov
+	elde.guncelle(dt, {"hiz": minf(1, Vector2(g.h.x, g.h.z).length() / 6.2), "yer": g.yer, "dx": _d.x, "dy": _d.y, "cuk": g.cuk, "inis": _inis, "pun": pun}); _d = Vector2.ZERO; _inis = 0
 # birinci şahıs silahındaki bir noktanın dünyada göründüğü yer (silahın görüş açısı dardır)
 func el_yeri(k: String) -> Vector3:
 	var v := kam.global_transform.affine_inverse() * elde.nokta(k); var o := tan(fov * D2 / 2) / tan(Elde.ACI * D2 / 2); return kam.global_transform * Vector3(v.x * o, v.y * o, v.z)
 # ---- ateş ----
 func _ates(n: float) -> void:
-	var s := Ayar.silah(sil); var bas := girdi and Input.is_action_pressed("ates") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED; var ilk := bas and not _tet; _tet = bas; var e = mer()
+	var s := Ayar.silah(sil); var bas := girdi and Input.is_action_pressed("ates") and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _penceresiz); var ilk := bas and not _tet; _tet = bas; var e = mer()
 	if e == null or not s.has("rpm"): return
 	if e.m <= 0:
 		if ilk and n >= sonraki: ses.emit("bos", .5); sonraki = n + .2

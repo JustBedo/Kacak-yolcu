@@ -32,6 +32,11 @@ func ac() -> void:
 	for c in _k.get_children(): c.queue_free()
 	_k.add_child(_yaz("DURAKLATILDI", 46, YAZI, _fk)); _surgu("Fare duyarlığı", "duyarlik", .1, 6, .01, func(v): return "%.2f" % v); _surgu("Ses", "ses", 0, 1, .01, func(v): return "%d" % roundi(v * 100)); _surgu("Görüş açısı", "fov", 80, 120, 1, func(v): return "%d" % v); _secim("Görüntü kalitesi", "kalite", Ayarlar.KALITE, [0, 1, 2, 3]); _surgu("Çözünürlük oranı", "olcek", .5, 1, .05, func(v): return "%%%d" % roundi(v * 100)); _secim("Ekran", "tam", ["Pencere", "Tam ekran"], [false, true]); _secim("Dikey eşitleme", "vsync", ["Kapalı", "Açık"], [false, true])
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); _k.add_child(h)
-	for q in [["Devam", kapat], ["Oyundan çık", func(): get_tree().quit()]]: var b := Button.new(); b.text = q[0]; b.custom_minimum_size = Vector2(200, 54); b.pressed.connect(q[1]); h.add_child(b)
+	for q in [["Devam", kapat]] + sahneler() + [["Oyundan çık", func(): get_tree().quit()]]: var b := Button.new(); b.text = q[0]; b.custom_minimum_size = Vector2(200, 54); b.pressed.connect(q[1]); h.add_child(b)
 	_k.add_child(_yaz("W A S D yürü   Boşluk zıpla   Ctrl çömel   Shift sessiz yürü   R doldur   F11 tam ekran", 20, Color(YAZI, .55))); visible = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+func sahneler() -> Array: # öteki alana geçiş
+	var L := []
+	for q in [["Taşhan", "res://tashan.tscn"], ["Talim alanı", "res://talim.tscn"]]:
+		if get_tree().current_scene and get_tree().current_scene.scene_file_path != q[1] and (q[0] != "Taşhan" or ResourceLoader.exists("res://varlik/h_esya.scn")): L.append([q[0], func(): get_tree().change_scene_to_file(q[1])])
+	return L
 func kapat() -> void: visible = false; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; kapandi.emit()

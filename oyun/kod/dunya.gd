@@ -1,6 +1,7 @@
 class_name Dunya
 # Harita sorguları: ışın, delinen duvarın kalınlığı, görüş, malzeme
-const KATI := 1
+const MERMI := 4 # yalnız mermi ve bombanın çarptığı ince ayrıntılar
+const KATI := 1 | MERMI
 const MAL := { # del: merminin geçebileceği pay, ses: adım/isabet sesi, iz: mermi izi türü, toz: çarpma tozunun rengi
 	"tas": {"del": .25, "ses": "tas", "iz": "tas", "toz": Color(.63, .57, .48)},
 	"siva": {"del": .25, "ses": "tas", "iz": "siva", "toz": Color(.74, .69, .60)},

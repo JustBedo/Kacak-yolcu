@@ -17,7 +17,7 @@ void vertex() {
 }
 void fragment() {
 	vec4 g = texture(benek, wp.xz * .21 + wp.y * .17); vec3 c;
-	if (desenli) { vec4 d = texture(desen, UV); c = d.rgb; ALPHA = d.a; ALPHA_SCISSOR_THRESHOLD = .5; NORMAL_MAP = texture(nor, UV * vec2(5., 9.)).xyz; }
+	if (desenli) { vec4 d = texture(desen, UV + vec2(0., 1.)); c = d.rgb; ALPHA = d.a; ALPHA_SCISSOR_THRESHOLD = .5; NORMAL_MAP = texture(nor, UV * vec2(5., 9.)).xyz; }
 	else { c = a; if (serit > 0.) { float s = abs(fract(UV.x / serit * .5) - .5) * 2.; float e = fwidth(UV.x / serit) + .001; c = mix(a, b, smoothstep(.5 - e, .5 + e, s)); } NORMAL_MAP = texture(nor, UV * 3.3).xyz; }
 	c = mix(c, vec3(dot(c, vec3(.33))) * vec3(1.08, 1., .88), .10 + .18 * g.g); c *= .82 + .36 * g.r; c *= mix(vec3(1.), vec3(.62, .55, .47), smoothstep(.55, .9, g.b) * .5);
 	ALBEDO = c; ROUGHNESS = .96; SPECULAR = .18; NORMAL_MAP_DEPTH = .7; BACKLIGHT = c * gecir;

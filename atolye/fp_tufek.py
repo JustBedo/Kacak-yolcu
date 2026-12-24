@@ -22,9 +22,9 @@ class Hareket:
         t = s.t; S = s.S; y, a = (np.zeros((s.F, 3)), np.zeros((s.F, 3))) if K is None else seri(K, t); y, a = y + S['yer'], a + S['aci']
         if ek is not None: y, a = y + ek[0], a + ek[1]
         s.P.W = cerceve(y, a); return s.P.W
-    def bitir(s, ad, Hl, Ql, Qr=None, dongu=False, sarjor=None, kurma=None, tetik=None, olay=None, omuz=None, kutup=None, Hr=None):
+    def bitir(s, ad, Hl, Ql, Qr=None, dongu=False, sarjor=None, kurma=None, tetik=None, olay=None, omuz=None, kutup=None, Hr=None, fisek=None):
         P, T, S = s.P, s.T, s.S; Qr = T['kabza'].Q if Qr is None else Qr; Hr = T['kabza'].H if Hr is None else Hr; om = dict(S['omuz'], **(omuz or {})); ku = dict(S['kutup'], **(kutup or {})); a = P.kol('r', P.W @ Hr, Qr, om['r'], ku['r']); b = P.kol('l', P.W @ Hl, Ql, om['l'], ku['l']); ek = {'silah': P.W}
-        if sarjor is not None: ek['silah/sarjor'] = sarjor
+        if sarjor is not None: ek['silah/sarjor'] = sarjor; ek['silah/fisek'] = sarjor if fisek is None else fisek
         if kurma is not None: m = np.tile(np.eye(4), (s.F, 1, 1)); m[:, :3, 3] = np.asarray(S.get('kurmaYon', (0, 1, 0)), float) * np.asarray(kurma)[:, None]; ek['silah/mekanizma'] = m
         if tetik is not None: ek['silah/tetik'] = np.array([etrafinda(np.array(S['tetikEksen'], float), Rx(-q)) for q in tetik])
         P.ek = {k: v for k, v in ek.items() if k != 'silah'}; oyuna.klip(ad, P.G, s.fps, dongu, ek, olay=olay); print(ad, s.F, 'kare, kol gerilme', a.max().round(2), b.max().round(2), flush=True); return P
@@ -32,28 +32,33 @@ class Hareket:
     def dur(s):
         t = s.kur(4., 30, True); w = 2 * np.pi * t / 4; s.silah(None, (np.stack([.0009 * np.sin(w + .8), 0 * t, .0018 * np.sin(w)], 1), np.stack([.12 * np.sin(w + 1.), .18 * np.sin(w), .14 * np.cos(w)], 1))); return s.bitir(f"fp_{s.S['ad']}_dur", s.T['kundak'].H, s.T['kundak'].Q, dongu=True, sarjor=np.tile(np.eye(4), (s.F, 1, 1)), kurma=0 * t, tetik=0 * t)
     def ates(s):
-        """mekanizma ve tetik; geri tepmenin gövdesini oyun yayları verir"""
-        S = s.S; t = s.kur(.22); k = yol(t, [(0, 0), (.022, S['kurmaYolu']), (.034, S['kurmaYolu'] * .96), (.078, 0), (.22, 0)])[:, 0]; e = darbe(t, .0, .0018, .05, 14); s.silah(None, (np.stack([0 * t, e, 0 * t], 1), np.stack([0 * t, darbe(t, .078, -.10, .04, 16), darbe(t, 0, .35, .05, 13)], 1))); q = yol(t, [(0, 12), (.05, 12), (.12, 0), (.22, 0)])[:, 0]; return s.bitir(f"fp_{S['ad']}_ates", s.T['kundak'].H, s.T['kundak'].Q, sarjor=np.tile(np.eye(4), (s.F, 1, 1)), kurma=k, tetik=q)
+        """mekanizma, tetik ve geri tepmenin her atışta aynı olan bölümü: silah omza vurur, dirsekler esner; rastgele payı ve seri atışta birikmeyi oyundaki yaylar ekler"""
+        S = s.S; t = s.kur(.25); k = yol(t, [(0, 0), (.022, S['kurmaYolu']), (.034, S['kurmaYolu'] * .96), (.078, 0), (.25, 0)])[:, 0]; T0 = S.get('tepmeSure', .094); vur = lambda g, gec=0.: darbe(t, gec, g / .432, T0 * .479, .5 / T0) # bir atışta geri gidip döner: tepe g, T0'da sıfır
+        ge, ka = S.get('tepme', .020), S.get('kalkis', 1.5); s.silah(None, (np.stack([vur(-.0012), vur(ge) + darbe(t, .078, -.0022, .03, 11), vur(ge * .13, .004)], 1), np.stack([vur(-.35, .004), vur(ka, .004) + darbe(t, .078, -.35, .035, 13), vur(-1.1, .002)], 1))); q = yol(t, [(0, 12), (.05, 12), (.12, 0), (.25, 0)])[:, 0]; return s.bitir(f"fp_{S['ad']}_ates", s.T['kundak'].H, s.T['kundak'].Q, sarjor=np.tile(np.eye(4), (s.F, 1, 1)), kurma=k, tetik=q)
     def cek(s):
         S, T = s.S, s.T; d = S['cekSure']; t = s.kur(d); K = [(0, (-.05, .10, -.24), (20, -42, 28)), (d * .30, (-.012, .02, -.035), (6, -6, 9)), (d * .52, (.002, -.012, .012), (-1.2, 2.6, -2.0)), (d * .74, (0, .003, -.002), (.3, -.5, .5)), (d, (0, 0, 0), (0, 0, 0))]; s.silah(K); H0 = mat(Rz(10), (.10, .16, -.12)) @ T['kundak'].H; Hl, Ql = tasi(t, d * .10, d * .56, H0, s.acik['l'], T['kundak'].H, T['kundak'].Q, (.03, 0, -.03), s.acik['l'], .5); return s.bitir(f"fp_{S['ad']}_cek", Hl, Ql, sarjor=np.tile(np.eye(4), (s.F, 1, 1)), kurma=0 * t, tetik=0 * t, olay=[(d * .05, 'cek'), (d * .5, 'el')])
     def doldur(s, bos=False):
         S, T = s.S, s.T; d = S['doldurSure']; u = lambda *a: tuple(x * d / 2.4 for x in a); t = s.kur(d); sj, ku_, ko = T['sarjor'], T['kundak'], T.get('kol'); P_ = np.array(S['sarjorMil'], float); ac_ = S.get('sarjorAci', -24.)
-        if bos: a, b, c, e, f, g, h, i, j, k = u(.04, .30, .44, .70, .86, 1.10, 1.30, 1.44, 1.60, 1.78) # uzan, çevir, çık, dışarı, geri, ağız, otur, kola, çek, bırak
+        if bos: a, b, c, e, f, g, h, i, j, k = u(.04, .30, .44, .70, .86, 1.10, 1.30, 1.60, 1.76, 2.12) # uzan, çevir, çık, dışarı, geri, ağız, otur, sağ el kolda, çekildi, kabzada
         else: a, b, c, e, f, g, h, i, j, k = u(.06, .40, .58, .92, 1.10, 1.42, 1.68, 1.84, 2.30, 2.30)
         # şarjör: (zaman, dönüş açısı, sol, geri, yukarı) silah ekseninde
         M = yol(t, [(0, 0, 0, 0, 0), (b, 0, 0, 0, 0), (c, ac_, 0, -.004, -.006), (c + (e - c) * .35, ac_ * 1.1, .020, -.012, -.085), (e, ac_ * .4, .13, .10, -.44), (f, ac_ * .4, .13, .08, -.44), (g - (g - f) * .30, ac_ * 1.25, .022, -.030, -.105), (g, ac_, .0, -.005, -.008), (g + (h - g) * .35, ac_ * .92, 0, -.001, -.001), (h, 0, 0, 0, 0), (d, 0, 0, 0, 0)]); sar = np.array([etrafinda(P_, Rx(m[0]), m[1:]) for m in M])
         F = s.F; Hl = np.zeros((F, 4, 4)); Ql = np.zeros((F, 16, 3, 3)); el_ = sar @ sj.H
         def dilim(x, y, H, Q): m = (t >= x) & (t <= y); Hl[m] = np.broadcast_to(H, (F, 4, 4))[m]; Ql[m] = np.broadcast_to(Q, (F, 16, 3, 3))[m]
         dilim(-1, a, ku_.H, ku_.Q); dilim(a, b, *tasi(t, a, b, ku_.H, ku_.Q, sj.H, sj.Q, (.055, .01, -.035), s.acik['l'], .75)); dilim(b, h + .02, el_, sj.Q); ge = S['kurmaYolu']
-        if bos:
-            kr = yol(t, [(0, ge if S.get('acikKalir') else 0), (i, ge if S.get('acikKalir') else 0), (j, ge), (j + .03, ge), (j + .085, 0), (d, 0)])[:, 0]; kol_ = np.tile(ko.H, (F, 1, 1)); kol_[:, 1, 3] += np.minimum(yol(t, [(0, 0), (i, 0), (j, ge), (j + .05, ge + .012), (k, ge + .03), (d, ge + .03)])[:, 0], ge + .03); dilim(h + .02, i, *tasi(t, h + .02, i, sj.H, sj.Q, ko.H, ko.Q, (.09, -.02, .06), s.acik['l'], .6)); dilim(i, j + .05, kol_, ko.Q); hz = kol_[np.searchsorted(t, j + .05)]; dilim(j + .05, d + 1, *tasi(t, j + .05, k + u(.34)[0], hz, ko.Q, ku_.H, ku_.Q, (.075, .01, .055), s.acik['l'], .7))
-        else: kr = 0 * t; dilim(h + .02, d + 1, *tasi(t, h + .05, j, sj.H, sj.Q, ku_.H, ku_.Q, (.06, 0, -.02), s.acik['l'], .6))
+        dilim(h + .02, d + 1, *tasi(t, h + .05, u(1.74)[0] if bos else j, sj.H, sj.Q, ku_.H, ku_.Q, (.06, 0, -.02), s.acik['l'], .45)); kr = 0 * t; Hr = None; fi = None
+        if bos: # kurma kolunu sağ el çeker: kabzadan ayrılır, bilek düz kalır; o sırada silahı sol el taşır
+            ks, kb = T['kolSag'], T['kabza']; bas = ge if S.get('acikKalir') else 0; kr = yol(t, [(0, bas), (i + .02, bas), (j, ge), (j + .035, ge), (j + .08, 0), (d, 0)])[:, 0]; Hk = np.tile(ks.H, (F, 1, 1)); Hk[:, 1, 3] += yol(t, [(0, 0), (i + .02, 0), (j, ge), (j + .05, ge + .006), (d, ge + .006)])[:, 0]
+            fi = sar.copy(); fi[t < (e + f) / 2, :3, 3] += (0, 0, -9) # çıkan şarjör boş
         W = [(0, (0, 0, 0), (0, 0, 0)), (b * .85, (.016, -.040, .052), (3, 10, -20)), (c, (.020, -.040, .066), (3.5, 13.5, -29)), (e, (.016, -.030, .060), (2.5, 12, -33)), (f, (.016, -.030, .058), (2.5, 11.5, -33)), (g, (.022, -.038, .068), (3.5, 14, -29)), (h, (.018, -.036, .060), (3, 12, -23))]
-        if bos: W += [(i, (.006, -.010, .030), (1.5, 5, 8)), (j, (.004, .010, .025), (2.5, 3, 13)), (j + u(.12)[0], (.004, -.008, .022), (1.5, 4.5, 8)), (d * .93, (0, .001, -.001), (0, -.2, -.3)), (d, (0, 0, 0), (0, 0, 0))]
+        if bos: W += [(i, (.010, -.012, .046), (-.5, 6.5, 17)), (j, (.006, .012, .042), (.5, 5.5, 21)), (j + u(.12)[0], (.008, -.010, .038), (-.5, 7, 17)), (d * .94, (0, .001, -.001), (0, -.2, -.3)), (d, (0, 0, 0), (0, 0, 0))]
         else: W += [(h + (d - h) * .35, (.008, -.010, .026), (1, 5, -7)), (d * .93, (0, .001, -.001), (.1, -.2, .3)), (d, (0, 0, 0), (0, 0, 0))]
         ya = np.zeros((F, 3)); aa = np.zeros((F, 3)); ya[:, 2] += darbe(t, c - .02, -.005, .07, 6) + darbe(t, h - .02, .009, .08, 6.5); aa[:, 1] += darbe(t, c - .03, -1.2, .08, 6) + darbe(t, h - .02, 2.2, .09, 6); aa[:, 2] += darbe(t, h - .02, -1.6, .09, 5.5)
         if bos: ya[:, 1] += darbe(t, j + .085, -.006, .06, 7); aa[:, 1] += darbe(t, j + .085, 1.0, .07, 7)
-        s.silah(W, (ya, aa)); Qr = np.array(T['kabza'].Q); kq = matq(Qr); kd = matq(T['parmakDuz'].Q); w = (YUM(.02, .22, t) * (1 - YUM(d * .84, d * .98, t)))[:, None].repeat(16, 1); Qr = qmat(slerp(np.broadcast_to(kq, (F, 16, 4)), np.broadcast_to(kd, (F, 16, 4)), w)); olay = [(a, 'el'), (c - .03, 'cikar'), (g - .02, 'tak'), (h - .015, 'otur')] + ([(j - .03, 'cekme'), (j + .08, 'birak')] if bos else []) + [(d * .92, 'el')]
-        return s.bitir(f"fp_{S['ad']}_doldur" + ('bos' if bos else ''), Hl, Ql, Qr, sarjor=sar, kurma=kr, tetik=0 * t, olay=olay)
-def _acik(I): return {q: elNesne(I, q).yerel(dict(thumb=(6, 6, 6, 14, 0), index=(8, 14, 8, 2), middle=(12, 18, 10, 0), ring=(16, 22, 12, -1), pinky=(18, 24, 12, -3)))[0] for q in 'lr'}
+        s.silah(W, (ya, aa)); Qr = np.array(T['kabza'].Q); kq = matq(Qr); kd = matq(T['parmakDuz'].Q); w = (YUM(.02, .22, t) * (1 - YUM(d * .84, d * .98, t)))[:, None].repeat(16, 1); Qr = qmat(slerp(np.broadcast_to(kq, (F, 16, 4)), np.broadcast_to(kd, (F, 16, 4)), w)); 
+        if bos:
+            Hr = np.tile(kb.H, (F, 1, 1)); gd, qd = tasi(t, h + .02, i, kb.H, Qr, Hk, ks.Q, (-.035, .010, .015), s.acik['r'], .30, 'r'); dn, qn = tasi(t, j + .06, k, Hk, ks.Q, kb.H, Qr, (-.040, .010, .0), s.acik['r'], .35, 'r'); m = (t > h + .02) & (t <= i); Hr[m] = gd[m]; q0 = Qr.copy(); Qr[m] = qd[m]; m = (t > i) & (t <= j + .06); Hr[m] = Hk[m]; Qr[m] = ks.Q; m = t > j + .06; Hr[m] = dn[m]; Qr[m] = qn[m]
+        olay = [(a, 'el'), (c - .03, 'cikar'), (g - .02, 'tak'), (h - .015, 'otur')] + ([(j - .03, 'cekme'), (j + .08, 'birak')] if bos else []) + [(d * .92, 'el')]
+        return s.bitir(f"fp_{S['ad']}_doldur" + ('bos' if bos else ''), Hl, Ql, Qr, sarjor=sar, kurma=kr, tetik=0 * t, olay=olay, Hr=Hr, fisek=fi)
+def _acik(I): return {q: elNesne(I, q).yerel(dict(thumb=(10, 10, 10, 10, 0), index=(14, 26, 16, 1), middle=(18, 32, 20, 0), ring=(22, 36, 22, -1), pinky=(24, 36, 22, -2)))[0] for q in 'lr'}
 def seritCiz(B, P, yol_, n=16, sutun=4, w=480, h=270, bas=0., son=1.): k = np.linspace(bas * (P.F - 1), son * (P.F - 1), n).astype(int); tablo([B.ciz(P, f, w=w, h=h) for f in k], yol_, sutun)

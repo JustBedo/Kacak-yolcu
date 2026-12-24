@@ -12,6 +12,13 @@ def birles(S):
         for a in v: t.append(a[3] + k); k += len(a[0])
         D[b, m] = dict(p=np.concatenate([a[0] for a in v]), n=birim(np.concatenate([a[1] for a in v])).astype('f4'), u=np.concatenate([a[2] for a in v]), t=np.concatenate(t), l=np.concatenate([a[4] for a in v]), c=np.concatenate([a[5] for a in v]), h=np.concatenate([a[6] for a in v]), y=np.concatenate([a[7] for a in v]))
     return D
+def bolumle(D, g=13.):
+    """bölgeleri g metrelik karelere ayırır: uzaktaki ve görünmeyen parçalar çizilmesin"""
+    Y = {}
+    for (b, m), d in D.items():
+        c = d['p'][d['t']].mean(1); k = np.floor(c[:, [0, 2]] / g + 1e-6).astype(int); a = np.clip(k + 1, 0, 99); a = a[:, 0] * 100 + a[:, 1]; son = '_yaprak' if b.endswith('_yaprak') else ''; kok = b[:-7] if son else b
+        for q in np.unique(a): t = d['t'][a == q]; v, i = np.unique(t, return_inverse=True); Y[f'{kok}_{q:04d}{son}', m] = {e: (i.reshape(-1, 3).astype('i4') if e == 't' else x[v]) for e, x in d.items()}
+    return Y
 def teget(d):
     p, u, t, n = d['p'].astype(float), d['u'].astype(float), d['t'], d['n'].astype(float); e1 = p[t[:, 1]] - p[t[:, 0]]; e2 = p[t[:, 2]] - p[t[:, 0]]; a = u[t[:, 1]] - u[t[:, 0]]; b = u[t[:, 2]] - u[t[:, 0]]; r = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; r = np.where(np.abs(r) < 1e-14, 1e-14, r); T = (e1 * b[:, 1:] - e2 * a[:, 1:]) * np.sign(r)[:, None]; B = (e2 * a[:, :1] - e1 * b[:, :1]) * np.sign(r)[:, None]; G = np.zeros_like(p); H = np.zeros_like(p)
     for i in range(3): np.add.at(G, t[:, i], T); np.add.at(H, t[:, i], B)
@@ -56,5 +63,5 @@ def kutula(S, D, ad, ek=None):
             g = f'{b}|{m}'; A[g + '_p'] = d['p']; A[g + '_n'] = d['n']; A[g + '_t'] = teget(d); A[g + '_u'] = np.c_[d['u'][:, 0], -d['u'][:, 1]]; A[g + '_c'] = d['c']; A[g + '_f'] = d['t'][:, ::-1]
             if 'u2' in d: A[g + '_u2'] = d['u2']
             Y.append(dict(ad=g, bolge=b, mal=m)); n += len(d['p']); t += len(d['t'])
-    M = sorted({m for m, _ in S.kati}); A['k_p'] = np.concatenate([p for _, p in S.kati]) if S.kati else np.zeros((0, 3)); A['k_n'] = np.array([len(p) for _, p in S.kati], int); A['k_m'] = np.array([M.index(m) for m, _ in S.kati], int); kb = yaz('h_' + ad, dict(tur='harita', yuzey=Y, engel=[MAL.get(m, {}).get('ses', m) for m in M], nesne=S.nesne, isik=S.isik, **(ek or {})), A) // 1024
+    M = sorted({m for m, _ in S.kati}); A['k_p'] = np.concatenate([p for _, p in S.kati]) if S.kati else np.zeros((0, 3)); A['k_n'] = np.array([len(p) for _, p in S.kati], int); A['k_m'] = np.array([M.index(m) for m, _ in S.kati], int); kb = yaz('h_' + ad, dict(tur='harita', yuzey=Y, engel=[m[:m.find(':') + 1] + MAL.get(m[m.find(':') + 1:], {}).get('ses', m[m.find(':') + 1:]) for m in M], nesne=S.nesne, isik=S.isik, **(ek or {})), A) // 1024
     print(f'{ad}: {len(B)} bölge, {len(Y)} yüzey, {n} köşe, {t} üçgen, {len(S.kati)} engel, {len(S.nesne)} nesne, {kb} KB'); return dict(kose=n, ucgen=t)

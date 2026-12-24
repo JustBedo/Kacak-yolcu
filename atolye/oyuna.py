@@ -42,10 +42,21 @@ def kollar(kim):
     q = np.load(CIKTI + f'fp_{kim}.npz'); D = {}; S = []
     for g in 'lr': [D.__setitem__(f'{g}_{a}', x) for a, x in parca(q, g + '_', 'uv').items()]; S.append(dict(ad=g, doku=f'fp_{kim}'))
     doku(f'fp_{kim}', f'fp_{kim}'); print('fp', kim, yaz(f'fp_{kim}', dict(tur='orgu', yuzey=S, kemikli=True, kol=True), D) // 1024, 'KB')
+def fisekAyir(q):
+    """şarjörün ağzındaki fişekler ayrı parça olur: boş şarjörde gizlenir"""
+    if 'sarjor_f' not in q: return q
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    p, f = q['sarjor_p'], q['sarjor_f']; _, k = np.unique(np.round(p, 5), axis=0, return_inverse=True); k = k.reshape(-1); g = k[f]; n = k.max() + 1; _, b = connected_components(coo_matrix((np.ones(len(g) * 2), (np.r_[g[:, 0], g[:, 1]], np.r_[g[:, 1], g[:, 2]])), shape=(n, n)), directed=False); bf = b[g[:, 0]]; sec = np.zeros(len(f), bool)
+    for c in np.unique(bf): m = bf == c; o = np.sort(np.ptp(p[np.unique(f[m])], axis=0)) * 1000; sec |= m & (8 < o[0] < 14 and 8 < o[1] < 16 and 30 < o[2] < 46)
+    if not sec.any(): return q
+    r = dict(q); v, y = np.unique(f[sec], return_inverse=True)
+    for a in list(q):
+        if a.startswith('sarjor_') and a != 'sarjor_f': r['fisek_' + a[7:]] = q[a][v]
+    r['fisek_f'] = y.reshape(-1, 3); r['sarjor_f'] = f[~sec]; print('fişek ayrıldı', sec.sum(), 'üçgen'); return r
 def silah(ad):
-    q = np.load(CIKTI + f'silah_{ad}.npz'); G = [a[:-2] for a in q.files if a.endswith('_f')]
+    q = np.load(CIKTI + f'silah_{ad}.npz'); q = fisekAyir({a: q[a] for a in q.files}); G = [a[:-2] for a in q if a.endswith('_f')]
     for g in G: yaz(f's_{ad}_{g}', dict(tur='orgu', yuzey=[dict(ad=g, doku=f'w_{ad}')], kemikli=False), {f'{g}_{a}': x for a, x in parca(q, g + '_', 'u').items()})
-    doku(f'w_{ad}', f'w_{ad}'); N = {a[6:]: (C @ q[a]).round(5).tolist() for a in q.files if a.startswith('nokta_')}; B = dict(gruplar=G, nokta=N); t = CIKTI + f'tutus_{ad}.npz'
+    doku(f'w_{ad}', f'w_{ad}'); N = {a[6:]: (C @ q[a]).round(5).tolist() for a in q if a.startswith('nokta_')}; B = dict(gruplar=G, nokta=N); t = CIKTI + f'tutus_{ad}.npz'
     if os.path.exists(t): I = iskelet(); B['elde'] = (np.linalg.inv(np.load(t)['kabza_H'] @ I['M'][I['ad'].index('hand_r')]) @ C4.T)[:3].reshape(-1).round(6).tolist() # silahın sağ el kemiğindeki yeri
     json.dump(B, open(OYUN + f'veri/s_{ad}.json', 'w')); print('silah', ad, G)
 def klip(ad, G, fps, dongu, ek=None, olay=None):

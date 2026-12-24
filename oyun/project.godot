@@ -20,6 +20,11 @@ window/size/window_height_override=900
 
 [rendering]
 
+occlusion_culling/use_occlusion_culling=true
+occlusion_culling/occlusion_rays_per_thread=512
+reflections/reflection_atlas/reflection_count=24
+reflections/reflection_atlas/reflection_size=256
+
 renderer/rendering_method="forward_plus"
 textures/vram_compression/import_s3tc_bptc=true
 textures/default_filters/anisotropic_filtering_level=4
@@ -32,6 +37,7 @@ gdscript/warnings/inference_on_variant=0
 
 [physics]
 
+jolt_physics_3d/collisions/collision_margin_fraction=0.0
 common/physics_ticks_per_second=64
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=false

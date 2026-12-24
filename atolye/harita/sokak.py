@@ -37,7 +37,7 @@ def konsol(S, c, s, h, d=.55, yuk=.5, kal=.22, mal='tas'):
 # ---- açıklıklar ----
 def pencereSade(D, s, h, w=.95, hh=1.35, kepenk=None, dogr='ahsap', parmak=False, aci=(170, 166), kasa='tas', perde=True):
     """düz taş lentolu, denizlikli pencere"""
-    S, c = D.S, D.c; a, b = s - w / 2, s + w / 2; D.ac(box(a, h, b, h + hh), .24); D.ort(box(a - .15, h - .09, b + .15, h + hh + .24)); r = lambda: float(np.clip(.5 + S.r.normal(0, .1), .1, .9)); kutu(S, kasa, c, a - .20, b + .20, h + hh, h + hh + .27, -.0, .026, .008, ('arka',), ton=r()); kutu(S, kasa, c, a - .19, b + .19, h - .11, h, -.24, .085, .012, ('arka',), ton=r())
+    S, c = D.S, D.c; a, b = s - w / 2, s + w / 2; D.ac(box(a, h, b, h + hh), .24, ark=('cam', .18)); D.ort(box(a - .15, h - .09, b + .15, h + hh + .24)); r = lambda: float(np.clip(.5 + S.r.normal(0, .1), .1, .9)); kutu(S, kasa, c, a - .20, b + .20, h + hh, h + hh + .27, -.0, .026, .008, ('arka',), ton=r()); kutu(S, kasa, c, a - .19, b + .19, h - .11, h, -.24, .085, .012, ('arka',), ton=r())
     n = max(2, int(round(hh / .42))); H = np.linspace(h, h + hh, n + 1); lo, hi = [], []
     for i in range(n): u = .17 if i % 2 else .30; lo += [[a - u, H[i], 0], [b, H[i], 0]]; hi += [[a, H[i + 1], .018], [b + u, H[i + 1], .018]]; D.ort(box(a - u + .02, H[i] - .001, b + u - .02, H[i + 1] + .001))
     kutular(S, kasa, c, lo, hi, .007, ('arka',), ton=np.clip(.5 + S.r.normal(0, .1, len(lo)), .1, .9))
@@ -57,12 +57,12 @@ def tente(S, c, s, h, w, d=1.35, dus=.55, mal='tente1', sacak=.20, n=9, L=None):
     for x in (s - w / 2 + .05, s + w / 2 - .05): boru(S, 'demir', c.nok([(x, h - dus - .55, .02), (x, h - dus - .02, .04 + d)]), .011, 6, yog=.3)
 def dukkan(D, s, w=2.6, h=2.55, tip='kepenk', h0=.0, tente_=None, tab=None, sove_=True, renk='mavi', der=.34):
     """dükkan ağzı: basık kemerli açıklık; kepenk (inik demir), ahsap (tahta kanatlar) ya da acik (sığ sergi nişi)"""
-    S, c = D.S, D.c; K = Kemer(w, .34); a, b = s - w / 2, s + w / 2; hs = h - .34; de = der if tip != 'acik' else 1.15; D.ac(K.aciklik(s, h0, hs, 8), de, 'tas', None, gecit=False); kemerTasi(S, c, K, s, hs, .34, .035, -.02, gen=.27); D.ort(K.dilim(s, hs, 6, .31)); n = max(3, int(round((hs - h0) / .36))); H = np.linspace(h0, hs, n + 1); lo, hi = [], []
+    S, c = D.S, D.c; K = Kemer(w, .34); a, b = s - w / 2, s + w / 2; hs = h - .34; de = der if tip != 'acik' else 1.15; D.ac(K.aciklik(s, h0, hs, 8), de, 'tas', None, ark={'kepenk': ('demir', de - .06), 'ahsap': ('ahsap', de - .10), 'acik': ('sivaduz', de)}[tip]); kemerTasi(S, c, K, s, hs, .34, .035, -.02, gen=.27); D.ort(K.dilim(s, hs, 6, .31)); n = max(3, int(round((hs - h0) / .36))); H = np.linspace(h0, hs, n + 1); lo, hi = [], []
     for i in range(n): u = .28 if i % 2 else .42; j = S.r.uniform(-.004, .004); lo += [[a - u, H[i], 0], [b, H[i], 0]]; hi += [[a, H[i + 1], .034 + j], [b + u, H[i + 1], .034 - j]]; D.ort(box(a - u + .02, H[i] - .001, b + u - .02, H[i + 1] + .001))
     kutular(S, 'tas', c, lo, hi, .009, ('arka',), ton=np.clip(.5 + S.r.normal(0, .1, len(lo)), .1, .9)); kutu(S, 'tas', c, a - .1, b + .1, h0 - .3, h0 + .04, -de, .10, .014, ('arka', 'alt')); ic = K.aciklik(s, h0, hs, 8)
     if tip == 'kepenk': duzlem(S, 'kepenk', c, ic, -de + .06, .6, uv=S.r.random(2)); kutular(S, 'demir', c, [[a, h0, -de], [b - .05, h0, -de], [a, h0 + .02, -de]], [[a + .05, hs + .1, -de + .11], [b, hs + .1, -de + .11], [b, h0 + .10, -de + .10]], .006, ('arka',), don=True); kutu(S, 'demir', c, s - .12, s + .12, h0 + .14, h0 + .17, -de + .06, -de + .10, .004, ('arka',))
     elif tip == 'ahsap':
-        m = max(2, int(round(w / .62))); X = np.linspace(a, b, m + 1); duzlem(S, renk, c, ic.intersection(box(a, hs - .02, b, h + 1)), -de + .05, .5)
+        m = max(2, int(round(w / .62))); X = np.linspace(a, b, m + 1); duzlem(S, renk, c, ic.intersection(box(a, hs - .02, b, h + 1)), -de + .05, .5); duzlem(S, 'karanlik', c, ic, -de + .03, 2.)
         for x, y in zip(X[:-1], X[1:]): tahtalar(S, renk, c, x + .004, y - .004, h0 + .05, hs, -de + .10, .05, .15); kutular(S, renk, c, [[x + .03, q - .05, -de + .09] for q in (h0 + .3, (h0 + hs) / 2, hs - .25)], [[y - .03, q + .05, -de + .125] for q in (h0 + .3, (h0 + hs) / 2, hs - .25)], .005, ('arka',), don=renk != 'mavi')
         kutu(S, 'ahsap', c, a, b, hs - .05, hs + .04, -de + .02, -de + .15, .006, ('arka',), don=True); boru(S, 'demir', c.nok([(a + .1, (h0 + hs) / 2 + .13, -de + .14), (b - .1, (h0 + hs) / 2 + .13, -de + .14)]), .014, 6, yog=.3)
     else: # açık: içi görünen sığ dükkan
@@ -128,7 +128,7 @@ def ev(S, p0, p1, y0, H, tip='kesme', ac=(), bant=(), sacak='sacak', par=.55, ta
         elif t == 'ac': k['f'](D, s)
     D.bitir(); c = D.c; ust_ = H + (par if sacak and sacak != 'ahsap' else 0); S.cepheler.append((tuple(p0), tuple(p1), y0 + (H - .1 if sacak == 'ahsap' else H)))
     for i, e in ((0, -1), (1, 1)): k_ = Cerceve(c.nok([D.L * i, 0, 0 if e > 0 else -.45]), -c.n if e > 0 else c.n, c.b); duzlem(S, mal, k_, box(0, 0, .45, ust_), 0, 1.6, yog=.35) # uç yanakları: komşu evle arada boşluk kalmaz
-    k_ = c.ters(D.L, -.32); duzlem(S, mal, k_, box(0, max(0, H - 3.2), D.L, ust_), 0, 1.6, yog=.25) # tepe arka yüzü
+    k_ = c.ters(D.L, -.32); gec = [affinity.scale(q[0], -1, 1, origin=(D.L / 2, 0)) for q in D.ac_ if q[2]]; duzlem(S, mal, k_, box(0, max(0, H - 3.2), D.L, ust_).difference(unary_union(gec)) if gec else box(0, max(0, H - 3.2), D.L, ust_), 0, 1.6, yog=.25) # tepe arka yüzü; geçitlerin önünü kapatmaz
     if taban:
         x = 0.
         for a, b in sorted(bos) + [(D.L, D.L)]:
@@ -165,7 +165,7 @@ def oluk(S, c, s, y0, y1, r=.045, mal='oluk'):
     """yağmur borusu"""
     d = r + .05; boru(S, mal, c.nok([(s, y1, d), (s, y0 + .28, d), (s, y0 + .16, d + .05), (s, y0 + .10, d + .16)]), r, 10, uc=False); torna(S, mal, [(r, 0), (r * 2.1, .16), (r * 2.2, .26), (r * 2.0, .26), (r * .9, .06)], c.nok([s, y1 - .02, d]), 10)
     for y in np.arange(y0 + .7, y1 - .2, 1.7): torna(S, 'demir', [(r * 1.18, 0), (r * 1.18, .035)], c.nok([s, y, d]), 10, yog=.3); kutu(S, 'demir', c, s - .012, s + .012, y, y + .035, 0, d, .002, ('arka',), yog=.3)
-    S.engel(c, (s - r, y0, 0), (s + r, y1, d + r), 'metal')
+    S.engel(c, (s - r, y0, 0), (s + r, y1, d + r), 'm:metal')
 def golgelik(S, K, mal='bez1', sark=.45, n=12):
     """dört (ya da üç) nokta arasında gerilmiş bez; kenarlar içe kavisli"""
     K = np.asarray(K, float); K = np.r_[K, K[-1:]] if len(K) == 3 else K; u, v = np.meshgrid(np.linspace(0, 1, n + 1), np.linspace(0, 1, n + 1)); e = .10; uu = u + e * 4 * v * (1 - v) * (.5 - u) * 2 * .5; vv = v + e * 4 * u * (1 - u) * (.5 - v) * 2 * .5; P = K[0] * ((1 - uu) * (1 - vv))[..., None] + K[1] * (uu * (1 - vv))[..., None] + K[2] * (uu * vv)[..., None] + K[3] * ((1 - uu) * vv)[..., None]; f = S.r.random(4) * 6; P[..., 1] -= sark * 16 * u * (1 - u) * v * (1 - v) * .8 + .03 * np.sin(u * 14 + f[0]) * np.sin(v * 3 + f[1]) + .03 * np.sin(v * 12 + f[2]); w = np.linalg.norm(K[1] - K[0]); h = np.linalg.norm(K[3] - K[0]); kafes(S, mal, P, U=np.stack([u * w, v * h], -1), cift=True)

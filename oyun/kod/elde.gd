@@ -16,8 +16,9 @@ var _olaylar: Array = []
 var _hareket := ""
 var _t0 := 0.0
 # yaylar
-var ty := Yay.new(210, 21) # yer
-var ta := Yay.new(190, 17) # açı
+var ty := Yay.new(900, 38) # geri tepme, yer (m): itme 1 m/sn -> tepe 16 mm, 38 ms'de
+var ta := Yay.new(620, 26) # geri tepme, açı (radyan): itme 1 -> tepe 1,23 derece, 48 ms'de
+var bir := Vector2.ZERO # seri atışta silahın mermilerle birlikte yükselmesi
 var gec := Vector2.ZERO # fare gecikmesi
 var boz := 0.0
 var faz := 0.0
@@ -63,16 +64,17 @@ func _bitti(k: StringName) -> void:
 func ates(s: Dictionary) -> void:
 	if _hareket != "doldur" and _hareket != "doldurbos": oyna("ates", .0)
 	var g: float = {"tabanca": 1.25, "pompali": 2.6, "nisanci": 2.4, "agir": .9}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)
-	ty.it(Vector3(r * .05, .10 + .05 * r2, 1.05) * g); ta.it(Vector3(.62 + .12 * r2, r * .26, r * -.75) * g)
-# d: dt, hiz (0-1), yer, dx/dy (bu karedeki bakış farkı, radyan), cuk, inis
+	ty.it(Vector3(r * .14, .10 + .06 * r2, .62 + .10 * r2) * g); ta.it(Vector3(.62 + .20 * r2, r * -.30, -.25 - r * .85) * g)
+# d: dt, hiz (0-1), yer, dx/dy (bu karedeki bakış farkı, radyan), cuk, inis, pun (mermilerin kaydığı açı, derece)
 func guncelle(dt: float, d: Dictionary) -> void:
 	zaman += dt; boz = lerpf(boz, d.hiz if d.yer else 0.0, 1 - exp(-dt * 9))
 	if d.yer and d.hiz > .04: faz += dt * (5.6 + d.hiz * 5.0)
 	var hed := Vector2(clampf(d.dx, -.12, .12), clampf(d.dy, -.12, .12)) / maxf(dt, .001) * .0075; gec = gec.lerp(hed.limit_length(.075), 1 - exp(-dt * 11))
 	if d.inis > 0: inis.it(Vector3(0, -.055 * minf(d.inis, 9), 0))
+	bir = bir.lerp(d.get("pun", Vector2.ZERO), 1 - exp(-dt * 22))
 	var i := inis.adim(dt); var p := ty.adim(dt); var a := ta.adim(dt); var s1 := sin(faz); var s2 := sin(faz * 2)
-	var y: Vector3 = Vector3(s1 * .0105 * boz, -absf(s1) * .0070 * boz + .0035 * boz, absf(s2) * .0025 * boz) + Vector3(-gec.x * .16, gec.y * .13, 0) + p * .032 + i * .06 + Vector3(0, -.006, .008) * d.cuk
-	var r: Vector3 = Vector3(gec.y * .55 + s2 * .0045 * boz, -gec.x * .62 + s1 * .0085 * boz, gec.x * .85 - s1 * .013 * boz) + a * .055 + Vector3(i.y * .30, 0, 0)
+	var y: Vector3 = Vector3(s1 * .0105 * boz, -absf(s1) * .0070 * boz + .0035 * boz, absf(s2) * .0025 * boz) + Vector3(-gec.x * .16, gec.y * .13, 0) + p + i * .06 + Vector3(0, -.006, .008) * d.cuk
+	var r: Vector3 = Vector3(gec.y * .55 + s2 * .0045 * boz, -gec.x * .62 + s1 * .0085 * boz, gec.x * .85 - s1 * .013 * boz) + a + Vector3(i.y * .30, 0, 0) + Vector3(bir.y, -bir.x, bir.x * .35) * .0065
 	if not d.yer: r.x += .012; y.y += .004
 	# silahın kabzası çevresinde döndür
 	var m := Vector3(.10, -.13, -.24); var b := Basis.from_euler(r); transform = Transform3D(b, y + m - b * m)

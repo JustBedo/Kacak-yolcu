@@ -25,6 +25,7 @@ class Sahne:
     def tekBasla(k): k.tek = k.say; k.say += 1
     def tekBit(k): k.tek = None
     def engel(k, c, lo, hi, m='tas'): """çerçeve eksenlerine paralel kutu engel"""; lo, hi = np.minimum(lo, hi), np.maximum(lo, hi); q = np.array([[a, b, d] for a in (lo[0], hi[0]) for b in (lo[1], hi[1]) for d in (lo[2], hi[2])]); k.kati.append((m, c.nok(q)))
+    def donel(k, o, pr, m='tas', n=10): """dışbükey kesitli dönel engel. pr: (yarıçap, yükseklik)"""; f = np.arange(n) * 2 * np.pi / n; k.kati.append((m, np.concatenate([np.c_[np.cos(f) * r, np.full(n, h), np.sin(f) * r] for r, h in pr]) + np.asarray(o, float)))
     def govde(k, cokgen, y0, y1, m='tas'):
         """(x,z) çokgeninden dik gövde: dışbükey parçalara bölünür"""
         p = Polygon(cokgen) if not isinstance(cokgen, Polygon) else cokgen

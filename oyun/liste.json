@@ -12,8 +12,8 @@
 2662
 ],
 "araclar/harita_al.gd": [
-"dc3b0aa3a781c6fb63c108330f3d4b83d4f9120fb7b39b5d6f640be461a790d0",
-2069
+"8d514ed5563596792f85f11ea0781b184c8b0e0f9d17fa292c356475c1de047a",
+3614
 ],
 "araclar/harita_al.gd.uid": [
 "9e30f665588f92f840748e75c7c5cc5ef0df543f85ffed411625260c1c3f82ec",
@@ -27,9 +27,17 @@
 "2a8b6b2b6ca12f5f046cd1f57e4c5086f36f728f8cc9ffa10c8e3cd3236c3189",
 20
 ],
+"araclar/isik_al.gd": [
+"1c2e966bd1a6f6e630bf69de23d83d5733bebe970241fd288480d93b2deb4926",
+2003
+],
+"araclar/isik_al.gd.uid": [
+"0c4eedf042e745732391be03e0870aa9d64e24114940213f419e667091f0ba0a",
+20
+],
 "araclar/liste.py": [
-"dd44636d0d7925743e975c4dd32b902f7423abe628e3b79164c72facf39b15a4",
-856
+"a827c5f87c8a9f2a1ff8e69c45edd4ce7629331af4109a5e6295cb1899965b57",
+820
 ],
 "deneme/fp.gd": [
 "136067ee88f2800cfc1f4a48505434b96ac1bfde547cf7573f482bc99e118cf7",
@@ -43,9 +51,29 @@
 "43d63636b931805e27d4f159b8e434bd70c102289cd4c38e8f31e0b6773a9919",
 156
 ],
+"deneme/gez.gd": [
+"c9e5d5a376823f7a63582b16e3da60a8f794cef9ddc435ad7b6d3b36a705394b",
+5838
+],
+"deneme/gez.gd.uid": [
+"b29363e06a86971a4adeb654dd1188c9578ace76d44fc9f257697479f252d28d",
+20
+],
+"deneme/gez.tscn": [
+"292f84d169c30ba4e360302723f9bf65c5a64c8f8806d2f6c9233b6a838444e2",
+156
+],
+"deneme/gez2.gd": [
+"dce20971ce8db1bcc33b46d16120720bc964df19e560366c182c4dc6587d1357",
+1204
+],
+"deneme/gez2.tscn": [
+"5b83228a7737198371d0c5fd7194db659df9fbbb68b74517c5bda0c04712397a",
+157
+],
 "deneme/harita.gd": [
-"a2996525fb4aabfaf8fb06644fe9c27ee9647040e3c6d5ef4af7817332b61a7b",
-1231
+"ffe5a5cb1efe26f3a3b8445409bda6802210bca0273d64a4814629013cac157a",
+1510
 ],
 "deneme/harita.gd.uid": [
 "11ed87e95b798e32a2d38ff2e83fb4273c9edfa16850ee64a658c86c046737e4",
@@ -56,8 +84,8 @@
 160
 ],
 "deneme/olc.gd": [
-"f24e2662db104c8d2d968e7d9679b98e08144b3ddc3138d2b31ecd8f18cecc1e",
-2389
+"3d9260f22ff894a782e578fccb415ebeca6f883bf64df3cad078df6a62fad1f6",
+5303
 ],
 "deneme/olc.gd.uid": [
 "50e33fe7e1d814d07c685bac10284b2c11a1e7e5dd850fdc2535a1eae536c337",
@@ -68,8 +96,8 @@
 141
 ],
 "deneme/oynat.gd": [
-"c4997fc5aae90e947f86aebe461cac19ce3f7ed30643370f35b938db17bc6a3a",
-1528
+"c79004537ebf0e491c808e7fe6b27ce8adc3a292b7ecd1c50dddcf5950c24a12",
+1706
 ],
 "deneme/oynat.gd.uid": [
 "ffda245ce544292a210474b09cd6cddc1b0a7fa25ac3acff07323a74a5899d65",
@@ -78,6 +106,14 @@
 "deneme/oynat.tscn": [
 "13e63ff7a5fb653f4ed724681e21ef129de2d05bed169107e9e6f5de30a6ee42",
 145
+],
+"deneme/tepme.gd": [
+"6e90441cf850c763544c5390554b70a586558b19d93ca37cc155b7a300dbfadd",
+1016
+],
+"deneme/tepme.tscn": [
+"232f4864c90f75cea07408672bec78c8296c7942107ed4523f0ae4280ff94d5d",
+158
 ],
 "deneme/tp.gd": [
 "413967f9dbcf995b36c6566cc27e245cfddf882204700583e06ed9dcb73d67f7",
@@ -574,6 +610,86 @@
 "doku/gok.hdr.import": [
 "8e4c2fdd169bb6ddb113d8ee68f6206f844683be8b204ec86dad15417ea84d41",
 1020
+],
+"doku/h_kilim1.png": [
+"1de48e0e9e59374d0b6e6651863672f17b3a5b25fa89f5b9be52d4b83e3c59e8",
+999495
+],
+"doku/h_kilim1.png.import": [
+"b7e5f57f6004ea3d12a425806bd04616e58aee745022a7834c8d7e5fc0e1843e",
+1037
+],
+"doku/h_kilim2.png": [
+"a1a63d58ec4034f47865eeda3bf1b4f3eef323f0740cc97813fe9464fd4ade2a",
+976193
+],
+"doku/h_kilim2.png.import": [
+"f5082a42af89f64c59e0d9bccff3a19f21e7a1066157eb76ce49cb9763a8b933",
+1037
+],
+"doku/h_kilim3.png": [
+"5141ea5d89a700a0545dd89d24ad5c7c14ff89ae1384a0cb702f902b54514686",
+925744
+],
+"doku/h_kilim3.png.import": [
+"1173972033eac76710ab662d067b7e01dd79d1c60062fc28da7cc730bbe98c54",
+1037
+],
+"doku/h_kilim4.png": [
+"b54ccade62be3a3268aee3c4b776e0eb6785d92ec02070a97b911858bd4c1619",
+1048324
+],
+"doku/h_kilim4.png.import": [
+"aacc41234a20eb28c42d594af983584cbf4a499641a5a27c368a1b3c7d6bcaf9",
+1038
+],
+"doku/h_tabela_orm.png": [
+"6fe3e7df6a668514db025ddf04583df3794415f45ed819141d157450b77ca33f",
+322301
+],
+"doku/h_tabela_orm.png.import": [
+"07309257fee921be7200cdaaf675849d44714615fce325902e901c8ad99e6483",
+1050
+],
+"doku/h_tabela_renk.png": [
+"6807f0a312eac3b382defc634f7a0924d3fcf598393e89363f7987c1fa1eb210",
+4950087
+],
+"doku/h_tabela_renk.png.import": [
+"25283e209da99c0d7487ba6565681c012c7989de2c781d90bc78d099b1e26e1a",
+1053
+],
+"doku/h_yaprak_nor.png": [
+"0ba4e82205eb7ebc8c09b85279ba657ca34c5378a918b13d8596e8114c322f23",
+2964558
+],
+"doku/h_yaprak_nor.png.import": [
+"0206b3695a2cd55640073fc4b7b767a0321a4fbea7d5310a7c3a5b1de938a1d6",
+1098
+],
+"doku/h_yaprak_renk.png": [
+"1c4aaa489bf990fe394c0c7d71a34b78fe56e628f7cf00e0ccc5d084770bb078",
+4275560
+],
+"doku/h_yaprak_renk.png.import": [
+"de960b3eefa6c67cdb9801846c8e8355d4a82d14dd097bd9b4f4a69dea74a247",
+1100
+],
+"doku/ph_bark_platanus_nor.jpg.import": [
+"38028444758609331d53647cfaad874e02acd0114627a850286b72129979e3a0",
+1122
+],
+"doku/ph_bark_platanus_orm.jpg.import": [
+"eca2c55986f350d8d3309542dfd1d2c5544eeb94d2fa2dafbe0c3045489b10cd",
+1121
+],
+"doku/ph_bark_platanus_renk.jpg.import": [
+"27a2d99238c5bba04fdfc27b5030b20eaad930f4539842a38f30eeb8ce7236b8",
+1124
+],
+"doku/ph_bark_platanus_yuk.jpg.import": [
+"5cfa84dcd53e2db504b535363320cca3dcafb46baefe621b2864f9d6f45edbe9",
+1121
 ],
 "doku/ph_blue_painted_planks_nor.jpg.import": [
 "8b8f67f7195a82e6c113bd6ac68b15c37a92944e1056b404080cc124aba002db",
@@ -1195,6 +1311,14 @@
 "12887a39eb2dd9bc42b1b9be3cb778b4b1ac3526002843849da15cdf3f020543",
 20
 ],
+"golge/kumas.gdshader": [
+"e5aa8977fb9e928c259938ff42947d0308f8920f463fa7021207fb981f421d65",
+1686
+],
+"golge/kumas.gdshader.uid": [
+"f2edf75d49da06905554d9a23a4e8661128996eb7de804f9b5b1f1783fa51359",
+19
+],
 "golge/parcacik.gdshader": [
 "6baffa641966c3578282ac0895473fce45eea16103be7aae17da501b7f4d8ff0",
 498
@@ -1218,6 +1342,14 @@
 "golge/yapi.gdshader.uid": [
 "3bf4c6dacc4f739b5af042dfa8ac62acfa8816ba08432fb70b4e73ced7596103",
 20
+],
+"golge/yaprak.gdshader": [
+"cd5451a7857c70f68edb2793f852531dec65bae1979b4942df7c4e74b0565ed9",
+1837
+],
+"golge/yaprak.gdshader.uid": [
+"0f2416c154188c77621b8135923a5b8421539676195f6300c9b623dc32f8a100",
+19
 ],
 "kod/alev.gd": [
 "1566a1a048795c650e02ab1ccc08c930638d44216128faeb4b8c50abbfc725ff",
@@ -1244,8 +1376,8 @@
 19
 ],
 "kod/dunya.gd": [
-"c281d1d7cf0979778b12b2708d91a402ffbd436dee1c5c8be04ea8ce95f6f43e",
-2255
+"780af48ad0a7c888d6ba40bb5bd9fef686fa70a040e26fa84fdb6d9c1408cacf",
+2340
 ],
 "kod/dunya.gd.uid": [
 "5582024197d3511eca30a2558f9f7b1d834cc4c7d0cd59582ec43a62318ef1c3",
@@ -1260,8 +1392,8 @@
 20
 ],
 "kod/elde.gd": [
-"dba8923a65fa3c398eebc5dbf64cfa48657334e72fd54e2a0c1ea256692057bc",
-4642
+"9f9dfae53ea8981c62eb80691008ac66d240ccb9c5d049d0dc538d3859e7227b",
+4990
 ],
 "kod/elde.gd.uid": [
 "846e6a1e49dedf5f58c6900a8cb73779aeaed68e7b3f1fb6b36fc3734ac022d4",
@@ -1276,24 +1408,24 @@
 20
 ],
 "kod/gosterge.gd": [
-"ea08d61e5bf350b3632c9cc5b420693b160a95870cc339cf3a6ca552cad60692",
-2708
+"48a5a85255102ad17dd6b5dda4a9c13052a34c19bb74b3a5f59bc651ca451b38",
+2740
 ],
 "kod/gosterge.gd.uid": [
 "3912090b2ff1e4dfabc5d5856ddb7dbd169781869899e0e3c2667568165eb25b",
 20
 ],
 "kod/govde.gd": [
-"029d5cabc8be63d6f67f35154581a044e7461eac79be495ecb15b56416862b2b",
-5972
+"3f793cab050bbbf585de148475b0d35fb2eacf9e365b08ab99a9791b6ffb4e31",
+6917
 ],
 "kod/govde.gd.uid": [
 "dbc8a9f40f594e714b8ef619d1796f63e50afc8761de2b7d24c853050b1128c4",
 20
 ],
 "kod/harita.gd": [
-"37d451d57b971fdad33d07f60258853faa3b962df2d7d657c5a8d8dd5b652cf2",
-2115
+"0e3882411a7353fb9c5943dd7a2fe9cc0ed1bca73eef7249ff4cf0f3b90e5067",
+7253
 ],
 "kod/harita.gd.uid": [
 "3836ffc50704eef7cf587990edd71ec8384bfd3bbb8c50238cacab0446734526",
@@ -1324,8 +1456,8 @@
 20
 ],
 "kod/menu.gd": [
-"fb9a5885f6dc8bff447cccdfa78f1424f925acc480ea29f682f0e2c5ec20af64",
-4368
+"23008f6466193d6dbafc3cd721961938bfdb9fef7396157f12451ef9b86c2589",
+4764
 ],
 "kod/menu.gd.uid": [
 "28f11b09c5fe4ce2de54a53bf847948694e554fabddeafa792e0f033c826f1f2",
@@ -1340,8 +1472,8 @@
 20
 ],
 "kod/oyuncu.gd": [
-"aa5e070e2bd329c81327007282a73df52604e68769babadeae2e23c45022eb46",
-9134
+"9e8067f84cb7688542c17a84c7d91fb083195b20e54040bc9fc9cf0b17f3ac04",
+9585
 ],
 "kod/oyuncu.gd.uid": [
 "656912363df55ee7d8a9bf3cfd0de01cf7c98dfe54ab5d5bf76cc19e876af16a",
@@ -1356,16 +1488,632 @@
 20
 ],
 "kod/talim.gd": [
-"d2eb6a5bb5c0c581cc0744839a38d0d820dca8ca5a0d80e60ad03dea1b193821",
-7895
+"6e05e14ce8ca61eaecc0971c13983145decfe4e75ce0eb96d1cf62a5f7f69408",
+8196
 ],
 "kod/talim.gd.uid": [
 "e75a44dc075a2b68b35a15ba6e854c2b18d1fb404b373fbe1686faf5e340c2a3",
 20
 ],
+"kod/tashan.gd": [
+"2cb16124cfb7120b89c1be0babf6a90dbcde5bd408723a427810927badd75093",
+4015
+],
+"kod/tashan.gd.uid": [
+"fb6da12870387118ac4dde169e399cc48a113c91c94e56039a6e4a050b21fd47",
+20
+],
+"model/Barrel_01/Barrel_01_2k.gltf.import": [
+"edea2b076192b01ec973157012b1f933e9a7fe997db48f588db5b5f18f37ed5e",
+1222
+],
+"model/Barrel_01/textures/Barrel_01_explosive_arm_2k.jpg.import": [
+"a2369f56180cdca69000aa94d0943733082dfe7d214bb39ec49c1ba6876d1f29",
+1159
+],
+"model/Barrel_01/textures/Barrel_01_explosive_diff_2k.jpg.import": [
+"2893c03edeade8dd34e168083719ee9a1a95f10ccb56e6d6e806a46a990a0c1f",
+1161
+],
+"model/Barrel_01/textures/Barrel_01_explosive_nor_gl_2k.jpg.import": [
+"46642b241541d09ac22031770cb7ee66a29ae149d87175d0a438324b7e980a7d",
+1168
+],
+"model/brass_pot_01/brass_pot_01_1k.gltf.import": [
+"bc59fa52440a012dd4abe839cdd121f96dc7f7f2414d25f10b5fb3c130af5a47",
+1234
+],
+"model/brass_pot_01/textures/brass_pot_01_arm_1k.jpg.import": [
+"66d8c8d98c2124bac35ab9770e516c5ba4851d9f8234901e9fa01daf197cb9bf",
+1141
+],
+"model/brass_pot_01/textures/brass_pot_01_diff_1k.jpg.import": [
+"2bb0fc29b3f202466e094895317255375ee8dba7eb2888452bb74027dcdf8738",
+1143
+],
+"model/brass_pot_01/textures/brass_pot_01_nor_gl_1k.jpg.import": [
+"a061efa1338ec98c3cb7dd57887effbebbaed75a48a8c7028cf27862d3f2f08b",
+1151
+],
+"model/brass_pot_02/brass_pot_02_1k.gltf.import": [
+"115f14e72b63a6ce8055d407f2a731fcf86c409d0f303bbeda97876c55f86929",
+1234
+],
+"model/brass_pot_02/textures/brass_pot_02_arm_1k.jpg.import": [
+"33883234ac6a50cdd4cc1cca1d3f0185cf20c6d73df9a76e12465a84a99c2346",
+1141
+],
+"model/brass_pot_02/textures/brass_pot_02_diff_1k.jpg.import": [
+"8a13c2cf2f31d69d64a69c4f71ec0e93a6330b81fbe2b690c6b0570d28c6e1dd",
+1142
+],
+"model/brass_pot_02/textures/brass_pot_02_nor_gl_1k.jpg.import": [
+"d489a53a04e9be0b8e1c55d68f10a9dcfb586302a3b92a88f27e0e9bc7ca4eaf",
+1151
+],
+"model/brass_vase_02/brass_vase_02_1k.gltf.import": [
+"7ca064321ff9a345c2a591c514d0eae3a124bbf8f218b7cd457346f3fc51003e",
+1238
+],
+"model/brass_vase_02/textures/brass_vase_02_arm_1k.jpg.import": [
+"1e3d18181b9bf716d5934ebe88eebbe93fc1b4d9982c51c8963176b1a06f8ec5",
+1145
+],
+"model/brass_vase_02/textures/brass_vase_02_diff_1k.jpg.import": [
+"1676e7f42fd4fe98a085dbcc748896b9d41f8fdbe27bb5c8383e04748350d15c",
+1148
+],
+"model/brass_vase_02/textures/brass_vase_02_nor_gl_1k.jpg.import": [
+"71284b9ae4ea1b17c30b4ffd824cba631c028ce8f3fc4bf3aec7c97d15549586",
+1155
+],
+"model/cement_bag/cement_bag_1k.gltf.import": [
+"364871627e3a82408f1e289b86191e09b5de03acb26920e1bebf83a6a91619b1",
+1226
+],
+"model/cement_bag/textures/cement_bag_arm_1k.jpg.import": [
+"50cdc30eb2361baf7be3095f94317fd1a5f22fe24eef9bc5028706ddaf58d9f2",
+1133
+],
+"model/cement_bag/textures/cement_bag_diff_1k.jpg.import": [
+"61ad8641b36cf670f61eea34f0eadd13994c0e04c4639dd4d7dfef3a1bffb2b0",
+1135
+],
+"model/cement_bag/textures/cement_bag_nor_gl_1k.jpg.import": [
+"8c6b787c39fffcf7f6e21605a1173805467fd321a7fc6972db5a7e87c6b78837",
+1143
+],
+"model/ceramic_vase_01/ceramic_vase_01_1k.gltf.import": [
+"072618e5ef552e5ef1b8757aead56439d37b1eaabb48e3a6ef018dd8bb10b236",
+1246
+],
+"model/ceramic_vase_01/textures/ceramic_vase_01_arm_1k.jpg.import": [
+"b6e4313de6658b3c3b6065b4e34b20a1ded846d42092b1f48cec660ed6b38e91",
+1153
+],
+"model/ceramic_vase_01/textures/ceramic_vase_01_diff_1k.jpg.import": [
+"fae0960ca8d4a812cfa34e84d2ca1e6a4baf83ca94ae06459cc6e194a411fbc0",
+1156
+],
+"model/ceramic_vase_01/textures/ceramic_vase_01_nor_gl_1k.jpg.import": [
+"ce69feb8efcc0b87b1f95d0b8b2d2f0ea0535872fbe6dd614e9d622837c727f9",
+1163
+],
+"model/ceramic_vase_02/ceramic_vase_02_1k.gltf.import": [
+"a47f0bc3f22cc44aef7e07d908d226846f74b62a3a9ee68100d8a3939b15309d",
+1246
+],
+"model/ceramic_vase_02/textures/ceramic_vase_02_diff_1k.jpg.import": [
+"76149b31595ead5a44b554a1a47e1d22c630bbb581bab9b0c78832ea0dc8911b",
+1156
+],
+"model/ceramic_vase_02/textures/ceramic_vase_02_nor_gl_1k.jpg.import": [
+"4d82702a49acdf72362402ad6ec01dd92aa5afd224eb9c414535002577d306c0",
+1163
+],
+"model/ceramic_vase_02/textures/ceramic_vase_02_rough_1k.jpg.import": [
+"3f1ace5eddf553307c2f7a5e0f351c254b9b3da2d7437007cc5eecda09eab4d5",
+1158
+],
+"model/ceramic_vase_04/ceramic_vase_04_1k.gltf.import": [
+"0b46f370bcc45a1afe59fefd5ef5ee9a31ce4d5a4d730b85cc7a4ac10fa883d3",
+1246
+],
+"model/ceramic_vase_04/textures/ceramic_vase_04_diff_1k.jpg.import": [
+"f9f2925cbd87428616b6e18c655c80769e24b866524f83eb560be89c7db67deb",
+1156
+],
+"model/ceramic_vase_04/textures/ceramic_vase_04_nor_gl_1k.jpg.import": [
+"3ce612c4db58dd4f41d5bbdd6b8374fd13f7c682dfdb31ef5d368e697dbd7d80",
+1163
+],
+"model/ceramic_vase_04/textures/ceramic_vase_04_rough_1k.jpg.import": [
+"3953eccd365f807214fc064f85ce8582d4808c9401658cc5ce7324821e4bbad6",
+1159
+],
+"model/covered_car/covered_car_2k.gltf.import": [
+"887932c9d9353bbb69b169b7ee0e28c17ebb2b9ec1677b708fb6f0cf91435194",
+1230
+],
+"model/covered_car/textures/covered_car_arm_2k.jpg.import": [
+"daae30456d7049a3d0a9b2c4acedbfbf30a5c5c7902922ee87b7ee82d82c043e",
+1137
+],
+"model/covered_car/textures/covered_car_diff_2k.jpg.import": [
+"f3e4d39bb53945688edbd41af26a49bda54d3c687922af54fbe4f613027a8b51",
+1140
+],
+"model/covered_car/textures/covered_car_nor_gl_2k.jpg.import": [
+"d498adbc4d56bf7b807d9b863ba13c99646b680f3139a98930da85baff4f675b",
+1146
+],
+"model/exterior_aircon_unit/exterior_aircon_unit_1k.gltf.import": [
+"ec6356e8373b5c8aa77b6fb3dcf9bc9ae5d6a82e9f02fcd3447b7b9e090261a7",
+1265
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_01_arm_1k.jpg.import": [
+"3e4fc806aab94e0c43899b843b3c07c9bff6d839e90ec3f4972226a74b438e8a",
+1182
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_01_diff_1k.jpg.import": [
+"ee9c1d02ded230f747f33039728779d8d68b91065d17a96fb7beca9a99f5968b",
+1184
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_01_nor_gl_1k.jpg.import": [
+"dd4ccf30a81b5eb2fd85b9127225e288e316520f06303576d3f4e07f21a21370",
+1192
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_01_opacity_1k.jpg.import": [
+"a3105ce04da7b15be110ffd07801845c431877164f1e718f6bce45db8273d2e0",
+1194
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_02_arm_1k.jpg.import": [
+"e9462e9aa68a0d09cee462042374ba96faf0c4d6c6f038316e8b3d47a84534f6",
+1182
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_02_nor_gl_1k.jpg.import": [
+"79d8604cab18de46596e35161fb3fb41cd448fcf7b81964855dfe606ce1a1e3b",
+1192
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_arm_1k.jpg.import": [
+"2826c8a98aaeb5ed780ee08b7798296bf455acdb06e97deb803ec1216d4af1ca",
+1203
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_diff_1k.jpg.import": [
+"07aa48c54d6d0437739cab63e9e0390a45e86c0ad16963438135d1e331682eac",
+1206
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg.import": [
+"109c88573dcff8534f85e436b18ba8348d6bfa318ee32d8fa2e3a5746ba24da3",
+1213
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_arm_1k.jpg.import": [
+"8e1cca8254243e8e8330ac383ef7e0408f93d24716935e8cbfa2f08531f7d4be",
+1203
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg.import": [
+"1a9b71986e31d174a4b26c2e009801cd3c4a5c2568a56bac13fdf14f88e21712",
+1213
+],
+"model/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg.import": [
+"7800890099b097dc6feb5a944f16fa1f32fe3aa0f8dd974ea71207649b05d835",
+1215
+],
+"model/hand_truck/hand_truck_1k.gltf.import": [
+"0ff7aebe1419f8191ee38b2d9d56128aa5e380aac7970e86b886d2d918d88dd1",
+1225
+],
+"model/hand_truck/textures/hand_truck_arm_1k.jpg.import": [
+"de9f8041eba2d825e591826f9748cd7c7031dba82bf4d8ed8456dedd68122bbf",
+1133
+],
+"model/hand_truck/textures/hand_truck_diff_1k.jpg.import": [
+"f67cfb6ac4c1e6ef780fb75b0498b484a9e4ca59030fdd4a9e3cf51161de7e50",
+1136
+],
+"model/hand_truck/textures/hand_truck_nor_gl_1k.jpg.import": [
+"2728c3c35417093db9f129f974e4bd2bed4a99b8f7bfe97abf52bf7a45745f12",
+1143
+],
+"model/jug_01/jug_01_1k.gltf.import": [
+"ff2ca2ee3f5a1ff6e092dd7a3d635474b33ced36323f214689623dfa8ba60efe",
+1210
+],
+"model/jug_01/textures/jug_01_arm_1k.jpg.import": [
+"36c6043960b5c9cc9f07d98330695952f6bc076ef8ad9d1833d44ce29b836cda",
+1117
+],
+"model/jug_01/textures/jug_01_diff_1k.jpg.import": [
+"3cc7bf2b393803991934f9d3d7ab6cfbf6d3fd666b44487ec4bfc9d9b39202df",
+1120
+],
+"model/jug_01/textures/jug_01_nor_gl_1k.jpg.import": [
+"a12807320137450fa5a4d4fc65d27d66e61cf260834fd59b0dc39ce480a78f6d",
+1126
+],
+"model/metal_trash_can/metal_trash_can_1k.gltf.import": [
+"ce871b31d86413d90ea1c8ef07c75d16ff487869d1a3356e1102c66faade4631",
+1246
+],
+"model/metal_trash_can/textures/metal_trash_can_arm_1k.jpg.import": [
+"122ab725daf0d5d06549fe9f6d9008c2f2064dce05637ae4bc60cf50d7fce97b",
+1153
+],
+"model/metal_trash_can/textures/metal_trash_can_diff_1k.jpg.import": [
+"e161ec52eea3453c38650a29b9e6f89ff6fe2cc274dc3e152501c4a0f9258e83",
+1155
+],
+"model/metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg.import": [
+"4dc240457b3f778a78ea7ba3af0fbe71f81927c51bc10cb4842fb186f781e4a1",
+1163
+],
+"model/metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg.import": [
+"8eaf2cdf8579f92cac7d81e49c4eedf75c9af8fbe351566d5bc4b97bb519d663",
+1168
+],
+"model/metal_trash_can/textures/metal_trash_can_rust_diff_1k.jpg.import": [
+"d72f91c49d657a8304ed88f856b330f735015723e6702110e736530106df864f",
+1171
+],
+"model/metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg.import": [
+"1662697f3242038dcc5c608fcc588d84be18b3df951ee1014421dbb9ed7455c6",
+1178
+],
+"model/old_tyre/old_tyre_1k.gltf.import": [
+"644f9a91b6fc4bb1418fc2b97d54e431723e71389f93e8c7f892a5faccd37b97",
+1218
+],
+"model/old_tyre/textures/old_tyre_arm_1k.jpg.import": [
+"c4e1eab494156751686c9d28acd6436867c109eeb267e339ebdeadb88b7552f5",
+1124
+],
+"model/old_tyre/textures/old_tyre_diff_1k.jpg.import": [
+"16bb57ed964e5b08efa990b0ab16c962caeeeffe20b641388e8480d82d240f4e",
+1127
+],
+"model/old_tyre/textures/old_tyre_nor_gl_1k.jpg.import": [
+"b88fda8abb6d79430bac89596a02b9da7e8afb4de9aa08395fd4403e3e13492f",
+1135
+],
+"model/painted_wooden_bench/painted_wooden_bench_1k.gltf.import": [
+"179aed6e91e543fb85ea2b975ccfc6473c8ed34654b6a1259fd388e4bea12805",
+1266
+],
+"model/painted_wooden_bench/textures/painted_wooden_bench_arm_1k.jpg.import": [
+"81df6d88f57a751aeaa4792a8008a8fa38e5e52b1a846eecbbf855e02f35e8c5",
+1173
+],
+"model/painted_wooden_bench/textures/painted_wooden_bench_diff_1k.jpg.import": [
+"140942c50e8027a435044c14e36069486eb6d8186705b174f1c385c5d27071e5",
+1176
+],
+"model/painted_wooden_bench/textures/painted_wooden_bench_nor_gl_1k.jpg.import": [
+"545fe06556376ded9005a978722937eb115e8981bc474e59d7c204e77015f46f",
+1183
+],
+"model/painted_wooden_chair_01/painted_wooden_chair_01_1k.gltf.import": [
+"1c79e671dd9b6aaabb91b43d5fa6c36824a818167c17eb43aaae66c44233f25e",
+1277
+],
+"model/painted_wooden_chair_01/textures/painted_wooden_chair_01_arm_1k.jpg.import": [
+"027e30c5eb5aa68f987a3f8c7dc6761718b872d46412a8034d7b91bca3edf38c",
+1185
+],
+"model/painted_wooden_chair_01/textures/painted_wooden_chair_01_diff_1k.jpg.import": [
+"8b073212ab6e25ccbc50e4d3ab955e0292d24ce58bbc4e5c1b45b0cdb32cccb1",
+1188
+],
+"model/painted_wooden_chair_01/textures/painted_wooden_chair_01_nor_gl_1k.jpg.import": [
+"84c850bb739a85b39ce3b881795d16caaf0a29353675b14f665412f2b19131b5",
+1194
+],
+"model/planter_box_01/planter_box_01_1k.gltf.import": [
+"c680ff391037fb67a766cbf30c135ed0df9ae620901275edb097ec91e42a3fa5",
+1242
+],
+"model/planter_box_01/textures/planter_box_01_arm_1k.jpg.import": [
+"39945d5754e2d1f53cfc04fe66c4df5ea4266c983f158f38c06279cc9a13a0e6",
+1149
+],
+"model/planter_box_01/textures/planter_box_01_diff_1k.jpg.import": [
+"469de9d6b61360bb1e054bd61f7973b0248dc8c3798ee874a5011d7e083399cf",
+1151
+],
+"model/planter_box_01/textures/planter_box_01_nor_gl_1k.jpg.import": [
+"d16c5cda1bb98908709e30c81c40f0de6c5fcb0a26b54adbc70bde75abaefae9",
+1159
+],
+"model/plastic_crate_02/plastic_crate_02_1k.gltf.import": [
+"31289cabed5b3bf740c7a0ff1b86a620f6f516fa0fae0a8605fc0aa6611a84db",
+1250
+],
+"model/plastic_crate_02/textures/plastic_crate_02_arm_1k.jpg.import": [
+"254063b52e07e78981151a7e3cc28e379a4a058f2539ef26862fb1ef1bb549da",
+1157
+],
+"model/plastic_crate_02/textures/plastic_crate_02_diff_1k.jpg.import": [
+"3b64ff5a15d5e21ea714568623b5cfce70e2c134d618b1b357b25bf530622633",
+1160
+],
+"model/plastic_crate_02/textures/plastic_crate_02_nor_gl_1k.jpg.import": [
+"d2667b2d142862035cd3eb6753aa9e08b6fb82bcc2355e24e70d9a41412b2773",
+1167
+],
+"model/plastic_monobloc_chair_01/plastic_monobloc_chair_01_1k.gltf.import": [
+"3c25642b9ba5c0428207b6a42b1235e42f2fb5d1c67592f579e6953d87149ad7",
+1286
+],
+"model/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_arm_1k.jpg.import": [
+"5d96c598c5fa04e665f8908c4657c7860964935206fa7f93e0b81ce4c39fd909",
+1193
+],
+"model/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_diff_1k.jpg.import": [
+"66c3d63b2c89221e4196731868a3705be837bf094b28d11a346f84f20b8d2162",
+1196
+],
+"model/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_nor_gl_1k.jpg.import": [
+"3226492f884e96c9f54db0033bf20fb79b201c5532896789f17253986a585fb5",
+1203
+],
+"model/power_box_01/power_box_01_1k.gltf.import": [
+"ed4091f7adc4fbf3ae6b278370b9a4a4161bff955de575eaf124a0f695e925f0",
+1234
+],
+"model/power_box_01/textures/power_box_01_arm_1k.jpg.import": [
+"67e5aec940a42a4b8bb5f834740c1a159a7b091d26e989dc852d64190a688bae",
+1141
+],
+"model/power_box_01/textures/power_box_01_diff_1k.jpg.import": [
+"6c4f1f535fd6f7246f62ff3ba2b9a243182193f851bc401a2097d71326c65e37",
+1144
+],
+"model/power_box_01/textures/power_box_01_nor_gl_1k.jpg.import": [
+"8e041788539f5713b065ff927213ac2417dce9ea4d56c3a66fcfc49de59eb99a",
+1151
+],
+"model/propane_tank/propane_tank_1k.gltf.import": [
+"e3a9e079417e7559ef3896593c8e33e5e70e332db781336dc0b108b1d3a100d3",
+1234
+],
+"model/propane_tank/textures/propane_tank_arm_1k.jpg.import": [
+"b07c9a3fe5fc36b0eb3d08d123c4b736e8b7f42da5fa2a3bdb8ed0dbece04318",
+1141
+],
+"model/propane_tank/textures/propane_tank_diff_1k.jpg.import": [
+"5ff298e4f8279fec57d89afb6246e27121ecd42d17c1bd63edac082ba73c6fc0",
+1143
+],
+"model/propane_tank/textures/propane_tank_nor_gl_1k.jpg.import": [
+"bd4dfea8291014fc2e5ba0173eea90b34cd696cd23daa01f31c56d36d3ac1d74",
+1151
+],
+"model/shrub_03/shrub_03_1k.gltf.import": [
+"299ca9763c8dc23024262f267645553f7655a59756b88d7df04173b064ee78a7",
+1216
+],
+"model/shrub_03/textures/shrub_03_arm_1k.jpg.import": [
+"d1ab1a1d8fea7986b7edbb799d4ec7f831ee03152b95ec2db8777ac30e5f567e",
+1124
+],
+"model/shrub_03/textures/shrub_03_diff_1k.jpg.import": [
+"6282752a3e957cf49a6c5f9acef62366f4197cf5c8112e1efc18313a57147bf5",
+1128
+],
+"model/shrub_03/textures/shrub_03_nor_gl_1k.jpg.import": [
+"5fdeeffd0aeee4007f6131f0f5e02c9194dd0f0ee57020d2b69c6d0a43820bb5",
+1134
+],
+"model/standing_chalkboard_01/standing_chalkboard_01_1k.gltf.import": [
+"a8eaa443e8b661355e0a4c44cb1306fd98c66bc85ea0eecb96f8d144c2bf48b1",
+1274
+],
+"model/standing_chalkboard_01/textures/standing_chalkboard_01_board_arm_1k.jpg.import": [
+"81c42496dee8aa640dd11ef17c1a5ff3e03444fec35641a87d5ba22757743b41",
+1198
+],
+"model/standing_chalkboard_01/textures/standing_chalkboard_01_board_diff_1k.jpg.import": [
+"6757816d3e82ce773c58e3e072664db8ee77edcac97fef446fb2adf6bc62dca5",
+1202
+],
+"model/standing_chalkboard_01/textures/standing_chalkboard_01_board_nor_gl_1k.jpg.import": [
+"ebb4fc86f12e59eb4b19fc938c539793af1889a865bee4d97d2e247abdf4a4b8",
+1209
+],
+"model/standing_chalkboard_01/textures/standing_chalkboard_01_frame_arm_1k.jpg.import": [
+"3eeb8859f7818b8681569643f811c64264167d2f67eac9d0983c87638b33fc4c",
+1199
+],
+"model/standing_chalkboard_01/textures/standing_chalkboard_01_frame_diff_1k.jpg.import": [
+"ceeac8e375d18bb7511cf47ab49773682a371d0ec719de10c8b2c1607f805117",
+1202
+],
+"model/standing_chalkboard_01/textures/standing_chalkboard_01_frame_nor_gl_1k.jpg.import": [
+"c54ee22ab939ccf2623b8291d0702ffbcf2d97b498248ea0b2bfda5c4dd11989",
+1209
+],
+"model/trashbag/textures/trashbag_arm_1k.jpg.import": [
+"c91fd4f8ce16993e4d1bf6665bdc53924bcb7065c0a569f13d56fa624f19784e",
+1125
+],
+"model/trashbag/textures/trashbag_diff_1k.jpg.import": [
+"fa43113518d26a832ada40e9d45e361bae53034683dbc0d8233c406caae24868",
+1128
+],
+"model/trashbag/textures/trashbag_nor_gl_1k.jpg.import": [
+"7aca387f0c26516b100e35afdc0122d2071d98bf221aae1b9519b49530bb3fe5",
+1135
+],
+"model/trashbag/trashbag_1k.gltf.import": [
+"09b24eb40ee23a81121a83887505d53f0adaafde60d56fc7be1690cad1a4a5d3",
+1217
+],
+"model/utility_box_02/textures/utility_box_02_arm_2k.jpg.import": [
+"acbfbfff0261c92fade2418e96d0442ea28e76bcc0811e33143a451f5f6a9a8d",
+1149
+],
+"model/utility_box_02/textures/utility_box_02_diff_2k.jpg.import": [
+"a499f0a7f76240b92bea79d7793c62021e0abe2d93d849f6638a94a5bc7a6c39",
+1152
+],
+"model/utility_box_02/textures/utility_box_02_nor_gl_2k.jpg.import": [
+"989cb23d659c96d9e1e2c703a7ebe1945f071ed822650cad09038f5b288a5f97",
+1158
+],
+"model/utility_box_02/utility_box_02_2k.gltf.import": [
+"d2ef7debce55026cd28ef1043a58c75567ac3355f3f41adcdad940d2a3a226b1",
+1241
+],
+"model/watering_can_metal_01/textures/watering_can_metal_01_arm_1k.jpg.import": [
+"b0058e88cda252cc301b1c2149b2ba5e7b12904a686ccfbe0213fca86e09e90f",
+1176
+],
+"model/watering_can_metal_01/textures/watering_can_metal_01_diff_1k.jpg.import": [
+"872a1e1ba7dee7951a370a47d75406cc85d90f58995c3e8a24a4b99cda5bcc24",
+1180
+],
+"model/watering_can_metal_01/textures/watering_can_metal_01_nor_gl_1k.jpg.import": [
+"8bc2cd516f78242477f7da2ca8ec75cf15f06fede377ba5d73f146dee1dfa2b2",
+1187
+],
+"model/watering_can_metal_01/watering_can_metal_01_1k.gltf.import": [
+"62dfa077a94d57b74eb46963240559fb848ed44ddbedb5bb114655bb7eae8288",
+1269
+],
+"model/wicker_basket_02/textures/wicker_basket_02_arm_1k.jpg.import": [
+"5d50c20adc2cfb9cd074a42e4369382030492fcff079982b5b2284881c27313f",
+1157
+],
+"model/wicker_basket_02/textures/wicker_basket_02_diff_1k.jpg.import": [
+"5dd89777fbeee7b0be8af9bb1c764361c963028ef1d7cf012418d8be16fd7b44",
+1160
+],
+"model/wicker_basket_02/textures/wicker_basket_02_nor_gl_1k.jpg.import": [
+"4aae06a0df60cfb615267dbef38ddf890f41d6a410cd5b7829e19f4ecbf243b0",
+1167
+],
+"model/wicker_basket_02/wicker_basket_02_1k.gltf.import": [
+"baefb17dbab6e0bec50490b2958774a7c5221c900c972f1c8130116fd1e2440d",
+1250
+],
+"model/wine_barrel_01/textures/wine_barrel_01_arm_2k.jpg.import": [
+"8c27fc0f244363bebfcad21aacea2bb0dbb27383f63c1293beb77d0caa422653",
+1148
+],
+"model/wine_barrel_01/textures/wine_barrel_01_diff_2k.jpg.import": [
+"f74ae35f22606d2002d001c0b70bafc4866bf684239143e27354efa62887c982",
+1152
+],
+"model/wine_barrel_01/textures/wine_barrel_01_nor_gl_2k.jpg.import": [
+"d0485fb3ddfb133a3add340f8f281ba12c3eb5e4a7f3b9601b83295fe62d3a9f",
+1159
+],
+"model/wine_barrel_01/wine_barrel_01_2k.gltf.import": [
+"eac5d2ed1b785c6393147a1d1e26374cddcf6791c05c1ee876559eced23c8161",
+1241
+],
+"model/wooden_broom/textures/wooden_broom_arm_1k.jpg.import": [
+"37d80a905dc39e448365196a106096c27610bcbd115589010783ef4c662e7c81",
+1141
+],
+"model/wooden_broom/textures/wooden_broom_bristles_diff_1k.jpg.import": [
+"a1b1002a371c5c78d460e0c5ecd5b37749052b78475cf2e8a7deb05d112c1468",
+1170
+],
+"model/wooden_broom/textures/wooden_broom_diff_1k.jpg.import": [
+"a074c10cc86b1c3b2cf8a7488241fd4f7406e0f77bbc0b8a66fe9109b88ae511",
+1143
+],
+"model/wooden_broom/textures/wooden_broom_nor_gl_1k.jpg.import": [
+"11afd5ecd7c08d62d42b695a7b6abc161a722b0bc4bf2a7517b702df9e3c94df",
+1151
+],
+"model/wooden_broom/wooden_broom_1k.gltf.import": [
+"d796606f517337373873286694fd00eeabd70d30ca8bf06230f26258986f16d2",
+1234
+],
+"model/wooden_bucket_01/textures/wooden_bucket_01_arm_1k.jpg.import": [
+"325dbdc8e8997eafaf93446f586167c957b6ca67be5dda607f1396117a53de56",
+1157
+],
+"model/wooden_bucket_01/textures/wooden_bucket_01_diff_1k.jpg.import": [
+"4773d6a217539cc8ed35f19b6c833457e0c2e49ffcf3d1d2b9cb98ab03b257fd",
+1160
+],
+"model/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_1k.jpg.import": [
+"b09e2d512c84e5b4a84178d1e76cb9f2daeba8f19dd793e6b9c2a4c99437032a",
+1167
+],
+"model/wooden_bucket_01/wooden_bucket_01_1k.gltf.import": [
+"d95462ae2af6135b89ed5e152cc6f8709b9a27b223cf0cfb0cce352a07a635ba",
+1249
+],
+"model/wooden_bucket_02/textures/wooden_bucket_02_arm_1k.jpg.import": [
+"17c54cd0edfed09a6ba6ef7d581050e6c57affdb3689aa426212977df9f0cf65",
+1157
+],
+"model/wooden_bucket_02/textures/wooden_bucket_02_diff_1k.jpg.import": [
+"96a918d666942a99e37f1dcd13dff37f585e68e4355c7269f366b1a53744b221",
+1160
+],
+"model/wooden_bucket_02/textures/wooden_bucket_02_nor_gl_1k.jpg.import": [
+"bf412c637f089f4015d906e6377e4913bbd06cee127bc4b48ea4ad09ff389472",
+1167
+],
+"model/wooden_bucket_02/wooden_bucket_02_1k.gltf.import": [
+"b6b5ea0135fea09ceab4612e42ed510b84169ae4845c00c55d50696da65f1489",
+1250
+],
+"model/wooden_crate_01/textures/wooden_crate_01_arm_2k.jpg.import": [
+"b6b6bf3a90a826c9e7daea8693c25ba6a20b24c71b0d553d6fc16aa741a20c0d",
+1153
+],
+"model/wooden_crate_01/textures/wooden_crate_01_diff_2k.jpg.import": [
+"222f1fe048769a6e3c8b82692318803b59226fc00e78348623e7271ea928f17e",
+1156
+],
+"model/wooden_crate_01/textures/wooden_crate_01_nor_gl_2k.jpg.import": [
+"769f5ee7b275862e6555ed85299f2a8a393957723e9cd3af139046f41bb30b59",
+1162
+],
+"model/wooden_crate_01/wooden_crate_01_2k.gltf.import": [
+"60431aec6e48ac3301f9927931a9cd2ef8b26adf599fb86d44fe2090c81e13ed",
+1245
+],
+"model/wooden_crate_02/textures/wooden_crate_02_arm_2k.jpg.import": [
+"57aefbca2c54a5e1dbda57fd809d4ef1f0de04d1fb0fce3060d04cd848e2c831",
+1153
+],
+"model/wooden_crate_02/textures/wooden_crate_02_diff_2k.jpg.import": [
+"c83d07fada63b8dc63ca9c5ff7cbcd7ece9b79d8f8169dddc7d947265535d8a0",
+1156
+],
+"model/wooden_crate_02/textures/wooden_crate_02_nor_gl_2k.jpg.import": [
+"70f4ac75be81a45b47bac8d81b436c73d0e4e8b3ba326c6b1545a6b851650d15",
+1162
+],
+"model/wooden_crate_02/wooden_crate_02_2k.gltf.import": [
+"d51d9a093bcdfacd38e5391faea1bc2670f1ceec39a7d1b4470d2a5c638d0520",
+1245
+],
+"model/wooden_ladder_02/textures/wooden_ladder_02_arm_1k.jpg.import": [
+"af078bb908ad8273907d94f1d3fa6055a2e70dd58499ad5d47ec9be50c8712d0",
+1157
+],
+"model/wooden_ladder_02/textures/wooden_ladder_02_diff_1k.jpg.import": [
+"caae69fb3b4c29a9baf4c76a7e52f10fc051b317a40cfa80f0524719fe7edc81",
+1159
+],
+"model/wooden_ladder_02/textures/wooden_ladder_02_nor_gl_1k.jpg.import": [
+"698ff99c47428460e872a359f3c831b70e903bf6769acbe7db672f2f0b3760b0",
+1166
+],
+"model/wooden_ladder_02/wooden_ladder_02_1k.gltf.import": [
+"203d117434ad05796248c6598680d2fc32a7b2c0f11b6fdba6933f6e379a0700",
+1249
+],
 "project.godot": [
-"a83e0d4a012b2ad362d958da4c58d41b8ec3c72914cdde5e009b6990af55b4b9",
-899
+"e47f19e245148782f0cccf44575d5af2279512075324e8c07c963b104f834571",
+1148
 ],
 "ses/a_ahsap0.wav": [
 "900c501acc66a81c4fe3bf4b9b34faf53d0f469208fcc466e89469b770dc963b",
@@ -2291,6 +3039,10 @@
 "a6ee28e167aeac99af59b2e950e4c5ac4f2f0322015032e2b528dcdf0b6b1991",
 142
 ],
+"tashan.tscn": [
+"fd2928064ee7afe3932582f6d748ec8d5c3c0544fa3869533e8eade3dd23be9d",
+144
+],
 "varlik/deri.res": [
 "773561f9248b71a2c4316eb650b0b966adb37289baa8006fcfc7ed032fb35b36",
 8568
@@ -2303,41 +3055,29 @@
 "53a60e9afd9ca43d699cabfecc7eba12703a06a6f0a15d9e5332ed69be70fb89",
 1162068
 ],
-"varlik/h_han.scn": [
-"225f6bafaf21dbb8a07a2e5708a7d74adfd9a203bc65e34f529953a8df290118",
-7651
-],
-"varlik/h_han_han_alt.res": [
-"2be083dc540f908303e529fce30f93cdfc69442767a4ac792952d3cba7e531d0",
-2695799
-],
-"varlik/h_han_han_ust.res": [
-"6bcaadc67b7cfa422ec8e3a83b868256ef732b4694f60712d4746b3a7481ff2d",
-2375328
-],
 "varlik/iskelet.scn": [
-"b71c3226b5dd87cad18ef0edd17906b6d43f049cbdfe1a89016aca9538cd7cca",
+"029c3d11ae2af3c59c9d32a4eb59662519f7b40e5b4ab34c8affe45b7e3cc385",
 20488
 ],
 "varlik/k_fp_kurt_ates.res": [
-"2f7833053576a3f31cffe81346c84da98eee5502e2a25905f77e0df70ebc15ee",
-5778
+"15f8434a6047fdc5bf48e0be1834c608d3eb30a2e1eddea9dbba8a62a6ed62ad",
+6617
 ],
 "varlik/k_fp_kurt_cek.res": [
-"ebc27814f36bfef35a999af7f07f82dcad9fc548fe14f27f69a1fbc3f90d512d",
-19686
+"9b1cd929e524c4c37065331e3acfcbbe6ab760ad1d98dd0e42c67af3e16b4992",
+19159
 ],
 "varlik/k_fp_kurt_doldur.res": [
-"3168141d59233125d7d42b217cbab0980f19e05bace1df8765264042597b1281",
-54886
+"baa030c04f96cc3b0fb4be4a8e7a9398d5b57a62e929750bc34c741d83c80db2",
+57411
 ],
 "varlik/k_fp_kurt_doldurbos.res": [
-"7ebc2de2cc23cf3f14b11c47afe3cb5a385c8f2c7860f2c44f558f9a9bc4a39c",
-53141
+"1cb1e8999750a2452596a5a1758bcdd73d1ac7177bd6db57dd6389cc6b27dcb4",
+60346
 ],
 "varlik/k_fp_kurt_dur.res": [
-"d5950b4f3a753d7f85727d644b8bafbff1451632fc2e607b03945ec33bdcda4c",
-9551
+"99f981b8e8be8752617d4db66349ad170268bb5e0b9d1669d1fc533d84937335",
+9369
 ],
 "varlik/k_tp_tufek_cok_0.res": [
 "a8844a068a66f5deb8b2f3479dd874a439d63c8212ac032cec93fcfbb2b48789",
@@ -2443,6 +3183,10 @@
 "2f956cdc1e83cfe918a985dcef466bfbf88e7ff218b568d3a333b100ee6c5439",
 11848
 ],
+"varlik/s_kurt_fisek.res": [
+"22133da2d851b48868301de798093899f4e183762906baec2a736151427f5c6e",
+13896
+],
 "varlik/s_kurt_govde.res": [
 "1015592344844b78e261f9b2600375cac0a6aae721891f0c63bfac7825dc1bf7",
 870831
@@ -2452,8 +3196,8 @@
 47024
 ],
 "varlik/s_kurt_sarjor.res": [
-"f58438b49f9844dc9e55e7af2b31c15a5260c681d5b97d98f5bcff527a1a3240",
-238589
+"a926d21dc58175f5afdfd89dc940cc3c4aed678e1c7fbf1721bdc01581c425b7",
+233525
 ],
 "varlik/s_kurt_tetik.res": [
 "55f7683bc1534f3cac05bc22b57f482166d1f5c7464f44b0157862c16571f000",
@@ -2476,16 +3220,16 @@
 129
 ],
 "veri/h_malzeme.json": [
-"6242c4a62aa5969d01b3bb830038c6f9fe9f58fe936a4328a1b216ba5875a36f",
-4527
+"8d36093b9142f3462f21c73d4284168d179773fe5c712f3f8aa0c8bc8135ff91",
+9598
 ],
 "veri/ph.json": [
-"fb55077d610348c1c197024a5a86f7ad3d824b8de658f2ad91621c88e0f86cea",
-22681
+"90c735e56f2ca122fe41d717f3eee8a4d6ff390675689227949169060ca28e49",
+5609
 ],
 "veri/s_kurt.json": [
-"35901f75b6c8a645858d4ce9d64fbc937effe2070a3d9269d356a614489cfe0e",
-443
+"55e4af0d5c8f87ecf1fdb0afd1dd0e77d82086cecf9480833e15453c79b1649f",
+452
 ],
 "yazi/BarlowCondensed-Bold.ttf": [
 "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65",

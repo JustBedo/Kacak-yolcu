@@ -1,7 +1,9 @@
-# Talim alanını elle değil, yazılı girdiyle oynatır ve resim çeker: -- deneme <çıktı öneki> <resim saniyeleri> ; olaylar aşağıda
+# Talim alanını (ya da SAHNE=tashan) elle değil, yazılı girdiyle oynatır ve resim çeker: -- deneme <çıktı öneki> "süre:yaw:pitch:tuşlar[:resim];..."
 extends Node3D
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args(); var t: Talim = load("res://talim.tscn").instantiate(); add_child(t); var o := t.oy; get_viewport().disable_3d = true; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	get_viewport().disable_3d = true; var a := OS.get_cmdline_user_args(); var t: Talim = load("res://%s.tscn" % (OS.get_environment("SAHNE") if OS.has_environment("SAHNE") else "talim")).instantiate(); add_child(t)
+	while t.oy == null: await get_tree().process_frame
+	var o := t.oy; get_viewport().disable_3d = true; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var olay := []; var cek := []
 	for p in a[2].split(";"): # süre:yaw:pitch:tuşlar[:resim]
 		var q := p.split(":"); olay.append(q)

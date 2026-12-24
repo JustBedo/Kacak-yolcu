@@ -10,16 +10,21 @@ var ses: Ses
 var menu := Menu.new()
 var hed: Array = [] # {id, k: Karakter, y, yaw, cuk, h, can, yol, u, t}
 func _ready() -> void:
-	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); _alan()
-	oy = Oyuncu.new(w, ef); add_child(oy); oy.hedefler = _hedefler; oy.elde.takim("S"); oy.ver("kurt"); oy.dog(Vector3(0, .05, 13), 0); ses.dinleyen = oy.kam; _sesler(); oy.sec("kurt"); oy.atti.connect(_atti)
+	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); await _alan()
+	var o := Oyuncu.new(w, ef); add_child(o); o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); var d := dogus(); o.dog(d[0], d[1]); ses.dinleyen = o.kam; oy = o; _sesler(); oy.sec("kurt"); oy.atti.connect(_atti)
 	var c := CanvasLayer.new(); add_child(c); gos = Gosterge.new(oy); c.add_child(gos); c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); _ayar()
-	for q in [["A", Vector3(-6, 0, -3), Vector3(6, 0, -3), 5.4, 0.0], ["A", Vector3(-9, 0, -9), Vector3(-2, 0, -12), 2.8, 0.0], ["A", Vector3(3.2, 0, -6), Vector3(3.2, 0, -6), 0.0, 1.0], ["A", Vector3(7, 0, -11), Vector3(7, 0, 2), 5.4, 0.0], ["S", Vector3(-4.5, 0, 9), Vector3(-4.5, 0, 9), 0.0, 0.0], ["A", Vector3(0, 0, -13), Vector3(0, 0, -13), 0.0, 0.0]]:
+	for q in adamlar():
 		var k := Karakter.new(); add_child(k); k.takim(q[0]); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
 	if not OS.get_cmdline_user_args().has("deneme"): Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+# haritaya göre değişenler
+var takim := "S" # oyuncunun takımı; karşı takımdakiler vurulur
+func dogus() -> Array: return [Vector3(0, .05, 13), 0.0]
+func adamlar() -> Array: # [takım, a, b, hız, çömelme]
+	return [["A", Vector3(-6, 0, -3), Vector3(6, 0, -3), 5.4, 0.0], ["A", Vector3(-9, 0, -9), Vector3(-2, 0, -12), 2.8, 0.0], ["A", Vector3(3.2, 0, -6), Vector3(3.2, 0, -6), 0.0, 1.0], ["A", Vector3(7, 0, -11), Vector3(7, 0, 2), 5.4, 0.0], ["S", Vector3(-4.5, 0, 9), Vector3(-4.5, 0, 9), 0.0, 0.0], ["A", Vector3(0, 0, -13), Vector3(0, 0, -13), 0.0, 0.0]]
 func _sesler() -> void:
 	oy.ses.connect(func(a, g): ses.cal(Ses.OLAY.get(a, a), g, 1.0, not a.begins_with("s_"))); oy.adim.connect(func(m, g): ses.cal("a_" + Dunya.MAL[m].ses, g)); oy.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
 	ef.kovan_sesi = func(p, _m): ses.cal3("sek", p, .10, 1.5, 12, 2.4)
-func _hedefler() -> Array: return hed.filter(func(h): return h.can > 0 and h.tk == "A")
+func _hedefler() -> Array: return hed.filter(func(h): return h.can > 0 and h.tk != takim)
 func _atti(b: Dictionary) -> void:
 	var s := Ayar.silah(b.s)
 	for iz in b.iz:
@@ -30,6 +35,7 @@ func _atti(b: Dictionary) -> void:
 		var c: float = Ayar.menzil_hasar(s, v[2]) * float(Ayar.v.carpan[v[1]]) * v[3] * v[4]; h.can -= Ayar.zirhla(c, s.zirh, 100, v[1] != 3)[0]; gos.isaret = 1; gos.isaret_kafa = v[1] == 0; ses.cal("oldur" if h.can <= 0 else "kafa" if v[1] == 0 else "vuc", .5); h.k.vuruldu(Isabet.bakis(oy.yaw, oy.pitch), v[1] == 0)
 		if h.can <= 0: h.t = 2.5; h.k.agac.active = false
 func _physics_process(dt: float) -> void:
+	if oy == null: return
 	for h in hed:
 		var k: Karakter = h.k
 		if h.can <= 0:
