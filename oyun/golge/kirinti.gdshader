@@ -7,4 +7,4 @@ void vertex() {
 	VERTEX = (inverse(MODELVIEW_MATRIX) * vec4((MODELVIEW_MATRIX * vec4(0., 0., 0., 1.)).xyz + vec3(p, 0.), 1.)).xyz; NORMAL = normalize((inverse(MODELVIEW_MATRIX) * vec4(0., .5, 1., 0.)).xyz);
 	float k = float(INSTANCE_ID % 16); UV = (UV + vec2(mod(k, 4.), floor(k / 4.))) / 4.;
 }
-void fragment() { vec4 t = texture(doku, UV); ALBEDO = rk.rgb * t.rgb * 1.5; ROUGHNESS = 1.; ALPHA = t.a * rk.a * smoothstep(1., .8, yas); }
+void fragment() { vec4 t = texture(doku, UV); ALBEDO = rk.rgb * t.rgb * 1.5; ROUGHNESS = 1.; ALPHA = t.a * rk.a * (1. - smoothstep(.8, 1., yas)); }

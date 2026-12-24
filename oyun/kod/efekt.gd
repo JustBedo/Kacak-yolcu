@@ -87,10 +87,10 @@ func _cizgi(i: int, dt: float) -> void:
 	if kuyruk >= v.L: _cz[i].visible = false; _czv[i] = null; return
 	_cz[i].global_transform = Transform3D(Basis(v.d * (bas - kuyruk + .01), Vector3.UP, Vector3.BACK), v.a + v.d * kuyruk)
 # ---- namlu ----
-func isik(p: Vector3, guc: float, sure: float, r := Color(1, .68, .36), menzil := 7.0) -> void:
+func isik(p: Vector3, guc: float, sure: float, r := Color(1, .68, .36), menzil := 7.0, katman := DUNYA_K | KISI_K | EL_K) -> void:
 	var i := 0
 	for k in _isik.size(): if _isikv[k][1] < _isikv[i][1]: i = k
-	var l := _isik[i]; l.global_position = p; l.light_color = r; l.omni_range = menzil; l.light_energy = guc; l.visible = true; _isikv[i] = [guc, sure, sure]
+	var l := _isik[i]; l.global_position = p; l.light_color = r; l.omni_range = menzil; l.light_energy = guc; l.light_cull_mask = katman; l.visible = true; _isikv[i] = [guc, sure, sure]
 func namlu_dumani(p: Vector3, d: Vector3, sessiz := false) -> void:
 	for i in (1 if sessiz else 2): at("duman", p + d * .05, d * randf_range(.8, 2.0) + Vector3(0, .3, 0) + _rv(.15), Color(.62, .60, .58, .20 if sessiz else .30), randf_range(.05, .09), randf_range(.5, .9))
 # ---- kovan ----

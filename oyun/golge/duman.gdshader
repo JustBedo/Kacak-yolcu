@@ -15,6 +15,6 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(doku, UV); vec3 n = texture(nor, UV).xyz * 2. - 1.; n.z = sqrt(max(0., 1. - dot(n.xy, n.xy))); n.xy = vec2(n.x * dn.x - n.y * dn.y, n.x * dn.y + n.y * dn.x);
 	float d = texture(derinlik, SCREEN_UV).r; vec4 u = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2. - 1., d, 1.); float f = clamp((VERTEX.z - u.z / u.w) / yumusak, 0., 1.);
-	float yak = clamp((-VERTEX.z - .12) / .35, 0., 1.); float s = smoothstep(0., .06, yas) * pow(1. - yas, 1.4); float al = smoothstep(yas * .35, 1., t.a + .25 * (1. - yas));
+	float yak = clamp((-VERTEX.z - .12) / .35, 0., 1.); float s = smoothstep(0., .06, yas) * pow(max(0., 1. - yas), 1.4); float al = smoothstep(yas * .35, 1., t.a + .25 * (1. - yas));
 	ALBEDO = rk.rgb * t.rgb; NORMAL = normalize(n); ROUGHNESS = 1.; ALPHA = clamp(t.a * al * rk.a * s * f * yak, 0., 1.);
 }

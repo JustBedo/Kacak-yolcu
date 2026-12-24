@@ -7,4 +7,4 @@ varying vec2 k;
 void vertex() {
 	vec3 a = MODEL_MATRIX[3].xyz, d = MODEL_MATRIX[0].xyz; k = VERTEX.xy; float s = UV.x; vec3 p = a + d * s; vec3 g = p - CAMERA_POSITION_WORLD; vec3 n = normalize(cross(d, g)); float w = max(en, length(g) * .0011); VERTEX = p + n * (UV.y - .5) * 2. * w; k = UV;
 }
-void fragment() { float y = 1. - abs(k.y - .5) * 2.; float u = smoothstep(0., .7, k.x) * smoothstep(1., .93, k.x); ALBEDO = renk.rgb * renk.a * u * (pow(y, 3.) * 5. + pow(y, .8) * .5); ALPHA = 1.; }
+void fragment() { float y = max(0., 1. - abs(k.y - .5) * 2.); float u = smoothstep(0., .7, k.x) * (1. - smoothstep(.93, 1., k.x)); ALBEDO = renk.rgb * renk.a * u * (pow(y, 3.) * 5. + pow(y, .8) * .5); ALPHA = 1.; }

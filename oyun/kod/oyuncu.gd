@@ -148,7 +148,7 @@ func _ates(n: float) -> void:
 	var nm := el_yeri("namlu")
 	var on := Isabet.bakis(yaw, pitch)
 	alev.yak(.30 if s.tur != "tabanca" else .2)
-	ef.isik(o + on * .6 + kam.global_basis.x * .12, 1.5, .055)
+	ef.isik(o + on * .6 + kam.global_basis.x * .12, 1.5, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K); ef.isik(o + on * .75 + kam.global_basis.x * .14, .22, .05, Color(1, .72, .44), 3.0, Efekt.EL_K)
 	ef.namlu_dumani(nm, on)
 	ef.kovan(el_yeri("kovan"), kam.global_basis.x * randf_range(1.8, 2.6) + kam.global_basis.y * randf_range(1.0, 1.8) - on * randf_range(0, .5) + g.h, .62, Efekt.DUNYA_K); izler(ef, t.iz, nm, s)
 	if s.has("desen"):
