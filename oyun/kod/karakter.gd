@@ -23,6 +23,7 @@ var cuk := 0.0
 # Nişan eğimi, geri tepme ve vurulma: omurgaya kemik üstünden biner
 class Nisan extends SkeletonModifier3D:
 	var egim := 0.0 # yukarı bakış (radyan)
+	var ek := Vector3.ZERO # el bombası atarken gövdenin dönüşü (kollar.gd verir); baş ileri bakmayı sürdürür
 	var tep := Elde.Yay.new(260, 24)
 	var sars := Elde.Yay.new(120, 14)
 	var _k := PackedInt32Array()
@@ -31,14 +32,14 @@ class Nisan extends SkeletonModifier3D:
 		if _k.is_empty():
 			for a in ["spine_01", "spine_02", "spine_03", "neck_01", "head"]: _k.append(s.find_bone(a))
 		var t := tep.adim(dt); var v := sars.adim(dt); var pay := [.22, .33, .45]
-		for i in 3: _dondur(s, _k[i], Vector3(egim * pay[i] + t.x * .5 + v.x * .33, v.y * .33, v.z * .33))
-		_dondur(s, _k[4], Vector3(v.x * .8, v.y * .6, v.z * .6))
+		for i in 3: _dondur(s, _k[i], Vector3(egim * pay[i] + t.x * .5 + v.x * .33 + ek.x / 3, v.y * .33 + ek.y / 3, v.z * .33 + ek.z / 3))
+		_dondur(s, _k[4], Vector3(v.x * .8 - ek.x * .8, v.y * .6 - ek.y * .85, v.z * .6 - ek.z * .8))
 	func _dondur(s: Skeleton3D, k: int, a: Vector3) -> void:
 		if a.length_squared() < 1e-10: return
 		var g := s.get_bone_global_pose(k); var u := s.get_bone_global_pose(s.get_bone_parent(k)); s.set_bone_pose_rotation(k, (u.basis.inverse() * Basis.from_euler(a) * g.basis).get_rotation_quaternion())
 
 func _init() -> void:
-	isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
+	kol.nisan = nisan; isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
 	gov.skin = load("res://varlik/deri.res"); isk.add_child(gov); gov.skeleton = NodePath("..")
 	el.bone_name = "hand_r"; isk.add_child(nisan); isk.add_child(kol); isk.add_child(el); el.add_child(silah)
 	add_child(oyn); add_child(agac); agac.anim_player = NodePath("../" + String(oyn.name)) if oyn.name else NodePath()

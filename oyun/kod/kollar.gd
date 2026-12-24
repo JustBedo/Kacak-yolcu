@@ -56,6 +56,10 @@ var egim := 0.0 # yukarı bakış: silahın kayması bakışla birlikte döner
 var birak := 0.0 # 0-1: silah yere, ayakların önüne iner
 var _yere := false # bomba kuruluyor: hareketin sonunda yerde kalır
 var _pimli := false # el bombası
+var nisan # Karakter.Nisan: gövdenin dönüşü
+var _klip := ""
+var _sav := 0.0 # atış yayının ağırlığı
+var _solu := 0.0 # sol kolun öne uzanması
 var _tut := false # pim çekme ve atış: son karede bekler
 var _sarjor := false
 var _tek := false # fişekleri tek tek dolduruyor
@@ -96,7 +100,7 @@ static func _dort(l: Array) -> Array[Quaternion]:
 func oyna(klip: String, hiz := 1.0) -> void:
 	var y := kayit(_model, klip)
 	if y == null: return
-	_k = y; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _tut = klip in ["pim", "at", "altat"]; _sarjor = klip.begins_with("dol"); _eldeki = Vector3.ZERO; birak = 0; _tek = klip == "dolbas" or klip == "dolbir" and _tek
+	_k = y; _klip = klip; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _tut = klip in ["pim", "at", "altat"]; _sarjor = klip.begins_with("dol"); _eldeki = Vector3.ZERO; birak = 0; _tek = klip == "dolbas" or klip == "dolbir" and _tek
 func yeter(bosdu: bool) -> void: # tek tek doldurma bitti: eldeki fişeği tak, tutuşa dön
 	if _tek: _tek = false; _son = "dolsonbos" if bosdu else "dolson"
 var _son := ""
@@ -129,11 +133,13 @@ func _process_modification_with_delta(dt: float) -> void:
 		if _t >= _k.sure or _cik and _g <= 0: _k = null; _g = 0; _parcalar(null, 0, 0, 0); silah.transform = _elde
 		else: _g = move_toward(_g, 0.0 if _cik else 1.0, dt / .10)
 	if _k == null:
+		if _sav > 0: _sav = 0; nisan.ek = Vector3.ZERO
 		if _solvar: var H := s.get_bone_global_pose(_b[0][3]) * _elde * _sol; _coz(s, 1, H)
 		if not _model in TUTUS: for q in 2: _parmakla(s, q, _parmak[q])
 		return
 	var u := clampf(_t * HZ, 0, _k.n - 1); var i := int(u); var j := mini(i + 1, _k.n - 1); var f := u - i; var W := s.get_bone_global_pose(_b[0][3]) * _elde; var E := Basis(Vector3.RIGHT, egim); var D := E * Basis(Quaternion.IDENTITY.slerp(_k.don[i].slerp(_k.don[j], f), _g)) * E.inverse()
 	W = Transform3D(D * W.basis, W.origin + E * _k.yer[i].lerp(_k.yer[j], f) * _g)
+	if _pimli: W = _savur(s, W, E)
 	if birak > 0: W = W.interpolate_with(Transform3D(Basis(), Vector3(0, .02, -.45)), birak)
 	var Hr := W * _sag.interpolate_with((_k.el[0][i] as Transform3D).interpolate_with(_k.el[0][j], f), _g); var r := _coz(s, 0, Hr); silah.transform = r.affine_inverse() * W
 	if _solvar:
@@ -144,7 +150,8 @@ func _process_modification_with_delta(dt: float) -> void:
 	var solg := _g
 	if _pimli: # el bombası: sol el silaha yaklaşınca (pim, çakmak) kayıttaki yerine gelir, uzaktayken gövdeyle salınır
 		var E1 := (_k.el[1][i] as Transform3D).interpolate_with(_k.el[1][j], f); solg = _g * (1 - smoothstep(.17, .33, E1.origin.length()))
-		if solg > .001: _coz(s, 1, s.get_bone_global_pose(_b[1][3]).interpolate_with(W * E1, solg))
+		if solg > .001: _coz(s, 1, s.get_bone_global_pose(_b[1][3]).interpolate_with(W * E1, solg * (1 - _solu)))
+		if _solu > .001: _uzat(s, E)
 	for q in (2 if _solvar or _pimli and solg > .001 else 1):
 		if q == 1 and _pimli: _parmak[1] = _dort(range(15).map(func(x): var h := s.get_bone_pose_rotation(_pk[1][x]); return [h.x, h.y, h.z, h.w]))
 		var l: Array[Quaternion] = []; var a: Array = _k.par[q][i]; var b: Array = _k.par[q][j]; var t: Array = _parmak[q]
@@ -153,6 +160,25 @@ func _process_modification_with_delta(dt: float) -> void:
 	_parcalar(_k, i, j, f)
 	for a in ["sarjor", "fisek"]:
 		if parca.has(a): parca[a].position += _eldeki; parca[a].visible = _eldeki.length_squared() < .012 # şarjörlüğe giren şarjör gözden kaybolur
+# El bombası atışının gövdeye göre yayı: kol omzun arkasına kurulur, başın üstünden öne savrulur; alttan atışta kalçadan. Birinci şahıs kaydı eli ve parmakları verir
+const AT_AN := .165
+const ALT_AN := .235
+func _savur(s: Skeleton3D, W: Transform3D, E: Basis) -> Transform3D:
+	var S := s.get_bone_global_pose(_b[0][1]).origin; var L := _k.sure; var y := Vector3.ZERO; var aci := 0.0; var ek := Vector3.ZERO; var A := Vector3(.17, .17, .21); var EA := Vector3(.12, -.50, .06); _solu = 0
+	match _klip:
+		"pim": _sav = smoothstep(L * .62, L, _t); y = A; aci = 1.0; ek = EA; _solu = _sav
+		"hazir": _sav = 1; y = A; aci = 1.0; ek = EA; _solu = 1
+		"at":
+			var u := clampf(_t / AT_AN, 0, 1); var d := smoothstep(0, 1, (_t - AT_AN) / .17); u = u * u * (1.7 - .7 * u); y = A.lerp(Vector3(.08, .46, -.06), u).lerp(Vector3(.08, .46, -.06).lerp(Vector3(-.03, .18, -.53), u), u).lerp(Vector3(-.27, -.30, -.36), d); aci = lerpf(1.0, -.45, u); ek = EA.lerp(Vector3(-.20, .30, -.04), u).lerp(Vector3(-.26, .46, -.06), d); _sav = 1 - smoothstep(AT_AN + .14, L, _t); _solu = _sav * (1 - u)
+		"altat":
+			var g := smoothstep(0, .12, _t); var u := smoothstep(.12, ALT_AN, _t); y = A.lerp(Vector3(.12, -.50, .20), g).lerp(Vector3(.02, -.26, -.50), u); aci = lerpf(1.0, -.2, g); ek = EA.lerp(Vector3(-.10, -.34, 0), g).lerp(Vector3(-.06, .22, 0), u); _sav = 1 - smoothstep(ALT_AN + .06, L, _t); _solu = _sav * (1 - g) * .6
+		_: _sav = 0
+	nisan.ek = ek * _sav
+	if _sav <= 0: return W
+	var B := E * Basis(Vector3.RIGHT, aci) * E.inverse() * W.basis; return Transform3D(W.basis.slerp(B, _sav), W.origin.lerp(S + Basis(Vector3.RIGHT, egim * .7) * y, _sav))
+func _uzat(s: Skeleton3D, E: Basis) -> void: # sol kol hedefe doğru uzanır, bilek düz kalır
+	var S := s.get_bone_global_pose(_b[1][1]).origin; var B := s.get_bone_global_pose(_b[1][2]).origin; var C := s.get_bone_global_pose(_b[1][3]); var H := S + E * Vector3(-.02, .02, -.47); var k := S + E * Vector3(-.10, -.16, -.20); var d := Basis(Quaternion((C.origin - B).normalized(), (H - k).normalized()))
+	_coz(s, 1, C.interpolate_with(Transform3D(d * C.basis, H), _solu))
 func _parcalar(k: Kayit, i: int, j: int, f: float) -> void:
 	for a in parca:
 		if a == "govde": continue

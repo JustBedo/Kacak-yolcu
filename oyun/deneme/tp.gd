@@ -4,7 +4,7 @@ func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); add_child(Ortam.new()); var L := []; var zm := StandardMaterial3D.new(); zm.albedo_color = Color(.42, .38, .33); zm.roughness = .95; var z := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(60, 60); z.mesh = pm; z.material_override = zm; add_child(z)
 	var P := a[1].split(";"); var i := 0; var yon := deg_to_rad(float(a[3]) if a.size() > 3 else 180.0)
 	for p in P:
-		var q := p.split(","); var k := Karakter.new(); add_child(k); k.takim(("S" if i % 2 == 0 else "A") if a[0] == "ikisi" else a[0]); k.sec(q[4] if q.size() > 4 else "kurt"); k.position = Vector3((i - (P.size() - 1) / 2.0) * 1.15, 0, 0); L.append([k, q]); i += 1
+		var q := p.split(","); var k := Karakter.new(); add_child(k); k.takim(("S" if i % 2 == 0 else "A") if a[0] == "ikisi" else a[0]); k.sec(q[4] if q.size() > 4 else "kurt"); k.sirtta(OS.has_environment("SIRT")); k.position = Vector3((i - (P.size() - 1) / 2.0) * 1.15, 0, 0); L.append([k, q]); i += 1
 	var c := Camera3D.new(); add_child(c); c.fov = 24; var vp := get_viewport().get_visible_rect().size; var u := maxf((P.size() * 1.15 + .3) / (vp.x / vp.y), 2.1) / 2 / tan(deg_to_rad(12)); c.position = Vector3(-u * .10, 1.45, u); c.look_at(Vector3(0, .95, 0)); c.current = true
 	get_viewport().disable_3d = true
 	for f in 40: _adim(L, yon, 1 / 60.0); await get_tree().process_frame
