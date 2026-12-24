@@ -119,6 +119,10 @@
 "ac200cd11f6bc55d552c52ad8f12dc97f8686e8249e58301c6f7ed7ad783a2b0",
 3577
 ],
+"deneme/etki.gd.uid": [
+"ec47840f905eb5696518969f9603d9c4f2767f3ebaf9a4156a5ee8927dab3b41",
+20
+],
 "deneme/etki.tscn": [
 "518bdfade78ed0c37fc2d742f907ea7cce7a8deeb4360cf437e3fb64caf5a9f8",
 156
@@ -172,8 +176,8 @@
 160
 ],
 "deneme/mac.gd": [
-"ace7bfd49f6bb80162e95d4699b19874d02d54dec0e7778aac2d673446cee4c2",
-4647
+"50b3c2f4a8aa55c5af3eb2ae52e7309621cb133d8d41b285a4f28e7ac1f5a940",
+6187
 ],
 "deneme/mac.gd.uid": [
 "aab73f889217336060acae882d5de7479bc912c2848ff39c9229942a0473e1c5",
@@ -2412,8 +2416,8 @@
 20
 ],
 "kod/bombalar.gd": [
-"7f520dbef3ffa1c6afe1bbd2a18580f0de1e607c818659b1e3dbb954966d9429",
-7064
+"752af9edac8e8d91f4dabdfc518815438578328860112480e9e9a2dd9d9e17dc",
+7358
 ],
 "kod/bombalar.gd.uid": [
 "9d42312edfe0bcc1696c02d3ba87145770e8e159d9e3a4d210360f7515d4a3f3",
@@ -2428,16 +2432,24 @@
 19
 ],
 "kod/bot.gd": [
-"9d62d7d807403c33a0bd76a808c86ed7497bc8f2b4828b310e5c44c115db91a8",
-20689
+"ca07e1e449252618171aceca8e10279341682492f23621c64e73d78b56f1f5d3",
+22382
 ],
 "kod/bot.gd.uid": [
 "b047e95d00aa4232665dd980edc99fc9f393636683beed3efebb84dd153ccd69",
 19
 ],
+"kod/botel.gd": [
+"ccad976d849c1baa961b7a7c95cdb03ec09ecc995e6e769d968ea6a68dc74d38",
+5403
+],
+"kod/botel.gd.uid": [
+"56eb156ab6e03919a058b12118b64ab7eac253c3e101e3073551fd6ee7c184fa",
+20
+],
 "kod/botlar.gd": [
-"08703356b2f8742de70ffb711a6b7073235ee20664750309f14f24d2c5d13669",
-6783
+"24818f8fb8e7f377302c8db6871b82fb1525249775041d10c849257470e81983",
+8562
 ],
 "kod/botlar.gd.uid": [
 "8a8074d233e19093c25f69de4b5da320b6cc576ee16716ee02226026b2d80141",
@@ -3938,6 +3950,182 @@
 "ses/durbun.wav.import": [
 "03b014e9c878e9af7466b4ce1289e7e245dbf2a39f1be2227d1d4d683282730c",
 479
+],
+"ses/e_ates.wav": [
+"596b7d944e3ea7a98c7eec1ec6370e2b898eb07c4f8dd30d91fdcac47b2fe194",
+182444
+],
+"ses/e_ates.wav.import": [
+"2a214a702929011ce015bfe6523e0602817e4a7592b11caa7c8b6bc371ad659c",
+480
+],
+"ses/e_cakmak.wav": [
+"cd0f64413e8e6b0bda323d3e0ffde4b54ac2d6e3a490adc6fb8147684c21aa8b",
+28844
+],
+"ses/e_cakmak.wav.import": [
+"e48f66933758da4e8664f2d477a2cbba0d1e38f4f407c17d3fe686ab4e7faae1",
+486
+],
+"ses/e_cam.wav": [
+"05cbff0f6a04ae9a6406e572a0e2e577e9f8327cdacb64b421198aef7948f7f9",
+110442
+],
+"ses/e_cam.wav.import": [
+"b6fc6a719b5981b866b486ec500f2e178492cc45e08c1ad20fcbacbf269947df",
+477
+],
+"ses/e_cek.wav": [
+"75ef1ac1f0097c3fd628468517ebfa3856ccad0f6ee1da8db5e1d68d03cf8a5a",
+38444
+],
+"ses/e_cek.wav.import": [
+"f10da166a4fbc065445b772b3e083de5eb10458e4067593200f56a30fafb19af",
+476
+],
+"ses/e_cinla.wav": [
+"26520bc07eaebc6765a3ea83dc6de361c0d583009f1092faa2ee67db0500577e",
+998444
+],
+"ses/e_cinla.wav.import": [
+"36f698a45dcf3ae5299da4c5d106aa15f1b8e66ea566a83ee9a3de32159b59d4",
+483
+],
+"ses/e_el.wav": [
+"102b3078f91fe118122d7084b0e740743aeaded24d1e7238ed2bc4cbe82f27ff",
+17324
+],
+"ses/e_el.wav.import": [
+"2424b903ccf19bb9dfa36f531190d499d6cdc462d0792e657b9f5341a60b8f0a",
+473
+],
+"ses/e_flas0.wav": [
+"9b3b30754444c8e8f576b337ae377a629764496022cdbc91ea0de0340b063e25",
+182444
+],
+"ses/e_flas0.wav.import": [
+"78c74bdaf6c65fd73dd4ff15a8875f11065a58187af87d053b46a02feed2df1c",
+483
+],
+"ses/e_flas1.wav": [
+"c6397aac6bd0276de6b6fee021afca7374ca61dfdec170e7174402b1460bb674",
+182444
+],
+"ses/e_flas1.wav.import": [
+"2d73a57815ef646b0c9129150f9432137301ce982f3a9a7149e790dda8d7f2b0",
+483
+],
+"ses/e_he0.wav": [
+"67a7013ba167a866cd119ec603257a2677541d380786a0af4feabc5f31a11284",
+268844
+],
+"ses/e_he0.wav.import": [
+"05c46ed13fcb48d3a1885817c252980a2d4e7830abd3ba29a227b0eba9475100",
+476
+],
+"ses/e_he1.wav": [
+"7a8c4c5f7b29e4dca8739f315dee25239be510649a4fb9c35dd81d056a5fd57e",
+268844
+],
+"ses/e_he1.wav.import": [
+"8de22c61e2be85bc94e5e3359aa3647f3030c125146762b238146ff666cefe78",
+476
+],
+"ses/e_heu.wav": [
+"b8096e2929f335b7ca1824c642d6a050258403d68137200ed95259762ed0341c",
+326444
+],
+"ses/e_heu.wav.import": [
+"904a4dba8376c5df5cb56895d21ddafaf264930869340930aec416de176e20a1",
+477
+],
+"ses/e_pim.wav": [
+"309526c76bc373dd8393f42b9cbbdefb7686d94f1b4c769ed27ada4e12c3c2f8",
+49964
+],
+"ses/e_pim.wav.import": [
+"b7876831102328ba38e6cdba367b695c605760b50898d73927971fcb60456401",
+476
+],
+"ses/e_savur.wav": [
+"ef4ea55c81e05994c47a9e3c2927c2a06bc2f414c351b9f7739741b0132195fa",
+40364
+],
+"ses/e_savur.wav.import": [
+"cd164d6448e1dd2467903799d3f4615b04b887562e630f082591c22852956807",
+482
+],
+"ses/e_sek0.wav": [
+"2c877e2ebe10026070e5abb4a281c439b8025fed95fb28e00839cc239ffa0226",
+32684
+],
+"ses/e_sek0.wav.import": [
+"2c71a21bfc5ea05a0faa804da6bbfbf238542ea6f7c42ad49ff8af751d44cb93",
+480
+],
+"ses/e_sek1.wav": [
+"40f2020edd3a1561fb8e52a853fd26bfcdbaec0e8524d4ff53693c7c595563e4",
+32684
+],
+"ses/e_sek1.wav.import": [
+"bda6a5c04dbf5ca88d16cdfc25a2168f17cbb964c59794e99f7b2e11cc51fe80",
+480
+],
+"ses/e_sek2.wav": [
+"4e9eaab8586a6b4cdd820a9f4dfb1467e41a9a1c51139ffd3a165f89ce27c782",
+32684
+],
+"ses/e_sek2.wav.import": [
+"48c67b049614a3e138e1a648429c0178edada403647d4bfc52c92f54cfc61b2d",
+480
+],
+"ses/e_sek3.wav": [
+"e278176e2fc779adb77d94e3f2f56946de83efac7e0e5cf8f34a14864b0d8677",
+32684
+],
+"ses/e_sek3.wav.import": [
+"de89fff479fcf4c5d41e27557b45ae612aa2a2153970670566e19d0cbd1b2bbd",
+479
+],
+"ses/e_sis.wav": [
+"7b8d4478427b7ab456661c961bfce61a28ca374c824cc6d6bc0d23e1cee35248",
+345644
+],
+"ses/e_sis.wav.import": [
+"a1da892a588651f0e2eb44948a84f7e33034a64e57a9ca79d07bb96036495504",
+477
+],
+"ses/e_son.wav": [
+"3ff4aada7e4e59d270bb90994a24f64d87b3832225c5dfcd02ecfb6f6611aaf5",
+144044
+],
+"ses/e_son.wav.import": [
+"938674392c59f7c5bfb302ab327f537b0dabcb8fdff867402daa41027241f4bb",
+477
+],
+"ses/e_yak.wav": [
+"7460acab34020576470889f87f19b3e47c859a698dc0767bc162fbc45d645ac0",
+91244
+],
+"ses/e_yak.wav.import": [
+"1e3e761dfbfd8c9dbf36667271c68958089023cf9239239590c625e0db4c56c0",
+476
+],
+"ses/e_yan.wav": [
+"58ad68290ac87538a2e5322d885194481a1a6e5a402347456cb7947058ec6749",
+480044
+],
+"ses/e_yan.wav.import": [
+"db2a33d2f50b27b31a6848402c19311fae0369b5b3fbca6b65a79fec2d9e9d8d",
+476
+],
+"ses/e_yanpat.wav": [
+"7695401626bab97345826aaea9d4777572a66e932ba71536c166122a0055485b",
+124844
+],
+"ses/e_yanpat.wav.import": [
+"ebb0145885975520c269ab47f071b7983e193da1ff803ecd1a6b60e836b7b784",
+486
 ],
 "ses/fisek.wav": [
 "6e6afe8845ca6aa305c6a436d6300dd3793e102fb6cc66ea545e1967721624d2",

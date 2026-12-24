@@ -8,8 +8,10 @@ const ZOR := [{},
 	{"tepki": 1.40, "hata": 10.0, "don": 105.0, "kafa": .00, "kon": 1.00, "aci": .66, "tol": 3.00, "ara": 3.6, "gor": 40.0, "tut": .80, "sap": .90},
 	{"tepki": .95, "hata": 6.6, "don": 150.0, "kafa": .02, "kon": 1.25, "aci": .76, "tol": 2.30, "ara": 2.6, "gor": 52.0, "tut": .65, "sap": .80},
 	{"tepki": .65, "hata": 3.9, "don": 220.0, "kafa": .07, "kon": 1.80, "aci": .86, "tol": 1.70, "ara": 1.7, "gor": 68.0, "tut": .55, "sap": .75},
-	{"tepki": .42, "hata": 1.9, "don": 340.0, "kafa": .22, "kon": 3.00, "aci": .95, "tol": 1.15, "ara": 1.1, "gor": 75.0, "tut": .45, "sap": .65}]
+	{"tepki": .42, "hata": 1.9, "don": 340.0, "kafa": .22, "kon": 3.00, "aci": .95, "tol": 1.15, "ara": 1.1, "gor": 75.0, "tut": .50, "sap": .90}]
 const SAV := .85 # yerini henüz almamış savunmanın tepki çarpanı
+static var sal := 1.2 # üstüne yürüyen saldıranın tepki çarpanı
+static var tut_k := .75 # yerini tutan savunmanın tepki ve nişanına ek çarpan
 const KAY := 1.3 # başka alana gitmek için gereken uyarı farkı
 var u: Botlar
 var p: Mac.Kisi
@@ -20,7 +22,7 @@ var g: Govde
 var z := {}
 var yaw := 0.0
 var pitch := 0.0
-var kor := 0.0 # bu ana kadar gözü görmez
+var el: BotEl
 # algı
 var he: Mac.Kisi # gördüğü düşman
 var ilk := 0.0 # ateş edebileceği ilk an
@@ -69,6 +71,7 @@ var bak_yaw := 0.0
 var kur_yer := Vector3.INF
 var kors := {} # bomba çevresindeki yeri
 var yer := {} # alandaki yeri
+var erken := INF # savunurken girişe erkenden el bombası atacağı an
 # hareket
 var yan := 0.0
 var yan_t := 0.0
@@ -80,15 +83,16 @@ var kac_t := 0.0
 var kac_yon := Vector3.ZERO
 
 func _init(takim: Botlar, kisi: Mac.Kisi) -> void:
-	u = takim; p = kisi; mac = u.mac; w = mac.w; yol = mac.yol; g = Govde.new(w.rid); ayarla()
+	u = takim; p = kisi; mac = u.mac; w = mac.w; yol = mac.yol; g = Govde.new(w.rid); el = BotEl.new(self); ayarla()
 func birak() -> void: g.birak(); p.zeka = null; he = null
 func ayarla() -> void:
 	z = u.zor.duplicate()
 	for k in z: z[k] *= randf_range(.85, 1.15)
 func dogdu() -> void:
-	var n: float = mac.simdi.call(); he = null; ilk = 0; son_g = -9; son_kon = {}; uyar = 0; alg_t = 0; ates_t = 0; seri = 0; sbek = 0; dol_bit = 0; cek_bit = 0; isi = 0; at_s = 0; kar_t = 0; hedef = {}; yol_p.clear(); yi = 0; vardi = true; kul = false; emir = {}; kaydi = 0; rota_i = 0; hazir = false; tut_no = -1; tut_t = 0; bakis = Vector3.INF; bak_t = 0; kur_yer = Vector3.INF; kors = {}; yer = {}; yan = 0; yan_t = 0; comel = 0; tak = 0; tak_t = 0; kac_t = 0; kor = 0
-	g.y = p.y; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; g.yorgun = 0; g.yavas = 0; g.dusus = 0; yaw = p.yaw; pitch = 0; sat_t = n + randf_range(.4, 3.0); bekle = randf() * .9
-func oldu() -> void: he = null; kul = false
+	var n: float = mac.simdi.call(); he = null; ilk = 0; son_g = -9; son_kon = {}; uyar = 0; alg_t = 0; ates_t = 0; seri = 0; sbek = 0; dol_bit = 0; cek_bit = 0; isi = 0; at_s = 0; kar_t = 0; hedef = {}; yol_p.clear(); yi = 0; vardi = true; kul = false; emir = {}; kaydi = 0; rota_i = 0; hazir = false; tut_no = -1; tut_t = 0; bakis = Vector3.INF; bak_t = 0; kur_yer = Vector3.INF; kors = {}; yer = {}; yan = 0; yan_t = 0; comel = 0; tak = 0; tak_t = 0; kac_t = 0
+	g.y = p.y; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; g.yorgun = 0; g.yavas = 0; g.dusus = 0; yaw = p.yaw; pitch = 0; sat_t = n + randf_range(.4, 3.0); bekle = randf() * .9; el.sifirla(); erken = n + randf_range(9, 17) if randf() < .45 else INF
+func oldu() -> void: he = null; kul = false; el.sifirla()
+func kor_oldu(_y: Vector3) -> void: he = null; son_g = -9 # flaş yedi: p.kor geçene kadar göremez
 func vuruldu(k: Mac.Kisi) -> void:
 	if k == null or k == p: return
 	g.yavas = .35
@@ -111,7 +115,7 @@ func gorur(q: Mac.Kisi, n: float) -> bool:
 	return (w.gorur(e, q.y + Vector3(0, k, 0)) or w.gorur(e, q.y + Vector3(0, k * .6, 0))) and not mac.sis_keser(e, q.y + Vector3(0, 1.2, 0))
 func _algila(n: float) -> void:
 	if he and not he.canli: he = null; son_kon = {} # vurdu: artık oraya bakmaz
-	if n < kor: he = null; return
+	if n < p.kor: he = null; return
 	var en: Mac.Kisi = null; var ep := INF
 	for q: Mac.Kisi in mac.kisiler.values():
 		if not q.canli or not mac.dusman(p, q) or not gorur(q, n): continue
@@ -122,8 +126,8 @@ func _algila(n: float) -> void:
 	if en == null: he = null; return
 	if en != he:
 		var uz := uzak(en.y); var taze := n - son_g < 1.2 and son_he == en.id; var tutar := p.tk == "S" and vardi
-		ilk = n + z.tepki * (.35 if taze else 1.0) * ((z.tut if tutar else SAV) if p.tk == "S" else 1.0) * randf_range(.75, 1.25) * clampf(uz / 24, 1, 1.8)
-		var h: float = z.hata * (1.2 if taze else 2.6) * (z.sap if tutar else 1.0); var a := randf() * TAU; nis = Vector2(cos(a), sin(a) * .5) * h; kafa = randf() < z.kafa; seri = 0
+		ilk = n + z.tepki * (.35 if taze else 1.0) * ((z.tut * tut_k if tutar else SAV) if p.tk == "S" else sal if mac.faz == "oyun" else 1.0) * randf_range(.75, 1.25) * clampf(uz / 24, 1, 1.8)
+		var h: float = z.hata * (1.2 if taze else 2.6) * (z.sap * tut_k if tutar else 1.0); var a := randf() * TAU; nis = Vector2(cos(a), sin(a) * .5) * h; kafa = randf() < z.kafa; seri = 0
 	he = en; son_he = en.id; son_g = n; son_kon = {"y": en.y, "t": n, "kesin": true}
 	if p.tk == "S": u.bildir(en.y, .5, n)
 # ---- karar ----
@@ -169,9 +173,10 @@ func _saldir(n: float) -> void:
 	var c: Dictionary = mac.c4; var t: Dictionary = u.tahta.A
 	if mac.faz == "kurulu":
 		if c.son - n < 7.5 and uzak(c.p) < 24: git(Harita.DOGUS.A[0], "kac"); return
-		if c.d == "coz": git(c.p, "engelle"); return
+		if c.d == "coz":
+			el.bomba(n, c.p); git(c.p, "engelle"); return
 		if kors.get("t") != c.son: kors = {"y": pusu(c.p, 5, 13), "t": c.son}
-		git(kors.y, "koru"); return
+		el.bomba(n, c.p); git(kors.y, "koru"); return
 	if c.d == "yer" and _yakin_bot("A", c.p) == p: git(c.p, "bomba"); return
 	var ic := Harita.alan(p.y); var L: Array = Harita.ROTA[t.hedef]; var ro: Array = L[rota_no % L.size()]
 	if p.c4 and ic and (ic == t.hedef or kur_yer != Vector3.INF):
@@ -185,9 +190,10 @@ func _saldir(n: float) -> void:
 		if rota_i == top and not t.git: # birlikte girmek için toplanma yerinin çevresinde bekler
 			if yer.get("tur") != mac.tur: yer = {"y": pusu(ro[top], .5, 4.5), "tur": mac.tur, "t": INF}
 			hazir = uzak(yer.y) < 1.5; bakis = ro[top + 1]; yavas = uzak(yer.y) < 6; git(yer.y, "toplan"); return
-		if hazir: hazir = false; yer = {}; bekle = randf_range(.8, 2.2) if p.c4 else randf() * .6 # bomba arkadan gelir
+		if hazir: hazir = false; yer = {}; bekle = randf_range(2.6, 4.2) if p.c4 else randf() * 2.2 # sırayla girerler, bomba arkadan gelir
 		var q: Vector3 = ro[rota_i]
 		if Vector2(q.x - p.y.x, q.z - p.y.z).length() < 2.2 and absf(q.y - p.y.y) < 1.5 or rota_i == top and yer.is_empty() and uzak(q) < 7: rota_i += 1; _saldir(n); return
+		if t.git and rota_i >= top and uzak(Harita.alan_orta(t.hedef)) < 31: el.giris(n, t.hedef)
 		bakis = Vector3.INF; git(q, "rota%d%s" % [rota_i, t.hedef]); return
 	if p.c4: kur_yer = u.kurulacak(t.hedef); git(kur_yer, "kur"); return
 	bakis = Vector3.INF
@@ -203,14 +209,16 @@ func _savun(n: float) -> void:
 			if d < 1.15: dur(); kul = he == null or kal < sur + 2.5; return
 			git(c.p, "coz"); return
 		if kors.get("t") != c.son: kors = {"y": pusu(c.p, 4, 11), "t": c.son}
-		git(kors.y, "cevre"); return
+		el.bomba(n, c.p); git(kors.y, "cevre"); return
 	var al: Dictionary = u.tahta.S.al; var kend: float = al[gorev].k if al.has(gorev) and n - al[gorev].t < 5 else 0.0
 	for k in al:
 		if k != gorev and al[k].k - kend > KAY and n - al[k].t < 5 and n > kaydi and randf() < .35: gorev = k; tut_no = -1; kaydi = n + 9; break
 	var T: Array = Harita.TUT[gorev]
 	if tut_no < 0 or n > tut_t:
 		var dolu := u.l.values().filter(func(b: Bot): return b != self and b.gorev == gorev and b.p.canli and b.p.tk == "S").map(func(b: Bot): return b.tut_no); var bos := range(T.size()).filter(func(i): return not dolu.has(i)); tut_no = bos.pick_random() if bos else randi() % T.size(); tut_t = n + randf_range(14, 30)
-	var q: Array = T[tut_no]; bakis = q[1]; yavas = uzak(q[0]) < 5 and mac.son - n < 80 and randf() < .5; git(q[0], "tut%s%d" % [gorev, tut_no])
+	var q: Array = T[tut_no]; bakis = q[1]
+	if vardi and uzak(q[0]) < 2: el.tut(n, q[1], maxf(kend, 9.0 if n > erken else 0.0)); erken = INF if n > erken else erken
+	yavas = uzak(q[0]) < 5 and mac.son - n < 80 and randf() < .5; git(q[0], "tut%s%d" % [gorev, tut_no])
 # çevrede beklenecek yer: c'yi gören, sırtı duvara yakın bir nokta
 func pusu(c: Vector3, a: float, b: float) -> Vector3:
 	var en := c; var ep := -1.0
@@ -264,19 +272,24 @@ func tik(n: float, dt: float) -> void:
 		_don(bak_yaw, 0.0, 2.5, dt); _yaz(); return
 	if n > alg_t: alg_t = n + randf_range(.09, .13); _algila(n)
 	if n > kar_t: kar_t = n + randf_range(.26, .38); _karar(n)
-	bekle = maxf(0, bekle - dt); _bak(n, dt); _ates(n, dt)
+	bekle = maxf(0, bekle - dt)
+	if el.tik(n): _don(el.i.yaw, el.i.pitch, 9.0, dt)
+	else: _bak(n, dt); _ates(n, dt)
 	if p.canli: _yurut(n, dt); _yaz()
-func _don(iy: float, ip: float, hiz: float, dt: float) -> void:
-	var mx: float = deg_to_rad(z.don) * dt; var k := minf(1, dt * hiz); var dy := angle_difference(yaw, iy)
+func _don(iy: float, ip: float, hiz: float, dt: float, kat := 1.0) -> void:
+	var mx: float = deg_to_rad(z.don) * dt * kat; var k := minf(1, dt * hiz); var dy := angle_difference(yaw, iy)
 	yaw = wrapf(yaw + clampf(dy * k + signf(dy) * minf(absf(dy), .004), -mx, mx), -PI, PI); pitch = clampf(pitch + clampf((ip - pitch) * k, -mx, mx), -1.4, 1.4)
 func _bak(n: float, dt: float) -> void:
 	var goz := g.y + Vector3(0, g.goz, 0); var iy := yaw; var ip := 0.0
-	if n < kor: iy = yaw + sin(n * 5.9) * .4
+	if n < p.kor: iy = yaw + sin(n * 5.9) * .4
 	elif he:
-		if n > nis_t: nis_t = n + randf_range(.26, .56); var a := randf() * TAU; nis_h = Vector2(cos(a) * randf(), sin(a) * randf() * .6) * z.hata
+		if n > nis_t: nis_t = n + randf_range(.26, .56); var a := randf() * TAU; nis_h = Vector2(cos(a) * randf(), sin(a) * randf() * .6) * z.hata * (z.sap if p.tk == "S" and vardi else 1.0)
 		nis = nis.lerp(nis_h, minf(1, dt * z.kon)); var d := he.y + Vector3(0, ((1.17 if kafa else .8) if he.egik else (1.64 if kafa else 1.12)), 0) - goz; var uz := Vector2(d.x, d.z).length()
 		hed_aci = Vector2(atan2(-d.x, -d.z), atan2(d.y, maxf(.3, uz))); var f := deg_to_rad(minf(1, 9 / maxf(3, uz) + .25)); iy = hed_aci.x + nis.x * f; ip = hed_aci.y + nis.y * f
-	elif son_kon and n - son_kon.t < (3.2 if son_kon.kesin else 1.8): iy = yon(son_kon.y); ip = atan2(son_kon.y.y + 1.3 - goz.y, maxf(2, uzak(son_kon.y)))
+	elif el.kac and n > el.kac.bas and n < el.kac.son: var fy := yon(el.kac.y); _don(fy + 1.95 * (signf(angle_difference(fy, yaw)) if absf(angle_difference(fy, yaw)) > .02 else 1.0), 0.0, 14.0, dt, 2.6); return # flaştan başını çevirir
+	elif son_kon and n - son_kon.t < (3.2 if son_kon.kesin else 1.8):
+		if son_kon.kesin and n - son_kon.t > .5 and n - son_kon.t < 1.3 and randf() < dt * 1.6: el.iz_surdu(n, son_kon.y)
+		iy = yon(son_kon.y); ip = atan2(son_kon.y.y + 1.3 - goz.y, maxf(2, uzak(son_kon.y)))
 	elif not vardi and yi < yol_p.size(): # yolda ileriye bakar
 		var a := g.y; var kal := 6.0; var i := yi; var h := yol_p[yi]
 		while i < yol_p.size() and kal > 0: var b := yol_p[i]; var s: float = a.distance_to(b); h = b if s <= kal else a.lerp(b, kal / s); kal -= s; a = b; i += 1
@@ -303,7 +316,12 @@ func _yurut(n: float, dt: float) -> void:
 			var q := g.y + ist.normalized() * .7
 			if w.gorur(q + Vector3(0, .6, 0), q - Vector3(0, 1.1, 0)): ist = Vector3.ZERO; yan = -yan
 	elif kul: com = true
+	elif el.mesgul(): pass # durup atar
+	elif n < p.kor: ist = Vector3(cos(yaw), 0, -sin(yaw)) * yan * .5; com = p.id % 2 == 0 # gözü görmezken sokulmaz
 	elif bekle <= 0: ist = _yolda(n); zip = ist.y > 0; yv = yavas
+	if mac.bomb.ates: # alevin içinden kaçar, önündekine girmez
+		if mac.bomb.yaniyor(g.y, .85): ist = mac.bomb.kacis(g.y); com = false; yv = false
+		elif ist != Vector3.ZERO and mac.bomb.yaniyor(g.y + Vector3(ist.x, 0, ist.z).normalized() * .95, .85): ist = Vector3.ZERO; zip = false; tak = 0; tak_t = n + .45
 	ist.y = 0; ist = ist.limit_length(1); var on := Vector3(-sin(yaw), 0, -cos(yaw))
 	g.adim({"ileri": ist.dot(on), "yan": ist.dot(Vector3(cos(yaw), 0, -sin(yaw))), "zipla": zip, "comel": com, "yuru": yv, "kilit": false, "yaw": yaw, "azami": (s.hizD if durb and s.has("hizD") else s.hiz) * Ayar.U}, dt); g.kay = Vector3.ZERO
 	if g.dusus > 0:
@@ -333,4 +351,4 @@ func _yolda(n: float) -> Vector3:
 func _yeniden(cesit: int) -> void:
 	if hedef: var h := hedef; hedef = {}; var t := tak; git(h.y, h.neden, cesit); tak = t
 func _yaz() -> void:
-	p.y = g.y; p.h = g.h; p.yaw = yaw; p.pitch = pitch; p.cuk = g.cuk; p.egik = g.egik; p.yerde = g.yer; p.kul = kul; p.dol = dol_bit > 0; p.durb = int(durb); p.kon_t = mac.simdi.call()
+	p.y = g.y; p.h = g.h; p.yaw = yaw; p.pitch = pitch; p.cuk = g.cuk; p.egik = g.egik; p.yerde = g.yer; p.kul = kul; p.dol = dol_bit > 0; p.durb = int(durb); p.eld = el.eld; p.kon_t = mac.simdi.call()

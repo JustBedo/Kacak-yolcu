@@ -105,6 +105,10 @@ static func del_(D: Array[Sis], o: Vector3, L: Array, s: Dictionary, n: float) -
 func yaniyor(p: Vector3, pay := .9) -> bool:
 	for a in ates: for q in a.alev: if Vector2(q[0].x - p.x, q[0].z - p.z).length() < pay and absf(q[0].y - p.y) < 1.2: return true
 	return false
+func kacis(p: Vector3) -> Vector3: # alevlerden uzağa doğru
+	var y := Vector3.ZERO
+	for a in ates: for q in a.alev: var d := Vector3(p.x - q[0].x, 0, p.z - q[0].z); var u := d.length(); if u < 2.6 and u > .01: y += d / (u * u)
+	return y.normalized() if y.length() > .05 else Vector3(1, 0, 0)
 # flaşın gözdeki etkisi: [tam beyaz kalan süre, solma süresi, başlangıç gücü]; boşsa etkilemez
 static func flas(d: Dunya, p: Vector3, goz: Vector3, yaw: float, pitch: float) -> Array:
 	var v := p + Vector3(0, .1, 0) - goz; var u := v.length()

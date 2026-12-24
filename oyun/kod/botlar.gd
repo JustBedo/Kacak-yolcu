@@ -33,7 +33,7 @@ func _ad() -> String: # önce istenen adlar, sonra ötekiler; aynı ad iki kez v
 	var s := L.slice(0, n).filter(bos); if s.is_empty(): s = L.slice(n).filter(bos)
 	return "BOT " + (s if s else L).pick_random()
 func yeni_tur() -> void:
-	alim = {}
+	alim = {}; _eller.clear()
 	var h: Array = Harita.HEDEF.keys(); var r := randf(); var tarz := "hizli" if r < .28 else "bol" if r < .60 else "yavas"; tahta = {"A": {"hedef": h.pick_random(), "tarz": tarz, "git": tarz == "hizli", "en_gec": randf_range(15, 27) if tarz == "bol" else randf_range(20, 40), "say": 0}, "S": {"al": {}}}
 	var s := mac.hepsi("S").filter(func(p): return p.bot); var kay := int(mac.tur / 2.0)
 	for i in s.size(): var b: Bot = s[i].zeka; b.gorev = h[(i + kay) % h.size()] if i < h.size() * 2 else "O"; if s.size() >= 3 and i == 2 and randf() < .6: b.gorev = "O"
@@ -57,6 +57,25 @@ func _giris(n: float) -> void:
 	var L := mac.hepsi("A", true); var gec: float = n - (mac.son - Ayar.v.sure.tur); var k := mac.hepsi("S", true).size()
 	if A.say > k: A.en_gec = minf(A.en_gec, gec + randf_range(3, 8)) # savunma eksildi: fırsat
 	A.say = k; A.git = gec > A.en_gec or gec > A.en_gec * .6 and L.all(func(p): return not p.bot or p.zeka.hazir)
+# ---- el bombaları: takımca ----
+var _eller: Array[Dictionary] = [] # son atılanlar: {tip, y, t, tk}
+var _sis_y := {} # alan -> sisin atılacağı yerler
+func el_bos(tip: String, y: Vector3, n: float, tk: String) -> bool: # aynı yere kısa arayla aynı şey atılmaz
+	return not _eller.any(func(e): return e.tk == tk and e.tip == tip and n - e.t < {"sis": 15.0, "flas": 2.6, "he": 3.0}.get(tip, 7.0) and e.y.distance_to(y) < (9.0 if tip == "flas" else 5.5))
+func el_ayir(tip: String, y: Vector3, n: float, tk: String) -> void: _eller.append({"tip": tip, "y": y, "t": n, "tk": tk}); if _eller.size() > 24: _eller.pop_front()
+func sis_yeri(a: String) -> Vector3: # savunmanın alana takviye geldiği yolun ağzı
+	if not _sis_y.has(a):
+		_sis_y[a] = []
+		for c in 3:
+			var r := mac.yol.yol(Harita.DOGUS.S[0], Harita.alan_orta(a), c * 31)
+			if r.is_empty(): continue
+			var L: PackedVector3Array = r[0]; var kal := 8.5; var i := L.size() - 1
+			while i > 0 and kal > 0: kal -= L[i].distance_to(L[i - 1]); i -= 1
+			_sis_y[a].append(L[i])
+	return _sis_y[a].pick_random() if _sis_y[a] else Harita.alan_orta(a)
+func flas_uyar(kim: Bot, y: Vector3, an: float) -> void: # takım, kendi flaşına arkasını döner
+	for b: Bot in l.values():
+		if b.p.canli and b.p.tk == kim.p.tk and (b == kim or randf() < .8 and Bot.uzak_y(b.p.y, y) < 34): b.el.kac = {"y": y, "bas": an - .85, "son": an + .1}
 func takildi(y: Vector3) -> void: var k := Vector3i((y / 1.2).round()); takilan[k] = takilan.get(k, 0) + 1
 # Alım planı takımca, tur başına bir kez: tabanca (ilk tur), tam, zorla (yarım alım), biriktir
 var alim := {}
@@ -83,7 +102,8 @@ func satin_al(p: Mac.Kisi) -> void:
 		"tabanca":
 			if r < .52: s.call("yelek")
 			elif r < .74: s.call("sahin")
-			elif r < .88 and tk == "S": s.call("kit")
+			elif r < .84 and tk == "S": s.call("kit")
+			else: _el_al(p, 1.0)
 		"tam", "zorla":
 			var zor_: bool = alim[tk] == "zorla"
 			if not iyi(p.bir):
@@ -97,6 +117,11 @@ func satin_al(p: Mac.Kisi) -> void:
 			if p.bir: s.call("yelek")
 			elif kalan > fiyat("sahin") and r < .35: s.call("sahin")
 	if tk == "S" and not p.kit and alim[tk] in ["tam", "zorla"] and p.para >= 400 and randf() < .75: s.call("kit")
+	if alim[tk] == "tam": _el_al(p, 1.0)
+	elif alim[tk] == "zorla": _el_al(p, .45)
+func _el_al(p: Mac.Kisi, k: float) -> void: # kalan parayla el bombaları; k: hevesi
+	var L := [["sis", .60], ["flas", .75], ["molotof" if p.tk == "A" else "yangin", .55], ["he", .55], ["flas", .30]]; L.shuffle()
+	for q in L: if randf() < q[1] * k: mac.sat(p, q[0])
 func tik(n: float, dt: float) -> void:
 	var S := mac.sesler; mac.sesler = []
 	for s in S:
