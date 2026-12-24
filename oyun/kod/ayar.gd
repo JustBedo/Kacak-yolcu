@@ -1,0 +1,27 @@
+class_name Ayar
+# Oyunun bütün sayıları (veri/ayar.json) ve ortak hesaplar
+const U := .0254 # 1 birim = 1 inç
+const HIZ := 250 * U
+static var _v: Dictionary
+static var v: Dictionary:
+	get:
+		if _v.is_empty(): _v = JSON.parse_string(FileAccess.get_file_as_string("res://veri/ayar.json"))
+		return _v
+static func silah(ad: String) -> Dictionary: return v.silah[ad]
+# uzaklığa göre hasar
+static func menzil_hasar(s: Dictionary, m: float) -> float: return s.hasar * pow(s.get("mz", 1.0), m / (500 * U))
+# zırh hesabı: [can kaybı, zırh kaybı]
+static func zirhla(h: float, oran: float, zirh: float, korunur: bool) -> Array:
+	if not korunur or zirh <= 0: return [roundi(h), 0]
+	var c := h * oran; var z := (h - c) * .5
+	if z > zirh: z = zirh; c = h - z * 2
+	return [roundi(c), ceili(z)]
+# atış sapması (radyan): hizO = hız / silahın azami hızı, isi = üst üste atışın eklediği sapma
+static func sapma(s: Dictionary, cuk: float, yer: bool, hizO: float, durb: bool, isi: float) -> float:
+	if not s.has("sap"): return 0.0
+	var a: Array = s.sap; var egik := cuk > .5; var q: float = (s.sapD[1] if egik else s.sapD[0]) if durb and s.has("sapD") else (a[1] if egik else a[0])
+	if not yer: q += a[3]
+	else:
+		var k := clampf((hizO - .34) / .61, 0, 1)
+		if k > 0: q += a[2] * pow(k, .25) * (.5 if egik else 1.0)
+	return maxf(1, q + isi) / 1000

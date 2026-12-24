@@ -1,0 +1,83 @@
+class_name Elde
+extends Node3D
+# Birinci şahıs: kollar + silah. Hazır hareketler (varlik/k_fp_*) üstüne yaylı geri tepme, sallanma ve gecikme biner.
+# Bu düğüm kameranın çocuğudur; dar görüş açısı malzemede verilir, böylece dünya açısı değişse de silah bozulmaz
+signal olay(ad: String)
+const ACI := 54.0 # silahın görüş açısı (dikey)
+var isk: Skeleton3D
+var kol: MeshInstance3D
+var silah: Node3D
+var oyn: AnimationPlayer
+var kit := AnimationLibrary.new()
+var ad := ""
+var bilgi: Dictionary
+var parca := {}
+var _olaylar: Array = []
+var _hareket := ""
+var _t0 := 0.0
+# yaylar
+var ty := Yay.new(210, 21) # yer
+var ta := Yay.new(190, 17) # açı
+var gec := Vector2.ZERO # fare gecikmesi
+var boz := 0.0
+var faz := 0.0
+var zaman := 0.0
+var inis := Yay.new(130, 15)
+var gor := 1.0
+
+class Yay:
+	var x := Vector3.ZERO
+	var v := Vector3.ZERO
+	var k: float
+	var c: float
+	func _init(k_: float, c_: float) -> void: k = k_; c = c_
+	func it(d: Vector3) -> void: v += d
+	func adim(dt: float) -> Vector3:
+		var n := ceili(dt / .004); var h := dt / maxi(n, 1)
+		for i in n: v += (-k * x - c * v) * h; x += v * h
+		return x
+
+func _init() -> void:
+	isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
+	kol = MeshInstance3D.new(); kol.skin = load("res://varlik/deri.res"); kol.extra_cull_margin = 4; kol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; isk.add_child(kol); kol.skeleton = NodePath("..")
+	silah = Node3D.new(); silah.name = "silah"; add_child(silah); oyn = AnimationPlayer.new(); add_child(oyn); oyn.add_animation_library("", kit); oyn.animation_finished.connect(_bitti)
+func takim(tk: String) -> void:
+	kol.mesh = load("res://varlik/fp_%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(kol, true)
+func sec(yeni: String) -> void:
+	if ad != yeni:
+		ad = yeni; bilgi = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
+		for c in parca.values(): silah.remove_child(c); c.queue_free()
+		parca.clear()
+		for g in bilgi.gruplar:
+			var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); o.extra_cull_margin = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silah.add_child(o); Malzeme.ver(o, true); parca[g] = o
+		for k in kit.get_animation_list(): kit.remove_animation(k)
+		for k in ["dur", "ates", "cek", "doldur", "doldurbos"]:
+			var y := "res://varlik/k_fp_%s_%s.res" % [ad, k]
+			if ResourceLoader.exists(y): kit.add_animation(k, load(y))
+	oyna("cek")
+func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
+	if not kit.has_animation(k): return
+	oyn.stop(true); oyn.play(k, gecis, hiz); _hareket = k; _olaylar = kit.get_animation(k).get_meta("olay", []).duplicate(); _t0 = 0
+func _bitti(k: StringName) -> void:
+	if k != &"dur": oyna("dur", .12)
+func ates(s: Dictionary) -> void:
+	if _hareket != "doldur" and _hareket != "doldurbos": oyna("ates", .0)
+	var g: float = {"tabanca": 1.25, "pompali": 2.6, "nisanci": 2.4, "agir": .9}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)
+	ty.it(Vector3(r * .05, .10 + .05 * r2, 1.05) * g); ta.it(Vector3(.62 + .12 * r2, r * .26, r * -.75) * g)
+# d: dt, hiz (0-1), yer, dx/dy (bu karedeki bakış farkı, radyan), cuk, inis
+func guncelle(dt: float, d: Dictionary) -> void:
+	zaman += dt; boz = lerpf(boz, d.hiz if d.yer else 0.0, 1 - exp(-dt * 9))
+	if d.yer and d.hiz > .04: faz += dt * (5.6 + d.hiz * 5.0)
+	var hed := Vector2(clampf(d.dx, -.12, .12), clampf(d.dy, -.12, .12)) / maxf(dt, .001) * .0075; gec = gec.lerp(hed.limit_length(.075), 1 - exp(-dt * 11))
+	if d.inis > 0: inis.it(Vector3(0, -.055 * minf(d.inis, 9), 0))
+	var i := inis.adim(dt); var p := ty.adim(dt); var a := ta.adim(dt); var s1 := sin(faz); var s2 := sin(faz * 2)
+	var y: Vector3 = Vector3(s1 * .0105 * boz, -absf(s1) * .0070 * boz + .0035 * boz, absf(s2) * .0025 * boz) + Vector3(-gec.x * .16, gec.y * .13, 0) + p * .032 + i * .06 + Vector3(0, -.006, .008) * d.cuk
+	var r: Vector3 = Vector3(gec.y * .55 + s2 * .0045 * boz, -gec.x * .62 + s1 * .0085 * boz, gec.x * .85 - s1 * .013 * boz) + a * .055 + Vector3(i.y * .30, 0, 0)
+	if not d.yer: r.x += .012; y.y += .004
+	# silahın kabzası çevresinde döndür
+	var m := Vector3(.10, -.13, -.24); var b := Basis.from_euler(r); transform = Transform3D(b, y + m - b * m)
+	if oyn.is_playing():
+		_t0 = oyn.current_animation_position
+		while _olaylar.size() and _t0 >= float(_olaylar[0][0]): olay.emit(_olaylar[0][1]); _olaylar.remove_at(0)
+func nokta(k: String) -> Vector3:
+	var q: Array = bilgi.nokta[k]; return silah.global_transform * Vector3(q[0], q[1], q[2])

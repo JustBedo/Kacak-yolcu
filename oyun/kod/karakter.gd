@@ -1,0 +1,97 @@
+class_name Karakter
+extends Node3D
+# Üçüncü şahıs karakter: gövde, elindeki silah, hıza ve yöne göre adım, nişan eğimi, geri tepme ve vurulma sarsıntısı
+const YURU := 2.84
+const KOS := 5.46
+const COK := 1.86
+const YONLER := 8
+var isk: Skeleton3D
+var gov := MeshInstance3D.new()
+var agac := AnimationTree.new()
+var oyn := AnimationPlayer.new()
+var el := BoneAttachment3D.new()
+var silah := Node3D.new()
+var nisan := Nisan.new()
+var ad := ""
+var bilgi: Dictionary
+var hizi := Vector2.ZERO # gövdeye göre yumuşatılmış hız: x sağ, y ileri
+var cuk := 0.0
+
+# Nişan eğimi, geri tepme ve vurulma: omurgaya kemik üstünden biner
+class Nisan extends SkeletonModifier3D:
+	var egim := 0.0 # yukarı bakış (radyan)
+	var tep := Elde.Yay.new(260, 24)
+	var sars := Elde.Yay.new(120, 14)
+	var _k := PackedInt32Array()
+	func _process_modification_with_delta(dt: float) -> void:
+		var s := get_skeleton()
+		if _k.is_empty():
+			for a in ["spine_01", "spine_02", "spine_03", "neck_01", "head"]: _k.append(s.find_bone(a))
+		var t := tep.adim(dt); var v := sars.adim(dt); var pay := [.22, .33, .45]
+		for i in 3: _dondur(s, _k[i], Vector3(egim * pay[i] + t.x * .5 + v.x * .33, v.y * .33, v.z * .33))
+		_dondur(s, _k[4], Vector3(v.x * .8, v.y * .6, v.z * .6))
+	func _dondur(s: Skeleton3D, k: int, a: Vector3) -> void:
+		if a.length_squared() < 1e-10: return
+		var g := s.get_bone_global_pose(k); var u := s.get_bone_global_pose(s.get_bone_parent(k)); s.set_bone_pose_rotation(k, (u.basis.inverse() * Basis.from_euler(a) * g.basis).get_rotation_quaternion())
+
+func _init() -> void:
+	isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
+	gov.skin = load("res://varlik/deri.res"); isk.add_child(gov); gov.skeleton = NodePath("..")
+	el.bone_name = "hand_r"; isk.add_child(nisan); isk.add_child(el); el.add_child(silah)
+	add_child(oyn); add_child(agac); agac.anim_player = NodePath("../" + String(oyn.name)) if oyn.name else NodePath()
+func _ready() -> void:
+	agac.anim_player = agac.get_path_to(oyn); agac.active = true
+func takim(tk: String) -> void:
+	gov.mesh = load("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
+func sec(yeni: String) -> void:
+	if ad == yeni: return
+	ad = yeni; bilgi = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
+	for c in silah.get_children(): silah.remove_child(c); c.queue_free()
+	for g in bilgi.gruplar:
+		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); silah.add_child(o); Malzeme.ver(o)
+	var t: Array = bilgi.elde; silah.transform = Transform3D(Basis(Vector3(t[0], t[4], t[8]), Vector3(t[1], t[5], t[9]), Vector3(t[2], t[6], t[10])), Vector3(t[3], t[7], t[11]))
+	_sinif("tufek")
+# hareket kümesi: silah sınıfına göre
+var sinif := ""
+static var _kume := {}
+static var _agac := {}
+func _sinif(s: String) -> void:
+	if sinif == s: return
+	sinif = s
+	if not _kume.has(s):
+		var l := AnimationLibrary.new()
+		for k in _adlar(): l.add_animation(k, load("res://varlik/k_tp_%s_%s.res" % [s, k]))
+		_kume[s] = l; _agac[s] = _kur()
+	if oyn.has_animation_library(""): oyn.remove_animation_library("")
+	oyn.add_animation_library("", _kume[s]); agac.tree_root = _agac[s]
+static func _adlar() -> Array:
+	var l := ["dur", "cokdur"]
+	for k in ["yuru", "kos", "cok"]:
+		for i in YONLER: l.append("%s_%d" % [k, i * 360 / YONLER])
+	return l
+static func _klip(a: String) -> AnimationNodeAnimation:
+	var n := AnimationNodeAnimation.new(); n.animation = a; return n
+static func _alan(halkalar: Array) -> AnimationNodeBlendSpace2D:
+	var b := AnimationNodeBlendSpace2D.new(); b.min_space = Vector2(-6, -6); b.max_space = Vector2(6, 6); b.sync_mode = AnimationNodeBlendSpace2D.SYNC_MODE_CYCLIC_MUTABLE
+	for h in halkalar:
+		for i in YONLER: var a: float = TAU * i / YONLER; b.add_blend_point(_klip("%s_%d" % [h[0], i * 360 / YONLER]), Vector2(sin(a), cos(a)) * float(h[1]), -1, StringName("%s%d" % [h[0], i]))
+	return b
+static func _kur() -> AnimationNodeBlendTree:
+	var t := AnimationNodeBlendTree.new()
+	t.add_node(&"adim", _alan([["yuru", YURU], ["kos", KOS]])); t.add_node(&"cokadim", _alan([["cok", COK]])); t.add_node(&"dur", _klip("dur")); t.add_node(&"cokdur", _klip("cokdur"))
+	t.add_node(&"hiz", AnimationNodeTimeScale.new()); t.add_node(&"cokhiz", AnimationNodeTimeScale.new()); t.add_node(&"ayakta", AnimationNodeBlend2.new()); t.add_node(&"cokuk", AnimationNodeBlend2.new()); t.add_node(&"boy", AnimationNodeBlend2.new())
+	t.connect_node(&"hiz", 0, &"adim"); t.connect_node(&"cokhiz", 0, &"cokadim"); t.connect_node(&"ayakta", 0, &"dur"); t.connect_node(&"ayakta", 1, &"hiz"); t.connect_node(&"cokuk", 0, &"cokdur"); t.connect_node(&"cokuk", 1, &"cokhiz")
+	t.connect_node(&"boy", 0, &"ayakta"); t.connect_node(&"boy", 1, &"cokuk"); t.connect_node(&"output", 0, &"boy"); return t
+# h: dünya hızı, yaw: bakış yönü, egim: yukarı bakış, cuk: 0-1
+func guncelle(dt: float, h: Vector3, yaw: float, egim: float, cuk_: float) -> void:
+	rotation.y = yaw; var y := Basis(Vector3.UP, -yaw) * h; hizi = hizi.lerp(Vector2(y.x, -y.z), 1 - exp(-dt * 14)); cuk = cuk_; nisan.egim = egim
+	var v := hizi.length(); var d := hizi / v if v > .01 else Vector2(0, 1)
+	agac["parameters/adim/blend_position"] = d * clampf(v, YURU * 1.001, KOS); agac["parameters/cokadim/blend_position"] = d * COK
+	agac["parameters/hiz/scale"] = clampf(v / clampf(v, YURU, KOS), .35, 1.25); agac["parameters/cokhiz/scale"] = clampf(v / COK, .4, 1.6)
+	var w := smoothstep(.15, 1.3, v); agac["parameters/ayakta/blend_amount"] = w; agac["parameters/cokuk/blend_amount"] = w; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
+func ates(g := 1.0) -> void: nisan.tep.it(Vector3(1.1, 0, 0) * g)
+# yon: merminin gidiş yönü (dünya)
+func vuruldu(yon: Vector3, kafa: bool) -> void:
+	var y := Basis(Vector3.UP, -rotation.y) * yon; nisan.sars.it(Vector3(y.z, 0, -y.x) * (5.5 if kafa else 3.2) + Vector3(0, randf_range(-1, 1), 0))
+func nokta(k: String) -> Vector3:
+	var q: Array = bilgi.nokta[k]; return silah.global_transform * Vector3(q[0], q[1], q[2])

@@ -1,0 +1,26 @@
+class_name Ayarlar
+# Kullanıcı ayarları: dosyada saklanır, değişince hemen uygulanır
+const YOL := "user://ayarlar.json"
+const VARS := {"duyarlik": 1.6, "ses": .8, "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}}
+const KALITE := ["Düşük", "Orta", "Yüksek", "Çok yüksek"]
+# msaa, ssaa, gölge haritası, gölge yumuşaklığı, gölge uzaklığı, köşe gölgesi, sıçrayan ışık, ayrıntı eşiği
+const K := [[0, 1, 2048, 1, 45, 0, false, 2.0], [1, 2, 4096, 2, 60, 1, false, 1.0], [2, 2, 4096, 3, 80, 2, false, 1.0], [3, 2, 8192, 4, 110, 3, true, .7]]
+static var d := {}
+static func yukle() -> void:
+	d = VARS.duplicate(true); var j = JSON.parse_string(FileAccess.get_file_as_string(YOL)) if FileAccess.file_exists(YOL) else null
+	if j is Dictionary:
+		for k in VARS:
+			if j.has(k) and typeof(j[k]) in [typeof(VARS[k]), TYPE_FLOAT if typeof(VARS[k]) == TYPE_INT else -1]: d[k] = j[k]
+	d.kalite = clampi(int(d.kalite), 0, 3); d.kare = int(d.kare); d.olcek = clampf(d.olcek, .5, 1.0); d.fov = clampf(d.fov, 80, 120); d.duyarlik = clampf(d.duyarlik, .1, 12)
+static func kaydet() -> void:
+	var f := FileAccess.open(YOL, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(d))
+# yatay (16:9) görüş açısından dikeye
+static func dikey(yatay: float) -> float: return rad_to_deg(2 * atan(tan(deg_to_rad(yatay) / 2) * 9 / 16))
+static func uygula(vp: Viewport, ort: Ortam = null) -> void:
+	var q: Array = K[d.kalite]; vp.msaa_3d = q[0]; vp.screen_space_aa = q[1]; vp.scaling_3d_scale = d.olcek; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if d.olcek < .99 else Viewport.SCALING_3D_MODE_BILINEAR; vp.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if d.kalite > 0 else Viewport.ANISOTROPY_4X; vp.mesh_lod_threshold = q[7]
+	RenderingServer.directional_shadow_atlas_set_size(q[2], false); RenderingServer.directional_soft_shadow_filter_set_quality(q[3]); RenderingServer.positional_soft_shadow_filter_set_quality(q[3]); RenderingServer.environment_set_ssao_quality([1, 2, 2, 3][d.kalite], d.kalite < 3, .5, 2, 40, 120); RenderingServer.environment_set_ssil_quality(2, true, .5, 4, 40, 120)
+	if ort: ort.e.ssao_enabled = q[5] > 0; ort.e.ssil_enabled = q[6]; ort.gunes.directional_shadow_max_distance = q[4]
+	Engine.max_fps = d.kare; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(.0001, d.ses * d.ses)))
+	var w := DisplayServer.window_get_mode(); var tam := w == DisplayServer.WINDOW_MODE_FULLSCREEN or w == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if DisplayServer.get_name() != "headless" and tam != d.tam: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if d.tam else DisplayServer.WINDOW_MODE_WINDOWED)

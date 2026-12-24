@@ -12,3 +12,11 @@ onbellek/pantolon5.blend
 cikti/*
 __pycache__/
 *.blend1
+oyun/.godot/
+oyun/ham/
+oyun/doku/ph_*.jpg
+oyun/doku/ph_*.png
+oyun/model/**/*.gltf
+oyun/model/**/*.bin
+oyun/model/**/*.jpg
+oyun/model/**/*.png

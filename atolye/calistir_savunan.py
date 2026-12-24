@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0,'/home/user/yeni/atolye'); 
-from savunan import *; import malzeme as mz
+from savunan import *; import malzeme as mz; from agirliklar import agirlikVer
 W=int(sys.argv[1]) if len(sys.argv)>1 else 1024; tk=sys.argv[2].split(',') if len(sys.argv)>2 else ['ust','alt','yelek']
 t=time.time(); temiz(); v,T=kur(); 
 ag=dict(kask=1.35,cam=1.2,orgu=1.1,eldiven=1.5,kaucuk=1.4,arma=1.8,plastik=1.2,sunger=.6,lastik=.6,taban=.7,dizlik=1.15,cirt=1.1,metal=1.1)
@@ -13,6 +13,8 @@ for i,o in enumerate(T.sec('yelek')):
 sm=mz.simgeResmi(); au={i:(sm,.066,.066) for i,o in enumerate(T.sec('ust')) if o['mal']=='arma'}
 for g in tk:
     L=mz.boyaTakim(g,T.sec(g),T.l,W,ek={'avuc':avuc},agirlik_=ag,uc=uc,arma_=ar if g=='yelek' else au); m=mz.dokuluMal(g)
+    for o,q in zip(L,T.sec(g)): o.name=q.name+'#'; o['mal']=q['mal']; o['grup']=q['grup']
+    agirlikVer(L,v,'savunan')
     for o in L: ver(o,m); o['takim']=g
     k=birlestir(L,'savunan_'+g)
     for l in list(k.data.uv_layers):

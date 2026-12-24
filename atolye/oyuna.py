@@ -1,0 +1,64 @@
+# Atölye çıktılarını oyun projesine aktarır: örgü, iskelet, hareket (.bin) ve dokular
+# Eksenler: atölye z yukarı, -y ileri, +x sol  ->  oyun y yukarı, -z ileri, +x sağ
+import numpy as np, json, os, sys, shutil, cv2
+CIKTI = '/home/user/yeni/cikti/'; OYUN = '/home/user/yeni/oyun/'
+C = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float); C4 = np.eye(4); C4[:3, :3] = C
+def yaz(ad, bilgi, diziler):
+    """kutu: BSK1, başlık uzunluğu, başlık (json), 4 bayta hizalı ham diziler"""
+    B, k = [], 0; T = {}
+    for a, x in diziler.items():
+        x = np.ascontiguousarray(x); x = x.astype('<f4') if x.dtype.kind == 'f' else x.astype('<i4'); T[a] = dict(tur='f' if x.dtype.kind == 'f' else 'i', bas=k, say=int(x.size)); b = x.tobytes(); B.append(b); k += len(b)
+    h = json.dumps(dict(bilgi, dizi=T), ensure_ascii=False).encode(); h += b' ' * (-len(h) % 4)
+    with open(OYUN + f'ham/{ad}.bin', 'wb') as f: f.write(b'BSK1' + np.uint32(len(h)).tobytes() + h); [f.write(b) for b in B]
+    return k
+_I = {}
+def iskelet():
+    if not _I:
+        q = np.load(CIKTI + 'iskelet.npz'); eb = q['ebeveyn']; n = len(eb); s = []; g = [i for i in range(n) if eb[i] < 0]
+        while g: i = g.pop(0); s.append(i); g += [j for j in range(n) if eb[j] == i]
+        y = np.empty(n, int); y[s] = np.arange(n); _I.update(sira=np.array(s), yeni=y, ad=[str(q['ad'][i]) for i in s], eb=[int(y[eb[i]]) if eb[i] >= 0 else -1 for i in s], M=q['M'][s])
+    return _I
+def iskeletYaz():
+    I = iskelet(); M = C4 @ I['M']; eb = I['eb']; L = np.array([M[i] if eb[i] < 0 else np.linalg.inv(M[eb[i]]) @ M[i] for i in range(len(eb))]); yaz('iskelet', dict(tur='iskelet', ad=I['ad'], ebeveyn=eb), dict(yerel=L[:, :3].reshape(-1), dunya=M[:, :3].reshape(-1))); print('iskelet', len(eb))
+def parca(q, on, uv):
+    d = dict(p=q[on + 'p'] @ C.T, n=q[on + 'n'] @ C.T, t=np.c_[q[on + 't'][:, :3] @ C.T, q[on + 't'][:, 3]]); u = q[on + uv]; d['u'] = np.c_[u[:, 0], 1 - u[:, 1]]; d['f'] = q[on + 'f'][:, ::-1] # oyunda ön yüz saat yönünde
+    if on + 'k' in q: d['k'] = iskelet()['yeni'][q[on + 'k'].astype(int)]; w = q[on + 'w'].astype(np.float64); d['w'] = w / w.sum(1, keepdims=True)
+    return d
+def iceAyar(yol, normal=False, sikistir=True, kip=None):
+    """dokunun içe alma ayarı: ekran kartı sıkıştırması (BC7 / BC5), küçük kopyalar"""
+    y = yol + '.import'; ist = {'compress/mode': kip if kip is not None else 2 if sikistir else 0, 'compress/high_quality': str(not normal).lower(), 'compress/normal_map': 1 if normal else 2, 'mipmaps/generate': 'true', 'detect_3d/compress_to': 0, 'roughness/mode': 1 if normal else 0}
+    if os.path.exists(y):
+        s = open(y).read(); import re
+        for a, b in ist.items(): s = re.sub(rf'^{a}=.*$', f'{a}={b}', s, flags=re.M)
+    else: s = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n' + ''.join(f'{a}={b}\n' for a, b in ist.items())
+    open(y, 'w').write(s)
+def doku(kay, hed):
+    for t in ('renk', 'orm', 'nor'): y = OYUN + f'doku/{hed}_{t}.png'; shutil.copyfile(CIKTI + f'{kay}_{t}.png', y); iceAyar(y, t == 'nor')
+def karakter(kim):
+    q = np.load(CIKTI + f'oyun_{kim}.npz'); D = {}; S = []; o = '' if kim == 'savunan' else 's_'
+    for g in ('ust', 'alt', 'yelek'): [D.__setitem__(f'{g}_{a}', x) for a, x in parca(q, g + '_', 'uv').items()]; S.append(dict(ad=g, doku=f'{kim}_{g}')); doku(o + g, f'{kim}_{g}')
+    print(kim, yaz(kim, dict(tur='orgu', yuzey=S, kemikli=True, kol=False), D) // 1024, 'KB')
+def kollar(kim):
+    q = np.load(CIKTI + f'fp_{kim}.npz'); D = {}; S = []
+    for g in 'lr': [D.__setitem__(f'{g}_{a}', x) for a, x in parca(q, g + '_', 'uv').items()]; S.append(dict(ad=g, doku=f'fp_{kim}'))
+    doku(f'fp_{kim}', f'fp_{kim}'); print('fp', kim, yaz(f'fp_{kim}', dict(tur='orgu', yuzey=S, kemikli=True, kol=True), D) // 1024, 'KB')
+def silah(ad):
+    q = np.load(CIKTI + f'silah_{ad}.npz'); G = [a[:-2] for a in q.files if a.endswith('_f')]
+    for g in G: yaz(f's_{ad}_{g}', dict(tur='orgu', yuzey=[dict(ad=g, doku=f'w_{ad}')], kemikli=False), {f'{g}_{a}': x for a, x in parca(q, g + '_', 'u').items()})
+    doku(f'w_{ad}', f'w_{ad}'); N = {a[6:]: (C @ q[a]).round(5).tolist() for a in q.files if a.startswith('nokta_')}; B = dict(gruplar=G, nokta=N); t = CIKTI + f'tutus_{ad}.npz'
+    if os.path.exists(t): I = iskelet(); B['elde'] = (np.linalg.inv(np.load(t)['kabza_H'] @ I['M'][I['ad'].index('hand_r')]) @ C4.T)[:3].reshape(-1).round(6).tolist() # silahın sağ el kemiğindeki yeri
+    json.dump(B, open(OYUN + f'veri/s_{ad}.json', 'w')); print('silah', ad, G)
+def klip(ad, G, fps, dongu, ek=None, olay=None):
+    """G: (kare, kemik, 4,4) atölye dünyasında; ek: {silah parçası: (kare,4,4)}; yerel yer + dördey yazılır"""
+    from hareket import matq
+    I = iskelet(); G = G[:, I['sira']]; eb = np.array(I['eb']); W = C4 @ G; L = W.copy(); m = eb >= 0; L[:, m] = np.linalg.inv(W[:, eb[m]]) @ W[:, m]; q = matq(L[..., :3, :3]); q = surekli(q); D = dict(yer=L[..., :3, 3], don=q); E = []
+    for a, x in (ek or {}).items(): y = C4 @ x @ C4.T; D['e_' + a + '_yer'] = y[:, :3, 3]; D['e_' + a + '_don'] = surekli(matq(y[:, :3, :3])[:, None])[:, 0]; E.append(a)
+    return yaz('k_' + ad, dict(tur='klip', fps=fps, kare=len(G), dongu=bool(dongu), ek=E, olay=olay or []), D)
+def surekli(q):
+    q = q.copy()
+    for i in range(1, len(q)): t = (q[i] * q[i - 1]).sum(-1) < 0; q[i][t] *= -1
+    return q
+if __name__ == '__main__':
+    os.makedirs(OYUN + 'ham', exist_ok=True)
+    for a in sys.argv[1:]:
+        t, _, k = a.partition(':'); {'iskelet': lambda k: iskeletYaz(), 'karakter': karakter, 'kollar': kollar, 'silah': silah}[t](k)
