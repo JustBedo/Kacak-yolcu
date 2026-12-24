@@ -5,7 +5,7 @@ extends Talim
 const YERLER := [["Saldırı doğuşu", Vector3(31.7, .05, 58.3), -52.0], ["Orta sokak", Vector3(38.6, .05, 53), 0.0], ["Çarşı", Vector3(45.4, 1.85, 27), 50.0], ["Han avlusu", Vector3(24.6, 1.85, 24.6), 45.0], ["Çınar Meydanı", Vector3(52.2, 1.85, 13.8), -65.0], ["Balkon", Vector3(58, 3.65, 18), 0.0], ["A uzun", Vector3(68, .05, 56), 0.0], ["Savunma doğuşu", Vector3(32.4, 1.85, 4.8), 180.0], ["Abbara", Vector3(9, .05, 60), 0.0]]
 var harita: Harita
 var _yer := 0
-func _init() -> void: takim = "A"
+func _init() -> void: takim = "A"; izgara = "tashan"
 func dogus() -> Array: return [YERLER[_yer][1], deg_to_rad(YERLER[_yer][2])]
 func adamlar() -> Array:
 	return [["S", Vector3(51.6, 1.8, 14), Vector3(70.8, 1.8, 12.8), 5.4, 0.0], ["S", Vector3(54.4, 3.6, 19.2), Vector3(62.8, 3.6, 16), 2.8, 0.0], ["S", Vector3(70, 1.8, 20.4), Vector3(67.6, 1.8, 41.2), 5.4, 0.0], ["S", Vector3(46, 1.8, 26.4), Vector3(31.2, 1.8, 19.2), 5.4, 0.0], ["S", Vector3(9.2, 1.8, 25.2), Vector3(25.6, 1.8, 15.2), 2.8, 0.0],

@@ -39,6 +39,8 @@ class Kisi extends RefCounted:
 	var kul := false # kullan tuşu basılı
 	var dol := false # silahını dolduruyor
 	var durb := 0 # dürbün basamağı
+	var eld := 0 # el bombası: 1 pimi çekili, 2 uzağa, 3 alttan atıyor
+	var kor := 0.0 # flaş: bu ana kadar göremez
 	var dn := 0 # doğuş numarası; eskiden kalan konum haberleri sayılmaz
 	var kon_t := 0.0
 	var jeton := 5.0
@@ -74,7 +76,9 @@ var _kirli := true
 var _durum_t := 0.0
 var P: Dictionary = Ayar.v.para
 var SUR: Dictionary = Ayar.v.sure
-func _init(dunya: Dunya, yol_: Yol, saat: Callable) -> void: w = dunya; yol = yol_; simdi = saat
+var bomb: Bombalar
+func _init(dunya: Dunya, yol_: Yol, saat: Callable) -> void:
+	w = dunya; yol = yol_; simdi = saat; bomb = Bombalar.new(w, simdi); bomb.haber.connect(func(m): haber.emit(0, m)); bomb.patladi.connect(_patladi); bomb.yakti.connect(_yakti)
 # ---- oyuncular ----
 func ekle(id: int, ad: String, tk: String, bot := false) -> Kisi:
 	var p := Kisi.new(); p.id = id; p.ad = ad; p.tk = tk; p.bot = bot; p.para = int(P.bas); kisiler[id] = p; renk_ver(p); _kirli = true
@@ -112,7 +116,7 @@ func tur_basla() -> void:
 	elif uzatma and skor.A == skor.S and skor.A == hedef - 1 + uz * U: yari = "uzatma"
 	elif uz and tur == uz_t + U: yari = "uzdevre"
 	if yari: _yari(yari)
-	yer.clear(); kuran = 0; c4 = {"d": "yok"}; sesler = []
+	yer.clear(); kuran = 0; c4 = {"d": "yok"}; sesler = []; bomb.temizle()
 	if yeni_tur: yeni_tur.call()
 	var l := {}
 	for t in ["A", "S"]: l[t] = Harita.DOGUS[t].duplicate(); l[t].shuffle()
@@ -136,7 +140,7 @@ var kazanma: int: # maçı bitiren tur sayısı (uzatmada artar)
 func bosalt(p: Kisi) -> void: p.bir = null; p.iki = null; p.zirh = 0; p.kask = false; p.kit = false; p.el = {}; p.alis = []
 static func yeni_silah(s: String) -> Dictionary: var S := Ayar.silah(s); return {"s": s, "m": int(S.get("sar", 0)), "y": int(S.get("yed", 0)), "kul": false}
 func dogur(p: Kisi, d := Vector3.INF) -> void:
-	var eski := p.canli; p.can = 100; p.canli = true; p.ver.clear(); p.c4 = false; p.kul = false; p.jeton = 5
+	var eski := p.canli; p.can = 100; p.canli = true; p.ver.clear(); p.c4 = false; p.kul = false; p.jeton = 5; p.eld = 0; p.kor = 0
 	if not eski: bosalt(p)
 	p.alis = []
 	if p.iki == null: p.iki = yeni_silah("serce" if p.tk == "A" else "kumru")
@@ -194,7 +198,7 @@ func konum(id: int, s: Dictionary) -> void:
 	var p: Kisi = kisiler.get(id)
 	if p == null or not p.canli or s.dn != p.dn: return
 	if faz == "don" and Vector2(s.y.x - p.y.x, s.y.z - p.y.z).length() > 1.2: return
-	p.y = s.y; p.h = s.h; p.yaw = s.yaw; p.pitch = s.pitch; p.cuk = s.cuk; p.egik = s.egik; p.yerde = s.yerde; p.kul = s.kul; p.dol = s.get("dol", false); p.durb = s.get("durb", 0); p.kon_t = simdi.call()
+	p.y = s.y; p.h = s.h; p.yaw = s.yaw; p.pitch = s.pitch; p.cuk = s.cuk; p.egik = s.egik; p.yerde = s.yerde; p.kul = s.kul; p.dol = s.get("dol", false); p.durb = s.get("durb", 0); p.eld = s.get("eld", 0); p.kon_t = simdi.call()
 	if s.sil == "bicak" or p.silahi(s.sil) or p.el.get(s.sil, 0) > 0 or s.sil == "c4" and p.c4: p.sil = s.sil
 	var e = p.silahi(p.sil)
 	if e and s.has("m") and s.m <= Ayar.silah(p.sil).sar: # şarjör değiştirme oyuncuda işler
@@ -210,6 +214,7 @@ func mesaj(id: int, m: Dictionary) -> void:
 		"iade": iade(p, m.s)
 		"brk": birak(p, m.s)
 		"al": al(p, m.id)
+		"el": firlat(p, m)
 		"dus": if p.canli and m.h > 0: hasar(p, p, minf(200, m.h), "", 1, {"dus": true})
 # m: s silah, o göz, iz, vur [[id, bölge, uzaklık, güç, adet]]
 func atis(p: Kisi, m: Dictionary) -> void:
@@ -221,7 +226,7 @@ func atis(p: Kisi, m: Dictionary) -> void:
 	if p.jeton < .6: return
 	p.jeton -= 1; e.kul = true; p.sil = m.s
 	if p.bot: e.m = maxi(0, e.m - 1)
-	sesler.append({"y": p.y + Vector3(0, 1.5, 0), "r": 13.0 if s.has("sessiz") else 55.0, "id": p.id, "tip": "at"}); haber.emit(0, {"t": "at", "i": p.id, "s": m.s, "o": m.o, "iz": m.iz})
+	sesler.append({"y": p.y + Vector3(0, 1.5, 0), "r": 13.0 if s.has("sessiz") else 55.0, "id": p.id, "tip": "at"}); haber.emit(0, {"t": "at", "i": p.id, "s": m.s, "o": m.o, "iz": m.iz}); bomb.mermi(m.o, m.iz, s)
 	for q in m.vur:
 		var v: Kisi = kisiler.get(q[0])
 		if v == null or not v.canli or not dusman(p, v): continue
@@ -344,7 +349,25 @@ func pat_hasar(o: Vector3, az: float, sig: float, r: float, oran: float, kim: Ki
 		if d > r or sil != "c4" and not w.gorur(o + Vector3(0, .12, 0), c) and not w.gorur(o + Vector3(0, .12, 0), v.goz()): continue
 		if kim and kim != v and not dusman(kim, v): continue
 		hasar(v, kim if kim else v, az * exp(-d * d / (2 * sig * sig)), sil, 1, {"oran": oran, "y": o})
-func sis_keser(_a: Vector3, _b: Vector3) -> bool: return false
+func sis_keser(a: Vector3, b: Vector3) -> bool: return bomb.sis_keser(a, b)
+# ---- el bombaları ----
+func firlat(p: Kisi, m: Dictionary) -> void:
+	if not p.canli or p.el.get(m.tip, 0) <= 0 or not faz in ["oyun", "kurulu", "son"] or not m.o is Vector3 or not m.v is Vector3: return
+	if (m.o as Vector3).distance_to(p.goz()) > 2.2 or (m.v as Vector3).length() > 32: return
+	p.el[m.tip] -= 1
+	if p.el[m.tip] <= 0: p.el.erase(m.tip)
+	for i in range(p.alis.size() - 1, -1, -1): if p.alis[i][0] == m.tip: p.alis.remove_at(i); break
+	bomb.firlat(p.id, m.tip, m.o, m.v); env(p)
+func _patladi(tip: String, p: Vector3, kim: int) -> void:
+	sesler.append({"y": p, "r": 60.0 if tip == "he" else 40.0, "id": kim, "tip": "pat"}); var k: Kisi = kisiler.get(kim)
+	if tip == "he": pat_hasar(p, 99, 3.25, 9.7, .575, k, "he"); return
+	var n: float = simdi.call()
+	for v in hepsi("", true): var e := Bombalar.flas(w, p, v.goz(), v.yaw, v.pitch); if e: v.kor = maxf(v.kor, n + e[0] + e[1] * .55); if v.zeka: v.zeka.kor_oldu(p)
+func _yakti(p: Vector3, r: float, kim: int, tip: String, L: Array) -> void:
+	var k: Kisi = kisiler.get(kim)
+	for v in hepsi("", true):
+		if v.y.distance_to(p) > r + 1.5 or k and k != v and not dusman(k, v): continue
+		for q in L: if Vector2(q.x - v.y.x, q.z - v.y.z).length() < .72 and v.y.y > q.y - .7 and v.y.y < q.y + 1.2: hasar(v, k if k else v, 9, tip, 3, {"y": q}); break
 # ---- bomba ----
 func _c4_dusur(p: Kisi, at := false) -> void:
 	var o := p.y + Vector3(0, 1.0, 0); var v := Vector3(-sin(p.yaw), .5, -cos(p.yaw)) * 4 if at else Vector3.ZERO
@@ -396,7 +419,7 @@ func tik(_dt: float) -> void:
 				var S := Ayar.silah(d.s)
 				if S.yuva == 1 and p.bir or S.yuva == 2 and p.iki or Vector2(d.p.x - p.y.x, d.p.z - p.y.z).length() > .8 or absf(d.p.y - p.y.y) > 1.2: continue
 				_alver(p, d); break
-	_c4_tik(n)
+	bomb.tik(); _c4_tik(n)
 	if n >= son:
 		match faz:
 			"don": faz = "oyun"; son = n + SUR.tur; durum(); haber.emit(0, {"t": "bas"}); denetle()

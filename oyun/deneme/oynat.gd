@@ -20,6 +20,8 @@ func _ready() -> void:
 			elif k == "kurma": o.elde.oyna("kur", .1)
 			elif k.begins_with("yer_"): var y := k.trim_prefix("yer_").split_floats(","); o.dog(Vector3(y[0], y[1], y[2]), deg_to_rad(float(q[1]))); o.pitch = deg_to_rad(float(q[2]))
 			elif k == "menu": t.oy.girdi = false; t.menu.ac()
+			elif k.begins_with("at_"): var y := k.trim_prefix("at_").split("_"); var v := y[1].split_floats(","); t.kural.firlat(0, y[0], Vector3(v[0], v[1], v[2]), Vector3.ZERO) # el bombasını bir yere bırak
+			elif k == "ates_et": var e: Vector3 = o.kam.global_position; t.bom.mermi(e, [[{"p": e - o.kam.global_basis.z * 60}]], Ayar.silah("kartal")) # sisi delen mermi
 			else: Input.action_press(k)
 		var kare := maxi(1, int(float(q[0]) * 60)); var res: bool = q.size() > 4
 		for i in kare:

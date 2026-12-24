@@ -8,12 +8,22 @@ var gos: Gosterge
 var ort: Ortam
 var ses: Ses
 var menu := Menu.new()
+var bom: BombaGor # el bombalarının görüntüsü
+var korl: Korluk
+var _saat := 0.0 # sahnenin saati: fizik adımlarıyla ilerler
+func an() -> float: return _saat + Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second
+func kam() -> Camera3D: return oy.kam
 static func denemede() -> bool: return OS.get_cmdline_user_args().has("deneme")
 func _ready() -> void:
-	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); await _alan()
-	var o := Oyuncu.new(w, ef); add_child(o); ses.dinleyen = o.kam; _sesler(o); _hazirla(o)
-	var c := CanvasLayer.new(); add_child(c); gos = _gosterge(o); c.add_child(gos); c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); oy = o; _ayar()
+	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); Sis.gunes = ort.gunes.global_basis.z.normalized(); bom = BombaGor.new(ef, ses, an); add_child(bom); await _alan()
+	var o := Oyuncu.new(w, ef); o.bom = bom; add_child(o); ses.dinleyen = o.kam; _sesler(o); _hazirla(o)
+	var c := CanvasLayer.new(); add_child(c); korl = Korluk.new(ses); c.add_child(korl); gos = _gosterge(o); c.add_child(gos); bom.gozum = _gozum; bom.kor.connect(korl.vur); bom.sars = _sars
+	o.firlatti.connect(_firlatti)
+	c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); oy = o; _ayar()
 	if not denemede(): Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _gozum() -> Array: return [kam().global_position, oy.yaw, oy.pitch] if oy and oy.canli else [] # flaşın etkileyeceği göz
+func _sars(g: float) -> void: if oy: oy.sars = maxf(oy.sars, g)
+func _firlatti(_b: Dictionary) -> void: pass # el bombası elden çıktı
 func _alan() -> void: pass # harita ya da alan kurulur
 func _hazirla(_o: Oyuncu) -> void: pass # oyuncu doğar, silahını alır
 func _gosterge(o: Oyuncu) -> Gosterge: return Gosterge.new(o)

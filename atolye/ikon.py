@@ -3,7 +3,7 @@ import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 BOY, EN, KAT = 96, 360, 4
 def ikon(ad):
-    q = np.load(f'../cikti/silah_{ad}.npz'); G = {a[:-2]: q[a[:-2] + '_p'][q[a]] for a in q.files if a.endswith('_f')}  # grup -> (üçgen, köşe, xyz)
+    q = np.load(f'../cikti/silah_{ad}.npz'); G = {a[:-2]: q[a[:-2] + '_p'][q[a]] for a in q.files if a.endswith('_f') and a[:-2] not in ('cakmak', 'sivi')}  # grup -> (üçgen, köşe, xyz)
     if ad == 'karambit': G = {a: t[..., [0, 1, 2]] for a, t in G.items()}
     H = np.concatenate(list(G.values())).reshape(-1, 3); U, V = -H[:, 1], H[:, 2]  # namlu sağa bakar
     s = min((EN - 8) * KAT / np.ptp(U), (BOY - 8) * KAT / np.ptp(V)); w, h = int(np.ptp(U) * s) + 8 * KAT, int(np.ptp(V) * s) + 8 * KAT; tum = np.zeros((h, w), bool); cizgi = np.zeros((h, w), bool)

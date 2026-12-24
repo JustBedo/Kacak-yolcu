@@ -2,7 +2,9 @@ class_name Talim
 extends Sahne
 # Talim alanı: yürüme, ateş etme ve hareketli hedefler. Yeni silah ve hareketler önce burada denenir
 var hed: Array = [] # {id, k: Karakter, y, yaw, cuk, h, can, yol, u, t}
+var kural: Bombalar
 func _hazirla(o: Oyuncu) -> void:
+	Sis.harita(izgara); kural = Bombalar.new(w, func(): return _saat); kural.haber.connect(bom.al); kural.patladi.connect(_patladi); kural.yakti.connect(_yakti); _ellerim(o)
 	o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); o.ver("kumru" if takim == "S" else "serce"); o.c4 = true; var d := dogus(); o.dog(d[0], d[1]); o.sec("kurt"); o.atti.connect(_atti)
 	for q in adamlar():
 		var k := Karakter.new(); add_child(k); k.takim(q[0]); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
@@ -13,7 +15,20 @@ func _unhandled_input(ev: InputEvent) -> void:
 			var e = oy.iki if y else oy.bir
 			if ev.is_action_pressed("s%d" % (y + 1)) and e and oy.sil == e.s: var L: Array = Ayar.v.sira.filter(func(a): return Ayar.v.silah[a].yuva == y + 1 and Ayar.model(a) == a); oy.ver(L[(L.find(e.s) + 1) % L.size()]); oy.sec((oy.iki if y else oy.bir).s, true); return
 	super(ev)
+# ---- el bombaları: attıkça yenisi gelir ----
+func _ellerim(o: Oyuncu) -> void: for a in ["he", "flas", "sis", "molotof", "yangin"]: o.el[a] = 9
+func _firlatti(b: Dictionary) -> void: kural.firlat(0, b.tip, b.o, b.v); _ellerim(oy)
+func _patladi(tip: String, p: Vector3, _kim: int) -> void:
+	if tip != "he": return
+	for h in hed: if h.can > 0 and h.tk != takim: var c: Vector3 = h.y + Vector3(0, 1, 0); var d := p.distance_to(c); if d < 9.7 and w.gorur(p + Vector3(0, .12, 0), c): _yarala(h, Ayar.zirhla(99 * exp(-d * d / (2 * 3.25 * 3.25)), .575, 100, true)[0], c - p)
+func _yakti(_p: Vector3, _r: float, _kim: int, _tip: String, L: Array) -> void:
+	for h in hed: if h.can > 0 and h.tk != takim: for q in L: if Vector2(q.x - h.y.x, q.z - h.y.z).length() < .72 and absf(q.y - h.y.y) < 1: _yarala(h, 9, Vector3.UP); break
+func _yarala(h: Dictionary, can: float, yon: Vector3) -> void:
+	h.can -= can; gos.isaret = 1; gos.isaret_kafa = false; h.k.vuruldu(yon.normalized(), false); ses.cal("oldur" if h.can <= 0 else "vuc", .4)
+	if h.can <= 0: h.t = 2.5; h.k.agac.active = false
+func _process(dt: float) -> void: if oy: bom.guncelle(dt)
 # haritaya göre değişenler
+var izgara := "talim" # sisin yayıldığı boşluk ızgarası
 var takim := "S" # oyuncunun takımı; karşı takımdakiler vurulur
 func dogus() -> Array: return [Vector3(0, .05, 13), 0.0]
 func adamlar() -> Array: # [takım, a, b, hız, çömelme]
@@ -35,6 +50,7 @@ func _atti(b: Dictionary) -> void:
 		if h.can <= 0: h.t = 2.5; h.k.agac.active = false
 func _physics_process(dt: float) -> void:
 	if oy == null: return
+	_saat += dt; kural.tik()
 	for h in hed:
 		var k: Karakter = h.k
 		if h.can <= 0:

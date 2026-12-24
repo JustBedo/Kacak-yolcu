@@ -22,6 +22,7 @@ var dol := false
 var bos := false # şarjörü boş
 var _dolbos := false # doldurmaya boşken başladı
 var durb := 0 # dürbün basamağı
+var eld := 0 # el bombası: 1 pimi çekili, 2 uzağa, 3 alttan atıyor
 var kul := false
 var kur := false # bombayı kuruyor
 var _kur := 0.0
@@ -60,7 +61,10 @@ func guncelle(T: float, dt: float) -> void:
 	var a := tam[0]; var c := tam[1] if tam.size() > 1 else a; var u := clampf((T - a.t) / (c.t - a.t), 0, 1.5) if c.t > a.t else 0.0; var v := minf(u, 1)
 	y = (a.y as Vector3).lerp(c.y, u); h = (a.h as Vector3).lerp(c.h, v); yaw = lerp_angle(a.yaw, c.yaw, v); pitch = lerpf(a.pitch, c.pitch, v); cuk = lerpf(a.cuk, c.cuk, v); yerde = c.yerde; kul = c.kul
 	var elde: String = "c4" if kur else c.sil; bos = c.get("bos", false); durb = c.get("durb", 0)
-	if elde != sil: var ilk := sil == ""; sil = elde; _silah(); if not ilk: k.kol.oyna("kur" if kur else "cek")
+	if elde != sil: var ilk := sil == ""; sil = elde; eld = 0; _silah(); if not ilk: k.kol.oyna("kur" if kur else "cek")
+	if c.get("eld", 0) != eld:
+		eld = c.get("eld", 0)
+		if eld: k.kol.oyna(["pim", "at", "altat"][eld - 1])
 	if c.dol != dol:
 		dol = c.dol; var tek := Ayar.silah(sil).has("tekTek")
 		if dol: _dolbos = bos; k.kol.oyna("dolbas" if tek else "doldurbos" if bos and Kollar.kayit(k.model, "doldurbos") else "doldur")

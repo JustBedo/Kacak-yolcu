@@ -9,6 +9,7 @@ signal indi(hiz: float)
 signal dustu(hasar: float)
 signal silah_degisti(ad: String)
 signal mod(uclu: bool) # atış biçimi değişti
+signal firlatti(b: Dictionary) # el bombası elden çıktı: tip, o, v
 const D2 := PI / 180
 var w: Dunya
 var g: Govde
@@ -16,6 +17,7 @@ var kam := Camera3D.new()
 var elde := Elde.new()
 var alev: Alev
 var ef: Efekt
+var bom: BombaGor
 var yaw := 0.0
 var pitch := 0.0
 var duyarlik := 1.6 # CS2 ile aynı ölçü: derece = nokta * duyarlık * 0,022
@@ -51,6 +53,10 @@ var durb := 0 # dürbün basamağı, 0 kapalı
 var _durb_geri := 0 # sürgü çekilirken dürbünden çıkılır, sonra aynı basamağa dönülür
 var uclu := {} # silah -> üçlü atış açık
 var _seri := 0 # üçlü atıştan kalan mermi
+var el_d := 0 # el bombası: 0 elde, 1 pimi çekili, 2 uzağa atılıyor, 3 alttan atılıyor
+var _el_t := 0.0 # sıradaki aşamanın anı
+var _el_guc := 1.0 # 0 alttan, 1 tam güç
+var _el_cik := false
 var _erken := 0.0
 var _dol_ok := false
 var _bic := {} # yolda olan bıçak vuruşu: {t, agir, aci}
@@ -90,13 +96,16 @@ func ver(a: String) -> void:
 func sec(a: String, zorla := false) -> void:
 	if a == sil and not zorla or not var_mi(a): return
 	if sil: onceki = sil
-	sil = a; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; durbun(0); _durb_geri = 0; _seri = 0; elde.sec(a); _katman(elde); silah_degisti.emit(a)
+	sil = a; el_d = 0; _el_cik = false; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; durbun(0); _durb_geri = 0; _seri = 0; elde.sec(a); _katman(elde); silah_degisti.emit(a)
 	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
+func elli() -> void: # 4: çantadaki el bombaları sırayla
+	var L: Array = Ayar.v.eller.filter(func(a): return el.get(a, 0) > 0)
+	if L: sec(L[(L.find(sil) + 1) % L.size()])
 func teker(d: int) -> void: # fare tekerleği: çantadaki sıradaki silah
 	var L := []
 	if bir: L.append(bir.s)
 	if iki: L.append(iki.s)
-	L.append("bicak"); L.append_array(el.keys().filter(func(k): return el[k] > 0))
+	L.append("bicak"); L.append_array(Ayar.v.eller.filter(func(k): return el.get(k, 0) > 0))
 	if c4: L.append("c4")
 	sec(L[posmod(L.find(sil) + d, L.size())])
 # dürbün: 0 kapat, 1.. basamak. Bakarken silah görünmez
@@ -134,6 +143,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif ev.is_action("s1") and bir: sec(bir.s)
 		elif ev.is_action("s2") and iki: sec(iki.s)
 		elif ev.is_action("s3"): sec("bicak")
+		elif ev.is_action("s4"): elli()
 		elif ev.is_action("s5"): sec("c4")
 		elif ev.is_action("incele"): incele()
 		elif ev.is_action("ust"): teker(-1)
@@ -179,6 +189,7 @@ func el_yeri(k: String) -> Vector3:
 func _ates(n: float) -> void:
 	var s := Ayar.silah(sil); var acik := girdi and not dukkan and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _penceresiz); var bas := acik and Input.is_action_pressed("ates"); var ilk := bas and not _tet; _tet = bas; var bas2 := acik and Input.is_action_pressed("ikinci"); var ilk2 := bas2 and not _tet2; _tet2 = bas2; var e = mer()
 	if s.tur == "bicak": _kes(n, bas, acik and Input.is_action_pressed("ikinci")); return
+	if s.tur == "el": _elle(n, bas, bas2); return
 	if e == null or not s.has("rpm"): return
 	if ilk2 and not kilit and n >= cek_bit and dol_bit <= 0:
 		if s.has("durbun"):
@@ -212,10 +223,27 @@ func _ates(n: float) -> void:
 	ef.namlu_dumani(nm, on)
 	if not s.has("elKur"): _kovan()
 	izler(ef, t.iz, nm, s)
+	if bom: bom.mermi(o, t.iz, s)
 	if s.has("desen"):
 		var L: Array = s.desen; var i := mini(L.size() - 1, int(at_s)); var A: Array = L[i]; var B: Array = L[mini(L.size() - 1, i + 1)]; pun += Vector2(B[0] - A[0] + randf_range(-.08, .08), B[1] - A[1] + (.25 if i == 0 else 0.0))
 	else: pun += Vector2(randf_range(-.5, .5) * s.get("itme", 1.0) * .35, s.get("itme", 1.0))
 	at_s += 1; isi = minf(120, maxf(s.get("isiA", 0), isi + s.sap[4])); ses.emit(s.ses, .85); atti.emit({"s": sil, "o": o, "iz": t.iz, "vur": t.vur})
+# ---- el bombası ---- sol tuş uzağa, sağ tuş ayak ucuna, ikisi birden orta uzaklığa. Tuş bırakılınca atılır
+func _elle(n: float, sol: bool, sag: bool) -> void:
+	var hed := .5 if sol and sag else 1.0 if sol else 0.0
+	match el_d:
+		0:
+			if (sol or sag) and not kilit and n >= cek_bit and el.get(sil, 0) > 0: el_d = 1; _el_guc = hed; elde.oyna("pim", .08); _el_t = n + elde.sure("pim") - .04
+		1:
+			if sol or sag: _el_guc = move_toward(_el_guc, hed, get_process_delta_time() * 2.2)
+			elif n >= _el_t: el_d = 3 if _el_guc < .25 else 2; var k := "altat" if el_d == 3 else "at"; elde.oyna(k, .05); _el_t = n + elde.an(k, "firlat"); _el_cik = true
+		_:
+			if _el_cik:
+				if n < _el_t: return
+				_el_cik = false; el[sil] = el.get(sil, 1) - 1; var c := Bombalar.cikis(w, kam.global_position, yaw, pitch, g.h, _el_guc); _el_t = n + .30; vk.y -= .5; firlatti.emit({"tip": sil, "o": c[0], "v": c[1]})
+			elif n >= _el_t: # aynısından varsa yenisi, yoksa önceki silah gelir
+				if el.get(sil, 0) > 0: sec(sil, true)
+				else: el.erase(sil); var o: String = onceki if var_mi(onceki) and Ayar.silah(onceki).yuva != 4 else bir.s if bir else iki.s if iki else "bicak"; sil = ""; sec(o)
 # ---- bıçak ----
 func _kes(n: float, hizli: bool, agir: bool) -> void:
 	if _bic and n >= _bic.t:

@@ -23,7 +23,6 @@ var kuruyor := false # bombayı kuran benim
 var _once := "" # E ile bombaya geçmeden önce eldeki silah
 var dn := -1
 var olduren := {} # beni düşüren: {ad, tk, s, hs, can}
-var _saat := 0.0
 var _bip := 0.0
 var _tus := 0.0
 var _gor_t := 0.0
@@ -32,8 +31,7 @@ var yakin := {} # E ile alınabilecek yerdeki silah
 func _alan() -> void:
 	if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
 	if kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
-	harita = await Harita.yukle(self)
-func an() -> float: return _saat + Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second
+	Sis.harita("tashan"); harita = await Harita.yukle(self)
 func bk() -> Dictionary: return satir.get(ben, {})
 func tk() -> String: return bk().get("tk", kurulum.taraf)
 func dostlar() -> Array: return ot.values().filter(func(o): return o.b.tk == tk())
@@ -71,13 +69,14 @@ func al(m: Dictionary) -> void:
 		"devre": get_tree().create_timer(.3).timeout.connect(func(): g().mesaj(("UZATMADA DEVRE" if m.yer else "UZATMA") if m.uz else "DEVRE", "Takımlar yer değiştirdi" if m.yer else "Berabere. %d tur alan kazanır" % d.hedef, 4))
 		"son": var en: Dictionary = satir.get(m.en, {}); g().mesaj("%s KAZANDI" % MacGosterge.buyuk(Ayar.v.takim[m.kaz]), NEDEN[m.neden] + (". Turun yıldızı: " + en.ad if en else ""), 5, MacGosterge.TK[m.kaz]); ses.cal("kazan" if m.kaz == tk() else "kayip", .5)
 		"bitti": g().mesaj("MAÇI %s KAZANDI" % MacGosterge.buyuk(Ayar.v.takim[m.kaz]), "", 6, MacGosterge.TK[m.kaz]); ses.cal("kazan" if m.kaz == tk() else "kayip", .6)
+		"el", "pat", "sondu": bom.al(m)
 		"yazi": g().sohbet("", m.x, Color(.8, .8, .78))
 func g() -> MacGosterge: return gos
 func _aldin(s: String, yerden: bool) -> void:
 	ses.cal("s_tak" if yerden else "para", .5)
 	if s == "c4": g().ipucu_ver("Bomba sende. A ya da B alanında E'yi basılı tutarak kur", 4); return
 	var y: int = Ayar.v.silah[s].yuva if Ayar.v.silah.has(s) else 0
-	if not y in [1, 2]: return
+	if not y in [1, 2]: return # el bombaları çantaya girer, elde kalan değişmez
 	var q := "bir" if y == 1 else "iki"; var bos: bool = oy.sil == "bicak" or y == 1 and oy.iki != null and oy.sil == oy.iki.s; var e = env.get(q)
 	if e: oy.set(q, {"s": e.s, "m": e.m, "y": e.y}); if not yerden or bos or oy.sil == s or not oy.var_mi(oy.sil): oy.sec(s, true)
 # en yakındaki ya da bakılan yerdeki silah
@@ -128,7 +127,7 @@ func _env(m: Dictionary) -> void: # mermi sayısını oyuncu tutar; hakemden yal
 	elif oy.canli and not oy.var_mi(oy.sil): oy.sec(_once if _once and oy.var_mi(_once) else en_iyi(), true); _once = ""
 func en_iyi() -> String: return oy.bir.s if oy.bir else oy.iki.s if oy.iki else "bicak"
 func _tur(m: Dictionary) -> void:
-	ef.temizle(); goruldu.clear()
+	ef.temizle(); bom.temizle(); korl.sil(); goruldu.clear()
 	for y in yerde.values(): y.queue_free()
 	yerde.clear()
 	for o: Oteki in ot.values(): o.dogdu()
@@ -138,6 +137,7 @@ func _hedefler() -> Array: return ot.values().filter(func(o): return o.canli and
 func _atti(b: Dictionary) -> void:
 	if kendi: kendi.k.ates(Ayar.silah(b.s).has("elKur"))
 	_carpma_sesi(b.iz); gonder({"t": "at", "s": b.s, "o": b.o, "iz": b.iz, "vur": b.vur})
+func _firlatti(b: Dictionary) -> void: gonder({"t": "el", "tip": b.tip, "o": b.o, "v": b.v})
 func _kesti(b: Dictionary) -> void: super(b); gonder({"t": "bic", "agir": b.agir, "h": b.kim if b.kim != null else 0})
 func _carpma_sesi(L: Array) -> void:
 	for iz in L:
@@ -156,7 +156,7 @@ func _at(m: Dictionary) -> void:
 	if not s.has("elKur"): _ot_kovan(o)
 	if goz: izle.ates(s)
 	if not ses_s: ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
-	Oyuncu.izler(ef, m.iz, nm, s); _carpma_sesi(m.iz); ses.cal3(Ses.atis(s), nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
+	Oyuncu.izler(ef, m.iz, nm, s); bom.mermi(m.o, m.iz, s); _carpma_sesi(m.iz); ses.cal3(Ses.atis(s), nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
 	if oy.canli and m.iz and m.iz[0]: # yakından geçen mermi
 		var a: Vector3 = nm; var b: Vector3 = m.iz[0][0].p; var L := a.distance_to(b); var k := oy.goz; var t := (k - a).dot(b - a) / maxf(L, .01)
 		if t > 3 and t < L and k.distance_to(a + (b - a) / L * t) < 1.6: ses.cal("sallan", .45, 2.6)
@@ -187,13 +187,13 @@ func _physics_process(dt: float) -> void:
 	if oy == null: return
 	_saat += dt; _is_yap(); oy.kilit = kul != "" or d.get("faz", "bekle") in ["don", "bekle", "bitti"]
 	if oy.canli:
-		_ayir(dt); var s := {"dn": dn, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "egik": oy.g.egik, "yerde": oy.g.yer, "kul": kul != "", "sil": oy.sil, "dol": oy.dol_bit > 0, "durb": oy.durb}; var e = oy.mer()
+		_ayir(dt); var s := {"dn": dn, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "egik": oy.g.egik, "yerde": oy.g.yer, "kul": kul != "", "sil": oy.sil, "dol": oy.dol_bit > 0, "durb": oy.durb, "eld": oy.el_d}; var e = oy.mer()
 		if e: s.m = e.m; s.yed = e.y
 		mac.konum(ben, s)
-		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != "", "durb": oy.durb})
+		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != "", "durb": oy.durb, "eld": oy.el_d})
 	mac.tik(dt); botlar.tik(_saat, dt)
 	for p: Mac.Kisi in mac.kisiler.values():
-		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul, "durb": int(p.durb)})
+		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul, "durb": int(p.durb), "eld": int(p.eld)})
 func _is_yap() -> void: # E (ya da bomba eldeyken ateş) basılı tutulunca kurma ve çözme; kurmak için bomba ele alınır
 	var ist := bolge() if oy.girdi and oy.g.yer and (Input.is_action_pressed("kullan") or oy.sil == "c4" and Input.is_action_pressed("ates")) else ""
 	if ist == "kur" and oy.sil != "c4": _once = oy.sil; oy.sec("c4")
@@ -217,7 +217,7 @@ func _process(dt: float) -> void:
 	if not oy.canli:
 		if izle.kim and not izle.kim.canli and izle.gecen > Izle.DUSME or izle.kim == null and izle.gecen > Izle.DUSME: izle.sec(null); sonraki(1)
 		izle.guncelle(dt)
-	ses.dinleyen = kam()
+	ses.dinleyen = kam(); bom.guncelle(dt)
 	if T > _gor_t: _gor_t = T + .16; _gorunenler()
 	var c: Dictionary = d.get("c4", {})
 	if c and c.d in ["kurulu", "coz"] and d.faz == "kurulu" and T >= _bip: _bip = T + maxf(.1, .08 + .92 * minf(1, (c.son - T) / 38)); ses.cal3("bip", c.p + Vector3(0, .1, 0), .9, 4.5, 70); ef.isik(c.p + Vector3(0, .16, 0), 1.2, .12, Color(1, .12, .06), 2.6, Efekt.DUNYA_K | Efekt.KISI_K); if bomba: bomba.yan()

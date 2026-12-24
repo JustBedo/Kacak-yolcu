@@ -4,7 +4,7 @@ extends Node3D
 # Bu düğüm kameranın çocuğudur; dar görüş açısı malzemede verilir, böylece dünya açısı değişse de silah bozulmaz
 signal olay(ad: String)
 const ACI := 54.0 # silahın görüş açısı (dikey)
-const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur", "dolbas", "dolbir", "dolson", "dolsonbos"]
+const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur", "dolbas", "dolbir", "dolson", "dolsonbos", "pim", "hazir", "at", "altat"]
 const KESILEN := ["cek", "incele"] # yarıda kalırsa sesi de susar
 var isk: Skeleton3D
 var kol: MeshInstance3D
@@ -15,6 +15,7 @@ var ad := "" # modelin adı
 var bilgi: Dictionary
 var parca := {}
 var yuz: BombaYuz # bombanın göstergesi
+var fitil: Alaz # molotofun yanan bezi
 var bos := false # şarjör boş: tabancanın sürgüsü geride kalır
 var _kilit := 0.0 # sürgünün geride durduğu yer (m)
 var _geri := 0.0
@@ -58,6 +59,7 @@ func sec(yeni: String) -> void:
 	if ad != yeni:
 		ad = yeni; bilgi = Ayar.bilgi(ad)
 		if yuz: silah.remove_child(yuz); yuz.queue_free(); yuz = null
+		if fitil: silah.remove_child(fitil); fitil.queue_free(); fitil = null
 		for c in parca.values(): silah.remove_child(c); c.queue_free()
 		parca.clear()
 		for g in bilgi.gruplar:
@@ -69,6 +71,8 @@ func sec(yeni: String) -> void:
 		_kilit = 0
 		if kit.has_animation("doldurbos"): var a := kit.get_animation("doldurbos"); var t := a.find_track("silah/mekanizma", Animation.TYPE_POSITION_3D); _kilit = a.position_track_interpolate(t, 0).z if t >= 0 else 0.0
 		if ad == "c4": yuz = BombaYuz.new(bilgi.nokta, parca.led, true); silah.add_child(yuz)
+		if bilgi.nokta.has("fitil"): fitil = Alaz.new(bilgi.nokta, true); silah.add_child(fitil)
+	if fitil: fitil.sondur()
 	oyna("cek")
 func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
 	if not kit.has_animation(k): return
@@ -79,7 +83,8 @@ func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
 	if parca.has("fisek"): parca.fisek.visible = _fisek <= 0
 func _bitti(k: StringName) -> void:
 	match String(k):
-		"dur", "kur": pass # kurulan bomba yerde kalır
+		"dur", "kur", "hazir", "at", "altat": pass # kurulan bomba yerde, atan el havada kalır
+		"pim": oyna("hazir", .05)
 		"dolbas", "dolbir":
 			if k == &"dolbir": _tek -= 1
 			oyna("dolbir" if _tek > 0 else "dolsonbos" if _bosdu else "dolson", 0)
@@ -120,6 +125,14 @@ func guncelle(dt: float, d: Dictionary) -> void:
 		while _olaylar.size() and _t0 >= float(_olaylar[0][0]):
 			var o: String = _olaylar[0][1]; _olaylar.remove_at(0); olay.emit(o)
 			if yuz: yuz.olay(o)
+			if fitil:
+				if o == "cakmak": fitil.cakmak(true)
+				elif o == "yak": fitil.yak()
+				elif o == "firlat": fitil.sondur()
 		if _fisek > 0 and _t0 >= _fisek: _fisek = 0; parca.fisek.visible = true
+func sure(k: String) -> float: return kit.get_animation(k).length if kit.has_animation(k) else 0.0
+func an(k: String, o: String) -> float: # hareketin içindeki bir olayın anı
+	for q in (kit.get_animation(k).get_meta("olay", []) if kit.has_animation(k) else []): if q[1] == o: return float(q[0])
+	return 0.0
 func nokta(k: String) -> Vector3:
 	var q: Array = bilgi.nokta[k]; return silah.global_transform * Vector3(q[0], q[1], q[2])

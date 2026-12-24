@@ -59,7 +59,7 @@ def parmakYerel(I, q, Q):
     R = [I['M'][I['ad'].index('hand_' + q)][:3, :3]] + [Q[1 + i * 3 + j] @ I['M'][I['ad'].index(f'{p}_0{j + 1}_{q}')][:3, :3] for i, p in enumerate(('thumb', 'index', 'middle', 'ring', 'pinky')) for j in range(3)]; L = [R[0 if k % 3 == 0 else k].T @ R[k + 1] for k in range(15)]; return matq(np.array(L)).round(5).tolist()
 def silah(ad):
     q = np.load(CIKTI + f'silah_{ad}.npz'); q = fisekAyir({a: q[a] for a in q.files}); G = [a[:-2] for a in q if a.endswith('_f')]
-    for g in G: yaz(f's_{ad}_{g}', dict(tur='orgu', yuzey=[dict(ad=g, doku=f'w_{ad}')], kemikli=False), {f'{g}_{a}': x for a, x in parca(q, g + '_', 'u').items()})
+    for g in G: yaz(f's_{ad}_{g}', dict(tur='orgu', yuzey=[dict(ad=g, doku=f'saydam_{g}' if g in ('cam', 'sivi') else f'w_{ad}')], kemikli=False), {f'{g}_{a}': x for a, x in parca(q, g + '_', 'u').items()})
     doku(f'w_{ad}', f'w_{ad}'); N = {a[6:]: (C @ q[a]).round(5).tolist() for a in q if a.startswith('nokta_')}; B = dict(gruplar=G, nokta=N); t = CIKTI + f'tutus_{ad}.npz'
     if os.path.exists(t):
         I = iskelet(); q = np.load(t); no = I['ad'].index; B['elde'] = (np.linalg.inv(q['kabza_H'] @ I['M'][no('hand_r')]) @ C4.T)[:3].reshape(-1).round(6).tolist() # silahın sağ el kemiğindeki yeri
