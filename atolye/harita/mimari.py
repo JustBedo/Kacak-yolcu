@@ -89,7 +89,8 @@ class Duvar:
     def __init__(k, S, p0, p1, y0, y1, mal='kesme', kal=.5, kafes_=.7, uv=None, engel=True, arka=False, ton=None, iki=0., tas=None): k.ort_ = []; k.tas = tas; k.S = S; k.c, k.L = cephe(p0, p1, y0); k.H = y1 - y0; k.y0 = y0; k.mal = mal; k.kal = kal; k.g = kafes_; k.uv = S.r.random(2) * 9 if uv is None else uv; k.engel = engel; k.arka = arka; k.ac_ = []; k.p = box(0, 0, k.L, k.H); k.ton = S.ton + S.r.uniform(-.06, .06) if ton is None else ton; k.iki = iki
     def ac(k, p, der=.25, mal=None, dip=None, dipton=None, perv=True, gecit=None):
         """açıklık. der: iç derinlik, dip: arka yüzün malzemesi, perv: yan yüz çizilsin mi, gecit: engelde de boşluk olsun mu"""
-        p = shapely.geometry.polygon.orient(p); k.ac_.append((p, der, der >= .3 if gecit is None else gecit)); q = np.asarray(p.exterior.coords)
+        p = shapely.geometry.polygon.orient(p); k.ac_.append((p, der, der >= .3 if gecit is None else gecit)); k.S.delik.append((k.c.o, k.c.a, k.c.n, np.asarray(p.exterior.coords))); q = np.asarray(p.exterior.coords)
+        if der > .33: a0, _, a1, _ = p.bounds; o_ = k.c.nok([(a0 - .06, 0, .1), (a1 + .06, 0, .1), (a1 + .06, 0, -der - .06), (a0 - .06, 0, -der - .06)]); k.S.oyuk.append(Polygon(o_[:, [0, 2]])) # derin oyuk gölge gövdesinden çıkarılır
         if perv:
             i = [j for j in range(len(q) - 1) if not (abs(q[j, 1]) < 1e-6 and abs(q[j + 1, 1]) < 1e-6)]; b = [i[0]]; y = []
             for j in i[1:]:

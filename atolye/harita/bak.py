@@ -2,7 +2,7 @@
 import sys, os, json, math, numpy as np
 sys.path.insert(0, '/home/user/kaynak5')
 import bpy
-from malzemeler import MAL, ort
+from malzemeler import MAL, ort, OYUN
 import ph
 B = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float) # oyun (x,y,z) -> blender (x,-z,y)
 def bosalt(): bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.view_settings.view_transform = 'AgX'; return s
@@ -22,7 +22,18 @@ def malzeme(ad, doku=True):
     if ad == 'su': b.inputs['Base Color'].default_value = (.03, .09, .10, 1); b.inputs['Roughness'].default_value = .03; return m
     if ad == 'fenercam': b.inputs['Emission Color'].default_value = (1, .6, .28, 1); b.inputs['Emission Strength'].default_value = 6; return m
     if ad not in MAL: b.inputs['Base Color'].default_value = (.4, .12, .09, 1); return m
-    q = MAL[ad]; b.inputs['Roughness'].default_value = .8; b.inputs['Metallic'].default_value = q.get('metal', 0)
+    q = MAL[ad]
+    if q.get('tur') == 'duz': b.inputs['Base Color'].default_value = (*q['renk'], 1); b.inputs['Roughness'].default_value = q['puruz']; b.inputs['Metallic'].default_value = q['metal']; return m
+    if q.get('tur') == 'yaprak':
+        b.inputs['Roughness'].default_value = .6; uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'uv'; t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(OYUN + 'doku/h_yaprak_renk.png', check_existing=True); L.new(uv.outputs[0], t.inputs[0]); tr = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = .35; sf = N.new('ShaderNodeBsdfTransparent'); mz = N.new('ShaderNodeMixShader'); L.new(t.outputs[0], b.inputs['Base Color']); tn = N.new('ShaderNodeTexImage'); tn.image = bpy.data.images.load(OYUN + 'doku/h_yaprak_nor.png', check_existing=True); tn.image.colorspace_settings.name = 'Non-Color'; L.new(uv.outputs[0], tn.inputs[0]); nm = N.new('ShaderNodeNormalMap'); nm.uv_map = 'uv'; L.new(tn.outputs[0], nm.inputs['Color']); L.new(nm.outputs[0], b.inputs['Normal']); L.new(t.outputs[0], tr.inputs['Color']); L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .5; L.new(t.outputs[1], gt.inputs[0]); L.new(gt.outputs[0], mz.inputs[0]); L.new(sf.outputs[0], mz.inputs[1]); L.new(mx.outputs[0], mz.inputs[2]); L.new(mz.outputs[0], N['Material Output'].inputs[0]); return m
+    if q.get('tur') == 'kumas':
+        b.inputs['Roughness'].default_value = .95; uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'uv'; tr = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = q['gecir'] * .6; out = N['Material Output']; L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs[0])
+        if q['desen']: t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(OYUN + f"doku/h_{q['desen']}.png", check_existing=True); L.new(uv.outputs[0], t.inputs[0]); L.new(t.outputs[0], b.inputs['Base Color']); L.new(t.outputs[0], tr.inputs['Color']); L.new(t.outputs[1], b.inputs['Alpha'])
+        elif q['serit']: sp = N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs[0], sp.inputs[0]); mo = N.new('ShaderNodeMath'); mo.operation = 'PINGPONG'; mo.inputs[1].default_value = q['serit']; L.new(sp.outputs[0], mo.inputs[0]); gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = q['serit'] / 2; L.new(mo.outputs[0], gt.inputs[0]); mi = N.new('ShaderNodeMix'); mi.data_type = 'RGBA'; mi.inputs[6].default_value = (*q['a'], 1); mi.inputs[7].default_value = (*q['b'], 1); L.new(gt.outputs[0], mi.inputs[0]); L.new(mi.outputs[2], b.inputs['Base Color']); L.new(mi.outputs[2], tr.inputs['Color'])
+        else: b.inputs['Base Color'].default_value = (*q['a'], 1); tr.inputs['Color'].default_value = (*q['a'], 1)
+        return m
+    b.inputs['Roughness'].default_value = .8; b.inputs['Metallic'].default_value = q.get('metal', 0)
+    if q['doku'].startswith('@') and doku: uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'uv'; t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(OYUN + f"doku/h_{q['doku'][1:]}_renk.png", check_existing=True); L.new(uv.outputs[0], t.inputs[0]); L.new(t.outputs[0], b.inputs['Base Color']); return m
     if not doku or q['doku'].startswith('@'): b.inputs['Base Color'].default_value = (*ort(ad), 1); return m
     r = ph.doku(q['doku'], '2k', 'jpg'); uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'uv'; mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / q['boy'],) * 3; L.new(uv.outputs[0], mp.inputs[0])
     def im(k, renk): t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(r[k], check_existing=True); t.image.colorspace_settings.name = 'sRGB' if renk else 'Non-Color'; L.new(mp.outputs[0], t.inputs[0]); return t
@@ -33,7 +44,18 @@ def malzeme(ad, doku=True):
     if 'arm' in r: t = im('arm', False); sp = N.new('ShaderNodeSeparateColor'); L.new(t.outputs[0], sp.inputs[0]); L.new(sp.outputs[1], b.inputs['Roughness'])
     return m
 def kur(D, doku=True):
-    for (b, m), d in D.items(): o = orgu(f'{b}|{m}', d['p'], d['t'], d['n'], d['u'], d.get('u2'), d['c']); o.data.materials.append(malzeme(m, doku))
+    for (b, m), d in D.items():
+        o = orgu(f'{b}|{m}', d['p'], d['t'], d['n'], d['u'], d.get('u2'), d['c']); o.data.materials.append(malzeme(m, doku)); o.visible_camera = m != 'golge'
+_N = {}
+def nesneler(L):
+    """hazır modelleri (glTF) yerlerine koyar"""
+    from mathutils import Vector
+    import glob
+    for q in L:
+        if q['ad'] not in _N: once = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=sorted(glob.glob(OYUN + f"model/{q['ad']}/*.gltf"))[0]); y = [o for o in bpy.data.objects if o not in once]; bpy.context.view_layer.update(); _N[q['ad']] = [(o.data, o.matrix_world.copy()) for o in y if o.type == 'MESH']; [bpy.data.objects.remove(o) for o in y]
+        from mathutils import Matrix
+        M = Matrix.Translation(Vector((B @ np.array(q['yer'], float)).tolist())) @ Matrix.Rotation(math.radians(q['don']), 4, 'Z') @ Matrix.Scale(q['olcek'], 4)
+        for d, m in _N[q['ad']]: o = bpy.data.objects.new(q['ad'], d); bpy.context.scene.collection.objects.link(o); o.matrix_world = M @ m
 def gok(yon, guc=1., gunes=4.2, hdr='/home/user/kaynak5/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr', aci=0.):
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; N = w.node_tree.nodes; L = w.node_tree.links; e = N.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(hdr); c = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, aci); L.new(c.outputs['Generated'], mp.inputs[0]); L.new(mp.outputs[0], e.inputs[0]); L.new(e.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = guc
     if gunes: s = bpy.data.lights.new('gunes', 'SUN'); s.energy = gunes; s.angle = .0093; s.color = (1, .90, .76); o = bpy.data.objects.new('gunes', s); bpy.context.scene.collection.objects.link(o); from mathutils import Vector; o.rotation_euler = Vector((B @ np.asarray(yon, float)).tolist()).to_track_quat('Z', 'Y').to_euler(); return o

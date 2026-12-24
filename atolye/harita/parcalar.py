@@ -74,12 +74,12 @@ def doseme(S, x0, x1, z0, z1, y, boy=(.55, .95), en=.42, mal='mermer', ust=.0, p
     if yon == 'x': A = np.c_[x0 + lo[:, 0], -(z0 + hi[:, 1]), lo[:, 2]]; B = np.c_[x0 + hi[:, 0], -(z0 + lo[:, 1]), hi[:, 2]]
     else: A = np.c_[x0 + lo[:, 1], -(z0 + hi[:, 0]), lo[:, 2]]; B = np.c_[x0 + hi[:, 1], -(z0 + lo[:, 0]), hi[:, 2]]
     if delik is not None: m = (A + B) / 2; k = ~shapely.contains_xy(delik, m[:, 0], -m[:, 1]); A, B = A[k], B[k]
-    kutular(S, mal, c, A, B, pah, ('arka',), ton=np.clip(.5 + S.r.normal(0, ton, len(A)), .05, .95), don=don, gizli=('ust', 'alt', 'sag', 'sol')); p = box(x0, -z1, x1, -z0)
+    kutular(S, mal, c, A, B, pah, ('arka',), ton=np.clip(.5 + S.r.normal(0, ton, len(A)), .05, .95), don=don, gizli=('ust', 'alt', 'sag', 'sol')); p = box(x0 - .05, -z1 - .05, x1 + .05, -z0 + .05)
     if delik is not None: p = p.difference(affinity.scale(delik, 1, -1, origin=(0, 0)))
     duzlem(S, dolgu, c, p, -.012, .8)
 def halkaDoseme(S, x, z, y, r0, r1, n=8, adet=5, f0=np.pi / 8, mal=('tas', 'bazalt'), sira_=1):
     """çokgen havuzun çevresinde ışınsal, iki renkli taş kuşak"""
-    c = yatay([x, y, z]); k = lambda r, f: np.array([np.cos(f), np.sin(f)]) * r / np.cos(np.pi / n)
+    c = yatay([x, y, z]); k = lambda r, f: np.array([np.cos(f), np.sin(f)]) * r / np.cos(np.pi / n); duzlem(S, 'harc', c, Polygon(cember(n, (r1 + .06) / np.cos(np.pi / n), (0, 0), f0)), -.012, .8, yog=.2)
     for i in range(n):
         a, b = f0 + i * 2 * np.pi / n, f0 + (i + 1) * 2 * np.pi / n
         for j in range(adet):

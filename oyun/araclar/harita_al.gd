@@ -5,6 +5,7 @@ func _init() -> void:
 		var b := kutu("res://ham/h_%s.bin" % ad); if b.is_empty(): continue
 		var kok := Node3D.new(); kok.name = ad.capitalize(); var bolge := {}
 		for y in b.yuzey:
+			if y.mal == "golge": y.bolge += "_golge" # yalnız gölge düşüren gövdeler ayrı nesne
 			if not bolge.has(y.bolge): bolge[y.bolge] = ArrayMesh.new()
 			var m: ArrayMesh = bolge[y.bolge]; var g: String = y.ad; var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v3(b, g + "_p"); a[Mesh.ARRAY_NORMAL] = v3(b, g + "_n"); a[Mesh.ARRAY_TANGENT] = f32(b, g + "_t"); a[Mesh.ARRAY_TEX_UV] = v2(b, g + "_u"); a[Mesh.ARRAY_INDEX] = i32(b, g + "_f")
 			var c := f32(b, g + "_c"); var r := PackedColorArray(); r.resize(c.size() / 4)

@@ -16,18 +16,18 @@ def teget(d):
     p, u, t, n = d['p'].astype(float), d['u'].astype(float), d['t'], d['n'].astype(float); e1 = p[t[:, 1]] - p[t[:, 0]]; e2 = p[t[:, 2]] - p[t[:, 0]]; a = u[t[:, 1]] - u[t[:, 0]]; b = u[t[:, 2]] - u[t[:, 0]]; r = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; r = np.where(np.abs(r) < 1e-14, 1e-14, r); T = (e1 * b[:, 1:] - e2 * a[:, 1:]) * np.sign(r)[:, None]; B = (e2 * a[:, :1] - e1 * b[:, :1]) * np.sign(r)[:, None]; G = np.zeros_like(p); H = np.zeros_like(p)
     for i in range(3): np.add.at(G, t[:, i], T); np.add.at(H, t[:, i], B)
     G = G - (G * n).sum(1, keepdims=True) * n; z = np.linalg.norm(G, axis=1) < 1e-12; G[z] = np.cross(n[z], [0.3, .5, .8]); G = birim(G); w = np.where((np.cross(n, G) * H).sum(1) < 0, -1., 1.); return np.c_[G, w].astype('f4')
-def isinlar(D):
+def isinlar(D, ek=()):
     import embreex.rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
     k = 0; P, T = [], []
-    for (b, m), d in D.items():
-        if m in ('cam', 'su'): continue
+    for (b, m), d in [q for E in (D, *ek) for q in E.items()]:
+        if m in ('cam', 'su', 'yaprak'): continue
         P.append(d['p']); T.append(d['t'] + k); k += len(d['p'])
     s = rs.EmbreeScene(); TriangleMesh(s, np.concatenate(P).astype('f4'), np.concatenate(T).astype('i4')); return s
-def boya(D, tohum=3, isin=20):
+def boya(D, tohum=3, isin=20, ek=()):
     """köşe rengi R: kir (dip, kuytu), A: yakın çevre kapalılığı"""
-    s = isinlar(D); r = np.random.default_rng(tohum); u = r.random((isin, 2)); f = 2 * np.pi * u[:, 0]; q = np.sqrt(u[:, 1]); Y = np.c_[q * np.cos(f), q * np.sin(f), np.sqrt(1 - u[:, 1])]
+    s = isinlar(D, ek); r = np.random.default_rng(tohum); u = r.random((isin, 2)); f = 2 * np.pi * u[:, 0]; q = np.sqrt(u[:, 1]); Y = np.c_[q * np.cos(f), q * np.sin(f), np.sqrt(1 - u[:, 1])]
     for (b, m), d in D.items():
-        if m in ('cam', 'su', 'isik'): continue
+        if m in ('cam', 'su', 'isik', 'yaprak', 'golge'): continue
         p, n = d['p'].astype(float), d['n'].astype(float); y = np.where(np.abs(n[:, 1:2]) < .9, [[0., 1, 0]], [[1., 0, 0]]); a = birim(np.cross(y, n)); c = np.cross(n, a); o = p + n * .012; K = np.zeros(len(p))
         for w in Y: v = a * w[0] + c * w[1] + n * w[2]; t = s.run(o.astype('f4'), v.astype('f4'), query='DISTANCE'); K += np.clip(1 - t / 1.3, 0, 1) * (t < 1e6)
         K /= len(Y); t = s.run((p + n * .06 + [0, .02, 0]).astype('f4'), np.tile([0, -1, 0], (len(p), 1)).astype('f4'), query='DISTANCE'); t = np.where(t > 1e6, 9., t); dip = np.exp(-(t / .45) ** 1.3) * (np.abs(n[:, 1]) < .7); d['c'][:, 0] = np.clip(d['c'][:, 0] + dip * .55 + K * .75, 0, 1); d['c'][:, 3] = 1 - np.clip(K, 0, 1)
@@ -35,6 +35,7 @@ def yerlestir(D, yogunluk=14., boy=2048, pay=1.5):
     """ışık haritası: parçaları raflara dizer. d['u2']: 0-1, d['s']: sayfa"""
     R = []
     for key, d in D.items():
+        if key[1] in ('yaprak', 'golge'): continue # ışık haritası istemezler
         o = np.argsort(d['h'], kind='stable'); h = d['h'][o]; b = np.flatnonzero(np.r_[True, h[1:] != h[:-1]]); lo = np.minimum.reduceat(d['l'][o], b, axis=0); hi = np.maximum.reduceat(d['l'][o], b, axis=0); y = d['y'][o][b]; no = np.repeat(np.arange(len(b)), np.diff(np.r_[b, len(h)])); q = np.empty(len(h), int); q[o] = no; d['q'] = q; d['lo'] = lo; d['hi'] = hi; d['yy'] = y; R.append((key, lo, hi, y))
     W = np.concatenate([(hi - lo) * y[:, None] for _, lo, hi, y in R]) * yogunluk; cev = W[:, 1] > W[:, 0]; w = np.where(cev[:, None], W[:, ::-1], W); w = np.ceil(np.maximum(w, .5)) + 2 * pay; w = np.minimum(w, boy); s = np.lexsort((-w[:, 0], -w[:, 1])); X = np.zeros((len(w), 3)); x = y = h = 0.; sy = 0
     for i in s:
