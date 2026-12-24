@@ -3,6 +3,7 @@ extends RefCounted
 # Maçın hakemi (Bomba): turlar, para, hasar, bomba, yerdeki silahlar. Oda sahibinde çalışır; ekrana, sese ve girdiye bağlı değildir.
 # Zaman saniyedir. Olan biteni haber() ile duyurur; kime 0 ise herkese gider
 signal haber(kime: int, m: Dictionary)
+const YENI := 20.0 # maç bitince yenisine kalan süre
 class Kisi extends RefCounted:
 	var id := 0
 	var ad := ""
@@ -42,6 +43,7 @@ class Kisi extends RefCounted:
 	var eld := 0 # el bombası: 1 pimi çekili, 2 uzağa, 3 alttan atıyor
 	var kor := 0.0 # flaş: bu ana kadar göremez
 	var dn := 0 # doğuş numarası; eskiden kalan konum haberleri sayılmaz
+	var istek := "" # geçmek istediği takım
 	var kon_t := 0.0
 	var jeton := 5.0
 	var jz := 0.0
@@ -71,6 +73,8 @@ var sesler := [] # botların duyacağı sesler: {y, r, id, tip}
 var gecmis := []
 var tum_silah := {} # doluysa herkes her tur takımının bu silahıyla doğar (satın alma gelene kadar): {"A": "kurt", "S": "pars"}
 var yeni_tur: Callable
+var kadro: Callable # tur kurulmadan önce: odaya giren, çıkan, takım değiştiren
+var yeniden := false # maç bitince yenisi başlar
 var _sayac := 1
 var _kirli := true
 var _durum_t := 0.0
@@ -90,7 +94,10 @@ func renk_ver(p: Kisi) -> void: # takım içindeki boş ilk renk
 func cikar(id: int) -> void:
 	var p: Kisi = kisiler.get(id)
 	if p == null: return
-	if p.canli: p.canli = false; dok(p)
+	if p.canli:
+		p.canli = false; var es := hepsi(p.tk, true)
+		if faz == "don" and p.c4 and es: p.c4 = false; var q: Kisi = es.pick_random(); q.c4 = true; c4 = {"d": "tas", "tas": q.id}; env(q); haber.emit(q.id, {"t": "aldin", "s": "c4", "yer": true})
+		if faz != "don": dok(p)
 	if c4.get("kim", -1) == id and c4.d in ["kur", "coz"]: _c4_birak()
 	kisiler.erase(id); _kirli = true; denetle()
 func hepsi(tk := "", canli = null) -> Array: return kisiler.values().filter(func(p): return (tk == "" or p.tk == tk) and (canli == null or p.canli == canli))
@@ -110,6 +117,7 @@ func dengele() -> bool:
 	return true
 func _soyle(x: String) -> void: haber.emit(0, {"t": "yazi", "x": x})
 func tur_basla() -> void:
+	if kadro: kadro.call()
 	if not dengele(): faz = "bekle"; son = 0; durum(); return
 	tur += 1; var U := 3 if hedef > 4 else 2; var yari := ""
 	if tur == hedef and hedef > 1: yari = "devre"
@@ -186,7 +194,7 @@ func denetle() -> void:
 	elif s == 0: tur_bitir("A", "oldu")
 func mac_bitir() -> void:
 	if faz == "bitti": return
-	faz = "bitti"; son = simdi.call() + 60; var L := hepsi(); L.sort_custom(func(x, y): return x.puan > y.puan); haber.emit(0, {"t": "bitti", "kaz": "A" if skor.A > skor.S else "S", "en": L[0].id if L else 0}); durum()
+	faz = "bitti"; son = simdi.call() + YENI; var L := hepsi(); L.sort_custom(func(x, y): return x.puan > y.puan); haber.emit(0, {"t": "bitti", "kaz": "A" if skor.A > skor.S else "S", "en": L[0].id if L else 0}); durum()
 # ---- bildirim ----
 func env(p: Kisi) -> void: haber.emit(p.id, {"t": "env", "can": ceili(p.can), "zirh": ceili(p.zirh), "kask": p.kask, "kit": p.kit, "para": p.para, "bir": p.bir.duplicate() if p.bir else null, "iki": p.iki.duplicate() if p.iki else null, "el": p.el.duplicate(), "alis": p.alis.map(func(a): return a[0]), "c4": p.c4, "satin": satin_son}); _kirli = true
 func durum() -> void:
@@ -404,7 +412,9 @@ func _c4_tik(n: float) -> void:
 # ---- zaman ----
 func tik(_dt: float) -> void:
 	var n: float = simdi.call()
-	if faz == "bitti": return
+	if faz == "bitti":
+		if yeniden and n >= son: basla()
+		return
 	if faz == "bekle":
 		if hepsi().size() >= 2: tur_basla()
 		elif n - _durum_t > 2: durum()

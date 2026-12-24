@@ -36,6 +36,8 @@ static func hazirla(d: Dunya, o: Vector3, v: Vector3) -> void:
 		a.adim(d)
 	Sis.kalip(a.y, d)
 func temizle() -> void: ucan.clear(); duman.clear(); ates.clear()
+func suren() -> Array: # sonradan giren için: süren sisler ve yangınlar
+	return duman.map(func(s): return {"t": "pat", "tip": "sis", "id": 0, "p": s.p, "i": 0, "son": s.son, "gec": true}) + ates.map(func(a): return {"t": "pat", "tip": a.tip, "id": 0, "p": a.p, "i": a.kim, "alev": a.alev, "son": a.son, "gec": true})
 func tik() -> void: # her fizik adımında bir kez (1/64 sn)
 	var n: float = simdi.call(); var i := ucan.size() - 1
 	while i >= 0:

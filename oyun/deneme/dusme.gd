@@ -12,7 +12,7 @@ func _ready() -> void:
 	for i in L.size():
 		var q: Array = L[i]; var o := Oteki.new(i + 2, {"tk": "S" if i % 2 else "A", "ad": "", "renk": 0, "c4": false}, w); add_child(o); o.dogdu(); O.append(o)
 	for n in 50:
-		for i in L.size(): var q: Array = L[i]; O[i].ekle({"t": n / 60.0, "y": q[0], "h": q[2], "yaw": q[1], "pitch": -.05, "cuk": q[3], "yerde": true, "sil": "kurt", "dol": false, "kul": false}); O[i].guncelle(n / 60.0, 1 / 60.0)
+		for i in L.size(): var q: Array = L[i]; O[i].ekle({"t": n / 60.0, "y": q[0], "h": q[2], "yaw": q[1], "pitch": -.05, "cuk": q[3], "yerde": true, "sil": "kurt", "dol": false, "kul": false}, n / 60.0); O[i].guncelle(n / 60.0, 1 / 60.0)
 		await get_tree().process_frame
 	if res: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_jpg(res + "0.jpg", .92)
 	for i in L.size(): O[i].ol((L[i][4] as Vector3) + Vector3(0, .12, 0), 46, L[i][5])

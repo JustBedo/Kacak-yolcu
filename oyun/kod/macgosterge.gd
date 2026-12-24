@@ -230,7 +230,9 @@ class Radar extends Control:
 		for x: Oteki in o.ot.values():
 			if x.b.tk != o.tk() or o.izle.kim == x and not o.oy.canli: continue
 			var r: Color = MacGosterge.RENK[mini(x.b.renk, MacGosterge.RENK.size() - 1)]; var q: Vector2 = (yer.call(x.y) as Vector2).clamp(Vector2.ONE * 7 * k, size - Vector2.ONE * 7 * k)
-			if x.canli: _ok(q, yaw - x.yaw, r, 7.2 * k); if x.b.c4: draw_texture_rect(g.ikon("bomba"), Rect2(q + Vector2(5, -15) * k, Vector2.ONE * 13 * k), false, TK.A)
+			if x.canli:
+				_ok(q, yaw - x.yaw, r, 7.2 * k)
+				if x.b.c4: draw_texture_rect(g.ikon("bomba"), Rect2(q + Vector2(5, -15) * k, Vector2.ONE * 13 * k), false, TK.A)
 			elif x.b and o.d.faz != "don": for s in [-1, 1]: draw_line(q + Vector2(-5, -5 * s) * k, q + Vector2(5, 5 * s) * k, Color(r, .7), 2 * k, true)
 		var n := o.an()
 		for id in o.goruldu:

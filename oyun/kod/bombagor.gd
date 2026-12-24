@@ -55,7 +55,8 @@ func al(m: Dictionary) -> void:
 func _masa(tip: String, o: Vector3, v: Vector3) -> void: # maşa elden çıkınca yana fırlar
 	var e := MeshInstance3D.new(); e.mesh = load("res://varlik/s_%s_masa.res" % tip); e.layers = Efekt.KISI_K; Malzeme.ver(e); add_child(e); e.global_position = o; e.basis = Basis.from_euler(Vector3(randf(), randf() * TAU, randf())); var y := v.normalized(); _mas.append({"d": e, "a": Atilan.new(o, v * .22 + y.cross(Vector3.UP).normalized() * randf_range(-1.6, -.8) + Vector3(0, 1.4, 0), .01), "w": Vector3(randf_range(-20, 20), randf_range(-8, 8), randf_range(-20, 20)), "t": 0.0})
 func _pat(m: Dictionary, u: Ucan) -> void:
-	var p: Vector3 = m.p; var t: float = saat.call()
+	var p: Vector3 = m.p; var t: float = saat.call(); var gec: bool = m.has("gec") # gec: odaya sonradan girene bildirilen eski sis ya da yangın
+	if gec: t = float(m.son) - float(Ayar.v.sure.sis if m.tip == "sis" else Ayar.v.sure.ates)
 	match m.tip:
 		"he":
 			for d in duman: d.patlat(p, t)
@@ -69,14 +70,18 @@ func _pat(m: Dictionary, u: Ucan) -> void:
 			var g: Array = gozum.call() if gozum else []
 			if g: var e := Bombalar.flas(w, p, g[0], g[1], g[2]); if e: kor.emit(e)
 		"sis":
-			var s := Sis.new(Sis.kalip(p, w), p, t, float(m.son) - t); duman.append(s); var q := SisGor.new(s); add_child(q); _sis.append(q); ses.cal3("e_sis", p, 1.2, 5, 60)
+			var s := Sis.new(Sis.kalip(p, w), p, t, float(m.son) - t); duman.append(s); var q := SisGor.new(s); add_child(q); _sis.append(q); if gec: return
+			ses.cal3("e_sis", p, 1.2, 5, 60)
 			for i in 14: var d := Efekt._rv(1); d.y = absf(d.y) * .8 + .1; ef.at("duman", p + d * .1, d * randf_range(2.0, 6.0), Color(.80, .80, .79, .8), randf_range(.28, .55), randf_range(.7, 1.5))
 			if u: u._kal = s.son; _yatan.append(u)
 		_:
-			if m.tip == "molotof": ses.cal3("e_cam", p, 1.3, 6, 80); for i in 18: var d := Efekt._rv(1); d.y = absf(d.y) + .3; ef.at("kirinti", p + Vector3(0, .1, 0), d * randf_range(1.5, 4.5), Color(.16, .30, .20, 1), randf_range(.010, .028), randf_range(.4, .9))
+			if gec: pass
+			elif m.tip == "molotof": ses.cal3("e_cam", p, 1.3, 6, 80); for i in 18: var d := Efekt._rv(1); d.y = absf(d.y) + .3; ef.at("kirinti", p + Vector3(0, .1, 0), d * randf_range(1.5, 4.5), Color(.16, .30, .20, 1), randf_range(.010, .028), randf_range(.4, .9))
 			else: ses.cal3("e_yanpat", p, 1.2, 6, 80)
 			if m.get("bos", false): ses.cal3("e_son", p, .8, 3, 35); return
-			ses.cal3("e_ates", p, 1.4, 6, 80); var a := AtesGor.new(m, ef, t); add_child(a); _ates.append(a); a.ses = ses.dongu("e_yan", p + Vector3(0, .4, 0), 5, 45); ef.isik(p + Vector3(0, .8, 0), 16, .35, Color(1, .55, .2), 12)
+			var a := AtesGor.new(m, ef, t); add_child(a); _ates.append(a); a.ses = ses.dongu("e_yan", p + Vector3(0, .4, 0), 5, 45)
+			if gec: return
+			ses.cal3("e_ates", p, 1.4, 6, 80); ef.isik(p + Vector3(0, .8, 0), 16, .35, Color(1, .55, .2), 12)
 			for i in 12: var d := Efekt._rv(1); d.y = absf(d.y) * .7 + .2; ef.at("ates", p + d * .25, d * randf_range(1.5, 5.0), Color(1, randf_range(1.6, 2.4), .06, .9), randf_range(.35, .7), randf_range(.35, .7))
 var _yatan: Array[Ucan] = [] # duman çıkaran, yerde yatan bombalar
 func _uzak(ad: String, p: Vector3, birim: float, azami: float) -> void:

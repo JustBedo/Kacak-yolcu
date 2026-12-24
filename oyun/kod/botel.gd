@@ -76,7 +76,8 @@ func tut(n: float, giris_: Vector3, uyari: float) -> void: # savunurken: geldikl
 	if not dene(n, y, L): bek = maxf(bek, n + 1.0)
 func bomba(n: float, c: Vector3) -> void: # kurulu bombanın başında
 	if n < bek or b.p.el.is_empty(): return
-	if b.p.tk == "A": if b.mac.c4.d == "coz": dene(n, c, ["molotof", "he", "flas"])
+	if b.p.tk == "A":
+		if b.mac.c4.d == "coz": dene(n, c, ["molotof", "he", "flas"])
 	elif randf() < .5: dene(n, c + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)), ["flas", "he"])
 	elif _dost_yakin(c, 3.0) or Bot.uzak_y(c, b.p.y) < 15: dene(n, c, ["sis"])
 	bek = maxf(bek, n + 1.2)

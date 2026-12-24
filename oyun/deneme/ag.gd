@@ -1,0 +1,61 @@
+# Odada oynama denemesi (ekransız, gerçek zamanlı). İki ayrı süreç: ROL=sahip ya da ROL=konuk
+# godot --headless --path oyun --max-fps 60 res://deneme/ag.tscn -- deneme <kapı> "komut;komut;..."
+# bekle:<sn> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | tus:<ad>:<0/1> | nisan (en yakın rakibe dön) | vurus:<sn> (rakibe dönüp ateş et) | yan:<no>:<m> | sat:<s> | soz:<yazı> | tk:<A/S> | bas | say | yaz:<ifade> | cik
+extends Node3D
+var rol := OS.get_environment("ROL")
+var t: Oyun
+var iz: FileAccess
+var olay := {}
+var _n := 0
+func _ready() -> void:
+	process_priority = 100
+	var a := OS.get_cmdline_user_args(); var kapi := int(a[1]); Ayarlar.yukle(); var ag := Ag.kur(get_tree()); Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3)
+	if OS.has_environment("IZ"): iz = FileAccess.open(OS.get_environment("IZ"), FileAccess.WRITE)
+	if rol == "sahip": yaz("oda ", error_string(ag.ac(kapi, Oyun.kurulum.ad, {"kisi": Oyun.kurulum.kisi, "hedef": Oyun.kurulum.hedef, "zorluk": Oyun.kurulum.zorluk})))
+	else:
+		yaz("kapı ", error_string(ag.hazirla(0, Oyun.kurulum.ad))); ag.dene("127.0.0.1", kapi); var s := [0]; ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
+		while s[0] == 0: await get_tree().process_frame
+		if s[0] < 0: get_tree().quit(); return
+	t = load("res://oyun.tscn").instantiate(); add_child(t); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]: yaz("  haber ", str(m).left(230)))
+	while t.oy == null: await get_tree().process_frame
+	yaz("sahne hazır"); var o := t.oy; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	for q in a[2].split(";", false):
+		var c := q.strip_edges().split(":")
+		match c[0]:
+			"bekle": await get_tree().create_timer(float(c[1])).timeout
+			"tus": bas_(c[1], c[2] == "1"); await get_tree().process_frame
+			"bak": o.yaw = deg_to_rad(float(c[1])); o.pitch = deg_to_rad(float(c[2]))
+			"yer": var y := c[1].split_floats(","); o.g.y = Vector3(y[0], y[1], y[2]); o.g.h = Vector3.ZERO
+			"yan": # öteki oyuncunun yakınına, onu gören bir yere geç
+				var p: Oteki = t.ot[int(c[1])]
+				for i in 24:
+					var y := p.y + Basis(Vector3.UP, i * TAU / 24) * Vector3(0, .05, float(c[2]))
+					if t.w.gorur(p.y + Vector3(0, 1.4, 0), y + Vector3(0, 1.4, 0)) and t.w.isin(y + Vector3(0, .5, 0), y - Vector3(0, .5, 0)): o.g.y = y; o.g.h = Vector3.ZERO; yaz("yanında ", p.b.ad, " ", y); break
+			"nisan": nisan()
+			"vurus":
+				var son := Time.get_ticks_msec() + float(c[1]) * 1000
+				while Time.get_ticks_msec() < son: nisan(); bas_("ates", fmod(Time.get_ticks_msec() / 1000.0, .4) < .3); await get_tree().process_frame
+				bas_("ates", false)
+			"sat", "brk": t.gonder({"t": c[0], "s": c[1]})
+			"soz": t.gonder({"t": "soh", "x": c[1], "tk": false})
+			"tk": t.gonder({"t": "tk", "tk": c[1]})
+			"bas": if t.mac: t.mac.son = 0.0
+			"say": say()
+			"yaz": var e := Expression.new(); e.parse(c[1], ["t", "o"]); yaz(c[1], " = ", e.execute([t, o]))
+			"cik": get_tree().quit(); return
+	say(); get_tree().quit()
+func bas_(ad: String, b: bool) -> void: var e := InputEventAction.new(); e.action = ad; e.pressed = b; Input.parse_input_event(e)
+func nisan() -> void:
+	var L := t.ot.values().filter(func(p): return p.canli and p.b.tk != t.tk() and p.visible); if L.is_empty(): return
+	L.sort_custom(func(p, q): return p.y.distance_to(t.oy.goz) < q.y.distance_to(t.oy.goz)); var p: Oteki = L[0]; var v: Vector3 = p.y + Vector3(0, 1.25, 0) - t.oy.goz; t.oy.yaw = atan2(-v.x, -v.z); t.oy.pitch = atan2(v.y, Vector2(v.x, v.z).length())
+func yaz(...a) -> void: print("[%s %.2f] " % [rol, Time.get_ticks_msec() / 1000.0], "".join(a.map(func(x): return str(x))))
+func say() -> void:
+	yaz("saat %.2f faz %s skor %s oyuncu %d canlı %d" % [t._saat, t.d.get("faz"), t.d.get("skor"), t.satir.size(), t.satir.values().filter(func(p): return p.canli).size()]); yaz("ben ", t.bk()); if rol == "konuk": yaz("olaylar ", olay)
+	yaz("gecikmeler ", ", ".join(t.ot.values().map(func(p): return "%d:%.0f/%d" % [p.id, p.gec * 1000, p.tam.size()])), " fark ", t._of.size(), " ping ", t.bk().get("ping")); if t.gos: yaz("sohbet ", (t.g()._soz as Array).map(func(s): return s.ad + ": " + s.x))
+func _process(_dt: float) -> void:
+	_n += 1
+	if iz == null or t == null or t.oy == null or _n % 3: return
+	if t.mac:
+		for p: Mac.Kisi in t.mac.kisiler.values(): if p.canli: iz.store_line("%.4f %d %.3f %.3f %.3f %.3f" % [t._sont.get(p.id, t._saat), p.id, p.y.x, p.y.y, p.y.z, p.yaw])
+		return
+	for q: Oteki in t.ot.values(): if q.canli and q.visible: iz.store_line("%.4f %d %.3f %.3f %.3f %.3f" % [t.an() - q.gec, q.id, q.y.x, q.y.y, q.y.z, q.yaw])

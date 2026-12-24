@@ -1,6 +1,7 @@
 class_name Oyun
 extends Sahne
 # Bomba maçı. Hakem ve botlar oda sahibinde çalışır; her oyuncu kendi gövdesini yürütür, ötekileri gelen durumlardan çizer
+static var son_ileti := "" # ana menüde gösterilir: oda kapandı, bağlantı koptu ...
 static var kurulum := {"zorluk": 2, "kisi": 5, "taraf": "A", "ad": "Sen", "hedef": 8}
 const NEDEN := {"oldu": "Rakip takım düştü", "sure": "Süre doldu", "patladi": "Bomba patladı", "cozuldu": "Bomba çözüldü"}
 const SON_GOR := 5.0 # radarda son görülen yerin kaldığı süre
@@ -17,7 +18,11 @@ var izle: Izle
 var bomba: Yerdeki
 var yerde := {} # id -> Yerdeki
 var goruldu := {} # rakip id -> {t, y}: takımın en son gördüğü yer
-var gecikme := 1.0 / 64 # ötekiler bu kadar geriden çizilir (ara değer için)
+var ag: Ag # odada oynanıyorsa bağlantı
+var oda: Oda # yalnız oda sahibinde: kadro
+var _sont := {} # sahibinde: konuk -> son konum haberinin anı
+var _of: Array[Vector2] = [] # konukta: sahibinin saatiyle arası [yerel an, fark]
+var _adim := 0
 var kul := "" # basılı tutulan iş: kur, coz
 var kuruyor := false # bombayı kuran benim
 var _once := "" # E ile bombaya geçmeden önce eldeki silah
@@ -29,25 +34,71 @@ var _gor_t := 0.0
 var magaza: Magaza
 var yakin := {} # E ile alınabilecek yerdeki silah
 func _alan() -> void:
-	if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
-	if kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
+	ag = Ag.su; if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
+	if konuk(): kurulum.merge(ag.kurulum, true)
+	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
 	Sis.harita("tashan"); harita = await Harita.yukle(self)
+func konuk() -> bool: return ag != null and not ag.sahip
 func bk() -> Dictionary: return satir.get(ben, {})
 func tk() -> String: return bk().get("tk", kurulum.taraf)
 func dostlar() -> Array: return ot.values().filter(func(o): return o.b.tk == tk())
 func _hazirla(o: Oyuncu) -> void:
 	o.hedefler = _hedefler; o.atti.connect(_atti); o.dustu.connect(func(h): gonder({"t": "dus", "h": h})); o.canli = false; o.elde.visible = false; izle = Izle.new(w); add_child(izle); izle.position = Vector3(38, 14, 44); izle.rotation = Vector3(-.35, 0, 0)
-	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := 2
-	for t in ["A", "S"]:
-		for i in int(kurulum.kisi) - (1 if t == kurulum.taraf else 0): botlar.ekle(no, t); no += 1
+	if ag: ag.geldi.connect(_agdan); ag.konumlar.connect(_konumdan); ag.ayrildi.connect(_ayrildi)
+	if konuk(): ben = ag.no; ag.yolla(Ag.SAHIP, {"t": "hazir", "tk": kurulum.taraf}); return
+	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := Oda.BOT; mac.yeniden = true
+	if ag: oda = Oda.new(ag, mac, botlar, int(kurulum.kisi)); oda.bos = not kurulum.get("bot", true); ag.katildi.connect(oda.katil); ag.saat = func(): return _saat
+	if ag == null or not oda.bos:
+		for t in ["A", "S"]:
+			for i in int(kurulum.kisi) - (1 if t == kurulum.taraf else 0): botlar.ekle(no, t); no += 1
 func _gosterge(o: Oyuncu) -> Gosterge: var q := MacGosterge.new(o, self); magaza = Magaza.new(q); q.add_child(magaza); return q
 func _exit_tree() -> void:
 	if mac: mac.haber.disconnect(_haber)
 	if botlar: botlar.birak()
+	if ag: ag.kapat()
 # ---- iletişim ----
-func gonder(m: Dictionary) -> void: mac.mesaj(ben, m)
-func _haber(kime: int, m: Dictionary) -> void:
+func gonder(m: Dictionary) -> void:
+	if konuk(): ag.yolla(Ag.SAHIP, m.merged({"iz": Paket.iz_yaz(m.iz)}, true) if m.t == "at" else m)
+	else: _agdan(ben, m)
+func _haber(kime: int, m: Dictionary) -> void: # hakemden: kendime ve konuklara
 	if (kime == 0 or kime == ben) and oy: al(m)
+	if ag and kime != ben:
+		var q := m.merged({"iz": Paket.iz_yaz(m.iz)}, true) if m.t == "at" else m
+		if kime: ag.yolla(kime, q)
+		else: ag.herkese(q, m.i if m.t == "at" else 0)
+func _agdan(no: int, m: Dictionary) -> void: # konukta sahibinin haberi; sahibinde konuğun (ya da benim) isteğim
+	if konuk() and m.t == "at": m.iz = Paket.iz_oku(m.iz)
+	match m.t:
+		_ when konuk(): al(m)
+		"soh": if oda: oda.soz(no, m.x, m.tk)
+		"tk": if oda: oda.takim(no, m.tk)
+		_: mac.mesaj(no, m)
+func _konumdan(no: int, b: PackedByteArray) -> void:
+	if konuk():
+		var q := Paket.anlik_oku(b); if q: _saat_al(q[0]); for p in q[1]: if p[0] != ben and ot.has(p[0]): ot[p[0]].ekle(p[1], _saat)
+		return
+	var s := Paket.kendim_oku(b); var k: Mac.Kisi = mac.kisiler.get(no)
+	if s.is_empty() or k == null or not k.canli or s.dn != k.dn: return
+	var t := clampf(s.t, _saat - 2, _saat)
+	if t > _sont.get(no, -1.0): _sont[no] = t; mac.konum(no, s); if ot.has(no): ot[no].ekle(_ornek(k).merged({"t": t}), _saat)
+func _saat_al(t: float) -> void: # konuk: en az gecikmiş haber, sahibinin saatine en yakın olandır
+	var y := Time.get_ticks_usec() / 1e6; _of.append(Vector2(y, t - y))
+	while y - _of[0].x > 2.5: _of.pop_front()
+func _saat_yurut(dt: float) -> void:
+	_saat += dt
+	if _of.is_empty(): return
+	var f := -INF
+	for q in _of: f = maxf(f, q.y)
+	var e := Time.get_ticks_usec() / 1e6 + f - _saat; _saat += e if absf(e) > .3 else clampf(e * .1, -dt * .05, dt * .05)
+func _ayrildi(no: int, neden: String) -> void:
+	if konuk(): son_ileti = neden; get_tree().change_scene_to_file("res://ana.tscn")
+	else: _sont.erase(no); oda.ayril(no)
+func _ornek(p: Mac.Kisi) -> Dictionary: return {"y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "egik": p.egik, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul, "durb": int(p.durb), "eld": int(p.eld)}
+func _yayinla() -> void: # sahibinden konuklara bütün yaşayanlar, saniyede 32 kez
+	var L := []
+	for p: Mac.Kisi in mac.kisiler.values(): if p.canli: L.append([p.id, _sont.get(p.id, _saat), _ornek(p)])
+	var b := Paket.anlik(_saat, L)
+	for k in ag.es: if ag.es[k].hazir: ag.konum_yolla(k, b)
 func al(m: Dictionary) -> void:
 	match m.t:
 		"durum": _durum(m)
@@ -71,6 +122,7 @@ func al(m: Dictionary) -> void:
 		"bitti": g().mesaj("MAÇI %s KAZANDI" % MacGosterge.buyuk(Ayar.v.takim[m.kaz]), "", 6, MacGosterge.TK[m.kaz]); ses.cal("kazan" if m.kaz == tk() else "kayip", .6)
 		"el", "pat", "sondu": bom.al(m)
 		"yazi": g().sohbet("", m.x, Color(.8, .8, .78))
+		"soh": var q: Dictionary = satir.get(m.i, {}); if q: g().sohbet(("[Takım] " if m.tk else "") + q.ad, m.x, MacGosterge.TK[q.tk]); ses.cal("tikla", .25, 1.4)
 func g() -> MacGosterge: return gos
 func _aldin(s: String, yerden: bool) -> void:
 	ses.cal("s_tak" if yerden else "para", .5)
@@ -185,15 +237,18 @@ func bolge() -> String: # E ile yapılacak iş
 	return "coz" if d.faz == "kurulu" and c.d in ["kurulu", "coz"] and Vector2(oy.g.y.x - c.p.x, oy.g.y.z - c.p.z).length() < 1.45 and absf(oy.g.y.y - c.p.y) < 1.3 else ""
 func _physics_process(dt: float) -> void:
 	if oy == null: return
-	_saat += dt; _is_yap(); oy.kilit = kul != "" or d.get("faz", "bekle") in ["don", "bekle", "bitti"]
+	_adim += 1; _saat_yurut(dt)
+	_is_yap(); oy.kilit = kul != "" or d.get("faz", "bekle") in ["don", "bekle", "bitti"]
 	if oy.canli:
 		_ayir(dt); var s := {"dn": dn, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "egik": oy.g.egik, "yerde": oy.g.yer, "kul": kul != "", "sil": oy.sil, "dol": oy.dol_bit > 0, "durb": oy.durb, "eld": oy.el_d}; var e = oy.mer()
 		if e: s.m = e.m; s.yed = e.y
-		mac.konum(ben, s)
-		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != "", "durb": oy.durb, "eld": oy.el_d})
+		if mac: mac.konum(ben, s)
+		elif _adim & 1: ag.konum_yolla(Ag.SAHIP, Paket.kendim(_saat, s.merged({"bos": oy.elde.bos})))
+		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != "", "durb": oy.durb, "eld": oy.el_d}, _saat)
+	if mac == null: return
 	mac.tik(dt); botlar.tik(_saat, dt)
-	for p: Mac.Kisi in mac.kisiler.values():
-		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul, "durb": int(p.durb), "eld": int(p.eld)})
+	for p: Mac.Kisi in mac.kisiler.values(): if p.bot and p.canli and ot.has(p.id): ot[p.id].ekle(_ornek(p).merged({"t": _saat}), _saat)
+	if oda: oda.tik(_saat); if _adim & 1: _yayinla()
 func _is_yap() -> void: # E (ya da bomba eldeyken ateş) basılı tutulunca kurma ve çözme; kurmak için bomba ele alınır
 	var ist := bolge() if oy.girdi and oy.g.yer and (Input.is_action_pressed("kullan") or oy.sil == "c4" and Input.is_action_pressed("ates")) else ""
 	if ist == "kur" and oy.sil != "c4": _once = oy.sil; oy.sec("c4")
@@ -211,7 +266,7 @@ func sonraki(yon: int) -> void:
 func _process(dt: float) -> void:
 	if oy == null: return
 	yakin = _yakindaki() if oy.canli and yerde and d.get("faz", "") != "don" else {}
-	var T := an() - gecikme
+	var T := an()
 	for o: Oteki in ot.values(): o.guncelle(T, dt)
 	if kendi: kendi.guncelle(T, dt)
 	if not oy.canli:
@@ -230,7 +285,7 @@ func _gorunenler() -> void:
 		if not o.canli or o.b.tk == tk(): continue
 		for a in L:
 			var v: Vector3 = o.y - a[0]
-			if Vector2(v.x, v.z).length() < 60 and absf(angle_difference(a[1], atan2(-v.x, -v.z))) < .95 and w.gorur(a[0], o.y + Vector3(0, 1.5, 0)) and not mac.sis_keser(a[0], o.y + Vector3(0, 1.3, 0)): goruldu[o.id] = {"t": an(), "y": o.y}; break
+			if Vector2(v.x, v.z).length() < 60 and absf(angle_difference(a[1], atan2(-v.x, -v.z))) < .95 and w.gorur(a[0], o.y + Vector3(0, 1.5, 0)) and not (mac if mac else bom).sis_keser(a[0], o.y + Vector3(0, 1.3, 0)): goruldu[o.id] = {"t": an(), "y": o.y}; break
 func _unhandled_input(ev: InputEvent) -> void:
 	if oy and magaza.visible and ev.is_pressed() and not ev.is_echo():
 		if ev is InputEventKey and ev.keycode == KEY_ESCAPE: magaza.kapat(); return

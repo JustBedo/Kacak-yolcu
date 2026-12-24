@@ -41,7 +41,13 @@ func bilgi(satir: Dictionary) -> void:
 func _bomba() -> void: # bombayı taşıyanın sırtında görünür
 	var a: bool = b.get("c4", false) and sil != "c4" and canli
 	if a != _sirt: _sirt = a; k.sirtta(a); _katman(k)
-func ekle(s: Dictionary) -> void: # s.t: durumun hakem saatiyle anı
+var gec := 1.0 / 64 # bu kadar geriden çizilir; haberlerin geç kalışına göre kendini ayarlar
+var _gerek := 1.0 / 64
+func ekle(s: Dictionary, an: float) -> void: # s.t: durumun hakem saatiyle anı, an: şimdi
+	if tam:
+		if s.t <= tam[-1].t: return
+		var g: float = an - s.t + minf(s.t - tam[-1].t, .1)
+		if g < .6: _gerek = maxf(_gerek, g)
 	if tam and (tam[-1].y as Vector3).distance_to(s.y) > 4: tam.clear()
 	tam.append(s)
 	if tam.size() > 40: tam.pop_front()
@@ -54,7 +60,8 @@ func ol(yon: Vector3, guc: float, bolge: int) -> void: # guc: itme (N sn)
 	if visible: dus = Dusme.new(k, w, h, yon * guc, bolge)
 func _physics_process(dt: float) -> void:
 	if dus: dus.adim(dt)
-func guncelle(T: float, dt: float) -> void:
+func guncelle(an: float, dt: float) -> void:
+	_gerek = maxf(1.0 / 64, _gerek - dt * .02); gec = _gerek if absf(_gerek - gec) > .25 else gec + clampf(_gerek - gec, -dt * .06, dt * .25); var T := an - gec
 	if dus and not dus.bitti: dus.ciz(Engine.get_physics_interpolation_fraction())
 	if not canli or tam.is_empty(): return
 	while tam.size() > 2 and tam[1].t <= T: tam.pop_front()
