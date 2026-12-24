@@ -11,8 +11,7 @@ func _ready() -> void:
 			"bekle":
 				for i in int(float(c[1]) * 60): await get_tree().process_frame
 			"tus":
-				if c[2] == "1": Input.action_press(c[1])
-				else: Input.action_release(c[1])
+				var e := InputEventAction.new(); e.action = c[1]; e.pressed = c[2] == "1"; Input.parse_input_event(e); await get_tree().process_frame
 			"bak": o.yaw = deg_to_rad(float(c[1])); o.pitch = deg_to_rad(float(c[2]))
 			"yer": var y := c[1].split_floats(","); o.g.y = Vector3(y[0], y[1], y[2]); o.g.h = Vector3.ZERO; ben.y = o.g.y
 			"resim", "resim3":

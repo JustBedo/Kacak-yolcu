@@ -12,9 +12,24 @@ def elTut(P, W, q, H, Q, kutup, ileri_=12., kaldir=0.):
     E = elN(P.I, q); m = E.m; y0 = P.y0; R = W[:, :3, :3] @ H[:3, :3]; p = uygula(W[:, :3, :3], H[:3, 3]) + W[:, :3, 3]; bil = uygula(R, E.p0[0]) + p; g = P.al('spine_03'); P.koy('clavicle_' + q, g @ Rz(np.broadcast_to(-m * ileri_, P.F)) @ Ry(np.broadcast_to(-m * kaldir, P.F))); h0 = np.cross(y0['lowerarm_' + q] - y0['upperarm_' + q], y0['hand_' + q] - y0['lowerarm_' + q]); r = P.uzuv('upperarm_' + q, 'lowerarm_' + q, 'hand_' + q, bil, kutup, h0); P.koy('hand_' + q, R)
     for i, k in enumerate(E.kem[1:], 1): P.koy(k, R @ Q[i])
     return r
+def govdeDur(P, yaw, egil, bas=(0., 2., 0.)):
+    """silahsız sınıflar için gövde ve baş; dönen: sallanma gücü, sağ omzun ortalama yeri, düşey sarsıntı"""
+    ev = P.ev; cok = P.kip in ('cok', 'cokdur'); g = {'kos': 1., 'yuru': .55, 'cok': .5}.get(P.kip, 0.); s1, s2 = np.sin(2 * np.pi * ev), np.sin(4 * np.pi * ev); egil += (16. if cok else 0.) + (3. if P.kip == 'kos' else 0.); P.govde(P.pel, P.QL @ don(yaw + 2.5 * g * np.cos(2 * np.pi * ev), egil + 1.2 * g * s2, 1.2 * g * s1), don(*bas)); return g, P.yer('upperarm_r').mean(0), V(0, 0, 1) * (P.pb * .35 + .004 * g * np.sin(4 * np.pi * ev + 1.))[:, None]
+def yerles(P, g, R, p, kat=1.):
+    """silahın dünyadaki yeri: yürürken hafifçe sallanır"""
+    ev = P.ev; W = np.zeros((P.F, 4, 4)); W[:, 3, 3] = 1; W[:, :3, :3] = don(.9 * g * kat * np.sin(2 * np.pi * ev), 1. * g * kat * np.sin(4 * np.pi * ev + .6), 1.6 * g * kat * np.sin(2 * np.pi * ev + .5)) @ R; W[:, :3, 3] = p + V(1, 0, 0) * (.006 * g * kat * np.sin(2 * np.pi * ev))[:, None]; P.W = W; return W
+def elH(E, bilek, u, n): u = birim(np.array(u, float)); n = np.array(n, float); n = birim(n - u * (n @ u)); R = ikiEksen(u, n) @ ikiEksen(E.u, E.n).T; H = np.eye(4); H[:3, :3] = R; H[:3, 3] = np.array(bilek, float) - R @ E.p0[0]; return H
 def ust(T, tur='tufek'):
     def f(P):
-        W = silahTut(P, tur) if tur == 'tufek' else tabancaTut(P); T0 = T; a = elTut(P, W, 'r', T0['kabza'].H, T0['kabza'].Q, V(-.75, .35, -1.), 8.); b = elTut(P, W, 'l', T0['kundak'].H, T0['kundak'].Q, V(.55, .05, -1.), 18.); P.erisim = (np.abs(a).max(), np.abs(b).max())
+        I = P.I
+        if tur == 'tufek': W = silahTut(P, tur); a = elTut(P, W, 'r', T['kabza'].H, T['kabza'].Q, V(-.75, .35, -1.), 8.); b = elTut(P, W, 'l', T['kundak'].H, T['kundak'].Q, V(.55, .05, -1.), 18.)
+        elif tur == 'tabanca': g, m, o = govdeDur(P, -5., 7.); W = yerles(P, g, np.eye(3), m + V(.150, -.445, .055) + o, 1.2); a = elTut(P, W, 'r', T['kabza'].H, T['kabza'].Q, V(-.70, .20, -1.), 14.); b = elTut(P, W, 'l', T['kundak'].H, T['kundak'].Q, V(.70, .15, -1.), 18.)
+        elif tur == 'c4': g, m, o = govdeDur(P, 0., 9., (0., 10., 0.)); W = yerles(P, g, don(0, -14., 0), V(0, m[1] - .345, m[2] - .315) + o, 1.4); a = elTut(P, W, 'r', T['tut_r'].H, T['tut_r'].Q, V(-.8, .7, -.8), 6.); b = elTut(P, W, 'l', T['tut_l'].H, T['tut_l'].Q, V(.8, .7, -.8), 6.)
+        elif tur == 'bicak':
+            import fp_bicak as fb; g, m, o = govdeDur(P, -14., 10., (-2., 3., 0.)); y, u, n = fb.DUR_; L = elN(I, 'l'); C_ = fb.cer(V(0, 0, 0), u, n); W = yerles(P, g, C_[:3, :3], V(m[0] + .050, m[1] - .370, m[2] - .115) + o, 2.2); a = elTut(P, W, 'r', T['tut'].H, T['tut'].Q, V(-.9, .5, -.8), 10.); Z = np.tile(np.eye(4), (P.F, 1, 1)); Z[:, :3, 3] = V(-m[0] * .55, m[1] - .330, m[2] - .125) + o; b = elTut(P, Z, 'l', elH(L, (0, 0, 0), (-.30, -.62, .72), (-.70, -.10, -.55)), T['gard'], V(.9, .4, -.8), 10.)
+        elif tur == 'el':
+            g, m, o = govdeDur(P, -10., 7.); L = elN(I, 'l'); W = yerles(P, g, T['durR'], V(m[0] + .020, m[1] - .330, m[2] - .060) + o, 2.); a = elTut(P, W, 'r', T['tut'].H, T['tut'].Q, V(-.9, .4, -.9), 8.); Z = np.tile(np.eye(4), (P.F, 1, 1)); Z[:, :3, 3] = V(-m[0] * .45, m[1] - .310, m[2] - .150) + o; b = elTut(P, Z, 'l', elH(L, (0, 0, 0), (-.42, -.72, .50), (-.62, .05, -.60)), T['gard'], V(.9, .4, -.8), 10.)
+        P.erisim = (np.abs(a).max(), np.abs(b).max())
     return f
 def tempo(kip, a):
     """yöne göre adım süresi ve basış oranı: geri ve yana daha kısa, sık adım"""
@@ -27,10 +42,17 @@ def klipler(I, T, sinif='tufek', cik=True):
     if cik:
         for k, (G, P, fps, d) in L.items(): oyuna.klip(f'tp_{sinif}_{k}', G, fps, d)
     return L
+def tutusu(sinif, I=None):
+    if sinif == 'tufek': from fp_kurt import tutuslar; return tutuslar()[1], 'kurt'
+    if sinif == 'tabanca': from fp_tabanca import tutuslar; return tutuslar('kumru')[1], 'kumru'
+    if sinif == 'c4': from fp_c4 import tutuslar; return tutuslar()[1], 'c4'
+    if sinif == 'bicak': from fp_bicak import tutuslar; return tutuslar()[1], 'karambit'
+    if sinif == 'el': from fp_el import tutuslar; T = tutuslar('he')[1]; return T, 'he'
 if __name__ == '__main__':
-    import sys; from fp_kurt import tutuslar; t = time.time(); I, T = tutuslar(); L = klipler(I, T); print({k: (round(float(getattr(p, 'tas', 0)), 3), [round(float(x), 3) for x in p.erisim]) for k, (g, p, _, _) in L.items() if k.split('_')[-1] in ('0', '90', '135', '180', 'dur', 'cokdur')}); print(round(time.time() - t, 1), 'sn')
-    S = SilahOrgu('kurt'); K = Karakter('savunan', ''); K2 = Karakter('saldiran', 's_'); r = []
-    for k in ('dur', 'cokdur', 'kos_0', 'kos_90', 'kos_180', 'yuru_45', 'cok_0', 'kos_315'):
-        G, P, _, _ = L[k]; c = K if k != 'kos_90' else K2
-        for f in (0, len(G) // 3): p, n = c.poz(I, G[f]); r.append(kare([(p, n, c.r, c.f)] + S.ciz(P.W[f]), 40 if f == 0 else 100, hedef=(0, 0, .95), uz=3.6, w=240, h=400))
-    tablo(r, '/tmp/tp.jpg', 8)
+    import sys; t = time.time(); I = Iskelet(); K = Karakter('savunan', ''); K2 = Karakter('saldiran', 's_')
+    for sinif in sys.argv[1:]:
+        T, ad = tutusu(sinif); L = klipler(I, T, sinif); print(sinif, {k: (round(float(getattr(p, 'tas', 0)), 3), [round(float(x), 3) for x in p.erisim]) for k, (g, p, _, _) in L.items() if k.split('_')[-1] in ('0', '90', '180', 'dur', 'cokdur')}, round(time.time() - t, 1), 'sn', flush=True); S = SilahOrgu(ad); r = []
+        for k in ('dur', 'cokdur', 'kos_0', 'kos_90', 'kos_180', 'yuru_45', 'cok_0', 'kos_315'):
+            G, P, _, _ = L[k]; c = K if k != 'kos_90' else K2
+            for f, a in ((0, 40), (len(G) // 3, 100)): p, n = c.poz(I, G[f]); r.append(kare([(p, n, c.r, c.f)] + S.ciz(P.W[f]), a, hedef=(0, 0, .95), uz=3.6, w=240, h=400))
+        tablo(r, f'/tmp/tp_{sinif}.jpg', 8)

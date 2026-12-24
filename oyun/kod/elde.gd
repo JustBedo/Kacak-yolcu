@@ -4,17 +4,21 @@ extends Node3D
 # Bu düğüm kameranın çocuğudur; dar görüş açısı malzemede verilir, böylece dünya açısı değişse de silah bozulmaz
 signal olay(ad: String)
 const ACI := 54.0 # silahın görüş açısı (dikey)
-const MODEL := {"bicak": "karambit"} # silah adı -> model
-const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir"]
+const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur"]
 const KESILEN := ["cek", "incele"] # yarıda kalırsa sesi de susar
 var isk: Skeleton3D
 var kol: MeshInstance3D
 var silah: Node3D
 var oyn: AnimationPlayer
 var kit := AnimationLibrary.new()
-var ad := ""
+var ad := "" # modelin adı
 var bilgi: Dictionary
 var parca := {}
+var yuz: BombaYuz # bombanın göstergesi
+var bos := false # şarjör boş: tabancanın sürgüsü geride kalır
+var _kilit := 0.0 # sürgünün geride durduğu yer (m)
+var _geri := 0.0
+var _fisek := 0.0 # boş şarjör değişirken yenisinin göründüğü an
 var _olaylar: Array = []
 var _hareket := ""
 var _t0 := 0.0
@@ -44,13 +48,14 @@ class Yay:
 func _init() -> void:
 	isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
 	kol = MeshInstance3D.new(); kol.skin = load("res://varlik/deri.res"); kol.extra_cull_margin = 4; kol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; isk.add_child(kol); kol.skeleton = NodePath("..")
-	silah = Node3D.new(); silah.name = "silah"; add_child(silah); oyn = AnimationPlayer.new(); add_child(oyn); oyn.add_animation_library("", kit); oyn.animation_finished.connect(_bitti)
+	silah = Node3D.new(); silah.name = "silah"; add_child(silah); oyn = AnimationPlayer.new(); add_child(oyn); oyn.add_animation_library("", kit); oyn.animation_finished.connect(_bitti); oyn.mixer_applied.connect(_surgu)
 func takim(tk: String) -> void:
 	kol.mesh = load("res://varlik/fp_%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(kol, true)
 func sec(yeni: String) -> void:
-	yeni = MODEL.get(yeni, yeni)
+	yeni = Ayar.model(yeni)
 	if ad != yeni:
-		ad = yeni; bilgi = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
+		ad = yeni; bilgi = Ayar.bilgi(ad)
+		if yuz: silah.remove_child(yuz); yuz.queue_free(); yuz = null
 		for c in parca.values(): silah.remove_child(c); c.queue_free()
 		parca.clear()
 		for g in bilgi.gruplar:
@@ -59,13 +64,23 @@ func sec(yeni: String) -> void:
 		for k in KLIP:
 			var y := "res://varlik/k_fp_%s_%s.res" % [ad, k]
 			if ResourceLoader.exists(y): kit.add_animation(k, load(y))
+		_kilit = 0
+		if kit.has_animation("doldurbos"): var a := kit.get_animation("doldurbos"); var t := a.find_track("silah/mekanizma", Animation.TYPE_POSITION_3D); _kilit = a.position_track_interpolate(t, 0).z if t >= 0 else 0.0
+		if ad == "c4": yuz = BombaYuz.new(bilgi.nokta, parca.led, true); silah.add_child(yuz)
 	oyna("cek")
 func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
 	if not kit.has_animation(k): return
 	if _hareket in KESILEN and oyn.is_playing(): olay.emit("k_sus")
-	oyn.stop(true); oyn.play(k, gecis, hiz); _hareket = k; _olaylar = kit.get_animation(k).get_meta("olay", []).duplicate(); _t0 = 0
+	oyn.stop(true); oyn.play(k, gecis, hiz); _hareket = k; _olaylar = kit.get_animation(k).get_meta("olay", []).duplicate(); _t0 = 0; _geri = 0; _fisek = 0
+	if k == "doldurbos" and parca.has("fisek"):
+		for o in _olaylar: if o[1] == "cikar" or o[1] == "tak": _fisek += float(o[0]) / 2 # eskisi gözden çıkmış, yenisi gelmemişken
+	if parca.has("fisek"): parca.fisek.visible = _fisek <= 0
 func _bitti(k: StringName) -> void:
-	if k != &"dur": oyna("dur", .12)
+	if k != &"dur" and k != &"kur": oyna("dur", .12) # kurulan bomba yerde kalır
+# boş şarjörde sürgü son atıştan sonra geride kalır
+func _surgu() -> void:
+	if not bos or _kilit <= 0 or _hareket == "doldurbos": return
+	var p: Node3D = parca.mekanizma; _geri = maxf(_geri, _kilit if _hareket != "ates" or oyn.current_animation_position > .05 else p.position.z); p.position.z = _geri
 # elde bakılan silahı incele; ateş, doldurma ve silah değiştirme anında keser
 func incele() -> void:
 	if _hareket == "dur" or _hareket == "incele": oyna("incele", .10)
@@ -73,7 +88,7 @@ func carpti(agir: bool) -> void: # bıçak bir şeye değdi
 	var g := 1.5 if agir else 1.0; ty.it(Vector3(-.12, -.05, .22) * g); ta.it(Vector3(-.25, .35, .5) * g)
 func ates(s: Dictionary) -> void:
 	if _hareket != "doldur" and _hareket != "doldurbos": oyna("ates", .0)
-	var g: float = {"tabanca": 1.25, "pompali": 2.6, "nisanci": 2.4, "agir": .9}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)
+	var g: float = {"tabanca": 1.0 + .35 * s.get("itme", 1.0), "pompali": 2.6, "nisanci": 2.4, "agir": .9}.get(s.tur, 1.0); var r := randf_range(-1, 1); var r2 := randf_range(-1, 1)
 	ty.it(Vector3(r * .14, .10 + .06 * r2, .62 + .10 * r2) * g); ta.it(Vector3(.62 + .20 * r2, r * -.30, -.25 - r * .85) * g)
 # d: dt, hiz (0-1), yer, dx/dy (bu karedeki bakış farkı, radyan), cuk, inis, pun (mermilerin kaydığı açı, derece)
 func guncelle(dt: float, d: Dictionary) -> void:
@@ -90,6 +105,9 @@ func guncelle(dt: float, d: Dictionary) -> void:
 	var m := Vector3(.10, -.13, -.24); var b := Basis.from_euler(r); transform = Transform3D(b, y + m - b * m)
 	if oyn.is_playing():
 		_t0 = oyn.current_animation_position
-		while _olaylar.size() and _t0 >= float(_olaylar[0][0]): olay.emit(_olaylar[0][1]); _olaylar.remove_at(0)
+		while _olaylar.size() and _t0 >= float(_olaylar[0][0]):
+			var o: String = _olaylar[0][1]; _olaylar.remove_at(0); olay.emit(o)
+			if yuz: yuz.olay(o)
+		if _fisek > 0 and _t0 >= _fisek: _fisek = 0; parca.fisek.visible = true
 func nokta(k: String) -> Vector3:
 	var q: Array = bilgi.nokta[k]; return silah.global_transform * Vector3(q[0], q[1], q[2])

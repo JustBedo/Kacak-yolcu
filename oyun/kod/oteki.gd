@@ -3,8 +3,7 @@ extends Node3D
 # Başka bir oyuncunun (insan ya da bot) görüntüsü. Gelen durumlar arasında ara değer alır; hakemden de ağdan da aynı biçimde beslenir
 signal adim(o: Oteki) # yere ayak bastı
 signal indi(o: Oteki)
-signal doldurdu(o: Oteki)
-const MODEL := {"bicak": "karambit"}
+signal olay(o: Oteki, ad: String) # elindeki silahın hareketinden ses: şarjör, sürgü, tuş ...
 var id := 0
 var b := {} # durum bildirimindeki satırı: ad, tk, canli, can, renk ...
 var k := Karakter.new()
@@ -20,7 +19,11 @@ var cuk := 0.0
 var yerde := true
 var sil := ""
 var dol := false
+var bos := false # şarjörü boş
 var kul := false
+var kur := false # bombayı kuruyor
+var _kur := 0.0
+var _sirt := false
 var canli := false
 var gizli := false # gözünden izleniyor: yalnız gölgesi görünür
 var _yy := 0.0
@@ -28,10 +31,13 @@ var _yol := 0.0
 var _hav := 0.0
 var w: Dunya
 func _init(no: int, satir: Dictionary, d: Dunya) -> void:
-	id = no; w = d; add_child(k); k.takim(satir.tk); k.silah.add_child(alev); bilgi(satir); visible = false
+	id = no; w = d; add_child(k); k.takim(satir.tk); k.silah.add_child(alev); k.kol.olay.connect(func(a): olay.emit(self, a)); bilgi(satir); visible = false
 func bilgi(satir: Dictionary) -> void:
 	if b and b.tk != satir.tk: k.takim(satir.tk)
-	b = satir
+	b = satir; _bomba()
+func _bomba() -> void: # bombayı taşıyanın sırtında görünür
+	var a: bool = b.get("c4", false) and sil != "c4" and canli
+	if a != _sirt: _sirt = a; k.sirtta(a); _katman(k)
 func ekle(s: Dictionary) -> void: # s.t: durumun hakem saatiyle anı
 	if tam and (tam[-1].y as Vector3).distance_to(s.y) > 4: tam.clear()
 	tam.append(s)
@@ -41,7 +47,7 @@ func dogdu() -> void:
 func kalk() -> void:
 	if dus: dus.birak(); dus = null; k.canlan()
 func ol(yon: Vector3, guc: float, bolge: int) -> void: # guc: itme (N sn)
-	canli = false
+	canli = false; _bomba()
 	if visible: dus = Dusme.new(k, w, h, yon * guc, bolge)
 func _physics_process(dt: float) -> void:
 	if dus: dus.adim(dt)
@@ -51,9 +57,12 @@ func guncelle(T: float, dt: float) -> void:
 	while tam.size() > 2 and tam[1].t <= T: tam.pop_front()
 	var a := tam[0]; var c := tam[1] if tam.size() > 1 else a; var u := clampf((T - a.t) / (c.t - a.t), 0, 1.5) if c.t > a.t else 0.0; var v := minf(u, 1)
 	y = (a.y as Vector3).lerp(c.y, u); h = (a.h as Vector3).lerp(c.h, v); yaw = lerp_angle(a.yaw, c.yaw, v); pitch = lerpf(a.pitch, c.pitch, v); cuk = lerpf(a.cuk, c.cuk, v); yerde = c.yerde; kul = c.kul
-	if c.sil != sil: sil = c.sil; _silah()
-	if c.dol and not dol: doldurdu.emit(self)
-	dol = c.dol; _yy = lerpf(_yy, y.y, 1 - exp(-dt * 18)) if visible and absf(_yy - y.y) < 1.2 and yerde else y.y
+	var elde: String = "c4" if kur else c.sil; bos = c.get("bos", false)
+	if elde != sil: var ilk := sil == ""; sil = elde; _silah(); if not ilk: k.kol.oyna("kur" if kur else "cek")
+	if c.dol != dol: dol = c.dol; if dol: k.kol.oyna("doldurbos" if bos and Kollar.kayit(k.model, "doldurbos") else "doldur")
+	_kur = move_toward(_kur, 1.0 if kur else 0.0, dt / .3)
+	if _kur > 0: var z := smoothstep(0, 1, _kur); cuk = maxf(cuk, z); pitch = lerpf(pitch, -.70, z)
+	_yy = lerpf(_yy, y.y, 1 - exp(-dt * 18)) if visible and absf(_yy - y.y) < 1.2 and yerde else y.y
 	k.position = Vector3(y.x, _yy, y.z); k.guncelle(dt, h, yaw, pitch, cuk); visible = true; var hz := Vector2(h.x, h.z).length()
 	if yerde and hz > 3.4 and cuk < .5:
 		_yol += hz * dt
@@ -61,7 +70,7 @@ func guncelle(T: float, dt: float) -> void:
 	if not yerde: _hav += dt
 	elif _hav > 0: if _hav > .32: indi.emit(self); _hav = 0
 func _silah() -> void:
-	k.sec(MODEL.get(sil, sil) if ResourceLoader.exists("res://varlik/s_%s_govde.res" % MODEL.get(sil, sil)) else "kurt"); _katman(k)
+	k.sec(sil); _katman(k); _bomba()
 	if k.bilgi.nokta.has("namlu"): var q: Array = k.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 func _katman(n: Node) -> void:
 	if n is VisualInstance3D:

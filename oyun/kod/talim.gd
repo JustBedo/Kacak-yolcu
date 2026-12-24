@@ -3,9 +3,16 @@ extends Sahne
 # Talim alanı: yürüme, ateş etme ve hareketli hedefler. Yeni silah ve hareketler önce burada denenir
 var hed: Array = [] # {id, k: Karakter, y, yaw, cuk, h, can, yol, u, t}
 func _hazirla(o: Oyuncu) -> void:
-	o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); var d := dogus(); o.dog(d[0], d[1]); o.sec("kurt"); o.atti.connect(_atti)
+	o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); o.ver("kumru" if takim == "S" else "serce"); o.c4 = true; var d := dogus(); o.dog(d[0], d[1]); o.sec("kurt"); o.atti.connect(_atti)
 	for q in adamlar():
 		var k := Karakter.new(); add_child(k); k.takim(q[0]); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
+# 1 ve 2'ye yeniden basınca aynı yuvadaki sıradaki silah gelir: her silah denenebilsin
+func _unhandled_input(ev: InputEvent) -> void:
+	if oy and oy.girdi and oy.canli and not ev.is_echo():
+		for y in 2:
+			var e = oy.iki if y else oy.bir
+			if ev.is_action_pressed("s%d" % (y + 1)) and e and oy.sil == e.s: var L: Array = Ayar.v.sira.filter(func(a): return Ayar.v.silah[a].yuva == y + 1 and Ayar.model(a) == a); oy.ver(L[(L.find(e.s) + 1) % L.size()]); oy.sec((oy.iki if y else oy.bir).s, true); return
+	super(ev)
 # haritaya göre değişenler
 var takim := "S" # oyuncunun takımı; karşı takımdakiler vurulur
 func dogus() -> Array: return [Vector3(0, .05, 13), 0.0]

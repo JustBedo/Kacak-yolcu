@@ -12,12 +12,15 @@ var d := {} # son maç durumu
 var satir := {} # id -> durumdaki satırı
 var env := {}
 var ot := {} # id -> Oteki
+var kendi: Oteki # kendi gövdem: yaşarken yalnız gölgesi, ölünce düşen gövde görünür
 var izle: Izle
 var bomba: Yerdeki
 var yerde := {} # id -> Yerdeki
 var goruldu := {} # rakip id -> {t, y}: takımın en son gördüğü yer
 var gecikme := 1.0 / 64 # ötekiler bu kadar geriden çizilir (ara değer için)
 var kul := "" # basılı tutulan iş: kur, coz
+var kuruyor := false # bombayı kuran benim
+var _once := "" # E ile bombaya geçmeden önce eldeki silah
 var dn := -1
 var olduren := {} # beni düşüren: {ad, tk, s, hs, can}
 var _saat := 0.0
@@ -34,7 +37,7 @@ func tk() -> String: return bk().get("tk", kurulum.taraf)
 func dostlar() -> Array: return ot.values().filter(func(o): return o.b.tk == tk())
 func _hazirla(o: Oyuncu) -> void:
 	o.hedefler = _hedefler; o.atti.connect(_atti); o.dustu.connect(func(h): gonder({"t": "dus", "h": h})); o.canli = false; o.elde.visible = false; izle = Izle.new(w); add_child(izle); izle.position = Vector3(38, 14, 44); izle.rotation = Vector3(-.35, 0, 0)
-	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.tum_silah = "kurt"; mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := 2
+	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.tum_silah = {"A": "kurt", "S": "pars"}; mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := 2
 	for t in ["A", "S"]:
 		for i in int(kurulum.kisi) - (1 if t == kurulum.taraf else 0): botlar.ekle(no, t); no += 1
 func _gosterge(o: Oyuncu) -> Gosterge: return MacGosterge.new(o, self)
@@ -73,9 +76,12 @@ func _durum(m: Dictionary) -> void:
 	var es := tk() if satir else ""; d = m; satir = {}
 	for q in m.kisi:
 		satir[q.id] = q
-		if q.id == ben: continue
+		if q.id == ben:
+			if kendi: kendi.bilgi(q)
+			else: kendi = Oteki.new(ben, q, w); add_child(kendi); kendi.gizle(true); if q.canli: kendi.dogdu()
+			continue
 		if ot.has(q.id): ot[q.id].bilgi(q)
-		else: var o := Oteki.new(q.id, q, w); add_child(o); ot[q.id] = o; o.adim.connect(_ot_adim); o.indi.connect(func(p): ses.cal3("inis", p.y, .6, 2.5, 22)); o.doldurdu.connect(func(p): ses.cal3("s_cik", p.y + Vector3(0, 1.2, 0), .55, 2, 16)); if q.canli: o.dogdu()
+		else: var o := Oteki.new(q.id, q, w); add_child(o); ot[q.id] = o; o.adim.connect(_ot_adim); o.indi.connect(func(p): ses.cal3("inis", p.y, .6, 2.5, 22)); o.olay.connect(_ot_olay); if q.canli: o.dogdu()
 	for id in ot.keys(): if not satir.has(id): ot[id].kalk(); ot[id].queue_free(); ot.erase(id); goruldu.erase(id)
 	if tk() != es: oy.elde.takim(tk())
 	var c: Dictionary = m.c4; var var_: bool = c.d in ["yer", "kurulu", "coz", "cozuldu"]
@@ -83,20 +89,25 @@ func _durum(m: Dictionary) -> void:
 		if bomba: bomba.queue_free(); bomba = null
 	elif bomba == null: bomba = Yerdeki.new(w, "c4", c.p, c.get("o", c.p), c.get("v", Vector3.ZERO), c.get("yaw", 0.0)); add_child(bomba)
 	elif bomba.position.distance_to(c.p) > .5 and c.d != "yer": bomba.koy(c.p, c.get("yaw", 0.0))
+	if c.d == "cozuldu": bomba.sus()
+	for o: Oteki in ot.values() + ([kendi] if kendi else []): o.kur = c.d == "kur" and c.kim == o.id
+	var k: bool = c.d == "kur" and c.kim == ben
+	if k != kuruyor: kuruyor = k; if oy.sil == "c4": oy.elde.oyna("kur" if k else "dur", .1); if not k and oy.elde.yuz: oy.elde.yuz.olay("c4_al")
 	for id in m.yer: if not yerde.has(id): var q: Dictionary = m.yer[id]; _yere(q, true)
 	for id in yerde.keys(): if not m.yer.has(id): yerde[id].queue_free(); yerde.erase(id)
 func _yere(q: Dictionary, hazir := false) -> void:
 	if yerde.has(q.id): return
 	var y := Yerdeki.new(w, q.s, q.p, q.p if hazir else q.o, Vector3.ZERO if hazir else q.v, q.yaw); add_child(y); yerde[q.id] = y; y.carpti.connect(func(p, h): ses.cal3("sek", p, minf(.8, h * .12), 2.5, 30))
 func _dog(m: Dictionary) -> void:
-	dn = m.dn; oy.dog(m.y, m.yaw); oy.elde.visible = true; oy.kam.make_current(); izle.sec(null); olduren = {}; oy.bir = null; oy.iki = null; oy.el = {}; env = {}; oy.sil = ""; oy.onceki = ""; set_meta(&"sec", m.s)
+	dn = m.dn; oy.dog(m.y, m.yaw); oy.elde.visible = true; oy.kam.make_current(); izle.sec(null); olduren = {}; oy.bir = null; oy.iki = null; oy.el = {}; env = {}; oy.c4 = false; oy.sil = ""; oy.onceki = ""; _once = ""; if kendi: kendi.dogdu(); kendi.gizle(true)
+	set_meta(&"sec", m.s)
 func _env(m: Dictionary) -> void: # mermi sayısını oyuncu tutar; hakemden yalnız silahlar değişince alınır
 	for q in ["bir", "iki"]:
 		var a = oy.get(q); var y = m[q]
 		oy.set(q, a if a and y and a.s == y.s and not has_meta(&"sec") else {"s": y.s, "m": y.m, "y": y.y} if y else null)
-	oy.el = m.el; env = m
+	oy.el = m.el; oy.c4 = m.c4; env = m
 	if has_meta(&"sec"): var s: String = get_meta(&"sec"); remove_meta(&"sec"); oy.sec(s, true)
-	elif oy.canli and not oy.var_mi(oy.sil): oy.sec(en_iyi(), true)
+	elif oy.canli and not oy.var_mi(oy.sil): oy.sec(_once if _once and oy.var_mi(_once) else en_iyi(), true); _once = ""
 func en_iyi() -> String: return oy.bir.s if oy.bir else oy.iki.s if oy.iki else "bicak"
 func _tur(m: Dictionary) -> void:
 	ef.temizle(); goruldu.clear()
@@ -106,23 +117,28 @@ func _tur(m: Dictionary) -> void:
 	g().mesaj("%d. TUR" % m.n, "Bombayı alana kur ya da rakibi bitir" if tk() == "A" else "Bombanın kurulmasını engelle", 4, MacGosterge.TK[tk()])
 # ---- olaylar ----
 func _hedefler() -> Array: return ot.values().filter(func(o): return o.canli and o.visible and o.b.tk != tk()).map(func(o): return {"id": o.id, "y": o.y, "yaw": o.yaw, "cuk": o.cuk})
-func _atti(b: Dictionary) -> void: _carpma_sesi(b.iz); gonder({"t": "at", "s": b.s, "o": b.o, "iz": b.iz, "vur": b.vur})
+func _atti(b: Dictionary) -> void:
+	if kendi: kendi.k.ates()
+	_carpma_sesi(b.iz); gonder({"t": "at", "s": b.s, "o": b.o, "iz": b.iz, "vur": b.vur})
 func _kesti(b: Dictionary) -> void: super(b); gonder({"t": "bic", "agir": b.agir, "h": b.kim if b.kim != null else 0})
 func _carpma_sesi(L: Array) -> void:
 	for iz in L:
 		if iz and iz[0].m and randf() < 1.4 / L.size(): ses.cal3("c_" + Dunya.MAL[iz[0].m].ses, iz[0].p, .5, 3, 45)
 func _ot_adim(o: Oteki) -> void: ses.cal3("a_" + Dunya.MAL[Dunya.malzeme(w.isin(o.y + Vector3(0, .3, 0), o.y - Vector3(0, .4, 0)))].ses if w.isin(o.y + Vector3(0, .3, 0), o.y - Vector3(0, .4, 0)) else "a_tas", o.y + Vector3(0, .1, 0), .95, 3.2, 26)
+func _ot_olay(o: Oteki, a: String) -> void: # başkasının silahından gelen ses
+	if a == "k_sus" or izle.kim == o and not oy.canli: return
+	ses.cal3(Ses.olay(o.sil, a), o.y + Vector3(0, 1.2, 0), .6, 2, 20)
 func _at(m: Dictionary) -> void:
 	if m.i == ben or not ot.has(m.i): return
 	var o: Oteki = ot[m.i]; var s := Ayar.silah(m.s); var goz := izle.kim == o and not oy.canli; var nm := izle.el_yeri("namlu") if goz and izle.elde.bilgi.nokta.has("namlu") else o.namlu(); o.ates(s); var ses_s: bool = s.has("sessiz")
 	if goz: izle.ates(s)
 	if not ses_s: ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
-	Oyuncu.izler(ef, m.iz, nm, s); _carpma_sesi(m.iz); ses.cal3(s.ses, nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
+	Oyuncu.izler(ef, m.iz, nm, s); _carpma_sesi(m.iz); ses.cal3(Ses.atis(s), nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
 	if oy.canli and m.iz and m.iz[0]: # yakından geçen mermi
 		var a: Vector3 = nm; var b: Vector3 = m.iz[0][0].p; var L := a.distance_to(b); var k := oy.goz; var t := (k - a).dot(b - a) / maxf(L, .01)
 		if t > 3 and t < L and k.distance_to(a + (b - a) / L * t) < 1.6: ses.cal("sallan", .45, 2.6)
 func _bic(m: Dictionary) -> void:
-	if m.i != ben and ot.has(m.i): ses.cal3("k_savur", ot[m.i].y + Vector3(0, 1.3, 0), .7, 2, 20); if izle.kim == ot[m.i]: izle.elde.oyna("agir" if m.agir else "vur1", .03)
+	if m.i != ben and ot.has(m.i): ot[m.i].k.kol.oyna("agir" if m.agir else ["vur1", "vur2"].pick_random()); if izle.kim == ot[m.i]: izle.elde.oyna("agir" if m.agir else "vur1", .03)
 func _vur(m: Dictionary) -> void:
 	if m.v == ben:
 		env.can = m.can; env.zirh = m.zirh; oy.vuruldum(m.h, m.b == 0); ses.cal("kafa" if m.b == 0 else "vuc", .8)
@@ -131,10 +147,13 @@ func _vur(m: Dictionary) -> void:
 func _ol(m: Dictionary) -> void:
 	goruldu.erase(m.o); g().olay(m)
 	if m.o == ben:
-		var k: Dictionary = satir.get(m.k, {}); olduren = {"ad": k.ad, "tk": k.tk, "s": m.s, "hs": m.hs, "can": mac.kisiler[m.k].can if mac and mac.kisiler.has(m.k) else k.can} if k else {"s": m.s}; oy.canli = false; oy.elde.visible = false; izle.ol(oy.goz, oy.yaw, oy.pitch, oy.fov); return
+		var k: Dictionary = satir.get(m.k, {}); olduren = {"ad": k.ad, "tk": k.tk, "s": m.s, "hs": m.hs, "can": mac.kisiler[m.k].can if mac and mac.kisiler.has(m.k) else k.can} if k else {"s": m.s}; oy.canli = false; oy.elde.visible = false
+		if kendi: kendi.gizle(false); kendi.ol(m.yon + Vector3(0, .12, 0), _itme(m.s), m.b)
+		izle.ol(kendi, oy.goz, oy.yaw, oy.pitch, oy.fov); return
 	if not ot.has(m.o): return
-	var o: Oteki = ot[m.o]; o.gizle(false); o.ol(m.yon + Vector3(0, .12, 0), 62.0 if m.s == "bicak" else 210.0 if m.s == "c4" else 46.0, m.b); ses.cal3("inis", o.y, .9, 3, 30)
-	if izle.kim == o: izle.ol(izle.global_position, o.yaw, o.pitch, izle.fov)
+	var o: Oteki = ot[m.o]; o.gizle(false); o.ol(m.yon + Vector3(0, .12, 0), _itme(m.s), m.b); ses.cal3("inis", o.y, .9, 3, 30)
+	if izle.kim == o: izle.ol(o, izle.global_position, o.yaw, o.pitch, izle.fov)
+func _itme(s: String) -> float: return 62.0 if s == "bicak" else 210.0 if s == "c4" else 46.0 # düşen gövdeyi iten güç (N sn)
 # ---- her adım ----
 func bolge() -> String: # E ile yapılacak iş
 	if not oy.canli or d.is_empty(): return ""
@@ -143,14 +162,20 @@ func bolge() -> String: # E ile yapılacak iş
 	return "coz" if d.faz == "kurulu" and c.d in ["kurulu", "coz"] and Vector2(oy.g.y.x - c.p.x, oy.g.y.z - c.p.z).length() < 1.45 and absf(oy.g.y.y - c.p.y) < 1.3 else ""
 func _physics_process(dt: float) -> void:
 	if oy == null: return
-	_saat += dt; kul = bolge() if oy.girdi and oy.g.yer and Input.is_action_pressed("kullan") else ""; oy.kilit = kul != "" or d.get("faz", "bekle") in ["don", "bekle", "bitti"]
+	_saat += dt; _is_yap(); oy.kilit = kul != "" or d.get("faz", "bekle") in ["don", "bekle", "bitti"]
 	if oy.canli:
 		_ayir(dt); var s := {"dn": dn, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "egik": oy.g.egik, "yerde": oy.g.yer, "kul": kul != "", "sil": oy.sil}; var e = oy.mer()
 		if e: s.m = e.m; s.yed = e.y
 		mac.konum(ben, s)
+		if kendi: kendi.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": kul != ""})
 	mac.tik(dt); botlar.tik(_saat, dt)
 	for p: Mac.Kisi in mac.kisiler.values():
-		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "kul": p.kul})
+		if p.id != ben and p.canli and ot.has(p.id): ot[p.id].ekle({"t": _saat, "y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul})
+func _is_yap() -> void: # E (ya da bomba eldeyken ateş) basılı tutulunca kurma ve çözme; kurmak için bomba ele alınır
+	var ist := bolge() if oy.girdi and oy.g.yer and (Input.is_action_pressed("kullan") or oy.sil == "c4" and Input.is_action_pressed("ates")) else ""
+	if ist == "kur" and oy.sil != "c4": _once = oy.sil; oy.sec("c4")
+	elif ist == "" and _once and oy.canli: var s := _once; _once = ""; oy.sec(s)
+	kul = "" if ist == "kur" and Oyuncu.simdi() < oy.cek_bit else ist
 func _ayir(dt: float) -> void: # öteki oyuncularla iç içe geçmez
 	for o: Oteki in ot.values():
 		if not o.canli or absf(o.y.y - oy.g.y.y) > 1.5: continue
@@ -164,6 +189,7 @@ func _process(dt: float) -> void:
 	if oy == null: return
 	var T := an() - gecikme
 	for o: Oteki in ot.values(): o.guncelle(T, dt)
+	if kendi: kendi.guncelle(T, dt)
 	if not oy.canli:
 		if izle.kim and not izle.kim.canli and izle.gecen > Izle.DUSME or izle.kim == null and izle.gecen > Izle.DUSME: izle.sec(null); sonraki(1)
 		izle.guncelle(dt)
@@ -171,7 +197,7 @@ func _process(dt: float) -> void:
 	if T > _gor_t: _gor_t = T + .16; _gorunenler()
 	var c: Dictionary = d.get("c4", {})
 	if c and c.d in ["kurulu", "coz"] and d.faz == "kurulu" and T >= _bip: _bip = T + maxf(.1, .08 + .92 * minf(1, (c.son - T) / 38)); ses.cal3("bip", c.p + Vector3(0, .1, 0), .9, 4.5, 70); ef.isik(c.p + Vector3(0, .16, 0), 1.2, .12, Color(1, .12, .06), 2.6, Efekt.DUNYA_K | Efekt.KISI_K); if bomba: bomba.yan()
-	if c and c.d in ["kur", "coz"] and c.get("kim") == ben and T > _tus: _tus = T + (.34 if c.d == "kur" else .9); ses.cal("tus" if c.d == "kur" else "coz", .5, randf_range(.9, 1.2))
+	if c and c.d == "coz" and T > _tus: _tus = T + .9; ses.cal3("coz", c.p + Vector3(0, .2, 0), .8, 2.5, 30, randf_range(.9, 1.2))
 # takımın gördüğü rakipler radarda çıkar
 func _gorunenler() -> void:
 	var L := dostlar().filter(func(o): return o.canli).map(func(o): return [o.y + Vector3(0, 1.6, 0), o.yaw])

@@ -8,6 +8,17 @@ static var v: Dictionary:
 		if _v.is_empty(): _v = JSON.parse_string(FileAccess.get_file_as_string("res://veri/ayar.json"))
 		return _v
 static func silah(ad: String) -> Dictionary: return v.silah[ad]
+# silahın çizim adı: modeli henüz yapılmamış silah, türünün hazır silahıyla görünür
+const MODEL := {"bicak": "karambit"}
+const YEDEK := {"tabanca": "serce", "c4": "c4"}
+static var _model := {}
+static func model(ad: String) -> String:
+	if not _model.has(ad): var m: String = MODEL.get(ad, ad); _model[ad] = m if FileAccess.file_exists("res://veri/s_%s.json" % m) else YEDEK.get(v.silah.get(ad, {}).get("tur", ""), "kurt")
+	return _model[ad]
+# başkalarının gördüğü duruş kümesi (varlik/k_tp_<küme>_*)
+const DURUS := {"tabanca": "tabanca", "bicak": "bicak", "c4": "c4"}
+static func durus(ad: String) -> String: return DURUS.get(v.silah.get(ad, {}).get("tur", ""), "tufek")
+static func bilgi(m: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % m)) # parçaları, noktaları, tutuşu
 # uzaklığa göre hasar
 static func menzil_hasar(s: Dictionary, m: float) -> float: return s.hasar * pow(s.get("mz", 1.0), m / (500 * U))
 # zırh hesabı: [can kaybı, zırh kaybı]

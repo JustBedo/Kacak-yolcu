@@ -28,6 +28,7 @@ var yedek_bitmez := false # talim alanı: şarjör biter, yedek bitmez
 var bir = null
 var iki = null
 var el := {}
+var c4 := false # bomba bende
 var sil := ""
 var onceki := ""
 # silah durumu (saniye)
@@ -74,7 +75,7 @@ var goz: Vector3:
 # ---- çanta ----
 func mer():
 	return bir if bir and bir.s == sil else iki if iki and iki.s == sil else null
-func var_mi(a: String) -> bool: return a == "bicak" or (bir and bir.s == a) or (iki and iki.s == a) or el.get(a, 0) > 0
+func var_mi(a: String) -> bool: return a == "bicak" or (bir and bir.s == a) or (iki and iki.s == a) or el.get(a, 0) > 0 or a == "c4" and c4
 func ver(a: String) -> void:
 	var s := Ayar.silah(a); var e := {"s": a, "m": int(s.sar), "y": int(s.yed)}
 	if s.yuva == 1: bir = e
@@ -88,7 +89,9 @@ func teker(d: int) -> void: # fare tekerleği: çantadaki sıradaki silah
 	var L := []
 	if bir: L.append(bir.s)
 	if iki: L.append(iki.s)
-	L.append("bicak"); L.append_array(el.keys().filter(func(k): return el[k] > 0)); sec(L[posmod(L.find(sil) + d, L.size())])
+	L.append("bicak"); L.append_array(el.keys().filter(func(k): return el[k] > 0))
+	if c4: L.append("c4")
+	sec(L[posmod(L.find(sil) + d, L.size())])
 func incele() -> void:
 	if sil and dol_bit <= 0 and _bic.is_empty() and simdi() >= maxf(cek_bit, sonraki): elde.incele()
 func doldur() -> void:
@@ -97,7 +100,7 @@ func doldur() -> void:
 	dol_bas = n; dol_bit = n + s.dol; _dol_ok = false; elde.oyna("doldurbos" if e.m == 0 and elde.kit.has_animation("doldurbos") else "doldur", .08)
 func _olay(a: String) -> void:
 	if a == "otur": _doldu()
-	ses.emit(a if a.begins_with("k_") else "s_" + a, .55)
+	ses.emit(Ses.olay(sil, a), .55)
 func _doldu() -> void:
 	var e = mer()
 	if e and dol_bit > 0 and not _dol_ok: e.m = int(Ayar.silah(sil).sar); e.y -= 0 if yedek_bitmez else 1; _dol_ok = true
@@ -110,6 +113,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif ev.is_action("s1") and bir: sec(bir.s)
 		elif ev.is_action("s2") and iki: sec(iki.s)
 		elif ev.is_action("s3"): sec("bicak")
+		elif ev.is_action("s5"): sec("c4")
 		elif ev.is_action("incele"): incele()
 		elif ev.is_action("ust"): teker(-1)
 		elif ev.is_action("alt"): teker(1)
@@ -133,6 +137,7 @@ func altindaki() -> String: return Dunya.malzeme(w.isin(g.y + Vector3(0, .3, 0),
 func _process(dt: float) -> void:
 	_saat += dt; var n := simdi(); var a := Engine.get_physics_interpolation_fraction(); _adim *= exp(-dt * 13)
 	if canli:
+		var e = mer(); elde.bos = e != null and e.m == 0
 		kam.global_position = _y0.lerp(g.y, a) + Vector3(0, lerpf(_g0, _g1, a), 0) - _adim
 		if sil: _ates(n)
 		var s := Ayar.silah(sil) if sil else {}
@@ -165,8 +170,9 @@ func _ates(n: float) -> void:
 	elde.ates(s)
 	var nm := el_yeri("namlu")
 	var on := Isabet.bakis(yaw, pitch)
-	alev.yak(.30 if s.tur != "tabanca" else .2)
-	ef.isik(o + on * .6 + kam.global_basis.x * .12, 1.5, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K); ef.isik(o + on * .75 + kam.global_basis.x * .14, .22, .05, Color(1, .72, .44), 3.0, Efekt.EL_K)
+	if not s.has("sessiz"):
+		alev.yak(.30 if s.tur != "tabanca" else .2)
+		ef.isik(o + on * .6 + kam.global_basis.x * .12, 1.5, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K); ef.isik(o + on * .75 + kam.global_basis.x * .14, .22, .05, Color(1, .72, .44), 3.0, Efekt.EL_K)
 	ef.namlu_dumani(nm, on)
 	ef.kovan(el_yeri("kovan"), kam.global_basis.x * randf_range(1.8, 2.6) + kam.global_basis.y * randf_range(1.0, 1.8) - on * randf_range(0, .5) + g.h, .62, Efekt.DUNYA_K); izler(ef, t.iz, nm, s)
 	if s.has("desen"):

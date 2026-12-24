@@ -45,6 +45,7 @@ class Kisi extends RefCounted:
 	var jz := 0.0
 	var bz := 0.0
 	var ses_t := 0.0
+	func bosmu() -> bool: var e = silahi(sil); return e != null and e.m == 0
 	func silahi(s: String) -> Variant: return bir if bir and bir.s == s else iki if iki and iki.s == s else null
 	func goz() -> Vector3: return y + Vector3(0, lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, cuk), 0)
 var w: Dunya
@@ -66,7 +67,7 @@ var yer := {} # id -> yerdeki silah
 var kuran := 0
 var sesler := [] # botların duyacağı sesler: {y, r, id, tip}
 var gecmis := []
-var tum_silah := "" # doluysa herkes her tur bu silahla doğar (silah seçenekleri gelene kadar)
+var tum_silah := {} # doluysa herkes her tur takımının bu silahıyla doğar (satın alma gelene kadar): {"A": "kurt", "S": "pars"}
 var yeni_tur: Callable
 var _sayac := 1
 var _kirli := true
@@ -138,10 +139,9 @@ func dogur(p: Kisi, d := Vector3.INF) -> void:
 	var eski := p.canli; p.can = 100; p.canli = true; p.ver.clear(); p.c4 = false; p.kul = false; p.jeton = 5
 	if not eski: bosalt(p)
 	p.alis = []
-	if tum_silah:
-		p.bir = yeni_silah(tum_silah); p.zirh = 100; p.kask = true
+	if p.iki == null: p.iki = yeni_silah("serce" if p.tk == "A" else "kumru")
+	if tum_silah: p.bir = yeni_silah(tum_silah[p.tk]); p.iki = yeni_silah(p.iki.s); p.zirh = 100; p.kask = true
 	else:
-		if p.iki == null: p.iki = yeni_silah("serce" if p.tk == "A" else "kumru")
 		for e in [p.bir, p.iki]: if e: var S := Ayar.silah(e.s); e.m = int(S.sar); e.y = int(S.yed)
 	p.sil = p.bir.s if p.bir else p.iki.s if p.iki else "bicak"
 	if d == Vector3.INF: d = Harita.DOGUS[p.tk].pick_random()
@@ -267,7 +267,7 @@ func yere_koy(s: String, m: int, y: int, p: Kisi, hiz: float, yon: float, bek :=
 	if yer.size() > 30: yer.erase(yer.keys()[0])
 	_kirli = true
 # ---- satın alma, bırakma, alma ----
-func satabilir(p: Kisi) -> bool: return p.canli and tum_silah == "" and faz in ["don", "oyun"] and simdi.call() < satin_son and (Harita.ALIM[p.tk] as Rect2).grow(.5).has_point(Vector2(p.y.x, p.y.z))
+func satabilir(p: Kisi) -> bool: return p.canli and tum_silah.is_empty() and faz in ["don", "oyun"] and simdi.call() < satin_son and (Harita.ALIM[p.tk] as Rect2).grow(.5).has_point(Vector2(p.y.x, p.y.z))
 func fiyat(p: Kisi, s: String) -> int: return 350 if s == "kask" and p.zirh >= 100 else int(Ayar.v.ekip[s].fiyat if Ayar.v.ekip.has(s) else Ayar.v.silah.get(s, {}).get("fiyat", 0))
 static func el_toplam(p: Kisi) -> int: return p.el.values().reduce(func(a, b): return a + b, 0)
 func sat(p: Kisi, s: String) -> bool:

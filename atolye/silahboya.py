@@ -28,8 +28,8 @@ def celik(c, b=(.058, .060, .066), pur=.40, esik=.66):
     g1, g2, g3 = G(c.p, .06, 4, 221), G(c.p, .006, 3, 222), G(c.p, .0009, 2, 223); el = yum(.1, .9, G(c.p, .035, 3, 224)); a = np.float32(b) * (1 + .12 * g1 + .07 * g2)[:, None]; w = asinma(c, esik); cz = cizik(c, 225); w2 = np.clip(.85 * w + .26 * cz * (c.cuk < .2), 0, 1); a = a * (1 - w2)[:, None] + np.float32([.30, .295, .285]) * (w2 * (.85 + .15 * g3))[:, None]; r = pur + .07 * g1 + .05 * g2 + .05 * el - .12 * w2; return bitir(c, a, r, .96 + 0 * r, .000010 * g3 + .000012 * g2 - .000018 * cz)
 def parlak(c):
     g1, g2 = G(c.p, .03, 3, 231), G(c.p * [1, .12, 1], .0010, 2, 232); a = np.float32([.40, .395, .385]) * (1 + .06 * g1 + .10 * g2)[:, None]; return bitir(c, a, .27 + .06 * g1 + .07 * g2, 1 + 0 * g1, .000008 * g2, .5, '3a3026', .03)
-def aluminyum(c, b=(.040, .041, .044), esik=.70):
-    g1, g2, g3 = G(c.p, .05, 4, 241), G(c.p, .004, 3, 242), G(c.p, .0006, 2, 243); a = np.float32(b) * (1 + .08 * g1 + .06 * g2 + .05 * g3)[:, None]; w = np.clip(asinma(c, esik) + .45 * cizik(c, 245), 0, 1); a = a * (1 - w)[:, None] + np.float32([.46, .46, .465]) * w[:, None]; return bitir(c, a, .50 + .05 * g1 + .04 * g2 - .12 * w, .88 + .1 * w, .000012 * g3)
+def aluminyum(c, b=(.040, .041, .044), esik=.70, cz=.45):
+    g1, g2, g3 = G(c.p, .05, 4, 241), G(c.p, .004, 3, 242), G(c.p, .0006, 2, 243); a = np.float32(b) * (1 + .08 * g1 + .06 * g2 + .05 * g3)[:, None]; w = np.clip(asinma(c, esik) + cz * cizik(c, 245), 0, 1); a = a * (1 - w)[:, None] + np.float32([.46, .46, .465]) * w[:, None]; return bitir(c, a, .50 + .05 * g1 + .04 * g2 - .12 * w, .88 + .1 * w, .000012 * g3)
 def polimer(c, b=(.017, .0172, .018), pur=.56, desen=0):
     g1, g2, g3 = G(c.p, .05, 4, 251), G(c.p, .005, 3, 252), G(c.p, .00075, 2, 253); a = np.float32(b) * (1 + .10 * g1 + .08 * g2 + .06 * g3)[:, None]; w = asinma(c, .62) * .6; cz = cizik(c, 255) * .5; a = a * (1 + 1.0 * w + .7 * cz)[:, None] + .008 * (w + .6 * cz)[:, None]; h = .000026 * g3; r = pur + .05 * g1 + .04 * g2 - .10 * w + .06 * cz
     if desen: # baklava kesme: el tutan yüzeyler
@@ -43,7 +43,7 @@ def metalik(c, renk, pur): g1, g2 = G(c.p, .006, 3, 281), G(c.p, .0009, 2, 282);
 def boyali(c, renk, pur=.45, met=0.):
     g1, g2 = G(c.p, .03, 4, 291), G(c.p, .0010, 2, 292); w = asinma(c, .70); a = srgb(renk) * (1 + .07 * g1 + .04 * g2)[:, None]; a = a * (1 - w)[:, None] + np.float32([.30, .30, .30]) * w[:, None]; return bitir(c, a, pur + .05 * g1 - .05 * w, met + .9 * w, .000012 * g2)
 def mercek(c, renk=(.012, .010, .030)): r = np.hypot(*(c.p[:, [0, 2]] - np.median(c.p[:, [0, 2]], 0)).T); return np.tile(np.float32(renk), (len(r), 1)), .045 + 0 * r, .55 + 0 * r, 0 * r
-SM = dict(celik=celik, celikk=lambda c: celik(c, (.040, .042, .047), .46), parlak=parlak, aluminyum=aluminyum, polimer=polimer, polimerd=lambda c: polimer(c, desen=1), kumbej=lambda c: polimer(c, (.165, .118, .070), .58), yesil=lambda c: polimer(c, (.048, .054, .032), .58), gri=lambda c: polimer(c, (.070, .072, .076), .56), ahsap=ahsap, koyuahsap=lambda c: ahsap(c, '5a331c', '2c160b', .30), lastik=lastik, pirinc=lambda c: metalik(c, (.66, .44, .15), .26), bakir=lambda c: metalik(c, (.58, .27, .13), .30), krom=lambda c: metalik(c, (.52, .52, .53), .14), cam=mercek, camk=lambda c: mercek(c, (.05, .008, .006)), boyak=lambda c: boyali(c, 'a01812'), boyab=lambda c: boyali(c, 'd8d6cf'), boyay=lambda c: boyali(c, '1f6b2a'), boyas=lambda c: boyali(c, 'c79a1c'), kovank=lambda c: boyali(c, '8e1b17', .40))
+SM = dict(celik=celik, celikk=lambda c: celik(c, (.040, .042, .047), .46), parlak=parlak, aluminyum=aluminyum, polimer=polimer, polimerd=lambda c: polimer(c, desen=1), kumbej=lambda c: polimer(c, (.165, .118, .070), .58), yesil=lambda c: polimer(c, (.048, .054, .032), .58), gri=lambda c: polimer(c, (.070, .072, .076), .56), lacip=lambda c: polimer(c, (.036, .046, .062), .57), lacipd=lambda c: polimer(c, (.036, .046, .062), .57, desen=1), lacia=lambda c: aluminyum(c, (.040, .050, .066), .74, .20), aluminyumt=lambda c: aluminyum(c, esik=1.06, cz=.24), ahsap=ahsap, koyuahsap=lambda c: ahsap(c, '5a331c', '2c160b', .30), lastik=lastik, pirinc=lambda c: metalik(c, (.66, .44, .15), .26), bakir=lambda c: metalik(c, (.58, .27, .13), .30), krom=lambda c: metalik(c, (.52, .52, .53), .14), cam=mercek, camk=lambda c: mercek(c, (.05, .008, .006)), boyak=lambda c: boyali(c, 'a01812'), boyab=lambda c: boyali(c, 'd8d6cf'), boyay=lambda c: boyali(c, '1f6b2a'), boyas=lambda c: boyali(c, 'c79a1c'), kovank=lambda c: boyali(c, '8e1b17', .40))
 _yz = {}
 def yaziAlfa(metin, kalin=600):
     if (metin, kalin) not in _yz:
@@ -55,11 +55,13 @@ def yaziAlfa(metin, kalin=600):
     return _yz[(metin, kalin)]
 def yaziBas(S, c, a, r, m, h):
     for metin, yan, f, z, gen, yuk, tip in S.yazi:
-        al = yaziAlfa(metin); H, W = al.shape; yy = yuk * .001 * H / (H - 20); xx = yy * W / H; fx = -c.p[:, 1] - f * .001; u = (-fx if yan > 0 else fx) / xx + .5; v = .5 - (c.p[:, 2] - z * .001) / yy; k = (u > 0) & (u < 1) & (v > 0) & (v < 1) & (c.n[:, 0] * yan > .80)
+        al = yaziAlfa(metin); H, W = al.shape; yy = yuk * .001 * H / (H - 20); xx = yy * W / H; fx = -c.p[:, 1] - f * .001
+        if yan == 2: u = .5 - (c.p[:, 0] - z * .001) / xx; v = .5 - fx / yy; k = (u > 0) & (u < 1) & (v > 0) & (v < 1) & (c.n[:, 2] > .80) # üst yüz, arkadan okunur; z alanı x yeridir
+        else: u = (-fx if yan > 0 else fx) / xx + .5; v = .5 - (c.p[:, 2] - z * .001) / yy; k = (u > 0) & (u < 1) & (v > 0) & (v < 1) & (c.n[:, 0] * yan > .80)
         if not k.any(): continue
         q = np.zeros(len(u), np.float32); q[k] = cv2.remap(al, (u[k] * W - .5).astype(np.float32)[None], (v[k] * H - .5).astype(np.float32)[None], cv2.INTER_LINEAR)[0] if k.sum() < 32000 else ornekle(al[..., None].repeat(3, 2), (u[k] * W).astype(np.float32), (v[k] * H).astype(np.float32))[:, 0]
         if tip == 'kazi': a = a * (1 - .55 * q)[:, None]; h = h - .00010 * q; r = r + .15 * q
-        else: b = srgb({'boyab': 'd9d7d0', 'boyak': 'b3201a', 'boyas': 'd0a020'}[tip]); a = a * (1 - q)[:, None] + b * q[:, None]; m = m * (1 - q); r = r * (1 - q) + .5 * q
+        else: b = srgb({'boyab': 'd9d7d0', 'boyak': 'b3201a', 'boyas': 'd0a020', 'siyah': '17181a'}[tip]); a = a * (1 - q)[:, None] + b * q[:, None]; m = m * (1 - q); r = r * (1 - q) + .5 * q
     return a, r, m, h
 def boyaSilah(S, W=2048, cik=None, agirlik=None, isin=28):
     t0 = time.time(); cik = cik or CIK; l = S.l; adlar = sorted({o['mal'] for o in l}); ag = dict(fisek=.7); ag.update(agirlik or {})
@@ -99,5 +101,8 @@ def bak3(S, yol, **k):
         u['UVMap'].active_render = True
     for o in S.l: o.data.materials.clear(); o.data.materials.append(m); o['mal_'] = o['mal']; o['mal'] = 'doku'
     bpy.data.materials.new('doku'); eski = globals().get('ver'); import silahalet as sa; sa.ver = lambda o, m_: None; onizle(S, yol, **k); sa.ver = eski
+def hazirla(S, **k):
+    """boya, oyun verisini yaz, dokulu önizleme çek"""
+    t = time.time(); boyaSilah(S, int(os.environ.get('W', '2048'))); yazSilah(S); 'BAKMA' in os.environ or bak3(S, CIK + S.ad + '_d.jpg', **dict(dict(acilar_=((-90, 6), (62, 16))), **k)); print('toplam', round(time.time() - t, 1), flush=True)
 if __name__ == '__main__':
     import importlib; t = time.time(); temiz(); ad = sys.argv[1]; m = importlib.import_module(sys.argv[2] if len(sys.argv) > 2 else ad); S = getattr(m, ad)(); boyaSilah(S, int(os.environ.get('W', '2048'))); yazSilah(S); bak3(S, CIK + ad + '_d.jpg', acilar_=((-90, 6), (62, 16))); print('toplam', round(time.time() - t, 1))

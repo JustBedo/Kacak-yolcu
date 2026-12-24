@@ -1,0 +1,159 @@
+class_name Kollar
+extends SkeletonModifier3D
+# Üçüncü şahısta kollar ve silah: sol eli silahın üstündeki yerine oturtur; doldurma, çekme, bıçaklama, bomba kurma gibi
+# hareketleri birinci şahıs kayıtlarından okuyup gövdenin kollarına uygular (her silah için ayrı bir gövde hareketi gerekmez)
+signal olay(ad: String) # hareketin içindeki an: şarjör çıktı, tuşa basıldı ...
+const HZ := 30.0
+const PARMAK := ["thumb", "index", "middle", "ring", "pinky"]
+const TUTUS := ["kurt", "kumru", "karambit", "c4"] # duruş hareketleri bu silahlarla kuruldu, parmakları zaten yerinde
+
+# bir birinci şahıs hareketinin silaha göre okunmuş hali
+class Kayit extends RefCounted:
+	var sure := 0.0
+	var n := 0
+	var yer := PackedVector3Array() # silahın göz eksenindeki kayması (duruşa göre)
+	var don: Array[Quaternion] = []
+	var el := [[], []] # 0 sağ, 1 sol: el kemiğinin silahtaki yeri
+	var par := [[], []] # kare başına 15 parmak kemiği
+	var parca := {} # şarjör, sürgü ...: kare başına yer
+	var olay := []
+static var _kayit := {}
+static func kayit(model: String, klip: String) -> Kayit:
+	var ad := "%s_%s" % [model, klip]
+	if not _kayit.has(ad): _kayit[ad] = _oku(model, klip)
+	return _kayit[ad]
+static func _oku(model: String, klip: String) -> Kayit:
+	var y := "res://varlik/k_fp_%s_%s.res" % [model, klip]; var y0 := "res://varlik/k_fp_%s_dur.res" % model
+	if not ResourceLoader.exists(y) or not ResourceLoader.exists(y0): return null
+	var a: Animation = load(y); var s: Skeleton3D = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); var k := Kayit.new(); var d := _iz(load(y0), "silah", 0, Transform3D()); k.sure = a.length; k.n = int(a.length * HZ) + 1; k.olay = a.get_meta("olay", [])
+	var zincir := []; var pk := []
+	for q in ["r", "l"]:
+		var l := []; var i := s.find_bone("hand_" + q)
+		while i >= 0: l.push_front(i); i = s.get_bone_parent(i)
+		zincir.append(l); var p := []
+		for a_ in PARMAK: for j in 3: p.append(s.find_bone("%s_0%d_%s" % [a_, j + 1, q]))
+		pk.append(p)
+	var adlar := []
+	for t in a.get_track_count(): var u := String(a.track_get_path(t)); if u.begins_with("silah/") and a.track_get_type(t) == Animation.TYPE_POSITION_3D: adlar.append(u.trim_prefix("silah/"))
+	for x in adlar: k.parca[x] = []
+	for f in k.n:
+		var t := minf(f / HZ, a.length); var W := _iz(a, "silah", t, Transform3D()); var ters := W.affine_inverse(); k.yer.append(W.origin - d.origin); k.don.append((W.basis * d.basis.inverse()).get_rotation_quaternion())
+		for q in 2:
+			var g := Transform3D()
+			for i: int in zincir[q]: g *= _iz(a, "Iskelet:" + s.get_bone_name(i), t, s.get_bone_rest(i))
+			k.el[q].append((ters * g).orthonormalized()); var p: Array[Quaternion] = []
+			for i: int in pk[q]: p.append(_iz(a, "Iskelet:" + s.get_bone_name(i), t, s.get_bone_rest(i)).basis.get_rotation_quaternion())
+			k.par[q].append(p)
+		for x: String in adlar: k.parca[x].append(_iz(a, "silah/" + x, t, Transform3D()))
+	s.free(); return k
+static func _iz(a: Animation, yol: String, t: float, yok: Transform3D) -> Transform3D:
+	var r := a.find_track(NodePath(yol), Animation.TYPE_ROTATION_3D); var p := a.find_track(NodePath(yol), Animation.TYPE_POSITION_3D)
+	return Transform3D(Basis(a.rotation_track_interpolate(r, t)) if r >= 0 else yok.basis, a.position_track_interpolate(p, t) if p >= 0 else yok.origin)
+
+var silah: Node3D # sağ el kemiğine bağlı düğüm
+var parca := {} # ad -> silahın parçası
+var egim := 0.0 # yukarı bakış: silahın kayması bakışla birlikte döner
+var birak := 0.0 # 0-1: silah yere, ayakların önüne iner
+var _yere := false # bomba kuruluyor: hareketin sonunda yerde kalır
+var _sarjor := false
+var _eldeki := Vector3.ZERO # şarjörün eldeki kayması (silahta)
+var _bel := -1
+var _cep: Vector3 # yelekteki şarjörlük, bel kemiğinde
+var _model := ""
+var _elde: Transform3D
+var _sag: Transform3D # sağ elin silahtaki yeri
+var _sol: Transform3D
+var _solvar := false
+var _parmak := [[], []] # tutuş: 15 dönme
+var _k: Kayit = null
+var _t := 0.0
+var _hiz := 1.0
+var _g := 0.0 # ağırlık
+var _cik := false
+var _olay := []
+var _at: Kayit = null # yalnız parçalar oynar (ateş)
+var _att := 0.0
+var _b := [] # kemik sıraları: köprücük, üst kol, ön kol, el, üst burulma, ön burulma, orta burulma
+var _pk := []
+var _don := [] # dinlenme dönmeleri
+
+func tut(model: String, bilgi: Dictionary, s: Node3D, p: Dictionary) -> void:
+	_model = model; silah = s; parca = p; _elde = Transform3D(_mat(bilgi.elde)); _sag = _elde.affine_inverse(); _solvar = bilgi.has("sol"); _k = null; _at = null; _g = 0; _olay = []; birak = 0; silah.transform = _elde
+	if _solvar: _sol = _mat(bilgi.sol)
+	_parmak = [_dort(bilgi.get("sagp", [])), _dort(bilgi.get("solp", []))]
+static func _mat(t: Array) -> Transform3D: return Transform3D(Basis(Vector3(t[0], t[4], t[8]), Vector3(t[1], t[5], t[9]), Vector3(t[2], t[6], t[10])), Vector3(t[3], t[7], t[11]))
+static func _dort(l: Array) -> Array[Quaternion]:
+	var r: Array[Quaternion] = []
+	for q in l: r.append(Quaternion(q[0], q[1], q[2], q[3]).normalized())
+	return r
+func oyna(klip: String, hiz := 1.0) -> void:
+	var y := kayit(_model, klip)
+	if y == null: return
+	_k = y; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _sarjor = klip.begins_with("doldur"); _eldeki = Vector3.ZERO; birak = 0
+func kes() -> void: _cik = true; _olay = []
+func atis() -> void:
+	if _k == null: _at = kayit(_model, "ates"); _att = 0
+
+func _kur(s: Skeleton3D) -> void:
+	for q in ["r", "l"]:
+		var l := PackedInt32Array(); for a in ["clavicle_", "upperarm_", "lowerarm_", "hand_", "upperarm_twist_", "lowerarm_twist_", "lowerarm_orta_"]: l.append(s.find_bone(a + q))
+		_b.append(l); _don.append(Array(l).map(func(i): return s.get_bone_global_rest(i).basis.orthonormalized())); var p := PackedInt32Array()
+		for a in PARMAK: for j in 3: p.append(s.find_bone("%s_0%d_%s" % [a, j + 1, q]))
+		_pk.append(p)
+	_bel = s.find_bone("spine_02"); var r := s.get_bone_global_rest(_bel); _cep = r.affine_inverse() * (r.origin + Vector3(-.13, .0, -.215))
+func _process_modification_with_delta(dt: float) -> void:
+	var s := get_skeleton()
+	if _b.is_empty(): _kur(s)
+	if silah == null: return
+	if _at: # sürgü, tetik
+		_att += dt
+		if _att >= _at.sure: _parcalar(null, 0, 0, 0); _at = null
+		else: var u := _att * HZ; _parcalar(_at, int(u), mini(int(u) + 1, _at.n - 1), u - int(u))
+	if _k:
+		_t += dt * _hiz
+		while _olay and _t >= float(_olay[0][0]): var o: String = _olay[0][1]; _olay.remove_at(0); olay.emit(o)
+		if _yere: birak = smoothstep(2.5, 3.1, _t) * _g; _t = minf(_t, _k.sure - .001)
+		if _t >= _k.sure or _cik and _g <= 0: _k = null; _g = 0; _parcalar(null, 0, 0, 0); silah.transform = _elde
+		else: _g = move_toward(_g, 0.0 if _cik else 1.0, dt / .10)
+	if _k == null:
+		if _solvar: var H := s.get_bone_global_pose(_b[0][3]) * _elde * _sol; _coz(s, 1, H)
+		if not _model in TUTUS: for q in 2: _parmakla(s, q, _parmak[q])
+		return
+	var u := clampf(_t * HZ, 0, _k.n - 1); var i := int(u); var j := mini(i + 1, _k.n - 1); var f := u - i; var W := s.get_bone_global_pose(_b[0][3]) * _elde; var E := Basis(Vector3.RIGHT, egim); var D := E * Basis(Quaternion.IDENTITY.slerp(_k.don[i].slerp(_k.don[j], f), _g)) * E.inverse()
+	W = Transform3D(D * W.basis, W.origin + E * _k.yer[i].lerp(_k.yer[j], f) * _g)
+	if birak > 0: W = W.interpolate_with(Transform3D(Basis(), Vector3(0, .02, -.45)), birak)
+	var Hr := W * _sag.interpolate_with((_k.el[0][i] as Transform3D).interpolate_with(_k.el[0][j], f), _g); var r := _coz(s, 0, Hr); silah.transform = r.affine_inverse() * W
+	if _solvar:
+		var Hl := W * _sol.interpolate_with((_k.el[1][i] as Transform3D).interpolate_with(_k.el[1][j], f), _g)
+		if _sarjor: # silahtan uzaklaşan el, içindeki şarjörle birlikte yelekteki şarjörlüğe iner
+			var y := Hl.origin; Hl.origin = y.lerp(s.get_bone_global_pose(_bel) * _cep, .9 * smoothstep(.27, .40, y.distance_to(W.origin)) * _g); _eldeki = W.basis.inverse() * (Hl.origin - y)
+		_coz(s, 1, Hl)
+	for q in (2 if _solvar else 1):
+		var l: Array[Quaternion] = []; var a: Array = _k.par[q][i]; var b: Array = _k.par[q][j]; var t: Array = _parmak[q]
+		for x in 15: var y: Quaternion = (a[x] as Quaternion).slerp(b[x], f); l.append((t[x] as Quaternion).slerp(y, _g) if t else y)
+		_parmakla(s, q, l)
+	_parcalar(_k, i, j, f)
+	for a in ["sarjor", "fisek"]:
+		if parca.has(a): parca[a].position += _eldeki; parca[a].visible = _eldeki.length_squared() < .012 # şarjörlüğe giren şarjör gözden kaybolur
+func _parcalar(k: Kayit, i: int, j: int, f: float) -> void:
+	for a in parca:
+		if a == "govde": continue
+		(parca[a] as Node3D).visible = true; (parca[a] as Node3D).transform = (k.parca[a][i] as Transform3D).interpolate_with(k.parca[a][j], f) if k and k.parca.has(a) else Transform3D()
+func _parmakla(s: Skeleton3D, q: int, l: Array) -> void:
+	for i in l.size(): s.set_bone_pose_rotation(_pk[q][i], l[i])
+# iki kemikli kol: el verilen yere gider, dirsek bulunduğu yana bükülür; burulma kemikleri yeniden dağıtılır. Dönen: elin vardığı yer
+func _coz(s: Skeleton3D, q: int, H: Transform3D) -> Transform3D:
+	var b: PackedInt32Array = _b[q]; var R: Array = _don[q]; var K := s.get_bone_global_pose(b[0]); var A := s.get_bone_global_pose(b[1]); var B := s.get_bone_global_pose(b[2]); var C := s.get_bone_global_pose(b[3])
+	var v := B.origin - A.origin; var w := C.origin - B.origin; var a := v.length(); var c := w.length(); var h := H.origin - A.origin; var d := clampf(h.length(), absf(a - c) + .01, (a + c) * .998); var u := h.normalized()
+	var k := v - u * v.dot(u); k = k.normalized() if k.length_squared() > 1e-6 else Vector3.DOWN; var x := (a * a + d * d - c * c) / (2 * d); var v1 := u * x + k * sqrt(maxf(0, a * a - x * x)); var w1 := u * d - v1; var n0 := v.cross(w); var n1 := v1.cross(w1)
+	var A1: Basis; var B1: Basis
+	if n0.length_squared() > 1e-6 and n1.length_squared() > 1e-6: A1 = _eksen(v1, n1) * _eksen(v, n0).transposed() * A.basis; B1 = _eksen(w1, n1) * _eksen(w, n0).transposed() * B.basis
+	else: A1 = Basis(Quaternion(v.normalized(), v1.normalized())) * A.basis; B1 = Basis(Quaternion(w.normalized(), w1.normalized())) * B.basis
+	A1 = A1.orthonormalized(); B1 = B1.orthonormalized(); var H1 := H.basis.orthonormalized()
+	s.set_bone_pose_rotation(b[1], (K.basis.inverse() * A1).get_rotation_quaternion()); s.set_bone_pose_rotation(b[2], (A1.transposed() * B1).get_rotation_quaternion()); s.set_bone_pose_rotation(b[3], (B1.transposed() * H1).get_rotation_quaternion())
+	# ön kol: elin burulması bileğe doğru artar; üst kol: omuz ucu burulmadan izler
+	var e: Vector3 = (s.get_bone_global_rest(b[3]).origin - s.get_bone_global_rest(b[2]).origin).normalized(); var D: Quaternion = ((B1 * R[2].transposed()).transposed() * (H1 * R[3].transposed())).get_rotation_quaternion(); var t := wrapf(2 * atan2(Vector3(D.x, D.y, D.z).dot(e), D.w), -PI, PI); var y: Basis = R[2].transposed()
+	s.set_bone_pose_rotation(b[5], (y * Basis(e, t) * R[5]).get_rotation_quaternion()); s.set_bone_pose_rotation(b[6], (y * Basis(e, t / 2) * R[6]).get_rotation_quaternion())
+	var g: Vector3 = (s.get_bone_global_rest(b[2]).origin - s.get_bone_global_rest(b[1]).origin).normalized(); var kt: Basis = R[0].transposed(); var G: Vector3 = (K.basis.orthonormalized() * kt).transposed() * (A1 * R[1].transposed()) * g
+	s.set_bone_pose_rotation(b[4], (kt * Basis(Quaternion(g, G.normalized())) * R[4]).get_rotation_quaternion()); return Transform3D(H1, A.origin + u * d)
+static func _eksen(x: Vector3, n: Vector3) -> Basis: var a := x.normalized(); var b := n.normalized(); return Basis(a, b, a.cross(b))

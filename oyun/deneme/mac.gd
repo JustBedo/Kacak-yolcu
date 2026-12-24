@@ -29,7 +29,7 @@ func _ready() -> void:
 		for o in k.find_children("*", "VisualInstance3D", true, false): o.queue_free()
 	for i in 3: await get_tree().physics_frame
 	var w := Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); var y: Yol = load("res://varlik/h_yol.res"); var t0 := Time.get_ticks_msec(); y.kur(); print("yol ağı %d nokta, kurulum %d ms" % [y.nokta.size(), Time.get_ticks_msec() - t0])
-	var m := Mac.new(w, y, func(): return saat); m.tum_silah = "kurt"; m.hedef = 999; var b := Botlar.new(m, z); M = m
+	var m := Mac.new(w, y, func(): return saat); m.tum_silah = {"A": "kurt", "S": "pars"}; m.hedef = 999; var b := Botlar.new(m, z); M = m
 	m.haber.connect(_haber)
 	for i in n * 2: b.ekle(i + 1, "A" if i % 2 == 0 else "S")
 	print("oyuncular: ", ", ".join(m.hepsi().map(func(p): return p.ad))); t0 = Time.get_ticks_msec(); var dt := 1.0 / 64; var adim := 0; var tm := 0; var tb := 0; var enb := 0; var git := false

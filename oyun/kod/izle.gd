@@ -12,16 +12,18 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _goz := 0.0
 var _dol := false
+var _kur := false
 func _init(d: Dunya) -> void: w = d; near = .03; far = 600; add_child(elde); elde.silah.add_child(alev); elde.visible = false
-func ol(goz: Vector3, yaw: float, pitch: float, acı: float) -> void: _o = goz; _yaw = yaw; _pitch = pitch; gecen = 0; fov = acı; sec(null); global_position = goz; make_current()
+var _olen: Oteki # düşen: izlemeye geçene kadar ona arkasından bakılır
+func ol(o: Oteki, goz: Vector3, yaw: float, pitch: float, acı: float) -> void: _olen = o; _o = goz; _yaw = yaw; _pitch = pitch; gecen = 0; fov = acı; sec(null); global_position = goz; make_current()
 func sec(o: Oteki) -> void:
 	if kim == o: return
 	if kim: kim.gizle(false)
 	kim = o; elde.visible = o != null
 	if o == null: return
-	o.gizle(true); elde.takim(o.b.tk); _yaw = o.yaw; _pitch = o.pitch; _goz = lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, o.cuk); _dol = o.dol; _silah()
+	o.gizle(true); elde.takim(o.b.tk); _yaw = o.yaw; _pitch = o.pitch; _goz = lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, o.cuk); _dol = o.dol; _kur = false; _silah()
 func _silah() -> void:
-	if kim.sil == "" or not ResourceLoader.exists("res://varlik/k_fp_%s_dur.res" % Elde.MODEL.get(kim.sil, kim.sil)): return
+	if kim.sil == "": return
 	elde.sec(kim.sil); elde.oyna("dur", 0); _katman(elde)
 	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 func _katman(n: Node) -> void:
@@ -33,9 +35,15 @@ func ates(s: Dictionary) -> void:
 func el_yeri(a: String) -> Vector3: var v := global_transform.affine_inverse() * elde.nokta(a); var o := tan(deg_to_rad(fov) / 2) / tan(deg_to_rad(Elde.ACI) / 2); return global_transform * Vector3(v.x * o, v.y * o, v.z)
 func guncelle(dt: float) -> void:
 	gecen += dt
-	if kim == null: # yere düşerken bakış yana yatar
-		var t := smoothstep(0, .7, gecen); var o := w.isin(_o, _o - Vector3(0, 1.5, 0)); var ins := minf(1.38, _o.distance_to(o.position) - .16 if o else 1.38); global_position = _o - Vector3(0, ins * t, 0); rotation = Vector3(lerpf(_pitch, .10, t), _yaw, .24 * t); return
-	if elde.ad != Elde.MODEL.get(kim.sil, kim.sil): _silah()
-	if kim.dol and not _dol: elde.oyna("doldur", .08)
+	if kim == null: # göz gövdeden ayrılır, arkadan ve biraz yukarıdan düşene bakar
+		var t := smoothstep(0, .6, gecen); var p := (_olen.k.orta if is_instance_valid(_olen) and _olen.dus else _o - Vector3(0, 1.3, 0)) + Vector3(0, .25, 0); var y := p + Basis(Vector3.UP, _yaw) * Vector3(.35, .95, 2.1); var c := w.isin(p, y)
+		if c: y = c.position + (p - y).normalized() * .2
+		global_position = _o.lerp(y, t); var q := Quaternion(Basis.from_euler(Vector3(_pitch, _yaw, 0))); var u := p - global_position
+		if u.length_squared() > .01 and absf(u.normalized().y) < .99: q = q.slerp(Quaternion(Basis.looking_at(u)), t)
+		global_basis = Basis(q); return
+	if elde.ad != Ayar.model(kim.sil): _silah()
+	if kim.kur != _kur: _kur = kim.kur; elde.oyna("kur" if _kur else "dur", .1)
+	elde.bos = kim.bos
+	if kim.dol and not _dol: elde.oyna("doldurbos" if kim.bos and elde.kit.has_animation("doldurbos") else "doldur", .08)
 	_dol = kim.dol; var q := 1 - exp(-dt * 30); var dy := angle_difference(_yaw, kim.yaw) * q; var dp := (kim.pitch - _pitch) * q; _yaw = wrapf(_yaw + dy, -PI, PI); _pitch += dp; _goz = lerpf(_goz, lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, kim.cuk), 1 - exp(-dt * 14)); global_position = Vector3(kim.y.x, kim._yy + _goz, kim.y.z); rotation = Vector3(_pitch, _yaw, 0)
 	elde.guncelle(dt, {"hiz": minf(1, Vector2(kim.h.x, kim.h.z).length() / 6.2), "yer": kim.yerde, "dx": -dy, "dy": -dp, "cuk": kim.cuk, "inis": 0.0})

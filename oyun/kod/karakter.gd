@@ -11,9 +11,11 @@ var agac := AnimationTree.new()
 var oyn := AnimationPlayer.new()
 var el := BoneAttachment3D.new()
 var silah := Node3D.new()
-var parca: Array[MeshInstance3D] = [] # silahın parçaları
+var parca := {} # silahın parçaları
 var nisan := Nisan.new()
-var ad := ""
+var kol := Kollar.new()
+var ad := "" # silahın adı
+var model := ""
 var bilgi: Dictionary
 var hizi := Vector2.ZERO # gövdeye göre yumuşatılmış hız: x sağ, y ileri
 var cuk := 0.0
@@ -38,7 +40,7 @@ class Nisan extends SkeletonModifier3D:
 func _init() -> void:
 	isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
 	gov.skin = load("res://varlik/deri.res"); isk.add_child(gov); gov.skeleton = NodePath("..")
-	el.bone_name = "hand_r"; isk.add_child(nisan); isk.add_child(el); el.add_child(silah)
+	el.bone_name = "hand_r"; isk.add_child(nisan); isk.add_child(kol); isk.add_child(el); el.add_child(silah)
 	add_child(oyn); add_child(agac); agac.anim_player = NodePath("../" + String(oyn.name)) if oyn.name else NodePath()
 func _ready() -> void:
 	agac.anim_player = agac.get_path_to(oyn); agac.active = true
@@ -46,13 +48,22 @@ func takim(tk: String) -> void:
 	gov.mesh = load("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
 func sec(yeni: String) -> void:
 	if ad == yeni: return
-	ad = yeni; bilgi = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % ad))
-	for c in parca: silah.remove_child(c); c.queue_free()
+	ad = yeni; _sinif(Ayar.durus(ad))
+	if model == Ayar.model(ad): return
+	model = Ayar.model(ad); bilgi = Ayar.bilgi(model)
+	for c in parca.values(): silah.remove_child(c); c.queue_free()
 	parca.clear()
 	for g in bilgi.gruplar:
-		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); silah.add_child(o); Malzeme.ver(o); parca.append(o)
-	var t: Array = bilgi.elde; silah.transform = Transform3D(Basis(Vector3(t[0], t[4], t[8]), Vector3(t[1], t[5], t[9]), Vector3(t[2], t[6], t[10])), Vector3(t[3], t[7], t[11]))
-	_sinif("tufek")
+		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [model, g]); silah.add_child(o); Malzeme.ver(o); parca[g] = o
+	kol.tut(model, bilgi, silah, parca)
+# taşıyanın sırtındaki bomba
+var _sirt: BoneAttachment3D
+func sirtta(a: bool) -> void:
+	if a and _sirt == null:
+		_sirt = BoneAttachment3D.new(); _sirt.bone_name = "spine_03"; isk.add_child(_sirt); var b := Node3D.new(); var i := isk.find_bone("spine_03"); var r := isk.get_bone_global_rest(i); b.transform = r.affine_inverse() * Transform3D(Basis(Vector3.RIGHT, PI / 2), r.origin + SIRT); _sirt.add_child(b)
+		for g in ["govde", "ekran", "led"]: var o := MeshInstance3D.new(); o.mesh = load("res://varlik/s_c4_%s.res" % g); b.add_child(o); Malzeme.ver(o)
+	if _sirt: _sirt.visible = a
+const SIRT := Vector3(0, .02, .165) # omurgadan arkaya
 # hareket kümesi: silah sınıfına göre
 var sinif := ""
 static var _kume := {}
@@ -86,18 +97,20 @@ static func _kur() -> AnimationNodeBlendTree:
 	t.connect_node(&"boy", 0, &"ayakta"); t.connect_node(&"boy", 1, &"cokuk"); t.connect_node(&"output", 0, &"boy"); return t
 # h: dünya hızı, yaw: bakış yönü, egim: yukarı bakış, cuk: 0-1
 func guncelle(dt: float, h: Vector3, yaw: float, egim: float, cuk_: float) -> void:
-	rotation.y = yaw; var y := Basis(Vector3.UP, -yaw) * h; hizi = hizi.lerp(Vector2(y.x, -y.z), 1 - exp(-dt * 14)); cuk = cuk_; nisan.egim = egim
+	rotation.y = yaw; var y := Basis(Vector3.UP, -yaw) * h; hizi = hizi.lerp(Vector2(y.x, -y.z), 1 - exp(-dt * 14)); cuk = cuk_; nisan.egim = egim; kol.egim = egim
 	var v := hizi.length(); var d := hizi / v if v > .01 else Vector2(0, 1)
 	agac["parameters/adim/blend_position"] = d * clampf(v, YURU * 1.001, KOS); agac["parameters/cokadim/blend_position"] = d * COK
 	agac["parameters/hiz/scale"] = clampf(v / clampf(v, YURU, KOS), .35, 1.25); agac["parameters/cokhiz/scale"] = clampf(v / COK, .4, 1.6)
 	var w := smoothstep(.15, 1.3, v); agac["parameters/ayakta/blend_amount"] = w; agac["parameters/cokuk/blend_amount"] = w; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
 func dondur() -> void: # ölünce: hareket durur, omurganın o anki eğimi pozda kalır
 	agac.active = false
-	if nisan.active: nisan.active = false; nisan._process_modification_with_delta(0)
-func canlan() -> void: isk.reset_bone_poses(); agac.active = true; nisan.active = true
-func ates(g := 1.0) -> void: nisan.tep.it(Vector3(1.1, 0, 0) * g)
+	if nisan.active: nisan.active = false; kol.active = false; nisan._process_modification_with_delta(0); kol._process_modification_with_delta(0)
+func canlan() -> void: isk.reset_bone_poses(); agac.active = true; nisan.active = true; kol.active = true
+func ates(g := 1.0) -> void: nisan.tep.it(Vector3(1.1, 0, 0) * g); kol.atis()
 # yon: merminin gidiş yönü (dünya)
 func vuruldu(yon: Vector3, kafa: bool) -> void:
 	var y := Basis(Vector3.UP, -rotation.y) * yon; nisan.sars.it(Vector3(y.z, 0, -y.x) * (5.5 if kafa else 3.2) + Vector3(0, randf_range(-1, 1), 0))
+var orta: Vector3: # gövdenin ortası (düşerken de)
+	get: return isk.global_transform * isk.get_bone_global_pose(isk.find_bone("pelvis")).origin
 func nokta(k: String) -> Vector3:
 	var q: Array = bilgi.nokta[k]; return silah.global_transform * Vector3(q[0], q[1], q[2])

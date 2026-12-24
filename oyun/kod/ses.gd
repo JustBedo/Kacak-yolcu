@@ -8,7 +8,11 @@ var _2: Array[AudioStreamPlayer] = []
 var _i3 := 0
 var _i2 := 0
 static var _b := {}
-const OLAY := {"s_cek": "cek", "s_cikar": "s_cik", "s_otur": "s_tak", "s_cekme": "s_kur"} # silah hareketi olayları
+# silah hareketindeki anın sesi: bıçak ve bombanınki kendi adıyla gelir, tabancayla tüfeğinki ayrıdır
+static func olay(silah: String, a: String) -> String:
+	if a.begins_with("k_") or a.begins_with("c4_") or a == "cek": return a
+	return ("t_" if Ayar.silah(silah).tur == "tabanca" else "s_") + a
+static func atis(s: Dictionary) -> String: return s.ses + "u" if al(s.ses + "u") else s.ses # başkasının atışı: yankısı bol, tek kanallı
 func _init(d: Dunya = null) -> void:
 	w = d
 	if AudioServer.get_bus_index("Dunya") < 0:

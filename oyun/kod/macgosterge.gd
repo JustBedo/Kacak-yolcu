@@ -25,7 +25,7 @@ func ikon(a: String) -> Texture2D:
 	return _ikon[a]
 func silah_ikon(a: String) -> Texture2D:
 	var k := "#" + a
-	if not _ikon.has(k): var y := "res://doku/i_%s.png" % Oteki.MODEL.get(a, a); _ikon[k] = load(y) if ResourceLoader.exists(y) else null
+	if not _ikon.has(k): var y := "res://doku/i_%s.png" % Ayar.MODEL.get(a, a); _ikon[k] = load(y) if ResourceLoader.exists(y) else null
 	return _ikon[k]
 # ---- dışarıdan gelenler ----
 func mesaj(a: String, b: String, sure: float, r := YAZI) -> void: _ileti = {"a": a, "b": b, "bas": _z, "son": _z + sure, "r": r}
@@ -136,7 +136,7 @@ func _can(k: float) -> void:
 	resim(ikon("can"), x + 2 * k, y - 37 * k, 27 * k, r); duz(f_kalin, Vector2(x + 40 * k, y - 8 * k), str(can), int(50 * k), r); kutu(x + 110 * k, y - 22 * k, 62 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 110 * k, y - 22 * k, .62 * k * can, 6 * k, r)
 	resim(ikon("kask" if e.get("kask") else "zirh"), x + 190 * k, y - 38 * k, 29 * k, Color(YAZI, .95 if zirh else .35)); duz(f_kalin, Vector2(x + 228 * k, y - 8 * k), str(zirh), int(50 * k), Color(YAZI, 1.0 if zirh else .45)); kutu(x + 296 * k, y - 22 * k, 56 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 296 * k, y - 22 * k, .56 * k * zirh, 6 * k, YAZI)
 	if e.get("kit"): resim(ikon("kit"), x + 372 * k, y - 42 * k, 32 * k, TK.S)
-	if oyn.mac == null or oyn.mac.tum_silah == "": duz(f_kalin, Vector2(x - 6 * k, y - 72 * k), "%d ₺" % int(e.get("para", 0)), int(32 * k), Color(.62, .87, .50))
+	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): duz(f_kalin, Vector2(x - 6 * k, y - 72 * k), "%d ₺" % int(e.get("para", 0)), int(32 * k), Color(.62, .87, .50))
 	var i := 0
 	for s in _soz: var al := clampf((s.son - _z) * 1.5, 0, 1); yazi(f_orta, Vector2(x - 6 * k, y - (120 + 26 * (_soz.size() - 1 - i)) * k), (s.ad + ": " if s.ad else "") + s.x, int(20 * k), Color(s.r, al)); i += 1
 func _silahlar(k: float) -> void:
