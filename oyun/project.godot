@@ -41,3 +41,7 @@ jolt_physics_3d/collisions/collision_margin_fraction=0.0
 common/physics_ticks_per_second=64
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=false
+
+[audio]
+
+driver/enable_input=true

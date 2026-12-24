@@ -4,6 +4,7 @@ extends Node
 # Kanallar: 0 sıralı ve kayıpsız olaylar, 1 konumlar (geciken atılır), 2 ses
 signal katildi(no: int, bilgi: Dictionary) # sahibinde: konuk haritayı yükledi {ad, tk}. Konukta: oda kabul etti {no, kurulum, saat}
 signal ayrildi(no: int, neden: String) # sahibinde: konuk gitti. Konukta: oda kapandı ya da bağlantı koptu (no 1)
+signal ulasilamadi # konukta: denenen adresten yanıt gelmedi
 signal geldi(no: int, m: Dictionary)
 signal konumlar(no: int, b: PackedByteArray)
 signal konusma(no: int, b: PackedByteArray)
@@ -21,8 +22,7 @@ var ad := ""
 var kurulum := {}
 var saat: Callable # sahibinin maç saati
 var es := {} # no -> {p: ENetPacketPeer, ad, hazir, tk, say, sn}
-var _adaylar: Array[ENetPacketPeer] = [] # konukta: aynı anda denenen adresler
-var _bek := 0.0
+var _bek := 0.0 # konukta: yanıt için kalan süre
 func _init() -> void: process_priority = -100; process_mode = Node.PROCESS_MODE_ALWAYS
 static func kur(agac: SceneTree) -> Ag: # öncekini kapatır, yenisini köke takar
 	if su: su.kapat()
@@ -32,18 +32,17 @@ func ac(kapi: int, adim: String, k: Dictionary) -> Error: # oda sahibi
 	var h := e.create_host_bound("*", kapi, AZAMI + 3, KANAL)
 	if h: return h
 	acik = true; sahip = true; no = SAHIP; ad = adim; kurulum = k; return OK
-func hazirla(kapi: int, adim: String) -> Error: # konuk: önce kapıyı açar, sonra adresleri dener
-	var h := e.create_host_bound("*", kapi, 12, KANAL)
+func baglan(kapi: int, adim: String, ip: String, hedef: int, sure := 6.0) -> Error: # konuk: kendi kapısından bir adresi dener; yeniden çağrılınca öncekini bırakır
+	if acik: e.destroy(); es.clear(); acik = false
+	e = ENetConnection.new(); ad = adim; var h := e.create_host_bound("*", kapi, 1, KANAL)
 	if h: return h
-	acik = true; ad = adim; return OK
-func dene(ip: String, kapi: int) -> void:
-	if no or es or _adaylar.size() >= 10 or not ip.is_valid_ip_address() or kapi < 1 or kapi > 65535: return
-	var p := e.connect_to_host(ip, kapi, KANAL, SURUM)
-	if p: p.set_timeout(32, 9000, 9000); _adaylar.append(p); _bek = 14.0
+	acik = true; var p := e.connect_to_host(ip, hedef, KANAL, SURUM)
+	if p == null: return ERR_CANT_CONNECT
+	_bek = sure; return OK
 func kapat() -> void:
 	if not acik: queue_free(); return
 	for q in es.values(): q.p.peer_disconnect_now(1)
-	e.flush(); acik = false; es.clear(); _adaylar.clear(); e.destroy()
+	e.flush(); acik = false; es.clear(); e.destroy()
 	if su == self: su = null
 	queue_free()
 func _exit_tree() -> void: if acik: kapat()
@@ -82,7 +81,8 @@ func _process(dt: float) -> void:
 		if not acik: return
 	if not sahip and _bek > 0 and no == 0:
 		_bek -= dt
-		if _bek <= 0: ayrildi.emit(SAHIP, "Odaya ulaşılamadı")
+		if _bek <= 0: _birak()
+func _birak() -> void: _bek = 0; e.destroy(); es.clear(); acik = false; ulasilamadi.emit()
 func _no(p: ENetPacketPeer) -> int:
 	for k in es: if es[k].p == p: return k
 	return 0
@@ -94,14 +94,11 @@ func _baglandi(p: ENetPacketPeer, surum: int) -> void:
 		while es.has(k): k += 1
 		if k > AZAMI + 1: p.send(0, paketle({"t": "yok", "neden": "Oda dolu"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
 		es[k] = {"p": p, "ad": "", "hazir": false, "tk": "?", "say": 0, "sn": 0}; return
-	if es: p.peer_disconnect_now(0); return # başka bir adresten zaten bağlandı
-	for q in _adaylar: if q != p: q.reset()
-	_adaylar.clear(); es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad})
+	_bek = 6; es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad})
 func _koptu(p: ENetPacketPeer, veri: int) -> void:
 	var k := _no(p)
 	if k == 0:
-		_adaylar.erase(p)
-		if not sahip and es.is_empty() and _adaylar.is_empty() and no == 0 and _bek > 0: _bek = minf(_bek, .1)
+		if not sahip and es.is_empty() and no == 0 and _bek > 0: _birak()
 		return
 	var h: bool = es[k].hazir; es.erase(k)
 	if sahip:

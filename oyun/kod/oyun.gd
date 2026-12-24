@@ -20,6 +20,7 @@ var yerde := {} # id -> Yerdeki
 var goruldu := {} # rakip id -> {t, y}: takımın en son gördüğü yer
 var ag: Ag # odada oynanıyorsa bağlantı
 var oda: Oda # yalnız oda sahibinde: kadro
+var sesli: Sesli # odada: sesli konuşma
 var _sont := {} # sahibinde: konuk -> son konum haberinin anı
 var _of: Array[Vector2] = [] # konukta: sahibinin saatiyle arası [yerel an, fark]
 var _adim := 0
@@ -39,11 +40,26 @@ func _alan() -> void:
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
 	Sis.harita("tashan"); harita = await Harita.yukle(self)
 func konuk() -> bool: return ag != null and not ag.sahip
+func oda_kodu() -> String: return str(ag.kurulum.get("kod", "")) if ag else ""
+func _menu_ek(k: VBoxContainer) -> void: # duraklatma penceresinde oda işleri
+	if ag == null: return
+	var satir_ := func(ad: String, L: Array) -> void:
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); var l := menu._yaz(ad, 24, Color(Menu.YAZI, .86)); l.custom_minimum_size.x = 140; h.add_child(l)
+		for c in L: h.add_child(c)
+		k.add_child(h)
+	var kod := oda_kodu(); var y := menu._yaz(kod if kod else "alınıyor", 40, Menu.TURUNCU, menu._fk); y.custom_minimum_size.x = 170; var b: Button = menu.dugme("Kopyala", func(): DisplayServer.clipboard_set(kod)); b.disabled = kod == ""; satir_.call("Oda kodu", [y, b])
+	var o := "S" if tk() == "A" else "A"; satir_.call("Takım", [menu.dugme("%s takımına geç" % Ayar.v.takim[o], func(): gonder({"t": "tk", "tk": o}); menu.kapat(), 330.0)])
+	if not ag.sahip or ag.es.is_empty(): return
+	var f := HFlowContainer.new(); f.custom_minimum_size.x = 400
+	for no in ag.es: var n: int = no; f.add_child(menu.dugme(satir.get(n, {}).get("ad", ag.es[n].ad), func(): ag.at(n); menu.kapat(), 140.0))
+	satir_.call("Odadan çıkar", [f])
 func bk() -> Dictionary: return satir.get(ben, {})
 func tk() -> String: return bk().get("tk", kurulum.taraf)
 func dostlar() -> Array: return ot.values().filter(func(o): return o.b.tk == tk())
 func _hazirla(o: Oyuncu) -> void:
 	o.hedefler = _hedefler; o.atti.connect(_atti); o.dustu.connect(func(h): gonder({"t": "dus", "h": h})); o.canli = false; o.elde.visible = false; izle = Izle.new(w); add_child(izle); izle.position = Vector3(38, 14, 44); izle.rotation = Vector3(-.35, 0, 0)
+	menu.ek = _menu_ek; if ag: menu.baslik = "ODA"
+	if ag: sesli = Sesli.new(); add_child(sesli); sesli.ben = ag.no; sesli.paket.connect(_soyle); ag.konusma.connect(_duy)
 	if ag: ag.geldi.connect(_agdan); ag.konumlar.connect(_konumdan); ag.ayrildi.connect(_ayrildi)
 	if konuk(): ben = ag.no; ag.yolla(Ag.SAHIP, {"t": "hazir", "tk": kurulum.taraf}); return
 	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := Oda.BOT; mac.yeniden = true
@@ -81,6 +97,14 @@ func _konumdan(no: int, b: PackedByteArray) -> void:
 	if s.is_empty() or k == null or not k.canli or s.dn != k.dn: return
 	var t := clampf(s.t, _saat - 2, _saat)
 	if t > _sont.get(no, -1.0): _sont[no] = t; mac.konum(no, s); if ot.has(no): ot[no].ekle(_ornek(k).merged({"t": t}), _saat)
+func _soyle(b: PackedByteArray) -> void: # kendi sesim
+	if konuk(): ag.ses_yolla(Ag.SAHIP, b)
+	else: _dagit(ben, b)
+func _dagit(no: int, b: PackedByteArray) -> void:
+	for k in ag.es: if k != no and ag.es[k].hazir: ag.ses_yolla(k, PackedByteArray([no]) + b)
+func _duy(no: int, b: PackedByteArray) -> void:
+	if not konuk(): sesli.cal(no, b); _dagit(no, b)
+	elif b.size() > 1: sesli.cal(b[0], b.slice(1))
 func _saat_al(t: float) -> void: # konuk: en az gecikmiş haber, sahibinin saatine en yakın olandır
 	var y := Time.get_ticks_usec() / 1e6; _of.append(Vector2(y, t - y))
 	while y - _of[0].x > 2.5: _of.pop_front()
@@ -91,6 +115,7 @@ func _saat_yurut(dt: float) -> void:
 	for q in _of: f = maxf(f, q.y)
 	var e := Time.get_ticks_usec() / 1e6 + f - _saat; _saat += e if absf(e) > .3 else clampf(e * .1, -dt * .05, dt * .05)
 func _ayrildi(no: int, neden: String) -> void:
+	if sesli: sesli.sus(no)
 	if konuk(): son_ileti = neden; get_tree().change_scene_to_file("res://ana.tscn")
 	else: _sont.erase(no); oda.ayril(no)
 func _ornek(p: Mac.Kisi) -> Dictionary: return {"y": p.y, "h": p.h, "yaw": p.yaw, "pitch": p.pitch, "cuk": p.cuk, "egik": p.egik, "yerde": p.yerde, "sil": p.sil, "dol": p.dol, "bos": p.bosmu(), "kul": p.kul, "durb": int(p.durb), "eld": int(p.eld)}
@@ -290,6 +315,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if oy and magaza.visible and ev.is_pressed() and not ev.is_echo():
 		if ev is InputEventKey and ev.keycode == KEY_ESCAPE: magaza.kapat(); return
 		for i in 5: if ev.is_action_pressed("s%d" % (i + 1)): magaza.tus(i); return
+	if ag and gos and g().giris.visible: # yazarken yalnız Esc
+		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE: g().yaz_kapat()
+		return
+	if ag and oy and not menu.visible and not ev.is_echo() and (ev.is_action_pressed("yaz") or ev.is_action_pressed("takimyaz")): g().yaz_ac(ev.is_action_pressed("takimyaz")); get_viewport().set_input_as_handled(); return
+	if sesli and oy and (ev.is_action("konus") and not ev.is_echo()): sesli.bas(ev.is_pressed() and oy.girdi); return
 	super(ev)
 	if oy and oy.canli and oy.girdi and not ev.is_echo():
 		if ev.is_action_pressed("birak"):

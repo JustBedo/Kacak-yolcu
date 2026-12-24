@@ -19,7 +19,7 @@ var _z := 0.0
 var _k := 1.0
 static func buyuk(s: String) -> String: return s.replace("i", "İ").replace("ı", "I").to_upper()
 func _init(o: Oyuncu, m: Oyun) -> void:
-	super(o); oyn = m; _ortu.set_anchors_preset(PRESET_FULL_RECT); _ortu.mouse_filter = MOUSE_FILTER_IGNORE; _ortu.show_behind_parent = true; var s := ShaderMaterial.new(); s.shader = load("res://golge/kizar.gdshader"); _ortu.material = s; add_child(_ortu); radar = Radar.new(self); add_child(radar)
+	super(o); oyn = m; _ortu.set_anchors_preset(PRESET_FULL_RECT); _ortu.mouse_filter = MOUSE_FILTER_IGNORE; _ortu.show_behind_parent = true; var s := ShaderMaterial.new(); s.shader = load("res://golge/kizar.gdshader"); _ortu.material = s; add_child(_ortu); radar = Radar.new(self); add_child(radar); _giris_kur()
 func ikon(a: String) -> Texture2D:
 	if not _ikon.has(a): var y := "res://ikon/%s.svg" % a; _ikon[a] = load(y) if ResourceLoader.exists(y) else null
 	return _ikon[a]
@@ -62,7 +62,7 @@ func _draw() -> void:
 	if oy.canli: _can(k); _silahlar(k)
 	elif not biten: _izleme(k)
 	if not oyn.magaza.visible: _iletiler(k)
-	_is(k)
+	_is(k); _sohbet(k); _oda(k)
 	if fps_goster: yazi(f_orta, Vector2(size.x - 14 * k, size.y - 10 * k), "%d kare/sn" % Engine.get_frames_per_second(), int(17 * k), Color(YAZI, .55), 2)
 	if Input.is_action_pressed("skor") and oy.girdi or biten: _tablo(k)
 # ---- nişangâh ve hasar yönü ----
@@ -81,6 +81,34 @@ func _yonler(k: float) -> void: # vuranın yönü: nişangâh çevresinde kızı
 		for i in n + 1: var t := a - g + 2 * g * i / n; P.append(c + Vector2.from_angle(t) * r0); C.append(Color(KIRMIZI, al * .85 * sin(PI * i / n)))
 		for i in range(n, -1, -1): var t := a - g + 2 * g * i / n; P.append(c + Vector2.from_angle(t) * (r0 + (26 + h.h * .16) * k * sin(PI * i / n) + 2)); C.append(Color(KIRMIZI, 0))
 		draw_polygon(P, C)
+# ---- sohbet ve oda ----
+var giris := LineEdit.new()
+var _takima := false
+func _giris_kur() -> void:
+	giris.visible = false; giris.max_length = 100; giris.add_theme_font_override("font", f_orta); var s := StyleBoxFlat.new(); s.bg_color = Color(.03, .035, .045, .88); s.set_content_margin_all(8); s.border_width_left = 3; s.border_color = Menu.TURUNCU; giris.add_theme_stylebox_override("normal", s); giris.add_theme_stylebox_override("focus", StyleBoxEmpty.new()); add_child(giris)
+	giris.text_submitted.connect(func(x): var y: String = x.strip_edges(); if y: oyn.gonder({"t": "soh", "x": y, "tk": _takima}); yaz_kapat()); giris.focus_exited.connect(yaz_kapat)
+func yaz_ac(takima: bool) -> void:
+	if giris.visible: return
+	_takima = takima; giris.text = ""; giris.placeholder_text = "Takımına yaz" if takima else "Herkese yaz"; giris.add_theme_font_size_override("font_size", int(21 * _k)); giris.position = Vector2(22 * _k, size.y - 146 * _k); giris.size = Vector2(520, 40) * _k; giris.visible = true; oy.girdi = false; giris.grab_focus()
+func yaz_kapat() -> void:
+	if not giris.visible: return
+	giris.visible = false; giris.release_focus(); oy.girdi = not oyn.menu.visible
+func _sohbet(k: float) -> void:
+	var i := 0; var x := 26 * k; var y := size.y - (150 if not giris.visible else 192) * k
+	for s in _soz: var al := clampf((s.son - _z) * 1.5, 0, 1); yazi(f_orta, Vector2(x, y - 26 * (_soz.size() - 1 - i) * k), (s.ad + ": " if s.ad else "") + s.x, int(20 * k), Color(s.r, al)); i += 1
+func _oda(k: float) -> void:
+	if oyn.ag == null: return
+	var kod: String = oyn.oda_kodu(); var faz: String = oyn.d.faz
+	if faz == "bekle":
+		var c := Vector2(size.x / 2, size.y * .36); kutu(c.x - 360 * k, c.y - 70 * k, 720 * k, 262 * k, Color(.03, .035, .045, .84)); kutu(c.x - 360 * k, c.y - 70 * k, 720 * k, 4 * k, Menu.TURUNCU); duz(f_kalin, c, "ARKADAŞINI BEKLİYORSUN", int(40 * k), YAZI, .5)
+		duz(f_kalin, c + Vector2(0, 110 * k), kod if kod else "Kod alınıyor", int((92 if kod else 40) * k), Menu.TURUNCU, .5); duz(f_orta, c + Vector2(0, 160 * k), "Ana menüde KODLA GİR'e basıp bu kodu yazsın", int(24 * k), Color(YAZI, .75), .5)
+	var y := 330 * k # konuşanlar: radarın altında, sırayla
+	for no in oyn.sesli.konusanlar():
+		var q: Dictionary = oyn.satir.get(no, {}); if q.is_empty(): continue
+		var r: Color = RENK[mini(q.renk, RENK.size() - 1)] if q.tk == oyn.tk() else TK[q.tk]; var g: float = oyn.sesli.konusan[no].guc; var u := en(f_orta, q.ad, int(23 * k)); kutu(20 * k, y, u + 66 * k, 36 * k, ZEMIN); kutu(20 * k, y, 4 * k, 36 * k, r); kutu(20 * k, y + 33 * k, (u + 66 * k) * g, 3 * k, r)
+		resim(ikon("ses"), 32 * k, y + 5 * k, 25 * k, Color(YAZI, .55 + .45 * g)); duz(f_orta, Vector2(66 * k, y + 26 * k), q.ad, int(23 * k), YAZI); y += 42 * k
+	if oyn.sesli.basili and oyn.sesli.mikrofon_yok: yazi(f_orta, Vector2(26 * k, y + 24 * k), "Mikrofondan ses gelmiyor", int(21 * k), KIRMIZI)
+	if kod and faz != "bekle" and (faz == "don" or Input.is_action_pressed("skor")): yazi(f_orta, Vector2(26 * k, 300 * k), "Oda kodu: " + kod, int(21 * k), Color(YAZI, .85))
 # ---- takım arkadaşları: başlarının üstünde renkli işaret, yakında ve nişanın üstünde ad ----
 func _dostlar(k: float) -> void:
 	var K := oyn.kam(); var c := size / 2; var don: bool = oyn.d.faz == "don"
@@ -143,8 +171,6 @@ func _can(k: float) -> void:
 	resim(ikon("kask" if e.get("kask") else "zirh"), x + 190 * k, y - 38 * k, 29 * k, Color(YAZI, .95 if zirh else .35)); duz(f_kalin, Vector2(x + 228 * k, y - 8 * k), str(zirh), int(50 * k), Color(YAZI, 1.0 if zirh else .45)); kutu(x + 296 * k, y - 22 * k, 56 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 296 * k, y - 22 * k, .56 * k * zirh, 6 * k, YAZI)
 	if e.get("kit"): resim(ikon("kit"), x + 372 * k, y - 42 * k, 32 * k, TK.S)
 	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): duz(f_kalin, Vector2(x - 6 * k, y - 72 * k), Magaza.para(int(e.get("para", 0))), int(32 * k), Color(.62, .87, .50))
-	var i := 0
-	for s in _soz: var al := clampf((s.son - _z) * 1.5, 0, 1); yazi(f_orta, Vector2(x - 6 * k, y - (120 + 26 * (_soz.size() - 1 - i)) * k), (s.ad + ": " if s.ad else "") + s.x, int(20 * k), Color(s.r, al)); i += 1
 func _silahlar(k: float) -> void:
 	var y := size.y - 30 * k; var sx := size.x - 32 * k; var e = oy.mer(); var s := Ayar.silah(oy.sil) if oy.sil else {}
 	if e:

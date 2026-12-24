@@ -417,7 +417,7 @@ func tik(_dt: float) -> void:
 		return
 	if faz == "bekle":
 		if hepsi().size() >= 2: tur_basla()
-		elif n - _durum_t > 2: durum()
+		elif _kirli or n - _durum_t > 2: durum()
 		return
 	for p in hepsi("", true): # ayak sesleri (botlar duysun)
 		if p.yerde and not p.egik and n - p.ses_t > .33 and Vector2(p.h.x, p.h.z).length() > 3.4: p.ses_t = n; sesler.append({"y": p.y, "r": 15.0, "id": p.id, "tip": "adim"})

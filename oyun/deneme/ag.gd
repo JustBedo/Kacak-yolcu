@@ -9,14 +9,25 @@ var olay := {}
 var _n := 0
 func _ready() -> void:
 	process_priority = 100
-	var a := OS.get_cmdline_user_args(); var kapi := int(a[1]); Ayarlar.yukle(); var ag := Ag.kur(get_tree()); Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3)
+	var a := OS.get_cmdline_user_args(); var kapi := int(a[1]); Ayarlar.yukle(); var ag := Ag.kur(get_tree()); process_priority = 100; Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3)
 	if OS.has_environment("IZ"): iz = FileAccess.open(OS.get_environment("IZ"), FileAccess.WRITE)
-	if rol == "sahip": yaz("oda ", error_string(ag.ac(kapi, Oyun.kurulum.ad, {"kisi": Oyun.kurulum.kisi, "hedef": Oyun.kurulum.hedef, "zorluk": Oyun.kurulum.zorluk})))
+	if OS.has_environment("KOD"): # oda koduyla: tanıştırma sunucusu üzerinden
+		ag.kapat(); var bu := Bulus.kur(get_tree()); bu.durum.connect(func(x): yaz("  ", x)); bu.olmadi.connect(func(x): yaz("OLMADI ", x); get_tree().quit()); var yol := OS.get_environment("KOD"); var k := Oyun.kurulum
+		if rol == "sahip":
+			await bu.sahip_ol(k.ad, {"kisi": k.kisi, "hedef": k.hedef, "zorluk": k.zorluk, "bot": k.get("bot", true)}); ag = bu.ag; yaz("kapı ", bu._kapi, " adresler ", bu._adres)
+			while not bu.hazir: await get_tree().process_frame
+			var f := FileAccess.open(yol, FileAccess.WRITE); f.store_string(bu.kod); f.close()
+		else:
+			while not FileAccess.file_exists(yol): await get_tree().create_timer(.1).timeout
+			await get_tree().create_timer(.1).timeout; var x := OS.get_environment("YAZ") if OS.has_environment("YAZ") else FileAccess.get_file_as_string(yol); bu.ara(); await bu.konuk_ol(k.ad, x); ag = bu.ag; yaz("aynı ağda ", bu.odalar)
+			while ag.no == 0: await get_tree().process_frame
+	elif rol == "sahip": yaz("oda ", error_string(ag.ac(kapi, Oyun.kurulum.ad, {"kisi": Oyun.kurulum.kisi, "hedef": Oyun.kurulum.hedef, "zorluk": Oyun.kurulum.zorluk})))
 	else:
-		yaz("kapı ", error_string(ag.hazirla(0, Oyun.kurulum.ad))); ag.dene("127.0.0.1", kapi); var s := [0]; ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
+		yaz("bağlan ", error_string(ag.baglan(0, Oyun.kurulum.ad, "127.0.0.1", kapi))); var s := [0]; ag.ulasilamadi.connect(func(): s[0] = -1; yaz("ulaşılamadı")); ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
 		while s[0] == 0: await get_tree().process_frame
 		if s[0] < 0: get_tree().quit(); return
 	t = load("res://oyun.tscn").instantiate(); add_child(t); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]: yaz("  haber ", str(m).left(230)))
+	get_viewport().disable_3d = OS.has_environment("RESIM")
 	while t.oy == null: await get_tree().process_frame
 	yaz("sahne hazır"); var o := t.oy; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	for q in a[2].split(";", false):
@@ -31,6 +42,20 @@ func _ready() -> void:
 				for i in 24:
 					var y := p.y + Basis(Vector3.UP, i * TAU / 24) * Vector3(0, .05, float(c[2]))
 					if t.w.gorur(p.y + Vector3(0, 1.4, 0), y + Vector3(0, 1.4, 0)) and t.w.isin(y + Vector3(0, .5, 0), y - Vector3(0, .5, 0)): o.g.y = y; o.g.h = Vector3.ZERO; yaz("yanında ", p.b.ad, " ", y); break
+			"resim": # yalnız göstergeler
+				var vp := get_viewport(); vp.disable_3d = true
+				for i in 4: await get_tree().process_frame
+				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(OS.get_environment("RESIM") + c[1] + ".png")
+			"menu": t.oy.girdi = false; t.menu.ac()
+			"yazac": t.g().yaz_ac(c[1] == "1"); t.g().giris.text = c[2]
+			"konus": # mikrofon yerine kayıttan: 16 kHz örnekler
+				var f := FileAccess.get_file_as_bytes("/tmp/konusma.f32").to_float32_array(); var i := 0; var t0 := Time.get_ticks_msec()
+				while i < f.size() and Time.get_ticks_msec() - t0 < float(c[1]) * 1000:
+					var n := int((Time.get_ticks_msec() - t0) * 16) - i
+					if n > 0: t.sesli.ekle(f.slice(i, i + n)); i += n
+					await get_tree().process_frame
+			"dinle": # gelen sesi yaz
+				t.ag.konusma.connect(func(_n, b): var f := FileAccess.open("/tmp/gelen.bin", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/gelen.bin") else FileAccess.WRITE); f.seek_end(); f.store_buffer(b); f.close())
 			"nisan": nisan()
 			"vurus":
 				var son := Time.get_ticks_msec() + float(c[1]) * 1000
