@@ -19,6 +19,10 @@
 "9bd549482042b64df3bf14cfcd5aef96f8e71dfbf0b7f02e7b03e4ca5b6cd8d7",
 20
 ],
+"araclar/doku_sinir.py": [
+"bb59495557155b413aefe8a93596e14b350f724bfe7987f04e0f5f3541260345",
+908
+],
 "araclar/doluluk_al.gd": [
 "68a818d57eff3b4921afb5616f5fd319a629e7c8aaf11343dc7370067dc0bbf7",
 2358
@@ -55,9 +59,17 @@
 "0c4eedf042e745732391be03e0870aa9d64e24114940213f419e667091f0ba0a",
 20
 ],
+"araclar/lisans.gd": [
+"8beb55b76a75531265d0afcab9dfe3f90d599beaa198add9e82081010fafe5ab",
+1050
+],
 "araclar/liste.py": [
 "a827c5f87c8a9f2a1ff8e69c45edd4ce7629331af4109a5e6295cb1899965b57",
 820
+],
+"araclar/paketle.ps1": [
+"39b3191dadee7927da5f26b54fba25d2b14c7834c8dbd5eba0f6ce159819778b",
+2444
 ],
 "araclar/tuzak.py": [
 "47948927ada8e8af04c6e93cc8c66026c99dd70177db0677315b54730188fe26",
@@ -84,8 +96,8 @@
 143
 ],
 "deneme/ag.gd": [
-"f8d95e2d8f9c8b67ab2da5c23ae7f81e9d536845cdef21a3f01ded7c30ab7b2a",
-7077
+"e0c440260a709d009d477f1a188cdfa612c9eefc7dc387b4be904a82de45da6a",
+7959
 ],
 "deneme/ag.gd.uid": [
 "a8bf02347e58252db36e08d20b19750b35691657f7fbdb6ea177314580fa5b82",
@@ -261,6 +273,18 @@
 ],
 "deneme/patla.tscn": [
 "28857db20dffe64a511d1363f85eeff5a6f1b6c818cd398cd94043fc2b790f50",
+145
+],
+"deneme/simge.gd": [
+"6cb90055a2352b7bec504a758c7db9aff6780bfc8835d1bfc024fc9b1400d76d",
+1976
+],
+"deneme/simge.gd.uid": [
+"192c9a6b85ef9849c299cc5d8c0142f9a0cc8088684c3df6027a3f6cc94c830c",
+20
+],
+"deneme/simge.tscn": [
+"00480c2c7f5bd78d36be010bb063094ebc92266ba2f4ac714caa9899408a40c0",
 145
 ],
 "deneme/tepme.gd": [
@@ -1064,104 +1088,104 @@
 1122
 ],
 "doku/ph_bark_platanus_orm.jpg.import": [
-"eca2c55986f350d8d3309542dfd1d2c5544eeb94d2fa2dafbe0c3045489b10cd",
-1121
+"1146ac4da6749a27cebd9c7bab5c020022c10b0649b69cc8ceaa3d02c6063e93",
+1124
 ],
 "doku/ph_bark_platanus_renk.jpg.import": [
 "27a2d99238c5bba04fdfc27b5030b20eaad930f4539842a38f30eeb8ce7236b8",
 1124
 ],
 "doku/ph_bark_platanus_yuk.jpg.import": [
-"5cfa84dcd53e2db504b535363320cca3dcafb46baefe621b2864f9d6f45edbe9",
-1121
+"e344576dc3c56636fc96107d7d681ddbd2f2fa0cde00e3792e52b846a6201d7c",
+1124
 ],
 "doku/ph_blue_painted_planks_nor.jpg.import": [
 "8b8f67f7195a82e6c113bd6ac68b15c37a92944e1056b404080cc124aba002db",
 1140
 ],
 "doku/ph_blue_painted_planks_orm.jpg.import": [
-"beecf492c539d059f08862196c72ba25083108fb0c1ec0ab0b202714155ee459",
-1139
+"72042a2d777aaf2c4ce502263b6fdde95f723967c43cffa1236261979add9b79",
+1142
 ],
 "doku/ph_blue_painted_planks_renk.jpg.import": [
 "f376845941d15705a3374e770392e80ac360525d67e53427eb07e02c253d47f1",
 1141
 ],
 "doku/ph_blue_painted_planks_yuk.jpg.import": [
-"8094979a30795fd0d0bbd1b410c833abebc7d8ac761d0c5aae934199ed191614",
-1139
+"76f2b98a893f25a6d55b1f1fc643a23ed76bd6887b9acb477e5c2b307d29b324",
+1142
 ],
 "doku/ph_blue_plaster_weathered_nor.jpg.import": [
 "593a6b0ed2068eb5544b5dc20b99fea9a341ac5b0acb048072489eb904a767c1",
 1149
 ],
 "doku/ph_blue_plaster_weathered_orm.jpg.import": [
-"3d4ec8e92b78d04707fd9f1b4e349b4833ef0c72e3f4bce7af36c7efd260f6f0",
-1148
+"1b338afc3f1bc9537588ef0d86faebd9813c067e08bb51223302c4bae485abbb",
+1151
 ],
 "doku/ph_blue_plaster_weathered_renk.jpg.import": [
 "df5fa2599ed4a9d44f39aa5315422334c5bc7b916bc4cc2509e9449afc6360e8",
 1150
 ],
 "doku/ph_blue_plaster_weathered_yuk.jpg.import": [
-"f1426edf6bcb850ef35176d8babefc6e455120d153f4c7dcce853045ec60ab59",
-1148
+"fa6086bf03e1758024b0983534151f43abe8a85bacff2cd8c35160d27930e8ed",
+1151
 ],
 "doku/ph_brown_planks_09_nor.jpg.import": [
 "802d2766cd75b73d588f68d614336359d71c10074ae439d9cfe46e0a2b13415f",
 1127
 ],
 "doku/ph_brown_planks_09_orm.jpg.import": [
-"9f12ee2fcc54dbd613b2576e96a98cf3355df0911fb64cd2d3766d74274f528c",
-1127
+"905b71cb0ffc36ed3fb24be880e8bce202f0464372439071d18dd5f78641e8f3",
+1130
 ],
 "doku/ph_brown_planks_09_renk.jpg.import": [
 "b9b0fe207e1fa53cbe711c7705c4e7356030d4a9e3fa7396957c4f6162be584c",
 1129
 ],
 "doku/ph_brown_planks_09_yuk.jpg.import": [
-"377b4de10229cacf3979aadc11a40927b647dc125a0b9ae3cd39187ba054b2cc",
-1126
+"6764b17f262d70e508918a2e29f5601d84f1681e935d54ed5325b400cd714f10",
+1129
 ],
 "doku/ph_clay_roof_tiles_nor.jpg.import": [
 "d90a3297df7baa2a857c87ab90a8ddb7a14047b6c0c19987a806589b65a96837",
 1127
 ],
 "doku/ph_clay_roof_tiles_orm.jpg.import": [
-"9848b7c23feb2d1f7263a1f09be3b965d4ccdffe8d4edadd2fc183f610cafcc3",
-1127
+"a65ec8d961b5d63009578a337bab91491483deeb98f092a2131b986bf609b904",
+1130
 ],
 "doku/ph_clay_roof_tiles_renk.jpg.import": [
 "5d015883ff0bf087017ffdd99439774e977a6266f3c042883ae48168b74ef356",
 1130
 ],
 "doku/ph_clay_roof_tiles_yuk.jpg.import": [
-"db39b1a4dbf368a86ec6463fe1216f81052e82ee84d1012ab1c815ee96f6d321",
-1127
+"cd877b38aad5efbb4e29808c7bdaedafeba43aac51b29f9a65f1a4e6387d2856",
+1130
 ],
 "doku/ph_cobblestone_floor_01_nor.jpg.import": [
 "6f285f855bda306b0edad5a2626f568d5685c51e99fdc13b3da9cee7c9aad1f6",
 1143
 ],
 "doku/ph_cobblestone_floor_01_orm.jpg.import": [
-"abecdb1ace7ca9d2593471c35d5ded033b07f18aa1bb7a74d1e215f67f8ed326",
-1141
+"516db379685edba7585f5842a572ac46edbe01867d76e411f85da1fcd42da07f",
+1144
 ],
 "doku/ph_cobblestone_floor_01_renk.jpg.import": [
 "6477f244b127be32600cd3cc33ad27023d324064ab1ea0eb392f93326e98dd2f",
 1144
 ],
 "doku/ph_cobblestone_floor_01_yuk.jpg.import": [
-"da7ca8d85daeee428d07d785f0bcbdf0b6b3cdbb911dc66db113afa3ce834516",
-1142
+"e82736800e5e5a69659003ccc39c9614ab30e8bb1c5044f6f8076f5c78cd3fb7",
+1145
 ],
 "doku/ph_cobblestone_floor_08_nor.jpg.import": [
 "f208dbf40e7da0cca7a67116b153416d3ccdcb434a7cb7b967ab5cced89daac7",
 1143
 ],
 "doku/ph_cobblestone_floor_08_orm.jpg.import": [
-"e3167ac88fa2db6f0751ffb424d1b6c57798a207e394f40fe54052d447ae08c5",
-1142
+"16daf4fa5d6c8fd521e2c29c0524a766094d4605f7d9a83212b7f5179de8b35b",
+1145
 ],
 "doku/ph_cobblestone_floor_08_renk.jpg.import": [
 "5d3a21ac5ded3f43a9bee34b17763e65ea071400547c080ac6c16315ff04a3a6",
@@ -1172,320 +1196,320 @@
 1143
 ],
 "doku/ph_cobblestone_floor_13_orm.jpg.import": [
-"43c504dcbe6ad5f71635ce097662176b23806c0c94583fafa19c2439375ad3f7",
-1141
+"09d79133cd8c5b73591fafa1478bab59b354ad8e71f11b90b82dd2fa77c6996d",
+1144
 ],
 "doku/ph_cobblestone_floor_13_renk.jpg.import": [
 "3b11c51b6b537e01d0761219fe6f23fbe3b497bd6071baa7824fa304d8990dd3",
 1145
 ],
 "doku/ph_cobblestone_floor_13_yuk.jpg.import": [
-"457beedf5fe47866362504499c6c557d2865b230b6687e21d971a27d61100c5d",
-1141
+"a22466c524a031cb842da965d37152f650049b6b316dc2597b1dc3496c707b6b",
+1144
 ],
 "doku/ph_green_rough_planks_nor.jpg.import": [
 "9a9de764b29abe5c29ab02217e1bff24bdddddd8bbf9e9d368c5dd4fdf470f1c",
 1137
 ],
 "doku/ph_green_rough_planks_orm.jpg.import": [
-"7fa8951e18adc1089fa5e8057b09cafc98d2448b5b307a287ceb69f3f829e326",
-1136
+"bf8a6c6f4789cf1e1d41538bcb4813656f6d0738882e16515dd09b1590135593",
+1139
 ],
 "doku/ph_green_rough_planks_renk.jpg.import": [
 "3dbefd466c34c8c626b195b31027a62bb82007b81772552abd45d498b73ac893",
 1139
 ],
 "doku/ph_green_rough_planks_yuk.jpg.import": [
-"8e56bedb6e9f81715b31d44fdeea608ee319c0c342d1cc80310d262b4ff7c4d4",
-1135
+"3c444d23cc211d3b9f9ea76ef630d5a5bad1159b20c182d5880c063b2893c628",
+1138
 ],
 "doku/ph_grey_plaster_02_nor.jpg.import": [
 "b70390722831ae01491980016ad9eb54a47b5ed21b286232a6e918b83ee5717e",
 1128
 ],
 "doku/ph_grey_plaster_02_orm.jpg.import": [
-"1f15210d09c5c3f9df2dce9a41db4a962162dd419afc3644466251856a1de5a4",
-1127
+"0faf5985042a483319c4cef982f38ee11becee3bf0ca053ddb20c16d950e8e9e",
+1130
 ],
 "doku/ph_grey_plaster_02_renk.jpg.import": [
 "db42000043e042242c47a706ce468d2f3b15b4ad8a90226c7056c100189cf52e",
 1129
 ],
 "doku/ph_grey_plaster_02_yuk.jpg.import": [
-"a22518139af055f4eb4ee00ea3a14e04a402b4a9975e5bcb1b83c6f03620dc45",
-1127
+"4b322a090b2f0f40f16d7f49ad45807980beed6c6b86574af8e4d2016a42e2ec",
+1130
 ],
 "doku/ph_grey_plaster_03_nor.jpg.import": [
 "1f7dfc748cf8d6948517d0299d054e9fe6301fdb9e45cbe799da24f9494801c7",
 1128
 ],
 "doku/ph_grey_plaster_03_orm.jpg.import": [
-"9bf963bc4e94ef4f0c86a1305fccd287461b837ead7783b6d05b42d76816d087",
-1126
+"78e432d66511e58a1bafe10ae268b4c3a36b9f69c4e925e78673ecf93d21cb27",
+1129
 ],
 "doku/ph_grey_plaster_03_renk.jpg.import": [
 "bef29ae755cb4bfb5b53a19175a57338922e5197efd3b91e216f05b0153bd350",
 1130
 ],
 "doku/ph_grey_plaster_03_yuk.jpg.import": [
-"b0d865407c03fbb1271081926c8b38f31604d2e41557d29d6e8df697b1903518",
-1127
+"60feec0cd841c46ffe25665da16edb0eef605b6a8c39f24659e661335fa055ad",
+1130
 ],
 "doku/ph_hessian_380_nor.jpg.import": [
 "f7f56390c882617c1451b6b632b5f325e9ef19eb59009dcf066af99e16689ac7",
 1116
 ],
 "doku/ph_hessian_380_orm.jpg.import": [
-"5b36548f88eba07ee1392b60d6fe118ffdce101f0cdc1b03352c5473245cba82",
-1114
+"93b17eef300e84773cad66400cbff9181e88092c0f270a30b1c2c745d5c6f07a",
+1117
 ],
 "doku/ph_hessian_380_renk.jpg.import": [
 "993a0ae10d8cb5dad94f9543b320abf0b7f4f3cc382c3145865a9284702179cd",
 1118
 ],
 "doku/ph_hessian_380_yuk.jpg.import": [
-"a72855f97908594984467600af06c4267c0cf60bc5f1c99ae6ae38d5a9428eb9",
-1114
+"358a933ae9d242e93404fb30c455d18f752c5eef2a0d208ff2974240b1d78894",
+1117
 ],
 "doku/ph_marble_01_nor.jpg.import": [
 "e7b77e5e00ac5688ca9fadd59329a448044f4901c35763f75729b607971dfb35",
 1110
 ],
 "doku/ph_marble_01_orm.jpg.import": [
-"0528fd8dad201d12b44c057149a6603292b098fb3b9cc7655c613022c093cc3c",
-1109
+"afb0d5d1b9ed0071bbad0ef12f731eecfdc0e23afba5d745678d38db03ee8c44",
+1112
 ],
 "doku/ph_marble_01_renk.jpg.import": [
 "18ee61ef7aa1d13ba35d22a1518cdc156d4fb4018feea112a05880b86b82e0e0",
 1112
 ],
 "doku/ph_marble_01_yuk.jpg.import": [
-"249d903fed536b7c9ea81858466f341f56ef961a25b99b830fcce934349325b4",
-1108
+"bf2a634e56881f7a6de1fafd887cbebe3308790de1220e6d5b67214c9a421cf9",
+1111
 ],
 "doku/ph_medieval_blocks_05_nor.jpg.import": [
 "707b7617412a65f8b7cad8a09ac0986db0ecdc006fd1e3dd123325ffe4b1e020",
 1136
 ],
 "doku/ph_medieval_blocks_05_orm.jpg.import": [
-"e963136477e3b46ac91ee7cee8c1dff1d6ba37ed6cdd2c9d9782a150d14ff74a",
-1136
+"5b628859a744221309291df993ca8ef79d64020a355de98941ae0e81fe0f792f",
+1139
 ],
 "doku/ph_medieval_blocks_05_renk.jpg.import": [
 "bf5d2e41a20c6215c04666e238a7a52faa7784ee4bcc9baa7fb45d0580eb3966",
 1139
 ],
 "doku/ph_medieval_blocks_05_yuk.jpg.import": [
-"6769a71405376154803c409746bb8b1988d84d920111458b7d89574a6277eb07",
-1136
+"fd2081b1489d2cd6d0b646d727170d8e0a613dc69685c914fc1f2a0a6869dc0c",
+1139
 ],
 "doku/ph_medieval_wood_nor.jpg.import": [
 "b772d61acb7f0eaeb8a1dd061676c209120041d248961e376aafde319a85cdf4",
 1122
 ],
 "doku/ph_medieval_wood_orm.jpg.import": [
-"200811203ce2a445d44b26bfac4be676ede97600e863e26889572459e3683f28",
-1121
+"846af20c712af2809091c282e37b25e454113ce9e4a405200ade377348c5c459",
+1124
 ],
 "doku/ph_medieval_wood_renk.jpg.import": [
 "f2460f16d0928c362ae7177f873142c2412f14117a2739a279ebf67dde0b3058",
 1124
 ],
 "doku/ph_medieval_wood_yuk.jpg.import": [
-"05cbb7dbdb8ff0f55b64e7d82b7b9c46c3663ba66ba9a220c6db36a8106a638b",
-1121
+"ff966229a4466bee9330c64be000f21440c7332fcd8f9f250ba03051a5f487e9",
+1124
 ],
 "doku/ph_plaster_stone_wall_01_nor.jpg.import": [
 "e6804a7367a86dfc55e2beb42c9c35700ff539822c4be81bb49c2ee83a6961f3",
 1145
 ],
 "doku/ph_plaster_stone_wall_01_orm.jpg.import": [
-"febe3910759171c6c7ae860d99720f22cb99fcde09a14eb4adca43bd8f180afb",
-1144
+"24fd039d5428c86a0eef1b1f36d70ecc6570f9660d21205ecc7c0808a8aead3e",
+1147
 ],
 "doku/ph_plaster_stone_wall_01_renk.jpg.import": [
 "fb7a9467a989855ec3fdb348cafadaacce5c13a2e42ecde873be8a444e439431",
 1148
 ],
 "doku/ph_plaster_stone_wall_01_yuk.jpg.import": [
-"b7f168c7ac45f4d61d20d2b28dbce4cb9b9c4310f9953672e41b204e6672b4b1",
-1145
+"86ca733277643468e58e9c05bacf8d5b6ddde4bfcdb618f83ecc1af40b7c8da9",
+1148
 ],
 "doku/ph_rock_tile_floor_nor.jpg.import": [
 "234ce65763b115f4f4ef2067599f4b78589febcbda8c5980d47c9d236fda404b",
 1128
 ],
 "doku/ph_rock_tile_floor_orm.jpg.import": [
-"51826e650be02c425f64ce0f3588d164ddbd987bf3ae8412652b35b31f4e1532",
-1126
+"9c4eef80c256827bf22cc4769bd1fd5d880e58136d8bbe4b11dc9de97ef0ef29",
+1129
 ],
 "doku/ph_rock_tile_floor_renk.jpg.import": [
 "2b68ef08ed0cc5528a0cdeee4a4b31ab77632ff4c2e494ecea8a5f040c1d3639",
 1130
 ],
 "doku/ph_rock_tile_floor_yuk.jpg.import": [
-"2f4c0fa6fa1391140066d24016553a3409c5d98426a04ef52179e426f3914c39",
-1127
+"22f32bbf67122eee2edcef645253ae6ff345887d2144cbd82acd171970b49bfc",
+1130
 ],
 "doku/ph_rough_linen_nor.jpg.import": [
 "840756beee726991118256a6f586c7a7be9f3d05320cc2848102cf3a467d3937",
 1116
 ],
 "doku/ph_rough_linen_orm.jpg.import": [
-"e3a2d21ea14c23c19be97ff45c2f3f24fbe81a31a3b919784dd36240e5d99aa0",
-1115
+"95f438ee850fa509999bb21017469ded9389da09d40ccd96d77567da28abbcfb",
+1118
 ],
 "doku/ph_rough_linen_renk.jpg.import": [
 "5f9132dd5ce1c703087a7df2ac34e189e6a3128c7659e01618f3f09c76e4adc9",
 1118
 ],
 "doku/ph_rough_linen_yuk.jpg.import": [
-"01b47f77910d0a113276bb53dddff6380d75b9e61c75c075231747f53355027b",
-1114
+"5c8cb316cd6c2f455ad6d86f23ea53a02b3e1802741a888f751a26da6a8ba51d",
+1117
 ],
 "doku/ph_rough_plaster_broken_nor.jpg.import": [
 "32fc0cd4c52092cb25492db3621bce1acacc9049a13ba8137bd6150dccc2e02c",
 1143
 ],
 "doku/ph_rough_plaster_broken_orm.jpg.import": [
-"bfc2712fe9828228a1314cd6d80110a2cf073240d4fb37baba5468acd33772eb",
-1142
+"2b165bff4a23214862ad1a40d4dda0238e008999f94dc06393c1e2739a030fab",
+1145
 ],
 "doku/ph_rough_plaster_broken_renk.jpg.import": [
 "1e017fa30c37fc2ae65e7f50bae212bd2db25be2ea48fd29905f94f81f16ee9f",
 1145
 ],
 "doku/ph_rough_plaster_broken_yuk.jpg.import": [
-"24af51671ca95003e8720e55893e103b77e2855053003d509ab42f1bacb1f201",
-1142
+"f28841d95010cc9657d16ca1bd91f67a5ca27f120d1eb48ea5528dc65f5334a6",
+1145
 ],
 "doku/ph_rough_wood_nor.jpg.import": [
 "5ec20b9ccd2218426467bc96e5ff95138475e87293c843e0a026d96c83473ec1",
 1113
 ],
 "doku/ph_rough_wood_orm.jpg.import": [
-"f9f1cbf51dc96cc1e4a29f016ebfc6cece3202f9da2da251c6c478d5046987e9",
-1112
+"869ebe27b1b41227a21d0f65faef4aa021efaab3c9d529fac958d6278d9c4d38",
+1115
 ],
 "doku/ph_rough_wood_renk.jpg.import": [
 "0e371617d8d6f06aa11619b10173081f0db0e7a5205cace20fbceaaa0863df93",
 1115
 ],
 "doku/ph_rough_wood_yuk.jpg.import": [
-"e9a74eaea0d9f3f2b95f07322e500605092a96fe87afc2dd8b2a9e344b442bda",
-1112
+"8c909d8a6d975a0a387368ff662fb95dd52374b2c788e640c4944e0821540e74",
+1115
 ],
 "doku/ph_rust_coarse_01_nor.jpg.import": [
 "4087d3fdfa256d6944d139c1ed02fa60be245639556f093927d215383ddfc649",
 1125
 ],
 "doku/ph_rust_coarse_01_orm.jpg.import": [
-"11b95888f6465098d8e1e86f053c140253d73ebb550bef9491ec7ad75068caf0",
-1124
+"34f3e62ae9ceea460df987e0a106e86e411b7456f75fd7804890c33f68213774",
+1127
 ],
 "doku/ph_rust_coarse_01_renk.jpg.import": [
 "17a49d5dbb451860d8b818a8a1c0087c4150f8eb6342a41ca7729f511d81513d",
 1127
 ],
 "doku/ph_rust_coarse_01_yuk.jpg.import": [
-"9dc4ca86520c7cdaeb3931fe5d0dad5c834ca29bf32ce2f1d999761985a42292",
-1124
+"6552ebeccea32f2e4720a367229ae4870118d0f4a31a4b8616ceed5009231e74",
+1127
 ],
 "doku/ph_rusted_shutter_nor.jpg.import": [
 "d705891dd69a29a91866b21fd15a53db06843ff96e34bce1285e2d0dc5be2efe",
 1124
 ],
 "doku/ph_rusted_shutter_orm.jpg.import": [
-"fe52774760c7565ce237db5208194ef87f85da209c464616699b4278e991daae",
-1124
+"2390a44438ce4781009d8f8036e80b730a68c0e7f918d1d835f9b9185578f86a",
+1127
 ],
 "doku/ph_rusted_shutter_renk.jpg.import": [
 "0adc403c79bae7a6fef12cbb85f53d0f67e9e8704fdcd769c01bb10149b13416",
 1127
 ],
 "doku/ph_rusted_shutter_yuk.jpg.import": [
-"c07a680575beb33bcaaf1055493d78a20b7356e59e7ea6d48433437da6b0649f",
-1124
+"2d3e04b22538852f435d2ff013b7dde68c83863c0a9b277a28952219f12b1fdb",
+1127
 ],
 "doku/ph_sandstone_blocks_04_nor.jpg.import": [
 "8be9b5c484611ffe222e38b220dab1f8c13bd57c772ef3d4e477820c551da95d",
 1139
 ],
 "doku/ph_sandstone_blocks_04_orm.jpg.import": [
-"85e823bf5fdf09751904943ea6214b621dd53f7e68ac3db4c0d19721d5352f10",
-1139
+"8c2968346f6d6cde598b0aecd3cd7c0e8e6553471163305d5d991ecc36c5ec86",
+1142
 ],
 "doku/ph_sandstone_blocks_04_renk.jpg.import": [
 "82ed342d670041f83392699dbcfc68156bfada43a12e3a4b88af974e02f91e8d",
 1141
 ],
 "doku/ph_sandstone_blocks_04_yuk.jpg.import": [
-"b6ef4b5034b027103cd9a6eac9870367ebf45015263dde0ca2207491dfdd049b",
-1139
+"109d61e4ca5b464b9126a6b9030fa2f12c3dab41456fef46227c4c69c942444e",
+1142
 ],
 "doku/ph_sandstone_blocks_05_nor.jpg.import": [
 "dd304b3593b6ce707df46ec701d7f8557b1286f53e293be8bc7fe9d9ce7af497",
 1140
 ],
 "doku/ph_sandstone_blocks_05_orm.jpg.import": [
-"ac851f0b4af46fc7f76894d74a92eebec85bfd684caf75e7b6bd7af99c5943d1",
-1139
+"1389f110d019903208c3eac67f57c1d9adffa66546376c73288968bb2691e414",
+1142
 ],
 "doku/ph_sandstone_blocks_05_renk.jpg.import": [
 "f469bf5242499d01a994b0b35ca57f55c92d775a2bf8b2ad09c15a3fb0cd20c4",
 1142
 ],
 "doku/ph_sandstone_blocks_05_yuk.jpg.import": [
-"076fb31c5face28aea56076124998a7ae5add71ed148ca3a7933c4b2ccaf2112",
-1138
+"335915ef910d7117635defc08ec7f689b2041dc8bc78e38860a58bc9b5936e81",
+1141
 ],
 "doku/ph_sandstone_cracks_nor.jpg.import": [
 "06154776e1e1cbf3eaf0310d60474e19a2c1bdb7326a31a56719bfbd252a5fc7",
 1131
 ],
 "doku/ph_sandstone_cracks_orm.jpg.import": [
-"e0a7585b9fa6e624b6ef5730c7b98f23ec20a72b4c5c34a53a35bf424b60547f",
-1130
+"de257d9bc059584a6d864a4349470fdb3c80f682a2678f361ec777d70977f83c",
+1133
 ],
 "doku/ph_sandstone_cracks_renk.jpg.import": [
 "ce9866403fef6b38bdb9a44b31b8d9e4dfd4e167bfac436f5ef5f2c122382c73",
 1133
 ],
 "doku/ph_sandstone_cracks_yuk.jpg.import": [
-"dcebb47f305dddd9d6e8ac45a8d20c5943d4830cf71c128e5abf1663956ffb1b",
-1129
+"602222d96874df7974b3480ead3f0c4e977e0d9cc3874ba8a7166bf616fb96cf",
+1132
 ],
 "doku/ph_weathered_planks_nor.jpg.import": [
 "bbc048da6188c8df9f1d69dc49268f0b134a5765dcb88bbb5ab9b4976cdbcc52",
 1131
 ],
 "doku/ph_weathered_planks_orm.jpg.import": [
-"256249fc6b3c714d2be1dac9364a5ba45924ff0f19b6dedd08a0f2151f6eed6a",
-1130
+"8fb10eaf61066d3dd06156c7d140bc9082c5e99c4612b5507c2aa9e785c7d53b",
+1133
 ],
 "doku/ph_weathered_planks_renk.jpg.import": [
 "34b601ebcc036734f67715a9f9edfaf35ede5b4f113267c0a12b41a5979d74f5",
 1133
 ],
 "doku/ph_weathered_planks_yuk.jpg.import": [
-"87ce8b20ca086807662c4c70430007e10c8c3509962f5fb2ce319d8ec0ba6a8a",
-1130
+"9536f03958f3181072a6486eafe761cc8a23336e3aec228ba11f125770d7a79b",
+1133
 ],
 "doku/ph_white_sandstone_bricks_03_nor.jpg.import": [
 "1fa5e6a727fd4552d2aa7118f7765a54ee5ddfe2dfbd24017ce1c0382c052673",
 1157
 ],
 "doku/ph_white_sandstone_bricks_03_orm.jpg.import": [
-"8e93d12ce42edc453c5ecd2918d2978b6e541192fccc10874cf08ae45764aa4f",
-1157
+"fadcc924eedae877fc22b96ffaaa1665402fbb0c499a1587e7e08b114642871d",
+1160
 ],
 "doku/ph_white_sandstone_bricks_03_renk.jpg.import": [
 "c57a88955ab9805af3867315ca2a2524aa08b7dd96f832f08fb390cd5bfada2e",
 1160
 ],
 "doku/ph_white_sandstone_bricks_03_yuk.jpg.import": [
-"b919e611326733e07b304943bf94fa94d176cc3c996e37a4d7f41ecbb78022c1",
-1156
+"5e7e670865cf7934dfced1b882b3245ea3d3e0ca251e5cd8c303c8eb3d9abbd7",
+1159
 ],
 "doku/radar.png": [
 "e02136affa382a281ef68a5683821da505b0ba0a27a393855b9edb3a8b5b60c1",
@@ -1508,8 +1532,8 @@
 2685807
 ],
 "doku/saldiran_alt_orm.png.import": [
-"e79f51666c0f8a696a8d41c0ea5315d8e617316ef9db58f92d275aaee0c3a8da",
-1109
+"43f684fc7671c67500614553f372fd040216c17b00393d330a2f822e0ce72548",
+1112
 ],
 "doku/saldiran_alt_renk.png": [
 "a77b491169154309820042716412787e7514be3f840465c613248c0748f605f5",
@@ -1532,8 +1556,8 @@
 2785471
 ],
 "doku/saldiran_ust_orm.png.import": [
-"32984ccdd5372677da88da05f85204ed72f05bd02f34b7b7f15abb39ce15f105",
-1109
+"662026300978fa5f807cd4ade6b9a11e9e949c1482fd63659513c1213701879b",
+1112
 ],
 "doku/saldiran_ust_renk.png": [
 "bd6ed5c231452a2944080594df15d4a0e1f3c37359e16f73ee709413da337df0",
@@ -1556,8 +1580,8 @@
 2491411
 ],
 "doku/saldiran_yelek_orm.png.import": [
-"2f1327fda37e3cc1bea93aa03d9cf222353dd8d39187b02c6d261cddd6900364",
-1115
+"aaec9feafc390919e43cda84ff3ce10b1b7974339fcf22065ac7bf30ed6d5a7b",
+1118
 ],
 "doku/saldiran_yelek_renk.png": [
 "d6929b7806080ceaec33518bcf2d403104fb8e5a6dea89bbbeedf2f2a3dba5ba",
@@ -1580,8 +1604,8 @@
 3107075
 ],
 "doku/savunan_alt_orm.png.import": [
-"282424f5afce6c862021213638fbf41db6c919f4339862519e1e17ace7715afd",
-1106
+"9dedac6162a51836e76eeaddac4e10ba1e62d7798d04a2b423645941a8a2e339",
+1109
 ],
 "doku/savunan_alt_renk.png": [
 "693e42cb79b45c9c66424244383d1c24a4e18fc92cecdd38b0c53e4c71f4f7bb",
@@ -1604,8 +1628,8 @@
 2815774
 ],
 "doku/savunan_ust_orm.png.import": [
-"44f252d74e7aaf1da0ce53289401c03c6904ec185c690b37733ace12aa18184c",
-1106
+"8bceccf25be956ca59a7fd7a8fc239253b8aee2989e9b7f22cc05a6c72fe8b1a",
+1109
 ],
 "doku/savunan_ust_renk.png": [
 "2f0c2ca32f99cb1dc0aadf66eb706797d6a29c891c32d315c6f80f19443192dc",
@@ -1628,8 +1652,8 @@
 2536741
 ],
 "doku/savunan_yelek_orm.png.import": [
-"1e8584691cec5793f99ae5fbab0a663a3a3e529dc2f672fd12c3c128270e5121",
-1112
+"be97fd3ba0f6808ed666c27785a1d6f2c0ca263c25f236e3a669ecaca77e8055",
+1115
 ],
 "doku/savunan_yelek_renk.png": [
 "21382757a23e7628e6a5f1103affa15357bdf63e2fad828d4c9eb145e507351b",
@@ -2159,6 +2183,10 @@
 "d58f2e4311b1b5b90a6c01b1895d3e0b0482c503a8ad484a30daa2bc327ce1da",
 1100
 ],
+"export_presets.cfg": [
+"540f39b7d7979a1583fd155a43c92d083fb83adbbfac15b5fe148c62241895fb",
+759
+],
 "golge/alaz.gdshader": [
 "dd74d625034e01090b5a26a1b2cf348fb824840a346a84577e97c32ba6524458",
 3047
@@ -2350,6 +2378,18 @@
 "ikon/olu.svg.import": [
 "74ca897bf15a5083e8ba344a99de4720e987727b2bac9ef0e580dc56570d74ee",
 1118
+],
+"ikon/oyun.ico": [
+"cb157c18183000f2c912ee539492037b5d8d7b6071853509006a11194e1e7676",
+135355
+],
+"ikon/oyun.png": [
+"397abe77abbfde138b8cda92758f94cb0f0935e1ab47c70d84eb47335eed5c91",
+88232
+],
+"ikon/oyun.png.import": [
+"108e865b805e29decbfce636192d59053155e70806fde9fc871e033f5240a7d6",
+1026
 ],
 "ikon/ses.svg": [
 "76cbc318d4454a257efaf08eb20984609eacfff4bf66fa7956c97683e6fec65b",
@@ -2780,8 +2820,8 @@
 1222
 ],
 "model/Barrel_01/textures/Barrel_01_explosive_arm_2k.jpg.import": [
-"a2369f56180cdca69000aa94d0943733082dfe7d214bb39ec49c1ba6876d1f29",
-1159
+"621b19a5bdfff2312be15c78dbf0fc2dce83669d3fbf3ca3825cea1751eacfc3",
+1162
 ],
 "model/Barrel_01/textures/Barrel_01_explosive_diff_2k.jpg.import": [
 "2893c03edeade8dd34e168083719ee9a1a95f10ccb56e6d6e806a46a990a0c1f",
@@ -2908,8 +2948,8 @@
 1230
 ],
 "model/covered_car/textures/covered_car_arm_2k.jpg.import": [
-"daae30456d7049a3d0a9b2c4acedbfbf30a5c5c7902922ee87b7ee82d82c043e",
-1137
+"b67c7a1028ad2f45f1f1d4e60728969b814868655642c94687c8b46012d6798b",
+1140
 ],
 "model/covered_car/textures/covered_car_diff_2k.jpg.import": [
 "f3e4d39bb53945688edbd41af26a49bda54d3c687922af54fbe4f613027a8b51",
@@ -3220,8 +3260,8 @@
 1217
 ],
 "model/utility_box_02/textures/utility_box_02_arm_2k.jpg.import": [
-"acbfbfff0261c92fade2418e96d0442ea28e76bcc0811e33143a451f5f6a9a8d",
-1149
+"ba39c1cedd7b68bfb873d1e5d9f47946be28514d2c5366fb8751f72453dc9477",
+1152
 ],
 "model/utility_box_02/textures/utility_box_02_diff_2k.jpg.import": [
 "a499f0a7f76240b92bea79d7793c62021e0abe2d93d849f6638a94a5bc7a6c39",
@@ -3268,8 +3308,8 @@
 1250
 ],
 "model/wine_barrel_01/textures/wine_barrel_01_arm_2k.jpg.import": [
-"8c27fc0f244363bebfcad21aacea2bb0dbb27383f63c1293beb77d0caa422653",
-1148
+"8be5ae1b895f5b8a60de561fb6d9be5da2bd7112d8b51a696a2f2382309c70ce",
+1151
 ],
 "model/wine_barrel_01/textures/wine_barrel_01_diff_2k.jpg.import": [
 "f74ae35f22606d2002d001c0b70bafc4866bf684239143e27354efa62887c982",
@@ -3336,8 +3376,8 @@
 1250
 ],
 "model/wooden_crate_01/textures/wooden_crate_01_arm_2k.jpg.import": [
-"b6b6bf3a90a826c9e7daea8693c25ba6a20b24c71b0d553d6fc16aa741a20c0d",
-1153
+"c3054cb4097055fe72d02b9860dc1e369c00007dbbe3c76f776199e9ff7183a4",
+1156
 ],
 "model/wooden_crate_01/textures/wooden_crate_01_diff_2k.jpg.import": [
 "222f1fe048769a6e3c8b82692318803b59226fc00e78348623e7271ea928f17e",
@@ -3352,8 +3392,8 @@
 1245
 ],
 "model/wooden_crate_02/textures/wooden_crate_02_arm_2k.jpg.import": [
-"57aefbca2c54a5e1dbda57fd809d4ef1f0de04d1fb0fce3060d04cd848e2c831",
-1153
+"3a5da9104c7bace34522bc4bef002c78690354d1171338d9f3b773fd371b10f1",
+1156
 ],
 "model/wooden_crate_02/textures/wooden_crate_02_diff_2k.jpg.import": [
 "c83d07fada63b8dc63ca9c5ff7cbcd7ece9b79d8f8169dddc7d947265535d8a0",
@@ -3388,8 +3428,8 @@
 140
 ],
 "project.godot": [
-"ff4e474224cb606d4e77892198eae57d611fbb9d281f44a45d2c8159a50597c8",
-1181
+"03294344c2fc8ee990bc862c0a93f4fd38637ce8c5ded538e66ed9f9988cd0fa",
+1285
 ],
 "ses/a_ahsap0.wav": [
 "900c501acc66a81c4fe3bf4b9b34faf53d0f469208fcc466e89469b770dc963b",

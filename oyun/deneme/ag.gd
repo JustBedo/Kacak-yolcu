@@ -26,9 +26,10 @@ func _ready() -> void:
 		yaz("bağlan ", error_string(ag.baglan(0, Oyun.kurulum.ad, "127.0.0.1", kapi))); var s := [0]; ag.ulasilamadi.connect(func(): s[0] = -1; yaz("ulaşılamadı")); ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
 		while s[0] == 0: await get_tree().process_frame
 		if s[0] < 0: get_tree().quit(); return
-	t = load("res://oyun.tscn").instantiate(); add_child(t); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]: yaz("  haber ", str(m).left(230)))
+	t = load("res://oyun.tscn").instantiate(); add_child(t); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in (["son", "tur", "bitti", "devre", "dog"] if OS.has_environment("KISA") else ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]): yaz("  haber ", str(m).left(230)))
 	get_viewport().disable_3d = OS.has_environment("RESIM")
 	while t.oy == null: await get_tree().process_frame
+	if t.mac: t.mac.haber.connect(func(_k, m): if m.t in ["son", "tur", "bitti", "devre", "kuruldu", "yazi"]: yaz("  hakem ", str(m).left(170)))
 	yaz("sahne hazır"); var o := t.oy; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	for q in a[2].split(";", false):
 		var c := q.strip_edges().split(":")
@@ -37,11 +38,18 @@ func _ready() -> void:
 			"tus": bas_(c[1], c[2] == "1"); await get_tree().process_frame
 			"bak": o.yaw = deg_to_rad(float(c[1])); o.pitch = deg_to_rad(float(c[2]))
 			"yer": var y := c[1].split_floats(","); o.g.y = Vector3(y[0], y[1], y[2]); o.g.h = Vector3.ZERO
-			"yan": # öteki oyuncunun yakınına, onu gören bir yere geç
-				var p: Oteki = t.ot[int(c[1])]
-				for i in 24:
-					var y := p.y + Basis(Vector3.UP, i * TAU / 24) * Vector3(0, .05, float(c[2]))
-					if t.w.gorur(p.y + Vector3(0, 1.4, 0), y + Vector3(0, 1.4, 0)) and t.w.isin(y + Vector3(0, .5, 0), y - Vector3(0, .5, 0)): o.g.y = y; o.g.h = Vector3.ZERO; yaz("yanında ", p.b.ad, " ", y); break
+			"yan": yan(t.ot[int(c[1])], float(c[2]))
+			"oto": # kendi kendine oynar: rakibin yanına geçip ateş eder; sahibi hazırlık süresini kısaltır
+				var son := Time.get_ticks_msec() + float(c[1]) * 1000; var sn := 0
+				while Time.get_ticks_msec() < son and t.d.get("faz", "") != "bitti":
+					if t.mac and t.mac.faz == "don" and t.mac.son - t._saat > 1.5: t.mac.son = t._saat + 1.5
+					var R := t.ot.values().filter(func(p): return p.canli and p.visible and p.b.tk != t.tk()); sn += 1
+					if o.canli and R and t.d.faz in ["oyun", "kurulu"] and rol == "konuk":
+						if sn % 150 == 1: yan(R.pick_random(), 6.0)
+						nisan(); bas_("ates", sn % 150 > 40 and sn % 24 < 18)
+					else: bas_("ates", false)
+					await get_tree().process_frame
+				bas_("ates", false)
 			"resim": # yalnız göstergeler
 				var vp := get_viewport(); vp.disable_3d = true
 				for i in 4: await get_tree().process_frame
@@ -69,6 +77,10 @@ func _ready() -> void:
 			"yaz": var e := Expression.new(); e.parse(c[1], ["t", "o"]); yaz(c[1], " = ", e.execute([t, o]))
 			"cik": get_tree().quit(); return
 	say(); get_tree().quit()
+func yan(p: Oteki, uz: float) -> void:
+	for i in 24:
+		var y := p.y + Basis(Vector3.UP, i * TAU / 24) * Vector3(0, .05, uz)
+		if t.w.gorur(p.y + Vector3(0, 1.4, 0), y + Vector3(0, 1.4, 0)) and t.w.isin(y + Vector3(0, .5, 0), y - Vector3(0, .5, 0)): t.oy.g.y = y; t.oy.g.h = Vector3.ZERO; return
 func bas_(ad: String, b: bool) -> void: var e := InputEventAction.new(); e.action = ad; e.pressed = b; Input.parse_input_event(e)
 func nisan() -> void:
 	var L := t.ot.values().filter(func(p): return p.canli and p.b.tk != t.tk() and p.visible); if L.is_empty(): return
