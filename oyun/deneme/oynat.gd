@@ -12,6 +12,8 @@ func _ready() -> void:
 		o.yaw = deg_to_rad(float(q[1])); o.pitch = deg_to_rad(float(q[2])); var T: PackedStringArray = q[3].split("+", false)
 		for k in T:
 			if k == "doldur": o.doldur()
+			elif k == "incele": o.incele()
+			elif k.begins_with("sec_"): o.sec(k.trim_prefix("sec_"))
 			elif k.begins_with("yer_"): var y := k.trim_prefix("yer_").split_floats(","); o.dog(Vector3(y[0], y[1], y[2]), deg_to_rad(float(q[1]))); o.pitch = deg_to_rad(float(q[2]))
 			elif k == "menu": t.oy.girdi = false; t.menu.ac()
 			else: Input.action_press(k)

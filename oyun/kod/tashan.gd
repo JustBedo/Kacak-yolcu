@@ -3,7 +3,7 @@ extends Talim
 # Taşhan: harita, yükleme ekranı, doğuş yeri ve gezinen adamlar. Maç kuralları gelene kadar serbest dolaşılır
 const PARCA := ["han", "sokak", "esya"]
 # ad, yer, bakış yönü (derece, 0 kuzey, artı sola)
-const YERLER := [["Saldırı doğuşu", Vector3(31.7, .05, 58.3), 0.0], ["Orta sokak", Vector3(38.6, .05, 53), 0.0], ["Çarşı", Vector3(45.4, 1.85, 27), 50.0], ["Han avlusu", Vector3(24.6, 1.85, 24.6), 45.0], ["Çınar Meydanı", Vector3(52.2, 1.85, 13.8), -65.0], ["Balkon", Vector3(58, 3.65, 18), 0.0], ["A uzun", Vector3(68, .05, 56), 0.0], ["Savunma doğuşu", Vector3(32.4, 1.85, 4.8), 180.0], ["Abbara", Vector3(9, .05, 60), 0.0]]
+const YERLER := [["Saldırı doğuşu", Vector3(31.7, .05, 58.3), -52.0], ["Orta sokak", Vector3(38.6, .05, 53), 0.0], ["Çarşı", Vector3(45.4, 1.85, 27), 50.0], ["Han avlusu", Vector3(24.6, 1.85, 24.6), 45.0], ["Çınar Meydanı", Vector3(52.2, 1.85, 13.8), -65.0], ["Balkon", Vector3(58, 3.65, 18), 0.0], ["A uzun", Vector3(68, .05, 56), 0.0], ["Savunma doğuşu", Vector3(32.4, 1.85, 4.8), 180.0], ["Abbara", Vector3(9, .05, 60), 0.0]]
 var harita: Harita
 var _yer := 0
 var _perde: CanvasLayer
