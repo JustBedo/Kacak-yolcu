@@ -32,15 +32,15 @@ def uclar(D, bolge, p0, p1, w, y0, hs, K, pay=.05, dis=.012):
     return int(n)
 # aynı adlı iki tabela olmasın: levhanın ortası -> desenler.SEMA sırası
 TABELA = (((71.9, 4.9, 28.2), 19), ((21.1, 3.1, 58.9), 20), ((32.3, 3.5, 65.9), 21), ((31.3, 5.5, 24.2), 12), ((44.2, 3.5, 56.7), 17), ((48.6, 3.5, 66.1), 16))
-def tabelalar(D, eski=8):
-    """tabela dokusu 2 x eski satırdan 2 x SATIR satıra geçti; UV'yi taşır, yinelenen adları değiştirir"""
+def tabelalar(D):
+    """yinelenen adları değiştirir: levhanın UV'si tabela dokusunda (2 x SATIR) başka satıra taşınır"""
     from desenler import SATIR
     n = 0
     for (b, m), d in D.items():
         if m != 'tabela': continue
         g = d['h']; u = d['u'].astype(float)
         for h in np.unique(g):
-            i = np.flatnonzero(g == h); o = d['p'][i].mean(0); q = u[i].copy(); v = np.abs(q[:, 1]) * eski; x, y = int(q[:, 0].mean() * 2), int(v.mean()); f = np.c_[q[:, 0] * 2 - x, v - y]; no = y * 2 + x
+            i = np.flatnonzero(g == h); o = d['p'][i].mean(0); q = u[i].copy(); v = np.abs(q[:, 1]) * SATIR; x, y = int(q[:, 0].mean() * 2), int(v.mean()); f = np.c_[q[:, 0] * 2 - x, v - y]; no = y * 2 + x
             for yer, yeni in TABELA:
                 if np.abs(o - yer).max() < .8: no = yeni; n += 1
             u[i] = np.c_[(f[:, 0] + no % 2) / 2, (f[:, 1] + no // 2) / SATIR * np.sign(q[:, 1])]
