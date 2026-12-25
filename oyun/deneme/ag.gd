@@ -27,10 +27,11 @@ func _ready() -> void:
 			while ag.no == 0: await get_tree().process_frame
 	elif rol == "sahip": yaz("oda ", error_string(ag.ac(kapi, Oyun.kurulum.ad, {"kisi": Oyun.kurulum.kisi, "hedef": Oyun.kurulum.hedef, "zorluk": Oyun.kurulum.zorluk})))
 	else:
-		yaz("bağlan ", error_string(ag.baglan(0, Oyun.kurulum.ad, "127.0.0.1", kapi))); var s := [0]; ag.ulasilamadi.connect(func(): s[0] = -1; yaz("ulaşılamadı")); ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
+		yaz("bağlan ", error_string(ag.baglan(0, Oyun.kurulum.ad, "127.0.0.1", kapi, 12.0))); var s := [0]; ag.ulasilamadi.connect(func(): s[0] = -1; yaz("ulaşılamadı")); ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
 		while s[0] == 0: await get_tree().process_frame
 		if s[0] < 0: get_tree().quit(); return
 	if rol == "sahip" and OS.has_environment("UYU"): await get_tree().create_timer(float(OS.get_environment("UYU"))).timeout # haritası konuklardan geç açılan sahip
+	if OS.has_environment("DON_" + rol): yaz("donuyor"); OS.delay_msec(int(float(OS.get_environment("DON_" + rol)) * 1000)); yaz("çözüldü") # yüklerken takılıp kalan bilgisayar
 	if OS.has_environment("EKRAN"): get_viewport().disable_3d = true # ekranlı ama yalnız göstergeler: gerçek kapanış denenir
 	t = load("res://oyun.tscn").instantiate(); add_child(t); Ayarlar.d.kap = Oyun.kurulum.get("kap", {}); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in (["son", "tur", "bitti", "devre", "dog"] if OS.has_environment("KISA") else ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]): yaz("  haber ", str(m).left(230)))
 	get_viewport().disable_3d = OS.has_environment("RESIM") or OS.has_environment("EKRAN")

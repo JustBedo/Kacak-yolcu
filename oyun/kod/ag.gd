@@ -92,7 +92,7 @@ func _no(p: ENetPacketPeer) -> int:
 	for k in es: if es[k].p == p: return k
 	return 0
 func _baglandi(p: ENetPacketPeer, surum: int) -> void:
-	p.set_timeout(32, 5000, 12000)
+	p.set_timeout(32, 20000, 45000) # taraflardan biri haritayı yüklerken bir süre ses vermeyebilir; ikisi de oyundayken kısalır
 	if sahip:
 		if surum != SURUM: p.send(0, paketle({"t": "yok", "neden": "Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
 		var k := 2
@@ -100,6 +100,7 @@ func _baglandi(p: ENetPacketPeer, surum: int) -> void:
 		if k > AZAMI + 1: p.send(0, paketle({"t": "yok", "neden": "Oda dolu"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
 		es[k] = {"p": p, "ad": "", "hazir": false, "tk": "?", "say": 0, "sn": 0, "kim": "", "kur": "", "kap": {}, "gel": 0}; return
 	_bek = 6; es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad, "kim": kim, "kur": Ayarlar.d.get("kur", ""), "kap": Ayarlar.d.get("kap", {})})
+func _oyunda(k: int) -> void: es[k].p.set_timeout(32, 5000, 12000)
 func _koptu(p: ENetPacketPeer, veri: int) -> void:
 	var k := _no(p)
 	if k == 0:
@@ -135,7 +136,9 @@ func _mesaj(k: int, m: Dictionary) -> void:
 		match m.t:
 			"hos": no = m.no; kurulum = m.kurulum; _bek = 0; es[SAHIP].ad = m.ad; katildi.emit(no, m)
 			"yok": _neden = m.neden
-			_: geldi.emit(SAHIP, m)
+			_:
+				if not es[SAHIP].has("oyunda"): es[SAHIP].oyunda = true; _oyunda(k)
+				geldi.emit(SAHIP, m)
 		return
 	match m.t:
 		"gir":
@@ -146,7 +149,7 @@ func _mesaj(k: int, m: Dictionary) -> void:
 			if es[k].kim in _yasak or es[k].kur in _yasak: at(k, "Oda sahibi seni bu odadan çıkardı"); return
 			_eskisi(k); yolla(k, {"t": "hos", "no": k, "ad": ad, "kurulum": kurulum, "saat": saat.call() if saat.is_valid() else 0.0})
 		"hazir":
-			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); es[k].tk = tk if tk is String and tk in ["A", "S"] else "?"; katildi.emit(k, kayit(k))
+			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); es[k].tk = tk if tk is String and tk in ["A", "S"] else "?"; _oyunda(k); katildi.emit(k, kayit(k))
 		_:
 			var t := Denet.konuktan(m)
 			if t and es[k].hazir: geldi.emit(k, t)

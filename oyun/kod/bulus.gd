@@ -151,7 +151,7 @@ func _sonraki() -> void: # sıradaki adresi oyun bağlantısıyla dener
 	if ag == null or ag.no: return
 	if _sira.is_empty(): olmadi.emit("Odaya ulaşılamadı. Ağ bu bağlantıya izin vermiyor olabilir"); return
 	var a: Array = _sira.pop_front()
-	if ag.baglan(_kapi, _adim, a[0], a[1], 4.0): _sonraki()
+	if ag.baglan(_kapi, _adim, a[0], a[1], 4.0 if _aday else 12.0): _sonraki() # elle yazılan ya da aynı ağdaki tek adrese daha uzun süre: sahibi haritayı yüklüyor olabilir
 func _dinle_tik(dt: float) -> void: # iki taraf birbirine küçük paketler yollar; sahibinden ilk ulaşan paketin geldiği adres çalışan yoldur
 	_dinle -= dt; var bul := []
 	while _u.get_available_packet_count() > 0:
@@ -187,7 +187,7 @@ func _mesaj(m: Dictionary) -> void:
 			var q: Variant = m.get("payload"); if _hedef == "" or m.get("src") != _hedef or not q is Dictionary: return
 			if q.has("e"): olmadi.emit("Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"); return
 			if _u == null or _aday: return
-			_aday = adres_oku(q.get("k")); bildir("Oda bulundu, bağlanılıyor"); _del_ekle(_aday, PackedByteArray()); _dinle = 5
+			_aday = adres_oku(q.get("k")); bildir("Oda bulundu, bağlanılıyor"); _del_ekle(_aday, PackedByteArray()); _dinle = 8
 			if _aday.is_empty(): olmadi.emit("Odaya ulaşılamadı")
 		"EXPIRE": if _u and _aday.is_empty(): olmadi.emit("Bu kodla açık oda yok")
 		"ERROR", "INVALID-KEY": _ws.close()
