@@ -4,7 +4,7 @@ Taşhan haritasında bomba modu. Tek başına botlarla ya da arkadaşlarınla oy
 AÇMAK İÇİN
 Kurulum programıyla (BaskinKur.exe): çift tıkla, İleri düğmesiyle ilerle. Yönetici parolası istemez. Oyun masaüstündeki Baskın simgesinden açılır, Windows ayarlarındaki uygulama listesinden kaldırılır.
 Zip dosyasıyla (Baskin.zip): sağ tıkla ve "Tümünü ayıkla" de, açılan klasördeki Baskin.exe dosyasına çift tıkla. Oyunu zipin içinden çalıştırma. Baskin.pck aynı klasörde kalmalı, oyunun haritası ve sesleri onun içinde.
-Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı oyunu yapan arkadaşından aldıysan "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma.
+Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı oyunu yapan arkadaşından aldıysan "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma. Windows 11'de Akıllı Uygulama Denetimi açıksa imzasız oyunlar hiç açılmaz, o bilgisayarda tarayıcıdaki ilk Baskın oynanır.
 Güvenlik duvarı sorarsa özel ağlar için izin ver. Aynı evdeki ya da okuldaki arkadaşların odanı böyle görür.
 Haritanın ilk yüklenişi uzun sürebilir: oyun o sırada ekran kartını hazırlar. Sonraki açılışlar daha kısa sürer.
 
