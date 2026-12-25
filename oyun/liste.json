@@ -132,8 +132,8 @@
 160
 ],
 "deneme/afis.gd": [
-"82dd27d733d30c9d5f0c3d7fe5020e834ff82111b40a3f5f40ffcc58c57770ea",
-2789
+"6b71ef3f9d1029ac4ba6d77b411dc608505583d13a5009aa5aedbce6f9f4c973",
+2844
 ],
 "deneme/afis.gd.uid": [
 "8595283777700049e14a113f9df84ca380789a1b3de035954c738890215a8200",
@@ -485,6 +485,18 @@
 ],
 "deneme/yaricik.tscn": [
 "720eba8868aee0972facfab18a03cbf29d03ad3e481d167a35b264586e5bce37",
+162
+],
+"deneme/yeniden.gd": [
+"f2dc542506cf9892ab6801248526760600715d8773f53956436fb5e1945e06f4",
+829
+],
+"deneme/yeniden.gd.uid": [
+"b5b0a9a4848ba2495bb4d38f8beeb63b695f6f188dd2da731395a70bc357e767",
+20
+],
+"deneme/yeniden.tscn": [
+"6d856757fced9b84258438a96da535f32aff7b77defd552e0c40cf7dd0c4ad7f",
 162
 ],
 "deneme/yuru.gd": [
@@ -1146,6 +1158,30 @@
 "doku/guvercin_renk.png.import": [
 "d3b71adcf783dc149c657dd0404d1c63e74109cd4676a751ee35175c9d3ed0bf",
 1099
+],
+"doku/h_isr_a.png": [
+"e2fa75a13aeaff385895d92b7bb7c88616ab278cf83f08ced24a38724e818b94",
+1547105
+],
+"doku/h_isr_a.png.import": [
+"4b77bae0b46baf6afe427b15dd7313b5926b7f4abc51dcbd4d9d4d596ebdc554",
+1082
+],
+"doku/h_isr_b.png": [
+"0056aeebcca7ecb28a66747c62e92f2b004e8f9b10dd59e9bed56d434473b940",
+1564708
+],
+"doku/h_isr_b.png.import": [
+"74eca495fd736856a6ca541163dea4ef190f39b21007adb79baa51ccb2da1977",
+1081
+],
+"doku/h_isr_ok.png": [
+"7876df17481597126853066d12cca3c18242ac6cde24b38655a568e4b670ab9f",
+729924
+],
+"doku/h_isr_ok.png.import": [
+"d556737ac148eebaedfc67757d75e1773feac58a818a0fa391736c23ba71069e",
+1085
 ],
 "doku/h_kilim1.png": [
 "1de48e0e9e59374d0b6e6651863672f17b3a5b25fa89f5b9be52d4b83e3c59e8",
@@ -3144,8 +3180,8 @@
 20
 ],
 "kod/harita.gd": [
-"bcf5a37417d10cb42f6ea43d2719005cfb6744d31ee3bc1296f4a57028207418",
-16035
+"5b04741416ec0aca6989c38033e36f0cc165c9d10387cdf259c19752260e51f8",
+17624
 ],
 "kod/harita.gd.uid": [
 "3836ffc50704eef7cf587990edd71ec8384bfd3bbb8c50238cacab0446734526",

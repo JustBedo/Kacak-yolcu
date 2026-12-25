@@ -99,7 +99,7 @@ static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sah
 	for i in K.size():
 		h.add_child(K[i]); p.oran((i + 1.0) / K.size()); await t.process_frame; await t.process_frame
 		if not sag(s): _birak(K); return null
-	p.dilim(.6, 1); p.yaz("ışık ve yansımalar yerleşiyor"); print_verbose("Harita: ışık"); h.isik(); await t.process_frame
+	p.dilim(.6, 1); p.yaz("ışık ve yansımalar yerleşiyor"); print_verbose("Harita: ışık"); h.isik(); h.isaret(); await t.process_frame
 	if not sag(s): return null
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
 		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; k.cull_mask = YANSIMA_K; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12 # kamera kutuları görür, haritayı çizmez: her karede yalnız bir kutunun bir yüzü çizilir
@@ -119,7 +119,7 @@ static func _birak(K: Array[Node3D]) -> void: # sahneye giremeden kalan parçala
 var isiklar := [] # [yer, renk, güç, menzil]
 func _init(parcalar: Array) -> void:
 	for a in parcalar: ekle(a)
-	if parcalar: isik()
+	if parcalar: isik(); isaret()
 func ekle(a: String) -> void: add_child(kur(a))
 func kur(a: String) -> Node3D:
 	var y := "res://varlik/h_%s.scn" % a
@@ -142,6 +142,17 @@ static func _kasalar() -> MultiMeshInstance3D:
 	var L: Array = JSON.parse_string(FileAccess.get_file_as_string("res://veri/kasa.json")); var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = BoxMesh.new(); m.mesh.size = Vector3.ONE * 2; m.instance_count = L.size()
 	for i in L.size(): var q: Array = L[i]; m.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(q[3])) * Basis.from_scale(Vector3(q[4], q[5], q[6])), Vector3(q[0], q[1], q[2])))
 	var o := MultiMeshInstance3D.new(); o.multimesh = m; o.material_override = malzeme("karanlik"); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return o
+# duvarlardaki boyalı yol işaretleri (atolye/harita/isaretler.py): [harf, yer, duvarın baktığı yön, ok (-1 sol, 0 yok, 1 sağ)]
+const ISARET := [["b", Vector3(30.8, 1.95, 56.5), Vector3.BACK, -1], ["a", Vector3(42.19, 1.95, 55.7), Vector3.LEFT, 1], ["a", Vector3(71.943, 1.95, 63), Vector3.LEFT, -1], ["b", Vector3(10.7, 1.95, 39.6), Vector3.BACK, 1], ["b", Vector3(34.748, 1.95, 39.2), Vector3.RIGHT, -1],
+	["b", Vector3(31.2, 3.75, 22.3), Vector3.RIGHT, 1], ["a", Vector3(50.1, 3.75, 21.6), Vector3.BACK, 1], ["b", Vector3(33.6, 3.75, 2.327), Vector3.BACK, -1], ["a", Vector3(41.4, 3.75, 2.377), Vector3.BACK, 1],
+	["b", Vector3(13.2, 4.15, 26.4), Vector3.FORWARD, 0], ["a", Vector3(61.6, 4.15, 3.445), Vector3.BACK, 0], ["a", Vector3(72, 4.15, 15.2), Vector3.LEFT, 0]]
+func isaret() -> void:
+	for q in ISARET:
+		var n: Vector3 = q[2]; var b := Basis(Vector3.UP.cross(n), n, Vector3.DOWN); var ok: int = q[3]
+		_boya("h_isr_" + q[0], Transform3D(b, q[1] + Vector3.UP * (.28 if ok else 0.0)), Vector2.ONE * (1.2 if ok else 1.75))
+		if ok: _boya("h_isr_ok", Transform3D(b.rotated(n, 0.0 if ok > 0 else PI), q[1] + Vector3.DOWN * .64), Vector2(1.16, .58))
+func _boya(ad: String, t: Transform3D, boy: Vector2) -> void:
+	var d := Decal.new(); d.texture_albedo = Depo.al("res://doku/%s.png" % ad); d.transform = t; d.size = Vector3(boy.x, .3, boy.y); d.cull_mask = Efekt.DUNYA_K; d.upper_fade = 1e-3; d.lower_fade = 1e-3; d.normal_fade = .4; d.albedo_mix = .94; d.distance_fade_enabled = true; d.distance_fade_begin = 55; d.distance_fade_length = 12; add_child(d)
 func isik() -> void:
 	if ResourceLoader.exists("res://varlik/isik.res"): var g := LightmapGI.new(); g.name = "Isik"; g.light_data = load("res://varlik/isik.res"); add_child(g)
 # yansıma kutuları: [orta, boy, kapalı mı]
