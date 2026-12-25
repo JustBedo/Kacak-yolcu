@@ -1,5 +1,5 @@
 # Maç sahnesini yazılı komutlarla oynatır ve resim çeker: -- deneme <resim öneki> "komut;komut;..."
-# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | hiz:<kat> | bas (hazırlığı bitir) | yaz:<ifade>
+# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | hiz:<kat> | bas (hazırlığı bitir) | isa:<oyuncu>:<x>,<y>,<z>[:<rakip>] | yaz:<ifade>
 extends Node3D
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3); var vp := get_viewport(); vp.disable_3d = true; var t: Oyun = load("res://oyun.tscn").instantiate(); add_child(t)
@@ -30,5 +30,6 @@ func _ready() -> void:
 			"can": ben.can = float(c[1]); t.mac.env(ben)
 			"oldur": t.mac.hasar(ben, t.mac.hepsi("S" if ben.tk == "A" else "A", true)[0], 400, "kurt", 0, {})
 			"bas": t.mac.son = 0.0
+			"isa": var y := c[2].split_floats(","); t.mac.mesaj(int(c[1]), {"t": "isa", "y": Vector3(y[0], y[1], y[2]), "k": int(c[3]) if c.size() > 3 else 0}) # isa:<oyuncu>:<yer>:<rakip>
 			"yaz": var e := Expression.new(); e.parse(c[1], ["t", "o", "ben"]); print(c[1], " = ", e.execute([t, o, ben]))
 	print("bitti ", (Time.get_ticks_msec() - t0) / 1000.0, " sn, faz ", t.d.faz, " skor ", t.d.skor, " ben ", t.bk()); get_tree().quit()

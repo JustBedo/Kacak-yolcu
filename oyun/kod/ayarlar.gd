@@ -1,7 +1,7 @@
 class_name Ayarlar
 # Kullanıcı ayarları: dosyada saklanır, değişince hemen uygulanır
 const YOL := "user://ayarlar.json"
-const VARS := {"duyarlik": 1.6, "ses": .8, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
+const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
 const KALITE := ["Düşük", "Orta", "Yüksek", "Çok yüksek"]
 # msaa, ssaa, gölge haritası, gölge yumuşaklığı, gölge uzaklığı, köşe gölgesi, sıçrayan ışık, ayrıntı eşiği
 const K := [[0, 1, 2048, 1, 45, 0, false, 2.0], [1, 2, 4096, 2, 60, 1, false, 1.0], [2, 2, 4096, 3, 80, 2, false, 1.0], [3, 2, 8192, 4, 110, 3, true, .7]]
@@ -17,7 +17,7 @@ static func yukle() -> void:
 		if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: d.kalite = 0; d.olcek = .75
 	d.ad = ad_duzelt(d.ad); var m: Dictionary = VARS.mac.duplicate(); var e = d.mac
 	if e is Dictionary: m.zorluk = clampi(int(e.get("zorluk", 2)), 1, 4); m.kisi = clampi(int(e.get("kisi", 5)), 1, 5); m.hedef = int(e.get("hedef", 8)) if int(e.get("hedef", 8)) in [5, 8, 13] else 8; m.taraf = e.get("taraf", "?") if e.get("taraf", "?") in ["A", "S", "?"] else "?"; m.bot = e.get("bot", true) == true; m.modem = e.get("modem", false) == true
-	d.mac = m; d.kalite = clampi(int(d.kalite), 0, 3); d.kare = int(d.kare); d.olcek = clampf(d.olcek, .5, 1.0); d.fov = clampf(d.fov, 80, 120); d.duyarlik = clampf(d.duyarlik, .1, 12)
+	d.mac = m; d.kalite = clampi(int(d.kalite), 0, 3); d.kare = int(d.kare); d.olcek = clampf(d.olcek, .5, 1.0); d.fov = clampf(d.fov, 80, 120); d.duyarlik = clampf(d.duyarlik, .1, 12); d.durbun = clampf(d.durbun, .3, 4); d.parlak = clampf(d.parlak, .7, 1.5); d.nis = Nisangah.oku(d.nis)
 static func ad_duzelt(a) -> String: var s := str(a).strip_edges().strip_escapes().left(16); return s if s else "Oyuncu"
 static func kaydet() -> void:
 	var f := FileAccess.open(YOL, FileAccess.WRITE)
@@ -27,8 +27,9 @@ static func dikey(yatay: float) -> float: return rad_to_deg(2 * atan(tan(deg_to_
 static func uygula(vp: Viewport, ort: Ortam = null) -> void:
 	var q: Array = K[d.kalite]; vp.msaa_3d = q[0]; vp.screen_space_aa = q[1]; vp.scaling_3d_scale = d.olcek; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if d.olcek < .99 else Viewport.SCALING_3D_MODE_BILINEAR; vp.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if d.kalite > 0 else Viewport.ANISOTROPY_4X; vp.mesh_lod_threshold = q[7]
 	RenderingServer.directional_shadow_atlas_set_size(q[2], false); RenderingServer.directional_soft_shadow_filter_set_quality(q[3]); RenderingServer.positional_soft_shadow_filter_set_quality(q[3]); RenderingServer.environment_set_ssao_quality([1, 2, 2, 3][d.kalite], d.kalite < 3, .5, 2, 40, 120); RenderingServer.environment_set_ssil_quality(2, true, .5, 4, 40, 120)
-	if ort: ort.e.ssao_enabled = q[5] > 0; ort.e.ssil_enabled = q[6]; ort.gunes.directional_shadow_max_distance = q[4]
+	if ort: ort.e.tonemap_exposure = d.parlak; ort.e.ssao_enabled = q[5] > 0; ort.e.ssil_enabled = q[6]; ort.gunes.directional_shadow_max_distance = q[4]
 	Engine.max_fps = d.kare if tavan == 0 else mini(tavan, d.kare) if d.kare else tavan; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(.0001, d.ses * d.ses)))
+	var ko := AudioServer.get_bus_index("Ortam"); if ko >= 0: AudioServer.set_bus_volume_db(ko, linear_to_db(maxf(.0001, d.ortam * d.ortam)))
 	var kn := AudioServer.get_bus_index("Konusma"); if kn >= 0: AudioServer.set_bus_volume_db(kn, linear_to_db(maxf(.0001, d.konusma * d.konusma)))
 	if AudioServer.input_device != d.mik and (d.mik == "Default" or d.mik in AudioServer.get_input_device_list()): AudioServer.input_device = d.mik
 	var w := DisplayServer.window_get_mode(); var tam := w == DisplayServer.WINDOW_MODE_FULLSCREEN or w == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN

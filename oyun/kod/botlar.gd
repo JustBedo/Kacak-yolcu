@@ -10,7 +10,7 @@ var _bak_t := 0.0
 var alanlar := {} # bomba alanı -> kurulabilecek noktalar
 var takilan := {} # yol ağı denetimi: botların takıldığı yerler
 func _init(m: Mac, seviye := 2) -> void:
-	mac = m; zor = Bot.ZOR[clampi(seviye, 1, 4)]; mac.yeni_tur = yeni_tur; var Y := mac.yol
+	mac = m; zor = Bot.ZOR[clampi(seviye, 1, 4)]; mac.yeni_tur = yeni_tur; mac.isaret = isaret; var Y := mac.yol
 	for a in Harita.HEDEF: alanlar[a] = []
 	for i in Y.nokta.size():
 		var a := Harita.alan(Y.nokta[i])
@@ -27,11 +27,20 @@ func cikar(id: int) -> void:
 	mac.cikar(id)
 func birak() -> void:
 	for id in l.keys(): cikar(id)
-	mac.yeni_tur = Callable(); mac = null
+	mac.yeni_tur = Callable(); mac.isaret = Callable(); mac = null
 func _ad() -> String: # önce istenen adlar, sonra ötekiler; aynı ad iki kez verilmez
 	var L: Array = Ayar.v.botad; var n := int(Ayar.v.botad_ilk); var var_ := mac.hepsi().map(func(q): return q.ad); var bos := func(a): return not var_.has("BOT " + a)
 	var s := L.slice(0, n).filter(bos); if s.is_empty(): s = L.slice(n).filter(bos)
 	return "BOT " + (s if s else L).pick_random()
+# takım arkadaşının işareti: rakipse bütün botlar oraya döner, yerse en yakın iki bot gidip tutar, silahsa en yakını alır
+func isaret(p: Mac.Kisi, q: Dictionary) -> void:
+	var n: float = mac.simdi.call(); var L := l.values().filter(func(b): return b.p.canli and b.p.tk == p.tk)
+	if q.k:
+		for b: Bot in L: b.duy({"tip": "isaret", "y": q.y}, b.uzak(q.y) * .3, n)
+		return
+	L = L.filter(func(b): return not b.p.c4 and not b.kul and (not q.has("no") or not iyi(b.p.bir))); L.sort_custom(func(a, b): return a.uzak(q.y) < b.uzak(q.y))
+	var on := Vector3(q.y.x - p.y.x, 0, q.y.z - p.y.z).normalized()
+	for b: Bot in L.slice(0, 1 if q.s else 2): b.emir = {"y": q.y, "t": (mac.son if mac.faz == "don" else n) + 12, "faz": mac.faz, "bak": q.y + on * 9, "no": q.get("no", -1)}
 func yeni_tur() -> void:
 	alim = {}; _eller.clear()
 	var h: Array = Harita.HEDEF.keys(); var r := randf(); var tarz := "hizli" if r < .28 else "bol" if r < .60 else "yavas"; tahta = {"A": {"hedef": h.pick_random(), "tarz": tarz, "git": tarz == "hizli", "en_gec": randf_range(15, 27) if tarz == "bol" else randf_range(20, 40), "say": 0}, "S": {"al": {}}}

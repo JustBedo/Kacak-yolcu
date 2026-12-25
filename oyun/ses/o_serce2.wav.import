@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://m3vtg0028twl"
-path="res://.godot/imported/o_dis.wav-78c8172a0fa654afb5e97733bd008a2d.sample"
+uid="uid://puucl2log0b4"
+path="res://.godot/imported/o_serce2.wav-df7df2caa0e520a90246b3da5a266730.sample"
 
 [deps]
 
-source_file="res://ses/o_dis.wav"
-dest_files=["res://.godot/imported/o_dis.wav-78c8172a0fa654afb5e97733bd008a2d.sample"]
+source_file="res://ses/o_serce2.wav"
+dest_files=["res://.godot/imported/o_serce2.wav-df7df2caa0e520a90246b3da5a266730.sample"]
 
 [params]
 

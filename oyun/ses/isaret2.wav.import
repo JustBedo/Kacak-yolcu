@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://yktubkevnqva"
-path="res://.godot/imported/o_yel.wav-ec7dc27381749a93ac9732fe04d81cdf.sample"
+uid="uid://csssy201sr62q"
+path="res://.godot/imported/isaret2.wav-c648f76787bc7e88f75f92b082b35ba5.sample"
 
 [deps]
 
-source_file="res://ses/o_yel.wav"
-dest_files=["res://.godot/imported/o_yel.wav-ec7dc27381749a93ac9732fe04d81cdf.sample"]
+source_file="res://ses/isaret2.wav"
+dest_files=["res://.godot/imported/isaret2.wav-c648f76787bc7e88f75f92b082b35ba5.sample"]
 
 [params]
 

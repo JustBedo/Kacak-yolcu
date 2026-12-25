@@ -34,7 +34,7 @@ func _ses_cal(a: String, g: float) -> void:
 	if a == "k_sus": ses.sustur("k_don"); ses.sustur("k_cek")
 	else: ses.cal(a, g, 1.0, false) # atış seslerinin yankısı kendi içinde
 func _kesti(b: Dictionary) -> void: ses.cal("k_et" if b.kim != null else Bicak.SES[Dunya.MAL[b.m].ses], .8 if b.kim != null else .6)
-func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps
+func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.duyar_d = Ayarlar.d.durbun; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps
 func _unhandled_input(ev: InputEvent) -> void:
 	if oy == null: return
 	if ev is InputEventKey and ev.pressed and not ev.echo:

@@ -145,7 +145,11 @@ func _karar(n: float) -> void:
 		else: hazir = true; bakis = Harita.ORTA[1 if p.tk == "A" else 0]; git(q, "yokla"); return
 	if emir: # insanın işaretiyle gelen istek
 		if n > emir.t or mac.faz == "kurulu" and emir.faz != "kurulu" or p.c4: emir = {}
-		else: git(emir.y, "emir"); return
+		elif emir.no >= 0 and (not mac.yer.has(emir.no) or uzak(emir.y) < 1.6): mac.mesaj(p.id, {"t": "al", "id": emir.no}); emir = {}
+		else:
+			git(emir.y, "emir"); bakis = emir.bak
+			if yol_p.is_empty() and uzak(emir.y) > 4: emir = {}; bakis = Vector3.INF
+			else: return
 	if _silah_ara(n): return
 	if p.tk == "A": _saldir(n)
 	else: _savun(n)

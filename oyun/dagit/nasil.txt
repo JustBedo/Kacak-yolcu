@@ -4,7 +4,7 @@ Taşhan haritasında bomba modu. Tek başına botlarla ya da arkadaşlarınla oy
 AÇMAK İÇİN
 1. İndirdiğin zip dosyasına sağ tıkla ve "Tümünü ayıkla" de. Oyunu zipin içinden çalıştırma.
 2. Açılan klasördeki Baskin.exe dosyasına çift tıkla. Baskin.pck aynı klasörde kalmalı, oyunun haritası ve sesleri onun içinde.
-3. Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı sana bedo gönderdiyse "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma.
+3. Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı oyunu yapan arkadaşından aldıysan "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma.
 4. Güvenlik duvarı sorarsa özel ağlar için izin ver. Aynı evdeki ya da okuldaki arkadaşların odanı böyle görür.
 
 ARKADAŞLARLA OYNAMAK
@@ -26,6 +26,7 @@ Q              önceki silah
 B              satın al (tur başında, doğduğun yerde)
 E              bomba kur, bombayı çöz, yerdeki silahı al
 G              elindekini bırak
+Orta tık       baktığın yeri takımına işaretle, botlar da oraya gider
 Y              silahı incele
 V              basılı tutup konuş
 Enter, U       herkese yaz, takımına yaz

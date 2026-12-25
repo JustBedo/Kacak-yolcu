@@ -55,6 +55,8 @@ func _ready() -> void:
 				for i in 4: await get_tree().process_frame
 				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(OS.get_environment("RESIM") + c[1] + ".png")
 			"menu": t.oy.girdi = false; t.menu.ac()
+			"ses": # ses:<sn>:<yol>[:<kanal>] oyunun çıkışındaki sesi dosyaya yazar (gerçek zamanlı)
+				var hat := AudioServer.get_bus_index(c[3]) if c.size() > 3 else 0; var r := AudioEffectRecord.new(); AudioServer.add_bus_effect(hat, r); r.set_recording_active(true); await get_tree().create_timer(float(c[1])).timeout; r.set_recording_active(false); var kay := r.get_recording(); kay.save_to_wav(c[2]); AudioServer.remove_bus_effect(hat, AudioServer.get_bus_effect_count(hat) - 1)
 			"yazac": t.g().yaz_ac(c[1] == "1"); t.g().giris.text = c[2]
 			"konus": # mikrofon yerine kayıttan: 16 kHz örnekler
 				var f := FileAccess.get_file_as_bytes("/tmp/konusma.f32").to_float32_array(); var i := 0; var t0 := Time.get_ticks_msec()

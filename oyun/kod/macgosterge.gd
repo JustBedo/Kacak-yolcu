@@ -57,7 +57,7 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	if oyn.d.is_empty(): return
 	var k := _k; var d := oyn.d; var biten: bool = d.faz == "bitti"
-	if not oyn.magaza.visible: _dostlar(k); _nisan(k)
+	if not oyn.magaza.visible: _dostlar(k); _isaretler(k); _nisan(k)
 	_yonler(k); _ust(k); _olaylar(k)
 	if oy.canli: _can(k); _silahlar(k)
 	elif not biten: _izleme(k)
@@ -69,9 +69,8 @@ func _draw() -> void:
 func _nisan(k: float) -> void:
 	var c := (size / 2).round(); var s := Ayar.silah(oy.sil) if oy.canli and oy.sil else {}
 	if oy.canli or oyn.izle.kim:
-		var sp := Ayar.sapma(s, oy.g.cuk, oy.g.yer, Vector2(oy.g.h.x, oy.g.h.z).length() / (s.hiz * Ayar.U), false, oy.isi) * 1000 if s.has("sap") else 0.0; var b := round((3.5 + clampf((sp - 4) * .16, 0, 26)) * k); var n := maxf(2, round(2 * k)); var u := round(8 * k)
-		for v: Vector2 in [] if (s if oy.canli else Ayar.silah(oyn.izle.kim.sil)).has("durbun") else [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-			var y := Vector2(absf(v.y), absf(v.x)) * n / 2; var r := Rect2(c + v * b, Vector2.ZERO).expand(c + v * (b + u)).grow_individual(y.x, y.y, y.x, y.y); draw_rect(r.grow(1), Color(0, 0, 0, .55)); draw_rect(r, Color(.35, 1, .5, .95))
+		var sp := Ayar.sapma(s, oy.g.cuk, oy.g.yer, Vector2(oy.g.h.x, oy.g.h.z).length() / (s.hiz * Ayar.U), false, oy.isi) * 1000 if s.has("sap") else 0.0
+		if not (s if oy.canli else Ayar.silah(oyn.izle.kim.sil)).has("durbun"): Nisangah.ciz(self, c, k, Ayarlar.d.nis, clampf((sp - 4) * .16, 0, 26))
 	if isaret > 0:
 		for v: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * 7 * k, c + v * 14 * k, Color(KIRMIZI if isaret_kafa else Color.WHITE, isaret), 2.2 * k, true)
 func _yonler(k: float) -> void: # vuranın yönü: nişangâh çevresinde kızıl yay
@@ -101,7 +100,7 @@ func _oda(k: float) -> void:
 	var kod: String = oyn.oda_kodu(); var faz: String = oyn.d.faz
 	if faz == "bekle":
 		var c := Vector2(size.x / 2, 92 * k); kutu(c.x - 270 * k, c.y, 540 * k, 158 * k, Color(.03, .035, .045, .80)); kutu(c.x - 270 * k, c.y, 540 * k, 3 * k, Menu.TURUNCU); duz(f_kalin, c + Vector2(0, 36 * k), "ARKADAŞINI BEKLİYORSUN", int(27 * k), YAZI, .5)
-		duz(f_kalin, c + Vector2(0, 104 * k), kod if kod else "Kod alınıyor", int((68 if kod else 34) * k), Menu.TURUNCU, .5); duz(f_orta, c + Vector2(0, 139 * k), "Ana menüde KODLA GİR'e basıp bu kodu yazsın", int(20 * k), Color(YAZI, .75), .5)
+		duz(f_kalin, c + Vector2(0, 104 * k), kod if kod else "Kod alınıyor", int((68 if kod else 34) * k), Menu.TURUNCU, .5); duz(f_orta, c + Vector2(0, 139 * k), "Ana menüde KODLA GİR'e basıp bu kodu yazsın" if kod else "Beklerken haritada gezip atış yapabilirsin", int(20 * k), Color(YAZI, .75), .5)
 	var y := 330 * k # konuşanlar: radarın altında, sırayla
 	for no in oyn.sesli.konusanlar():
 		var q: Dictionary = oyn.satir.get(no, {}); if q.is_empty(): continue
@@ -126,6 +125,27 @@ func _dostlar(k: float) -> void:
 		if don or gor and u < 16 or q == L[0] and p.distance_to(c) < 90 * k:
 			var g := en(f_orta, o.b.ad, int(18 * k)) + 10 * k; var kt := Rect2(p.x - g / 2, p.y - b * 1.15 - 24 * k, g, 22 * k)
 			if not yazilan.any(func(z): return z.intersects(kt)): yazilan.append(kt); yazi(f_orta, p - Vector2(0, b * 1.15 + 7 * k), o.b.ad, int(18 * k), Color(r, al), 1)
+# ---- takımın işaretleri: iğnenin ucu işaretlenen yerdedir, ekran dışındaysa kenarda okla gösterilir ----
+func _isaretler(k: float) -> void:
+	var K := oyn.kam(); var n := oyn.an(); var c := size / 2
+	for i in oyn.isaretler.keys():
+		var q: Dictionary = oyn.isaretler[i]; var p: Dictionary = oyn.satir.get(i, {})
+		if n > q.son or p.is_empty(): oyn.isaretler.erase(i); continue
+		var yas: float = maxf(0, n - q.bas); var al := clampf((q.son - n) * 1.6, 0, 1); var r: Color = KIRMIZI if q.k else RENK[mini(p.renk, RENK.size() - 1)]; var yr := K.global_transform.affine_inverse() * (q.y as Vector3)
+		var v := K.unproject_position(q.y) - c if yr.z < -.05 else Vector2(yr.x, -yr.y).normalized() * size.length(); var s := size / 2 - Vector2(120, 150) * k; var tas := maxf(absf(v.x) / s.x, absf(v.y) / s.y)
+		if tas > 1: v /= tas
+		var b := 17 * k * (1 + .9 * exp(-yas * 9)); var e := c + v; var m := e if tas > 1 else e - Vector2(0, b * 1.75)
+		if tas <= 1 and m.distance_to(c) < 80 * k and oy.canli and yas > 1: al *= .40
+		var on := v.normalized() if tas > 1 else Vector2(0, 1); var yan := Vector2(-on.y, on.x); var P := PackedVector2Array([m + on * b * 1.72, m + on * b * .72 + yan * b * .66, m + on * b * .72 - yan * b * .66])
+		if yas < .6: draw_arc(m, b * (1 + yas * 3), 0, TAU, 36, Color(r, (1 - yas / .6) * al), 2.5 * k, true)
+		draw_circle(m, b + 1.6 * k, Color(0, 0, 0, .55 * al), true, -1, true); draw_colored_polygon(P, Color(r, al)); draw_circle(m, b, Color(.05, .055, .065, .82 * al), true, -1, true); draw_arc(m, b, 0, TAU, 36, Color(r, al), 3 * k, true)
+		if q.k: duz(f_kalin, m + Vector2(0, b * .56), "!", int(b * 1.6), Color(r, al), .5)
+		elif q.s == "c4": resim(ikon("bomba"), m.x, m.y - b * .62, b * 1.24, Color(TK.A, al), .5)
+		else: draw_circle(m, b * .30, Color(r, al), true, -1, true)
+		var ust := m.y - b - 7 * k; var yazi_: String = "%d m" % roundi(K.global_position.distance_to(q.y))
+		if yas < 2.5 or e.distance_to(c) < 130 * k: yazi_ = ("SEN" if i == oyn.ben else p.ad) + "  " + yazi_
+		yazi(f_orta, Vector2(m.x, ust), yazi_, int(18 * k), Color(r.lerp(Color.WHITE, .3), al), 1)
+		if q.s and q.s != "c4": resim(silah_ikon(q.s), m.x, ust - 44 * k, 24 * k, Color(YAZI, al), .5)
 # ---- üst şerit ----
 func _ust(k: float) -> void:
 	var d := oyn.d; var biz := oyn.tk(); var on := "S" if biz == "A" else "A"; var x := size.x / 2; var y := 14 * k; var kal := maxf(0, d.son - oyn.an()); var u := 60 * k; var g := 128 * k; var kurulu: bool = d.faz == "kurulu"
@@ -266,6 +286,9 @@ class Radar extends Control:
 			if gec > Oyun.SON_GOR: continue
 			var q: Vector2 = yer.call(o.ot[id].y if gec < .3 and o.ot.has(id) else s.y); if gec < .3: draw_circle(q, 6.4 * k, Color(0, 0, 0, .6), true, -1, true); draw_circle(q, 5 * k, KIRMIZI, true, -1, true)
 			else: g.duz_(self, g.f_kalin, q + Vector2(0, 8 * k), "?", int(23 * k), Color(KIRMIZI, minf(1, (Oyun.SON_GOR - gec) / 1.8)))
+		for i in o.isaretler:
+			var s: Dictionary = o.isaretler[i]; var yas: float = maxf(0, n - s.bas); var r: Color = KIRMIZI if s.k else MacGosterge.RENK[mini(o.satir.get(i, {}).get("renk", 0), MacGosterge.RENK.size() - 1)]; var q: Vector2 = (yer.call(s.y) as Vector2).clamp(Vector2.ONE * 9 * k, size - Vector2.ONE * 9 * k); var z := fmod(yas, 1.2) / 1.2
+			draw_arc(q, (4 + z * 11) * k, 0, TAU, 24, Color(r, 1 - z), 2 * k, true); draw_circle(q, 5 * k, Color(0, 0, 0, .6), true, -1, true); draw_circle(q, 3.6 * k, r, true, -1, true)
 		var c4: Dictionary = o.d.c4
 		if c4.d in ["kurulu", "coz"] or c4.d == "yer" and o.tk() == "A": var q: Vector2 = (yer.call(c4.p) as Vector2).clamp(Vector2.ONE * 11 * k, size - Vector2.ONE * 11 * k); draw_texture_rect(g.ikon("bomba"), Rect2(q - Vector2.ONE * 10 * k, Vector2.ONE * 20 * k), false, KIRMIZI if c4.d != "yer" and fmod(n, .6) < .3 else TK.A)
 		_ok(c, 0, Color.WHITE, 8.6 * k); draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, .16), false, 2); var ad := Harita.yer_adi(K.global_position)

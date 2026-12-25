@@ -49,6 +49,7 @@ class Kisi extends RefCounted:
 	var jz := 0.0
 	var bz := 0.0
 	var ses_t := 0.0
+	var isler: Array[float] = [] # son işaretlerinin anları
 	func bosmu() -> bool: var e = silahi(sil); return e != null and e.m == 0
 	func silahi(s: String) -> Variant: return bir if bir and bir.s == s else iki if iki and iki.s == s else null
 	func goz() -> Vector3: return y + Vector3(0, lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, cuk), 0)
@@ -73,6 +74,7 @@ var sesler := [] # botların duyacağı sesler: {y, r, id, tip}
 var gecmis := []
 var tum_silah := {} # doluysa herkes her tur takımının bu silahıyla doğar (satın alma gelene kadar): {"A": "kurt", "S": "pars"}
 var yeni_tur: Callable
+var isaret: Callable # bir oyuncu yer ya da rakip işaretledi (botlar için)
 var kadro: Callable # tur kurulmadan önce: odaya giren, çıkan, takım değiştiren
 var yeniden := false # maç bitince yenisi başlar
 var _sayac := 1
@@ -233,7 +235,20 @@ func mesaj(id: int, m: Dictionary) -> void:
 		"brk": birak(p, m.s)
 		"al": al(p, m.id)
 		"el": firlat(p, m)
+		"isa": isaretle(p, m)
 		"dus": if p.canli and m.h > 0: hasar(p, p, minf(200, m.h), "", 1, {"dus": true})
+# m: y işaretlenen yer, k nişandaki rakip (0 yok). Yalnız kendi takımı görür; görünmeyen rakip işaretlenemez
+func isaretle(p: Kisi, m: Dictionary) -> void:
+	var n: float = simdi.call(); p.isler = p.isler.filter(func(t): return n - t < 6)
+	if not p.canli or p.isler.size() >= 4 or not faz in ["don", "oyun", "kurulu", "son"]: return
+	p.isler.append(n); var y: Vector3 = m.y; var v: Kisi = kisiler.get(m.k); var q := {"t": "isa", "i": p.id, "y": y, "k": 0, "s": ""}
+	if v and v.canli and dusman(p, v) and w.gorur(p.goz(), v.y + Vector3(0, 1.2, 0)) and not sis_keser(p.goz(), v.y + Vector3(0, 1.2, 0)): q.k = v.id; q.y = v.y + Vector3(0, .9, 0)
+	elif c4.has("p") and (c4.d in ["kurulu", "coz"] or c4.d == "yer" and p.tk == "A") and (c4.p as Vector3).distance_to(y) < 1.4: q.s = "c4"; q.y = c4.p + Vector3(0, .15, 0)
+	else:
+		var eu := 1.0
+		for s in yer.values(): var u: float = (s.p as Vector3).distance_to(y); if u < eu: eu = u; q.s = s.s; q.y = s.p + Vector3(0, .1, 0); q.no = s.id
+	for a: Kisi in hepsi(p.tk): if not a.bot: haber.emit(a.id, q)
+	if isaret.is_valid(): isaret.call(p, q)
 # m: s silah, o göz, iz, vur [[id, bölge, uzaklık, güç, adet]]
 func atis(p: Kisi, m: Dictionary) -> void:
 	var s: Dictionary = Ayar.v.silah.get(m.s, {})

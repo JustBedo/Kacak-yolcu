@@ -46,8 +46,8 @@ def pencereSade(D, s, h, w=.95, hh=1.35, kepenk=None, dogr='ahsap', parmak=False
     if kepenk:
         for y, ac_ in ((1, aci[0]), (-1, aci[1])): kepenkKanat(S, c, a if y > 0 else b, h, h + hh, w / 2, .05, ac_, y, kepenk)
 def tabela(S, c, s, h, w, hh, no, d=.03, kal=.03, cerceve='ahsap'):
-    """yazılı levha: no = tabela dokusundaki satır (0-7)"""
-    kutu(S, cerceve, c, s - w / 2 - .04, s + w / 2 + .04, h - .04, h + hh + .04, d - kal, d, .006, ('arka',), don=True); P = c.nok([(s - w / 2, h, d + .004), (s + w / 2, h, d + .004), (s + w / 2, h + hh, d + .004), (s - w / 2, h + hh, d + .004)]); x, y = no % 2, no // 2; U = np.array([[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]]) * [.5, .125] + [[.002, -.002], [-.002, -.002], [-.002, .002], [.002, .002]]; S.ekle('tabela', P, np.tile(c.n, (4, 1)), U * [1, -1], [[0, 1, 2], [0, 2, 3]], np.array([[0, 0], [w, 0], [w, hh], [0, hh]]), ton=.5)
+    """yazılı levha: no = tabela dokusundaki sıra (desenler.SEMA)"""
+    kutu(S, cerceve, c, s - w / 2 - .04, s + w / 2 + .04, h - .04, h + hh + .04, d - kal, d, .006, ('arka',), don=True); P = c.nok([(s - w / 2, h, d + .004), (s + w / 2, h, d + .004), (s + w / 2, h + hh, d + .004), (s - w / 2, h + hh, d + .004)]); x, y = no % 2, no // 2; U = np.array([[x, y + 1], [x + 1, y + 1], [x + 1, y], [x, y]]) * [.5, 1 / 16] + [[.002, -.002], [-.002, -.002], [-.002, .002], [.002, .002]]; S.ekle('tabela', P, np.tile(c.n, (4, 1)), U * [1, -1], [[0, 1, 2], [0, 2, 3]], np.array([[0, 0], [w, 0], [w, hh], [0, hh]]), ton=.5)
 def tente(S, c, s, h, w, d=1.35, dus=.55, mal='tente1', sacak=.20, n=9, L=None):
     """çizgili kumaş güneşlik: duvarda h yüksekliğinde başlar, öne doğru iner; iki demir kol. L: cephe boyu (dışına taşmasın)"""
     if L: a, b = max(s - w / 2, .06), min(s + w / 2, L - .06); s, w = (a + b) / 2, b - a

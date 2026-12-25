@@ -49,6 +49,7 @@ static func malzeme(ad: String) -> Material:
 			if q.get("tur") == "kumas":
 				c.shader = load("res://golge/kumas.gdshader"); c.set_shader_parameter(&"nor", _ph("rough_linen", "nor")); c.set_shader_parameter(&"a", Vector3(q.a[0], q.a[1], q.a[2])); c.set_shader_parameter(&"b", Vector3(q.b[0], q.b[1], q.b[2]))
 				for k in ["serit", "gecir", "ruzgar"]: c.set_shader_parameter(k, q[k])
+				c.set_shader_parameter(&"gunes", Sis.gunes)
 				if q.desen: c.set_shader_parameter(&"desenli", true); c.set_shader_parameter(&"desen", load("res://doku/h_%s.png" % q.desen))
 				_m[ad] = c; return c
 			c.shader = load("res://golge/yapi.gdshader")

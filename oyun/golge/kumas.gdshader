@@ -10,6 +10,7 @@ uniform vec3 b = vec3(.6);
 uniform float serit = 0.0;
 uniform float gecir = .5;
 uniform float ruzgar = 0.0;
+uniform vec3 gunes = vec3(0., 1., 0.); // güneşe giden yön (dünya)
 varying vec3 wp;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; float t = TIME; vec3 y = vec3(wp.x, wp.z, wp.y);
@@ -21,4 +22,5 @@ void fragment() {
 	else { c = a; if (serit > 0.) { float s = abs(fract(UV.x / serit * .5) - .5) * 2.; float e = fwidth(UV.x / serit) + .001; c = mix(a, b, smoothstep(.5 - e, .5 + e, s)); } NORMAL_MAP = texture(nor, UV * 3.3).xyz; }
 	c = mix(c, vec3(dot(c, vec3(.33))) * vec3(1.08, 1., .88), .10 + .18 * g.g); c *= .82 + .36 * g.r; c *= mix(vec3(1.), vec3(.62, .55, .47), smoothstep(.55, .9, g.b) * .5);
 	ALBEDO = c; ROUGHNESS = .96; SPECULAR = .18; NORMAL_MAP_DEPTH = .7; BACKLIGHT = c * gecir;
+	LIGHT_VERTEX += (VIEW_MATRIX * vec4(gunes, 0.)).xyz * .22; // ince bez kendi gölgesini üstüne düşürmez, yoksa çizgi çizgi olur
 }
