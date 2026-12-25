@@ -8,6 +8,7 @@ var gos: Gosterge
 var ort: Ortam
 var ses: Ses
 var menu := Menu.new()
+var cep: Cephane # duraklatınca açılabilen kaplama sayfası
 var bom: BombaGor # el bombalarının görüntüsü
 var korl: Korluk
 var _saat := 0.0 # sahnenin saati: fizik adımlarıyla ilerler
@@ -19,8 +20,12 @@ func _ready() -> void:
 	var o := Oyuncu.new(w, ef); o.bom = bom; add_child(o); ses.dinleyen = o.kam; _sesler(o); _hazirla(o)
 	var c := CanvasLayer.new(); add_child(c); korl = Korluk.new(ses); c.add_child(korl); gos = _gosterge(o); c.add_child(gos); bom.gozum = _gozum; bom.kor.connect(korl.vur); bom.sars = _sars
 	o.firlatti.connect(_firlatti)
-	c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); oy = o; _ayar()
+	menu.silahlar = _silahlar; c.add_child(menu); menu.degisti.connect(_ayar); menu.kapandi.connect(func(): oy.girdi = true); oy = o; _ayar()
 	if not denemede(): Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func _silahlar() -> void:
+	if cep == null: cep = Cephane.new(); cep.ses = ses; menu.get_parent().add_child(cep); cep.kapandi.connect(func(): menu.modulate.a = 1; _kaplandi())
+	menu.modulate.a = 0; cep.ac()
+func _kaplandi() -> void: oy.kapla() # kaplama sayfası kapandı
 func _gozum() -> Array: return [kam().global_position, oy.yaw, oy.pitch] if oy and oy.canli else [] # flaşın etkileyeceği göz
 func _sars(g: float) -> void: if oy: oy.sars = maxf(oy.sars, g)
 func _firlatti(_b: Dictionary) -> void: pass # el bombası elden çıktı

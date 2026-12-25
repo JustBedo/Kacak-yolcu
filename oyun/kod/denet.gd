@@ -1,7 +1,7 @@
 class_name Denet
 # Konuktan gelen mesajların denetimi: yalnız bilinen türler, beklenen türde ve sınırda değerler geçer; gerisi atılır, fazladan anahtarlar silinir
 const BEK := {"at": {"s": TYPE_STRING, "o": TYPE_VECTOR3, "iz": TYPE_PACKED_BYTE_ARRAY, "vur": TYPE_ARRAY}, "bic": {"agir": TYPE_BOOL, "h": TYPE_INT}, "sat": {"s": TYPE_STRING}, "iade": {"s": TYPE_STRING}, "brk": {"s": TYPE_STRING},
-	"al": {"id": TYPE_INT}, "el": {"tip": TYPE_STRING, "o": TYPE_VECTOR3, "v": TYPE_VECTOR3}, "dus": {"h": TYPE_FLOAT}, "isa": {"y": TYPE_VECTOR3, "k": TYPE_INT}, "tls": {"k": TYPE_INT}, "soh": {"x": TYPE_STRING, "tk": TYPE_BOOL}, "tk": {"tk": TYPE_STRING}}
+	"al": {"id": TYPE_INT}, "el": {"tip": TYPE_STRING, "o": TYPE_VECTOR3, "v": TYPE_VECTOR3}, "dus": {"h": TYPE_FLOAT}, "isa": {"y": TYPE_VECTOR3, "k": TYPE_INT}, "tls": {"k": TYPE_INT}, "soh": {"x": TYPE_STRING, "tk": TYPE_BOOL}, "tk": {"tk": TYPE_STRING}, "kap": {"kap": TYPE_DICTIONARY}}
 static func konuktan(m: Dictionary) -> Dictionary:
 	var B: Variant = BEK.get(m.get("t"))
 	if B == null: return {}
@@ -14,6 +14,7 @@ static func konuktan(m: Dictionary) -> Dictionary:
 	match m.t:
 		"at": return o if _izler(o) and _vurus(o) else {}
 		"tk": return o if o.tk in ["A", "S"] else {}
+		"kap": o.kap = Kaplama.duzelt_hepsi(o.kap); return o
 		"soh": o.x = temiz(o.x); return o if o.x else {}
 	return o
 static func yer(v: Vector3) -> bool: return v.is_finite() and v.length_squared() < 1e6

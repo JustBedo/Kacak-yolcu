@@ -2,7 +2,7 @@ class_name Malzeme
 # Ortak malzemeler: aynı dokuyu kullanan her şey aynı malzemeyi paylaşır
 static var _d := {}
 static func doku(ad: String) -> Texture2D:
-	return load("res://doku/%s.png" % ad)
+	return Depo.al("res://doku/%s.png" % ad)
 static func al(ad: String, el := false) -> BaseMaterial3D:
 	var k := ad + ("#el" if el else "")
 	if _d.has(k): return _d[k]

@@ -8,6 +8,7 @@ const DON := [ # ad, yer, ses, birim (tam duyulduğu uzaklık), azami uzaklık
 const ARA := [ # ad, en az ve en çok bekleme (sn), ses, birim, azami uzaklık, kuş mu, yerler
 	["o_serce", 1.6, 6.0, .34, 6.0, 48.0, true, [Vector3(62, 8, 9), Vector3(60.2, 7.2, 11.4), Vector3(64.2, 6.5, 43.5), Vector3(71.6, 8.4, 45), Vector3(34.9, 7.2, 36), Vector3(51, 6.4, 20.8), Vector3(13.3, 6.6, 33), Vector3(28.9, 7.4, 6.5), Vector3(42.2, 8.6, 48), Vector3(18, 9.4, 26.6), Vector3(9.5, 8.2, 52.6), Vector3(26.2, 7.0, 57.6), Vector3(56, 7.6, 58)]],
 	["o_kumru", 13.0, 34.0, .36, 9.0, 75.0, true, [Vector3(16, 10.5, 6.4), Vector3(58, 11, 3.2), Vector3(42, 11, 30.4), Vector3(8, 9.5, 50), Vector3(66, 11, 58), Vector3(28, 10, 60)]],
+	["o_guguk", 7.0, 22.0, .30, 3.2, 30.0, true, [Vector3(7.7, 11.6, 17), Vector3(20.5, 11.6, 8.9), Vector3(26.6, 8.6, 21), Vector3(37.6, 7.1, 25), Vector3(45.6, 9.7, 29.8), Vector3(13, 7.9, 26.4)]],
 	["o_ebabil", 16.0, 45.0, .34, 18.0, 120.0, true, []],
 	["o_cekic", 8.0, 24.0, .30, 8.0, 62.0, false, [Vector3(52, 4.5, 38), Vector3(28.4, 5.0, 34)]],
 	["o_damla", 2.5, 8.0, .30, 2.6, 18.0, false, [Vector3(9, 3.4, 48), Vector3(8, 3.4, 43.5), Vector3(12.5, 3.2, 41.6), Vector3(24, 2.7, 42), Vector3(31, 2.7, 42)]],

@@ -244,7 +244,13 @@ func mesaj(id: int, m: Dictionary) -> void:
 		"el": firlat(p, m)
 		"isa": isaretle(p, m)
 		"tls": telsiz(p, m.k)
+		"kap": kaplama(p, m.kap)
 		"dus": if p.canli and m.h > 0: hasar(p, p, minf(200, m.h), "", 1, {"dus": true})
+# duraklatma penceresinde kaplama değişti: kendi silahları hemen yenilenir, başkasından aldığı silah olduğu gibi kalır
+func kaplama(p: Kisi, k: Dictionary) -> void:
+	var eski := p.kap; p.kap = Kaplama.duzelt_hepsi(k)
+	for e in [p.bir, p.iki]: if e and int(e.get("kp", 0)) == int(eski.get(e.s, 0)): e.kp = int(p.kap.get(e.s, 0))
+	env(p); durum()
 # m: y işaretlenen yer, k nişandaki rakip (0 yok). Yalnız kendi takımı görür; görünmeyen rakip işaretlenemez
 func isaretle(p: Kisi, m: Dictionary) -> void:
 	var n: float = simdi.call(); p.isler = p.isler.filter(func(t): return n - t < 6)

@@ -47,14 +47,14 @@ class Nisan extends SkeletonModifier3D:
 		var g := s.get_bone_global_pose(k); var u := s.get_bone_global_pose(s.get_bone_parent(k)); s.set_bone_pose_rotation(k, (u.basis.inverse() * d * g.basis).get_rotation_quaternion())
 
 func _init() -> void:
-	kol.nisan = nisan; isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
-	gov.skin = load("res://varlik/deri.res"); isk.add_child(gov); gov.skeleton = NodePath("..")
+	kol.nisan = nisan; isk = (Depo.al("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
+	gov.skin = Depo.al("res://varlik/deri.res"); isk.add_child(gov); gov.skeleton = NodePath("..")
 	el.bone_name = "hand_r"; isk.add_child(nisan); isk.add_child(kol); isk.add_child(el); el.add_child(silah)
 	add_child(oyn); add_child(agac); agac.anim_player = NodePath("../" + String(oyn.name)) if oyn.name else NodePath()
 func _ready() -> void:
 	agac.anim_player = agac.get_path_to(oyn); agac.active = true
 func takim(tk: String) -> void:
-	gov.mesh = load("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
+	gov.mesh = Depo.al("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
 var kap := 0 # silahının kaplaması
 func sec(yeni: String, kp := 0) -> void:
 	if ad == yeni and kap == kp: return
@@ -67,14 +67,14 @@ func sec(yeni: String, kp := 0) -> void:
 	for c in parca.values(): silah.remove_child(c); c.queue_free()
 	parca.clear()
 	for g in bilgi.gruplar:
-		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [model, g]); silah.add_child(o); Kaplama.ver(o, model, kap); parca[g] = o
+		var o := MeshInstance3D.new(); o.name = g; o.mesh = Depo.orgu(model, g); silah.add_child(o); Kaplama.ver(o, model, kap); parca[g] = o
 	kol.tut(model, bilgi, silah, parca)
 # taşıyanın sırtındaki bomba
 var _sirt: BoneAttachment3D
 func sirtta(a: bool) -> void:
 	if a and _sirt == null:
 		_sirt = BoneAttachment3D.new(); _sirt.bone_name = "spine_03"; isk.add_child(_sirt); var b := Node3D.new(); var i := isk.find_bone("spine_03"); var r := isk.get_bone_global_rest(i); b.transform = r.affine_inverse() * Transform3D(Basis(Vector3.RIGHT, PI / 2), r.origin + SIRT); _sirt.add_child(b)
-		for g in ["govde", "ekran", "led"]: var o := MeshInstance3D.new(); o.mesh = load("res://varlik/s_c4_%s.res" % g); b.add_child(o); Malzeme.ver(o)
+		for g in ["govde", "ekran", "led"]: var o := MeshInstance3D.new(); o.mesh = Depo.orgu("c4", g); b.add_child(o); Malzeme.ver(o)
 	if _sirt: _sirt.visible = a
 const SIRT := Vector3(0, .02, .165) # omurgadan arkaya
 # hareket kümesi: silah sınıfına göre
@@ -86,7 +86,7 @@ func _sinif(s: String) -> void:
 	sinif = s
 	if not _kume.has(s):
 		var l := AnimationLibrary.new()
-		for k in _adlar(): l.add_animation(k, load("res://varlik/k_tp_%s_%s.res" % [s, k]))
+		for k in _adlar(): l.add_animation(k, Depo.al("res://varlik/k_tp_%s_%s.res" % [s, k]))
 		_kume[s] = l; _agac[s] = _kur()
 	if oyn.has_animation_library(""): oyn.remove_animation_library("")
 	oyn.add_animation_library("", _kume[s]); agac.tree_root = _agac[s]

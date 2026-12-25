@@ -46,7 +46,12 @@ func _alan() -> void:
 	ag = Ag.su; if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
 	if konuk(): kurulum.merge(ag.kurulum, true)
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
-	Sis.harita("tashan"); harita = await Harita.yukle(self)
+	Sis.harita("tashan"); harita = await Harita.yukle(self); Guvercin.kur(self, ses, _insanlar)
+func _insanlar() -> Array: # güvercinlerin çekindiği herkes
+	var L := []
+	if oy and oy.canli: L.append([ben, oy.g.y])
+	for o: Oteki in ot.values(): if o.canli: L.append([o.id, o.y])
+	return L
 func konuk() -> bool: return ag != null and not ag.sahip
 func oda_kodu() -> String: return str(ag.kurulum.get("kod", "")) if ag else ""
 func _menu_ek(k: VBoxContainer) -> void: # duraklatma penceresinde oda işleri
@@ -151,7 +156,7 @@ func al(m: Dictionary) -> void:
 		"aldin": _aldin(m.s, m.get("yer", false))
 		"iade": ses.cal("para", .4, .8)
 		"kuruldu": ses.cal("kuruldu", .55); g().mesaj("BOMBA KURULDU", "%s alanı. %s" % [m.alan, "Çözmek için 40 saniyen var" if tk() == "S" else "Patlayana kadar koru"], 4, Color(.95, .30, .22)); _bip = 0
-		"patladi": Muzik.sus(.1, "m_on"); hava.urk(0); ef.patlama(m.p + Vector3(0, .1, 0), 3.2); ses.cal3("bomba", m.p + Vector3(0, .4, 0), 2.2, 26, 300); oy.sars = maxf(oy.sars, 2.2 * maxf(0, 1 - kam().global_position.distance_to(m.p) / 60))
+		"patladi": Muzik.sus(.1, "m_on"); hava.urk(0); Guvercin.gurultu(m.p, 200); ef.patlama(m.p + Vector3(0, .1, 0), 3.2); ses.cal3("bomba", m.p + Vector3(0, .4, 0), 2.2, 26, 300); oy.sars = maxf(oy.sars, 2.2 * maxf(0, 1 - kam().global_position.distance_to(m.p) / 60))
 		"devre": get_tree().create_timer(.3).timeout.connect(func(): g().mesaj(("UZATMADA DEVRE" if m.yer else "UZATMA") if m.uz else "DEVRE", "Takımlar yer değiştirdi" if m.yer else "Berabere. %d tur alan kazanır" % d.hedef, 4))
 		"son": var en: Dictionary = satir.get(m.en, {}); g().mesaj("%s KAZANDI" % MacGosterge.buyuk(Ayar.v.takim[m.kaz]), NEDEN[m.neden], 5, MacGosterge.TK[m.kaz]); Muzik.cal("m_kazan%d" % (randi() % 3) if m.kaz == tk() else "m_kayip%d" % (randi() % 2)); if en: g().yildiz(en, m)
 		"bitti":
@@ -216,15 +221,18 @@ func _env(m: Dictionary) -> void: # mermi sayısını oyuncu tutar; hakemden yal
 	for q in ["bir", "iki"]:
 		var a = oy.get(q); var y = m[q]
 		oy.set(q, a if a and y and a.s == y.s and not has_meta(&"sec") else {"s": y.s, "m": y.m, "y": y.y, "kp": y.get("kp", 0)} if y else null)
-	oy.el = m.el; oy.c4 = m.c4; env = m
+		if oy.get(q): oy.get(q).kp = y.get("kp", 0)
+	oy.el = m.el; oy.c4 = m.c4; env = m; oy.kap_yenile()
 	if has_meta(&"sec"): var s: String = get_meta(&"sec"); remove_meta(&"sec"); oy.sec(s, true)
 	elif oy.canli and not oy.var_mi(oy.sil): oy.sec(_once if _once and oy.var_mi(_once) else en_iyi(), true); _once = ""
+func _kaplandi() -> void: gonder({"t": "kap", "kap": Ayarlar.d.kap.duplicate()})
 func en_iyi() -> String: return oy.bir.s if oy.bir else oy.iki.s if oy.iki else "bicak"
 func _tur(m: Dictionary) -> void:
 	ef.temizle(); bom.temizle(); korl.sil(); goruldu.clear(); isaretler.clear(); dokum.clear()
 	for y in yerde.values(): y.queue_free()
 	yerde.clear()
 	for o: Oteki in ot.values(): o.dogdu()
+	for g in Guvercin.hepsi: g.yeniden()
 	_tur_no = m.n; _son10 = false; kursu_kapat()
 	if m.get("tan", false) and oy.canli: kursu = Kursu.tanit(self, m.get("kap", {})); add_child(kursu); kursu.guncelle(0); Muzik.cal("m_tanit", .9)
 	else: _tur_yaz()
@@ -247,7 +255,7 @@ func _isaretle() -> void: # nişandaki yeri, rakibi, bombayı ya da yerdeki sila
 	if c or kim: gonder({"t": "isa", "y": c.position + c.normal * .04 if c else a + b * 10, "k": kim})
 func _atti(b: Dictionary) -> void:
 	if kendi: kendi.k.ates(Ayar.silah(b.s).has("elKur"))
-	if not Ayar.silah(b.s).has("sessiz"): hava.urk(0)
+	if not Ayar.silah(b.s).has("sessiz"): hava.urk(0); Guvercin.gurultu(b.o, 32)
 	_carpma_sesi(b.iz); gonder({"t": "at", "s": b.s, "o": b.o, "iz": b.iz, "vur": b.vur})
 func _sars(g: float) -> void: super(g); hava.urk(0)
 func _firlatti(b: Dictionary) -> void: gonder({"t": "el", "tip": b.tip, "o": b.o, "v": b.v})
@@ -268,7 +276,7 @@ func _at(m: Dictionary) -> void:
 	var o: Oteki = ot[m.i]; var s := Ayar.silah(m.s); var goz := izle.kim == o and not oy.canli; var nm := izle.el_yeri("namlu") if goz and izle.elde.bilgi.nokta.has("namlu") else o.namlu(); o.ates(s); var ses_s: bool = s.has("sessiz")
 	if not s.has("elKur"): _ot_kovan(o)
 	if goz: izle.ates(s)
-	if not ses_s: hava.urk(kam().global_position.distance_to(nm)); ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
+	if not ses_s: hava.urk(kam().global_position.distance_to(nm)); Guvercin.gurultu(nm, 32); ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
 	Oyuncu.izler(ef, m.iz, nm, s); bom.mermi(m.o, m.iz, s); _carpma_sesi(m.iz); ses.cal3(Ses.atis(s), nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
 	if oy.canli and m.iz and m.iz[0]: # yakından geçen mermi
 		var a: Vector3 = nm; var b: Vector3 = m.iz[0][0].p; var L := a.distance_to(b); var k := oy.goz; var t := (k - a).dot(b - a) / maxf(L, .01)

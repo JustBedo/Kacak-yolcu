@@ -81,7 +81,7 @@ func _silah(a: String) -> void:
 	_s = a; _sl[a][0].set_pressed_no_signal(true)
 	for o in _parca: _ic.remove_child(o); o.queue_free()
 	_parca.clear(); var m := Ayar.model(a); var kut := AABB()
-	for g in Ayar.bilgi(m).gruplar: var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [m, g]); _ic.add_child(o); _parca.append(o); kut = o.mesh.get_aabb() if _parca.size() == 1 else kut.merge(o.mesh.get_aabb())
+	for g in Ayar.bilgi(m).gruplar: var o := MeshInstance3D.new(); o.name = g; o.mesh = Depo.orgu(m, g); _ic.add_child(o); _parca.append(o); kut = o.mesh.get_aabb() if _parca.size() == 1 else kut.merge(o.mesh.get_aabb())
 	_ic.position = -kut.get_center(); _don.scale = Vector3.ONE / maxf(kut.size.z, kut.size.y * 1.9); _yaw = deg_to_rad(-90); _pitch = deg_to_rad(10); _uz = 1; _uzh = 1; _hiz = Vector2.ZERO; _bos = 9; _goster()
 func _goster() -> void: # seçili kaplamayı silaha ve düğmelere işler
 	var k: int = Ayarlar.d.kap.get(_s, 0); var c := Kaplama.coz(k); var m := Ayar.model(_s); var q: Dictionary = Kaplama.L[c[0]]

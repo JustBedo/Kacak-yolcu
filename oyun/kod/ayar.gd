@@ -18,7 +18,10 @@ static func model(ad: String) -> String:
 # başkalarının gördüğü duruş kümesi (varlik/k_tp_<küme>_*)
 const DURUS := {"tabanca": "tabanca", "bicak": "bicak", "c4": "c4", "coz": "c4", "el": "bicak"}
 static func durus(ad: String) -> String: return DURUS.get(v.silah.get(ad, {}).get("tur", ""), "tufek")
-static func bilgi(m: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % m)) # parçaları, noktaları, tutuşu
+static var _bil := {}
+static func bilgi(m: String) -> Dictionary: # parçaları, noktaları, tutuşu
+	if not _bil.has(m): _bil[m] = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % m))
+	return _bil[m]
 # uzaklığa göre hasar
 static func menzil_hasar(s: Dictionary, m: float) -> float: return s.hasar * pow(s.get("mz", 1.0), m / (500 * U))
 # zırh hesabı: [can kaybı, zırh kaybı]

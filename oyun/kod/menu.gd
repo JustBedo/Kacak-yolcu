@@ -10,6 +10,7 @@ var _f: FontFile = load("res://yazi/BarlowCondensed-SemiBold.ttf")
 var _fk: FontFile = load("res://yazi/BarlowCondensed-Bold.ttf")
 var _ana := false
 var baslik := "DURAKLATILDI"
+var silahlar: Callable # duraklatma penceresinden açılan kaplama sayfası
 var ek: Callable # oyun sahnesinin ekleyeceği satırlar (oda kodu, takım ...)
 var onay: Callable # maçtan çıkarken sorulacak uyarı, boşsa sorulmaz
 var _bas: Label
@@ -73,7 +74,7 @@ func ac(ana := false) -> void: # ana: ana menüden açıldı, yalnız ayarlar
 	for a in SEKME:
 		if a == "oda" and not oda: continue
 		var b := Button.new(); b.name = a; b.text = SEKME[a]; b.custom_minimum_size = Vector2(0, 54); b.add_theme_font_size_override("font_size", 27); b.pressed.connect(_sekme.bind(a)); _ust.add_child(b)
-	for q in ([["Geri", kapat]] if ana else [["Devam", kapat], ["Ana menü", _cik.bind(func(): get_tree().change_scene_to_file("res://ana.tscn"))], ["Oyundan çık", _cik.bind(func(): get_tree().quit())]]): _alt.add_child(dugme(q[0], q[1], 220.0))
+	for q in ([["Geri", kapat]] if ana else [["Devam", kapat]] + ([["Silahlarım", silahlar]] if silahlar.is_valid() else []) + [["Ana menü", _cik.bind(func(): get_tree().change_scene_to_file("res://ana.tscn"))], ["Oyundan çık", _cik.bind(func(): get_tree().quit())]]): _alt.add_child(dugme(q[0], q[1], 220.0))
 	_sekme("oda" if oda else "genel" if _sek == "oda" else _sek); visible = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 var _emin := 0 # uyarıyı gördükten sonraki ikinci basış için
 func _cik(is_: Callable) -> void: # oda sahibi çıkınca oda kapanır: önce sorulur

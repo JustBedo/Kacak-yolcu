@@ -26,7 +26,7 @@ static func kayit(model: String, klip: String) -> Kayit:
 static func _oku(model: String, klip: String) -> Kayit:
 	var y := "res://varlik/k_fp_%s_%s.res" % [model, klip]; var y0 := "res://varlik/k_fp_%s_dur.res" % model
 	if not ResourceLoader.exists(y) or not ResourceLoader.exists(y0): return null
-	var a: Animation = load(y); var s: Skeleton3D = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); var k := Kayit.new(); var d := _iz(load(y0), "silah", 0, Transform3D()); k.sure = a.length; k.n = int(a.length * HZ) + 1; k.olay = a.get_meta("olay", [])
+	var a: Animation = Depo.al(y); var s: Skeleton3D = (Depo.al("res://varlik/iskelet.scn") as PackedScene).instantiate(); var k := Kayit.new(); var d := _iz(Depo.al(y0), "silah", 0, Transform3D()); k.sure = a.length; k.n = int(a.length * HZ) + 1; k.olay = a.get_meta("olay", [])
 	var zincir := []; var pk := []
 	for q in ["r", "l"]:
 		var l := []; var i := s.find_bone("hand_" + q)

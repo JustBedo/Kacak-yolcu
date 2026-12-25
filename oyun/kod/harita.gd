@@ -81,7 +81,8 @@ const PARCA := ["han", "sokak", "esya", "ufuk"] # ufuk: çatıların üstünden 
 # Haritayı yükleme ekranıyla parça parça kurar. Yansıma kutuları bir kez çekilir; bunun için hepsini gören bir kamera gerekir
 static func yukle(s: Node3D) -> Harita:
 	var t := s.get_tree(); var p := Perde.new("TAŞHAN"); s.add_child(p); await t.process_frame; await t.process_frame; var h := Harita.new([]); s.add_child(h)
-	for i in PARCA.size(): h.ekle(PARCA[i]); p.oran(.1 + .45 * (i + 1) / PARCA.size()); await t.process_frame; await t.process_frame
+	await Depo.yukle(t, func(x): p.oran(.25 * x))
+	for i in PARCA.size(): h.ekle(PARCA[i]); p.oran(.25 + .30 * (i + 1) / PARCA.size()); await t.process_frame; await t.process_frame
 	h.isik(); p.oran(.6); await t.process_frame
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
 		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; s.add_child(k); k.make_current(); var vp := s.get_viewport(); vp.use_occlusion_culling = false; var e := vp.mesh_lod_threshold; vp.mesh_lod_threshold = 12
@@ -89,6 +90,7 @@ static func yukle(s: Node3D) -> Harita:
 			await t.process_frame
 			if i % 6 == 0: p.oran(.6 + .4 * i / n)
 		vp.mesh_lod_threshold = e; vp.use_occlusion_culling = true; k.queue_free()
+	if s is Sahne: await Isitma.yap(s)
 	p.queue_free(); return h
 var isiklar := [] # [yer, renk, güç, menzil]
 func _init(parcalar: Array) -> void:

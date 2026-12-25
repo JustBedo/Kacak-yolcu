@@ -122,6 +122,23 @@ def radyo():
         for i in range(8): # alt teller: karar sesi ve beşlisi
             if i in (0, 3, 4, 6): cal((no * 8 + i) * sek, -1200 if i in (0, 4) else -498, .46 if i in (0, 4) else .30, .9, .30)
     m = int(top * S); y = x[:m].copy(); y[:len(x) - m] += x[m:]; f = bant(y, 330, 3300, 2); f = f / np.abs(f).max(); f = np.tanh(f * 2.1) / np.tanh(2.1); r = f + .010 * bant(beyaz(m), 900, 4200, 1); r = bant(r, 300, 4000, 1); donyaz('o_radyo', r, .62)
-HEPSI = dict(hava=hava, su=su, yaprak=yaprak, klima=klima, serce=serce, ebabil=ebabil, kumru=kumru, cekic=cekic, damla=damla, tente=tente, radyo=radyo)
+# ---- güvercin: havalanırken kanat şaklaması ve ıslığı, yerde guruldama ----
+def kanat():
+    for no in range(3):
+        n = int(1.35 * S); x = np.zeros(n); t0 = .015; i = 0; f = (9.4, 8.7, 10.1)[no]
+        while t0 < 1.0:
+            g = np.exp(-t0 * 1.9) * R.uniform(.82, 1.05); b = int(t0 * S); m = int(.075 * S); t = np.arange(m) / S; w = bant(beyaz(m), 380, 3600, 1) * np.minimum(1, t / .012) * np.exp(-np.maximum(0, t - .012) / .017); x[b:b + m] += (.62 * w * g)[:n - b]
+            if i < 5: q = int(.022 * S); u = np.arange(q) / S; x[b:b + q] += (bant(beyaz(q), 1100, 7500, 1) * np.exp(-u / .0032) * g * R.uniform(.8, 1.3))[:n - b] # kanat uçları üstte çarpar
+            fi = R.uniform(1750, 2350); x[b:b + m] += (.055 * np.sin(2 * np.pi * fi * (1 + .10 * t / .075) * t) * np.sin(np.pi * t / t[-1]) ** 2 * g)[:n - b]; t0 += R.uniform(.94, 1.06) / f * (1 + .25 * t0); i += 1
+        yaz(f'o_kanat{no}', ust(yer(x, .16, .30, 5200), 180), .62, .10)
+def guguk():
+    for no in range(3):
+        n = int(2.9 * S); x = np.zeros(n); a = .02
+        for sure, f0, f1, gur, g in ((.34, 268, 300, 1, .55), (.62, 300, 362, 1, .95), (.40, 352, 288, 0, .85), (.22, 286, 262, 0, .5))[:4 if no != 1 else 3]:
+            sure *= R.uniform(.92, 1.10); t = zaman(sure); u = t / sure; f = (f0 + (f1 - f0) * u ** .8) * (1, .93, 1.07)[no] * (1 + .008 * np.sin(2 * np.pi * 6 * t)); w = 2 * np.pi * np.cumsum(f) / S; z = np.sin(w) + .20 * np.sin(2 * w + .4) + .07 * np.sin(3 * w); z *= np.sin(np.pi * np.clip(u, 0, 1) ** .7) ** .7
+            if gur: z *= .55 + .45 * np.sin(2 * np.pi * np.cumsum(27 - 5 * u) / S) # boğazda gurul gurul
+            z += .05 * bant(beyaz(len(t)), 250, 700, 1) * np.sin(np.pi * u); b = int(a * S); x[b:b + len(z)] += z * g; a += sure + R.uniform(.03, .07)
+        yaz(f'o_guguk{no}', yer(alt(x, 1500), .14, .45, 2600), .50, .12)
+HEPSI = dict(kanat=kanat, guguk=guguk, hava=hava, su=su, yaprak=yaprak, klima=klima, serce=serce, ebabil=ebabil, kumru=kumru, cekic=cekic, damla=damla, tente=tente, radyo=radyo)
 if __name__ == '__main__':
     for k in sys.argv[1:] or HEPSI: HEPSI[k](); print(k, flush=True)

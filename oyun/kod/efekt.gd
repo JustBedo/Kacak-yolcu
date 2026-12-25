@@ -5,6 +5,7 @@ const DUNYA_K := 1 # harita katmanı (izler yalnız buna düşer)
 const KISI_K := 2 # karakterler
 const EL_K := 4 # birinci şahıs
 const IZ_AZAMI := 160
+const IZLER := ["d_ahsap0", "d_ahsap1", "d_cam0", "d_cam1", "d_kan0", "d_kan1", "d_kan2", "d_kesm0", "d_kesm1", "d_kest0", "d_kest1", "d_metal0", "d_metal1", "d_siva0", "d_siva1", "d_tas0", "d_tas1", "d_toprak0", "d_toprak1", "d_yanik"]
 var w: Dunya
 var _p := {}
 var _iz: Array[Decal] = []
@@ -32,11 +33,14 @@ func _init(d: Dunya) -> void:
 		var m := MeshInstance3D.new(); m.mesh = _serit(); m.material_override = _mal("iz", {}) if i == 0 else _cz[0].material_override; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 200; add_child(m); _cz.append(m); _czv.append(null)
 	for i in 6:
 		var l := OmniLight3D.new(); l.light_color = Color(1, .68, .36); l.omni_range = 7; l.omni_attenuation = 1.4; l.visible = false; l.shadow_enabled = i < 2; add_child(l); _isik.append(l); _isikv.append([0.0, 0.0, 0.0])
+	for a in IZLER: # izlerin dokuları ortak resimde hep dursun: yoksa her turun ilk mermisi o resmi yeniden kurdurur
+		var q := Decal.new(); q.visible = false; q.texture_albedo = _t(a); if a != "d_yanik": q.texture_normal = _t(a + "_nor"); q.texture_orm = _t(a + "_orm")
+		add_child(q)
 	for i in 28:
 		var m := MeshInstance3D.new(); m.mesh = _kovan_orgu(); m.visible = false; add_child(m); _kov.append({"d": m, "h": Vector3.ZERO, "a": Vector3.ZERO, "t": 0.0, "dur": true, "sek": 0})
-static func _t(a: String) -> Texture2D: return load("res://doku/%s.png" % a)
+static func _t(a: String) -> Texture2D: return Depo.al("res://doku/%s.png" % a)
 static func _mal(a: String, v: Dictionary) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://golge/%s.gdshader" % a)
+	var m := ShaderMaterial.new(); m.shader = Depo.al("res://golge/%s.gdshader" % a)
 	for k in v: m.set_shader_parameter(k, v[k])
 	return m
 static var _gur: ImageTexture3D
@@ -156,3 +160,8 @@ func temizle() -> void:
 	for d in _iz: d.queue_free()
 	_iz.clear(); _izs = 0
 	for k in _kov: k.d.visible = false; k.dur = true
+func sifirla() -> void: # havadaki toz ve alevler de silinir
+	temizle()
+	for p: GPUParticles3D in _p.values(): p.restart(); p.emitting = false
+	for i in _isik.size(): _isikv[i] = [0.0, 0.0, 0.0]; _isik[i].visible = false
+	for i in _cz.size(): _cz[i].visible = false; _czv[i] = null

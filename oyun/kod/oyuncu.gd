@@ -92,6 +92,11 @@ func mer():
 	return bir if bir and bir.s == sil else iki if iki and iki.s == sil else null
 func var_mi(a: String) -> bool: return a == "bicak" or (bir and bir.s == a) or (iki and iki.s == a) or el.get(a, 0) > 0 or a == "c4" and c4
 func kap(a: String) -> int: return int(bir.get("kp", 0)) if bir and bir.s == a else int(iki.get("kp", 0)) if iki and iki.s == a else int(Ayarlar.d.kap.get(a, 0)) # silahın kaplaması
+func kapla() -> void: # ayarlardaki kaplamalar değişti: elindeki silahlar yenilenir
+	for e in [bir, iki]: if e: e.kp = int(Ayarlar.d.kap.get(e.s, 0))
+	kap_yenile()
+func kap_yenile() -> void:
+	if sil and elde.kap != kap(sil) and elde.ad == Ayar.model(sil): elde.kapla(kap(sil))
 func ver(a: String) -> void:
 	var s := Ayar.silah(a); var e := {"s": a, "m": int(s.sar), "y": int(s.yed), "kp": int(Ayarlar.d.kap.get(a, 0))}
 	if s.yuva == 1: bir = e

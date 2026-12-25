@@ -50,14 +50,17 @@ class Yay:
 		return x
 
 func _init() -> void:
-	isk = (load("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
-	kol = MeshInstance3D.new(); kol.skin = load("res://varlik/deri.res"); kol.extra_cull_margin = 4; kol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; isk.add_child(kol); kol.skeleton = NodePath("..")
+	isk = (Depo.al("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
+	kol = MeshInstance3D.new(); kol.skin = Depo.al("res://varlik/deri.res"); kol.extra_cull_margin = 4; kol.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; isk.add_child(kol); kol.skeleton = NodePath("..")
 	silah = Node3D.new(); silah.name = "silah"; add_child(silah); oyn = AnimationPlayer.new(); add_child(oyn); oyn.add_animation_library("", kit); oyn.animation_finished.connect(_bitti); oyn.mixer_applied.connect(_surgu)
 func takim(tk: String) -> void:
-	kol.mesh = load("res://varlik/fp_%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(kol, true)
+	kol.mesh = Depo.al("res://varlik/fp_%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(kol, true)
+func kapla(kp: int) -> void: # aynı silahın kaplaması değişir
+	kap = kp
+	for g in parca: Kaplama.ver(parca[g], ad, kp, true)
 func sec(yeni: String, kp := 0) -> void:
 	yeni = Ayar.model(yeni)
-	if ad == yeni and kap != kp: for g in parca: Kaplama.ver(parca[g], ad, kp, true)
+	if ad == yeni and kap != kp: kapla(kp)
 	kap = kp
 	if ad != yeni:
 		ad = yeni; bilgi = Ayar.bilgi(ad)
@@ -66,11 +69,10 @@ func sec(yeni: String, kp := 0) -> void:
 		for c in parca.values(): silah.remove_child(c); c.queue_free()
 		parca.clear()
 		for g in bilgi.gruplar:
-			var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); o.extra_cull_margin = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silah.add_child(o); Kaplama.ver(o, ad, kap, true); parca[g] = o
+			var o := MeshInstance3D.new(); o.name = g; o.mesh = Depo.orgu(ad, g); o.extra_cull_margin = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silah.add_child(o); Kaplama.ver(o, ad, kap, true); parca[g] = o
 		for k in kit.get_animation_list(): kit.remove_animation(k)
 		for k in KLIP:
-			var y := "res://varlik/k_fp_%s_%s.res" % [ad, k]
-			if ResourceLoader.exists(y): kit.add_animation(k, load(y))
+			var h: Animation = Depo.al("res://varlik/k_fp_%s_%s.res" % [ad, k]); if h: kit.add_animation(k, h)
 		_kilit = 0
 		if kit.has_animation("doldurbos"): var a := kit.get_animation("doldurbos"); var t := a.find_track("silah/mekanizma", Animation.TYPE_POSITION_3D); _kilit = a.position_track_interpolate(t, 0).z if t >= 0 else 0.0
 		if ad == "c4": yuz = BombaYuz.new(bilgi.nokta, parca.led, true); silah.add_child(yuz)

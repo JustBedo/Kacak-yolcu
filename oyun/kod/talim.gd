@@ -78,6 +78,7 @@ func kutu(p: Vector3, b: Vector3, mal: Material, m: String, donme := 0.0) -> voi
 func esya(ad: String, p: Vector3, donme: float, b: Vector3, m: String) -> void:
 	var o: Node3D = load("res://model/%s/%s_2k.gltf" % [ad, ad]).instantiate(); var c := StaticBody3D.new(); c.set_meta(&"m", m); var s := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = b; s.shape = q; s.position.y = b.y / 2; c.add_child(s); c.add_child(o); c.position = p; c.rotation.y = donme; add_child(c)
 func _alan() -> void:
+	if not Depo.hazir: var p := Perde.new("TALİM ALANI"); add_child(p); await get_tree().process_frame; await get_tree().process_frame; await Depo.yukle(get_tree(), p.oran); p.queue_free()
 	var yer := ph("cobblestone_floor_08", 2.0); var tas := ph("sandstone_blocks_05", 3.0); var tug := ph("white_sandstone_bricks_03", 2.0)
 	kutu(Vector3(0, -.25, 0), Vector3(30, .5, 36), yer, "tas")
 	for q in [[Vector3(0, 2.2, -17.75), Vector3(30, 4.4, .5)], [Vector3(0, 2.2, 17.75), Vector3(30, 4.4, .5)], [Vector3(-14.75, 2.2, 0), Vector3(.5, 4.4, 35)], [Vector3(14.75, 2.2, 0), Vector3(.5, 4.4, 35)]]: kutu(q[0], q[1], tas, "tas"); kutu(q[0] + Vector3(0, 2.28, 0), Vector3(q[1].x + .16, .16, q[1].z + .16), tug, "tas")
