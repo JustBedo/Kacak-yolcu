@@ -1,0 +1,36 @@
+# Baskın'ın indirme dosyaları.
+# "baskin" etiketli yayın sayfasını depo sahibi açar (Releases > Publish release). Sayfa açılınca bu iş çalışır:
+# denenmiş kurulum programını "baskin-paket" dalındaki parçalardan birleştirir, sağlamasını denetler, içinden zip'i de yapar ve ikisini sayfaya ekler.
+name: Baskın indirme dosyaları
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+concurrency: baskin-yayin
+jobs:
+  ekle:
+    if: github.event.release.tag_name == 'baskin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DEPO: https://github.com/${{ github.repository }}
+    steps:
+      - name: Kurulum programını birleştir
+        run: |
+          git clone -q --depth 1 --branch baskin-paket "$DEPO" paket
+          cat paket/BaskinKur.exe.* > BaskinKur.exe
+          sha256sum -c --ignore-missing paket/SHA256SUMS
+      - name: Zip'i yap
+        run: |
+          command -v 7z > /dev/null || { sudo apt-get update -q; sudo apt-get install -y -q p7zip-full; }
+          mkdir -p ic/Baskin
+          7z x -y -oic/Baskin BaskinKur.exe Baskin.exe Baskin.pck LISANSLAR.txt '*oynan*.txt' > /dev/null
+          (cd ic/Baskin && sha256sum -c --ignore-missing ../../paket/SHA256SUMS)
+          (cd ic && zip -q -r -6 -UN=UTF8 ../Baskin.zip Baskin)
+          unzip -l Baskin.zip
+          test "$(unzip -Z1 Baskin.zip | grep -c '[^/]$')" = 4
+      - name: Sayfaya ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload baskin BaskinKur.exe Baskin.zip --clobber --repo "$GITHUB_REPOSITORY"
