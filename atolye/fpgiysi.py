@@ -3,7 +3,7 @@ from saldiran import *
 from agirliklar import kemikler, TWIST
 POZ = CIK + 'fp_poz.npz' # sol kolun tüfek tutuş pozu (kemik matrisleri, göz kökenli)
 E_BIL = birim(KOL[2] - KOL[1]); L_ON = float(np.linalg.norm(KOL[2] - KOL[1])); L_UST = float(np.linalg.norm(KOL[1] - KOL[0]))
-def kolYol(t, r=.030):
+def kolYol(t, r=.055):
     """t: dirsekten bileğe doğru metre (eksi = üst kol). Dirsek yumuşak dönen eksen: yer, teğet"""
     t = np.asarray(t, float); a, b = birim(KOL[1] - KOL[0]), E_BIL; k = np.linspace(-3, 3, 25); g = np.exp(-k * k / 2); g /= g.sum(); q = t[..., None] + k * r; p = (np.where(q[..., None] < 0, q[..., None] * a, q[..., None] * b) * g[:, None]).sum(-2) + KOL[1]; d = birim((np.where(q[..., None] < 0, a, b) * g[:, None]).sum(-2)); return p, d
 def kolCerceve(t, n):
@@ -13,8 +13,8 @@ def kolCerceve(t, n):
         for i in range(i0 + s, son, s): q = X[i - s]; X[i] = birim(q - d[i] * (q @ d[i]))
     Y = np.cross(d, X); return p, d, X, Y
 def agKol(t, W0=None):
-    """kol boyunca ağırlık: dirsek geçişi + dönmenin manşete kadar yayılması. t: dirsekten metre"""
-    K = kemikler(); t = np.asarray(t, float); W = np.zeros((len(t), len(K)), np.float32); alt = yum(-.050, .050, t); f = np.clip((t / L_ON - .06) / .62, 0, 1); u = 1 - np.clip(((t + L_UST) / L_UST - .05) / .75, 0, 1); W[:, K.index('upperarm_l')] = (1 - alt) * (1 - u); W[:, K.index('upperarm_twist_l')] = (1 - alt) * u; W[:, K.index('lowerarm_l')] = alt * np.clip(1 - 2 * f, 0, 1); W[:, K.index('lowerarm_orta_l')] = alt * (1 - np.abs(2 * f - 1)); W[:, K.index('lowerarm_twist_l')] = alt * np.clip(2 * f - 1, 0, 1); return W
+    """kol boyunca ağırlık: dirsek geçişi + dönmenin manşete kadar yayılması. t: dirsekten metre. Geçiş dar olursa dirseğin içinde kumaş ters döner"""
+    K = kemikler(); t = np.asarray(t, float); W = np.zeros((len(t), len(K)), np.float32); alt = yum(-.100, .100, t); f = np.clip((t / L_ON - .06) / .62, 0, 1); u = 1 - np.clip(((t + L_UST) / L_UST - .05) / .75, 0, 1); W[:, K.index('upperarm_l')] = (1 - alt) * (1 - u); W[:, K.index('upperarm_twist_l')] = (1 - alt) * u; W[:, K.index('lowerarm_l')] = alt * np.clip(1 - 2 * f, 0, 1); W[:, K.index('lowerarm_orta_l')] = alt * (1 - np.abs(2 * f - 1)); W[:, K.index('lowerarm_twist_l')] = alt * np.clip(2 * f - 1, 0, 1); return W
 def agTen(v, p):
     """eldiven ve ten: gövdenin ağırlıkları, ama ön kol bölümü kumaşla aynı dönsün, manşetin altında el etkisi kalmasın"""
     K = kemikler(); W = np.c_[agirlik(v, p, 8, .02), np.zeros((len(p), len(TWIST)), np.float32)]; el = [j for j, a in enumerate(K) if a.split('_')[0] in ('hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]; t = (p - KOL[1]) @ E_BIL; e = W[:, el].sum(1); g = yum(L_ON - .034, L_ON - .004, t); hed = np.where(t < L_ON + .02, e * g, e); hed = np.where(e > .999, 1, hed); W2 = np.zeros_like(W); W2[:, el] = W[:, el] * (hed / np.maximum(e, 1e-6))[:, None]; return W2 + agKol(t) * (1 - hed)[:, None]
@@ -54,7 +54,8 @@ def kolKumas(K, tur='gomlek', tohum=3, n=132, sik=.0029, kare=70, ustu=-.155, B=
     def buyu(q, d):
         i = agac.query(q, workers=4)[1]; c = (d * ax[i]).sum(1) ** 2; s = du[i]; bo = np.interp(s, [0, .02, .07, .12, .17, .24, .34], [1.10, 1.20, 1.20, 1.13, 1.13, 1.17, 1.10] if not mont else [1.12, 1.20, 1.17, 1.12, 1.12, 1.16, 1.10]); en = np.interp(s, [0, .006, .035, .1, .3], [1.06, 1.13, 1.07, 1.035, 1.03]); return (1 + (bo - 1) * cok) * c + en * (1 - c) + .050 * G(q, .055) + .030 * G(q + 7, .025)
     pim = np.zeros(len(x), bool); pim[:n] = True; pim[-2 * n:] = True; dmin = np.full(len(x), .0030); dmax = dk * np.interp(du, [0, .008, .03, .10, .3], [.0120, .0165, .0195, .0190, .026] if not mont else [.0130, .0210, .0290, .027, .034]); benzet(o, A, pim=pim, buyu=buyu, kare=kare, alt=18, x0=x0, egil=egil, yercekim=.55, surt=.55, sonum=.98, kendi=.0034, kendiAra=5, dmin=dmin, dmax=dmax, tohum=tohum, titre=.0006)
-    yumusat(o, 1, .35); poz = noktalar(o).astype(float).copy(); noktaYaz(o, gerial(poz, M)); return o, dict(T=T, n=n, W=W, B=B, poz=poz, cev=cev)
+    yumusat(o, 1, .35); poz = noktalar(o).astype(float).copy(); y = gerial(poz, M).reshape(m, n, 3); g = yum(.085, .045, np.abs(T))[:, None, None]; noktaYaz(o, (y * (1 - g) + ndi.gaussian_filter(y, (2, 3, 0), mode=('nearest', 'wrap', 'nearest')) * g).reshape(-1, 3)) # dirsekteki sık kıvrımlar başka pozda birbirine girer
+    return o, dict(T=T, n=n, W=W, B=B, poz=poz, cev=cev)
 # ---- eldiven: parmaklar yarı kapalıyken benzetilir, boğum içindeki kırışıklar kendiliğinden oluşur
 KIVRIK = dict(thumb=(12, 20, 30, 6, 0), index=(30, 44, 26, 4), middle=(34, 46, 28, 1), ring=(36, 46, 28, -3), pinky=(38, 44, 26, -8))
 def elPoz(A):

@@ -110,7 +110,7 @@ static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sah
 		gor.mesh_lod_threshold = e; gor.use_occlusion_culling = true
 		if not sag(s): return null
 		k.queue_free()
-	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p)
+	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p); if sag(s): await Uyum.yap(s, p)
 	if not sag(s): return null
 	p.queue_free(); return h
 static func sag(s) -> bool: return is_instance_valid(s) and s.is_inside_tree()

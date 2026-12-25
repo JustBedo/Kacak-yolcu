@@ -15,8 +15,38 @@ def parmakYer(p, v):
     k = D.argmin(1); q = np.arange(len(p)); fi = np.array([s[0] for s in S])[k]; bo = np.array([s[1] for s in S])[k]; A = np.array([s[2] for s in S])[k]; B = np.array([s[3] for s in S])[k]; ln = np.linalg.norm(B - A, axis=1); u = np.array([s[4] for s in S])[k] + T[q, k] * ln; d = birim(B - A); ileri = birim(J['finger-3-1'] - w); yan = birim(np.cross(ileri, n)); yan = yan * np.sign((J['finger-1-1'] - J['finger-3-1']) @ yan)
     nb = np.tile(n, (len(p), 1)); nb[fi == 0] = birim(n * .55 + yan * .85); nb = birim(nb - d * (nb * d).sum(1, keepdims=True)); s = np.cross(d, nb); s = s * np.where((s * yan).sum(1) < 0, -1, 1)[:, None]; r = p - A - (T[q, k] * ln)[:, None] * d; f = np.arctan2((r * s).sum(1), (r * nb).sum(1)); L = [np.linalg.norm(J[f'finger-{i}-2'] - J[f'finger-{i}-1']) for i in range(1, 6)]; L2 = [np.linalg.norm(J[f'finger-{i}-3'] - J[f'finger-{i}-2']) for i in range(1, 6)]; L, L2 = np.array(L)[fi], np.array(L2)[fi]
     return fi, bo, u, f, np.stack([u, u - L, u - L - L2], 1), (p - w) @ ileri, (p - w) @ yan, np.where(np.einsum('ij,j->i', p - w, n) > -.004, 1, -1), D.min(1)
-def eldivenFP(c, v, stil):
-    """dikişli, panelli eldiven: savunanda örme sırt + süet avuç, saldıranda işlenmiş deri. df0.x: yumuşak sırt/avuç ölçüsü"""
+def yuzeydeYay(o, F, s, adim=3):
+    """köşe değerlerini yüzey üstünde s metre yayar (ısı akışı)"""
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.linalg import splu
+    x = noktalar(o).astype(float); t = ucgenler(o); n = len(x); I, J, W = [], [], []; A = np.zeros(n)
+    for k in range(3): i, j, q = t[:, k], t[:, (k + 1) % 3], t[:, (k + 2) % 3]; a, b = x[i] - x[q], x[j] - x[q]; al = np.linalg.norm(np.cross(a, b), axis=1); I.append(i); J.append(j); W.append(np.clip((a * b).sum(1) / np.maximum(al, 1e-14), 0, 6) / 2); np.add.at(A, i, al / 6)
+    I, J, W = np.concatenate(I), np.concatenate(J), np.concatenate(W); L = coo_matrix((np.r_[W, W], (np.r_[I, J], np.r_[J, I])), (n, n)).tocsr(); A = np.maximum(A, 1e-12); K = splu((diags(A) + s * s / 2 / adim * (diags(np.asarray(L.sum(1)).ravel()) - L)).tocsc()); F = np.asarray(F, float)
+    for _ in range(adim): F = K.solve(A * F)
+    return F
+def sifirYolu(o, F, enaz=.02, yum_=.0012, ara=.00012):
+    """yüzeyde F = 0 çizgisi: sık aralıklı noktalar ve her noktanın çizgi boyunca yeri (m)"""
+    from scipy.ndimage import gaussian_filter1d
+    x = noktalar(o).astype(float); t = ucgenler(o); s = F > 0; t = t[(s[t].sum(1) % 3) != 0]; K = {}; Y = {}
+    for q in t.tolist():
+        e = [tuple(sorted((q[k], q[(k + 1) % 3]))) for k in range(3)]; e = [k for k in e if s[k[0]] != s[k[1]]]; K.setdefault(e[0], []).append(e[1]); K.setdefault(e[1], []).append(e[0])
+    for i, j in K: w = F[i] / (F[i] - F[j]); Y[(i, j)] = x[i] * (1 - w) + x[j] * w
+    kal = set(K); P, S = [], []
+    while kal:
+        b = next((k for k in kal if len(K[k]) == 1), None) or next(iter(kal)); yol = [b]; kal.discard(b)
+        while True:
+            k = next((k for k in K[yol[-1]] if k in kal), None)
+            if k is None: break
+            yol.append(k); kal.discard(k)
+        q = np.array([Y[k] for k in yol]); kapali = len(yol) > 3 and yol[0] in K[yol[-1]]; q = np.r_[q, q[:1]] if kapali else q; u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+        if u[-1] < enaz: continue
+        y = np.arange(0, u[-1], ara); r = np.stack([np.interp(y, u, q[:, k]) for k in range(3)], 1); r = gaussian_filter1d(r, yum_ / ara, axis=0, mode='wrap' if kapali else 'nearest'); P.append(r); S.append(np.r_[0, np.cumsum(np.linalg.norm(np.diff(r, axis=0), axis=1))])
+    return np.concatenate(P), np.concatenate(S)
+def eldivenHatti(o, x, v, sd):
+    """sırtla avucu ayıran tek kesintisiz dikiş: baş parmağın ucundan bileğe, parmak aralarından dolaşır. Dönen: köşelerdeki işaret alanı (+ avuç), çizgi, çizgi boyu"""
+    fi, bo, u, f, _, _, _, _, _ = parmakYer(x, v); t = yum(-.014, .004, u); F = yuzeydeYay(o, np.clip((np.abs(f) - 1.62) * .0088, -.007, .007) * t - np.clip((sd + .06) * .0135, -.007, .007) * (1 - t), .0045); return (F, *sifirYolu(o, F))
+def eldivenFP(c, v, stil, hat=None):
+    """dikişli, panelli eldiven: savunanda örme sırt + süet avuç, saldıranda işlenmiş deri. df0.x: yumuşak sırt/avuç ölçüsü, df0.y: ana dikişin hangi yanı"""
     fi, bo, u, f, ek, il, yn, _, _ = parmakYer(c.p, v); sd = c.df[:, 0]; g1, g2, g3, g4 = G_(c.p, .03, 4, 301), G_(c.p, .0045, 3, 302), G_(c.p, .0012, 2, 303), G_(c.p, .00055, 2, 304); sav = stil == 'savunan'; parmak = (bo >= 1); av = np.where(parmak, yum(1.52, 1.72, np.abs(f)), yum(.02, -.14, sd)); uc_ = yum(-.0025, -.0005, ek[:, 2]) * parmak * (fi > 0); doy = np.clip(np.maximum(av, uc_), 0, 1)
     kum, der, ipl = (srgb('272c33'), srgb('3d4044'), srgb('686d73')) if sav else (srgb('6e4527'), srgb('56351e'), srgb('a08058')); m0, m1 = c.mt[:, 0], c.mt[:, 1]; dk, ik = yum(.10, .95, mz.disbukey(c, .0020)), yum(.10, .95, mz.ickey(c, .0020))
     if sav: # sırt: noktalı örme; avuç: süet
@@ -29,8 +59,7 @@ def eldivenFP(c, v, stil):
         nonlocal a, h, r
         ol = np.exp(-(x / .00045) ** 2) * maske; a = a * (1 - .62 * ol)[:, None]; h = h - .00042 * derin * ol + .00026 * derin * np.exp(-((np.abs(x) - .0014) / .0010) ** 2) * maske
         for e in ((-.0020, .0020) if cift else (.0020,)): i = yum(.00036, .00012, np.abs(x - e)) * (((yol / ara) % 1) < .70) * maske; cu = yum(.0009, .0002, np.abs(x - e)) * maske; a = a * (1 - .22 * cu * (1 - i))[:, None]; a = a * (1 - i)[:, None] + (ipl * (1 + .12 * g3)[:, None]) * i[:, None]; h = h + .00016 * i - .00013 * cu * (1 - i); r = r + (.80 - r) * i * .6
-    rad = .0088; k1 = parmak * yum(-.001, .005, u); dikisli((np.abs(f) - 1.62) * rad, k1, yol=u)
-    ust_ = (bo == 0); dikisli((sd + .06) * .0135, ust_ * yum(-.040, -.030, il) * (1 - yum(.060, .074, il) * (np.abs(yn) < .034)), yol=il + yn * .5, cift=not sav)
+    rad = .0088; ust_ = (bo == 0); dh, ih = cKDTree(hat[0]).query(c.p, distance_upper_bound=.008, workers=4); yk = np.isfinite(dh); dh = np.where(yk, dh, .008) * np.where(c.df[:, 1] > 0, 1, -1); dikisli(dh, yk * yum(-.040, -.030, il), yol=hat[1][np.where(yk, ih, 0)])
     dikisli(ek[:, 2] + .0015, parmak * (fi > 0) * yum(1.75, 1.55, np.abs(f)), yol=f * rad)
     if sav: # avuçta ikinci kat: baş parmak ağzı ve ayanın dış yanı
         yama_ = np.hypot((yn - .024) / .024, (il - .046) / .032) - 1; m = yum(.015, -.015, yama_) * ust_ * av; a = a * (1 - m)[:, None] + (srgb('1f2124') * (1 + .10 * g1 + .14 * g3)[:, None]) * m[:, None]; h = h + .00042 * m; dikisli(yama_ * .026, ust_ * av, yol=np.arctan2(yn - .024, il - .046) * .028); y2 = np.hypot((yn + .030) / .014, (il - .030) / .034) - 1; m = yum(.02, -.02, y2) * ust_ * av; a = a * (1 - m)[:, None] + (srgb('1f2124') * (1 + .10 * g1 + .14 * g3)[:, None]) * m[:, None]; h = h + .00042 * m; dikisli(y2 * .018, ust_ * av, yol=np.arctan2(yn + .030, il - .030) * .024)
@@ -71,7 +100,7 @@ def fpKur(kim):
     """yeni kol: benzetilmiş kumaş + buruşan eldiven + manşet, bant ve koruyucular (dinlenme pozunda)"""
     import fpgiysi as fg
     v = govdeKur(); J, n = elCerceve(v); sav = kim == 'savunan'; K = fg.Kol(v, n); L = []; o, b = fg.kolKumas(K, 'gomlek' if sav else 'mont', 7, cok=1.6 if sav else 1.5, egil=5e-6 if sav else 2.5e-6, dk=1.2 if sav else 1.05); x = noktalar(o).astype(float); o['mal'] = 'kumas' if sav else 'mont'; bpy.data.objects.remove(K.ten); AG = {'kol': (cKDTree(x), b['W'])}; L.append(o)
-    e, _, W, _ = fg.eldivenKumas(v, 2); x = noktalar(e).astype(float); AG['eldiven'] = (cKDTree(x), W); k = kopya(e, 'duz'); yumusat(k, 70, .6); d = normaller(k) @ n; el = fg.agirlik(v, x); bpy.data.objects.remove(k); at = np.full((len(x), 3), 0., np.float32); at[:, 0] = d; kucuk = e.data.attributes.new('df0', 'FLOAT_VECTOR', 'POINT'); kucuk.data.foreach_set('vector', at.ravel()); P = fg.eldivenParcalari(v, e, K, kim); P.update({k_: P.get(k_, []) + l for k_, l in fg.manset(K, kim).items()})
+    e, _, W, _ = fg.eldivenKumas(v, 2); x = noktalar(e).astype(float); AG['eldiven'] = (cKDTree(x), W); k = kopya(e, 'duz'); yumusat(k, 70, .6); d = normaller(k) @ n; el = fg.agirlik(v, x); bpy.data.objects.remove(k); at = np.full((len(x), 3), 0., np.float32); F, hp, hs = eldivenHatti(e, x, v, d); AG['hat'] = (hp, hs); at[:, 0] = d; at[:, 1] = F * 100; kucuk = e.data.attributes.new('df0', 'FLOAT_VECTOR', 'POINT'); kucuk.data.foreach_set('vector', at.ravel()); P = fg.eldivenParcalari(v, e, K, kim); P.update({k_: P.get(k_, []) + l for k_, l in fg.manset(K, kim).items()})
     y = cKDTree(x); uvAc(e, dikis=dikisKenar(e, lambda q: (d[y.query(q, k=8)[1]].mean(1) > -.06).astype(int))); kucult(e, 1); kucult(o, 1); e['mal'] = 'eldiven'; L.append(e)
     for k_, l in P.items():
         for q in l: q['mal'] = k_; L.append(q)
@@ -90,7 +119,7 @@ def fpAgirlik(o, v, AG):
     return fg.dort(W)
 L_ON_ = float(np.linalg.norm(KOL[2] - KOL[1]))
 def fpBoya(kim, W=2048):
-    v, T, n, AG, cev = fpKur(kim); sav = kim == 'savunan'; M = dict(mz.MALZEME); M.update(eldiven=lambda c: eldivenFP(c, v, kim), kumas=lambda c: kolFP(c, '222d3f', cev), mont=lambda c: kolFP(c, '42422a', cev, True), manset=lambda c: mansetFP(c, '202a3a' if sav else '2f301c', not sav), cirt=lambda c: cirtFP(c, '1c1e21'), kaucuk=kaucukFP, dokuma=lambda c: mz.dokuma(c, '202225' if sav else '2c241b'), deri3=lambda c: (lambda t: (t[0], t[1], t[2], t[3]))(eldivenDeri3(c)))
+    v, T, n, AG, cev = fpKur(kim); sav = kim == 'savunan'; M = dict(mz.MALZEME); M.update(eldiven=lambda c: eldivenFP(c, v, kim, AG['hat']), kumas=lambda c: kolFP(c, '222d3f', cev), mont=lambda c: kolFP(c, '42422a', cev, True), manset=lambda c: mansetFP(c, '202a3a' if sav else '2f301c', not sav), cirt=lambda c: cirtFP(c, '1c1e21'), kaucuk=kaucukFP, dokuma=lambda c: mz.dokuma(c, '202225' if sav else '2c241b'), deri3=lambda c: (lambda t: (t[0], t[1], t[2], t[3]))(eldivenDeri3(c)))
     ag = dict(eldiven=1.75, kaucuk=1.55, dokuma=1.5, cirt=1.5, manset=1.35, deri3=1.6, kumas=1., mont=1.); uc = dict(eldiven=17000, kumas=9500, mont=9500, kaucuk=.24, dokuma=2200, cirt=1400, manset=3600, deri3=.26); L = mz.boyaTakim('fp_' + kim, T, T, W, ek={'avuc': lambda c: 0 * c.p[:, 0]}, agirlik_=ag, uc=uc, malz=M); K = kemikler(); S = {}; X = []
     for o, q in zip(L, T): o['mal'] = q['mal']; o.name = q.name + '#'; X.append(fpAgirlik(o, v, AG))
     X = np.concatenate(X); k = birlestir(L, 'fp'); m = k.data

@@ -1,7 +1,7 @@
 class_name Ayarlar
 # Kullanıcı ayarları: dosyada saklanır, değişince hemen uygulanır
 const YOL := "user://ayarlar.json"
-const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "muzik": .7, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kap": {}, "kur": "", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
+const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "muzik": .7, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kap": {}, "olcum": "", "kur": "", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
 const KALITE := ["Düşük", "Orta", "Yüksek", "Çok yüksek"]
 # msaa, ssaa, gölge haritası, gölge yumuşaklığı, gölge uzaklığı, köşe gölgesi, sıçrayan ışık, ayrıntı eşiği, havadaki ışık huzmeleri
 const K := [[0, 1, 2048, 1, 45, 0, false, 2.0, false], [1, 2, 4096, 2, 60, 1, false, 1.0, false], [2, 2, 4096, 3, 80, 2, false, 1.0, true], [3, 2, 8192, 4, 110, 3, true, .7, true]]
@@ -12,13 +12,21 @@ static func yukle() -> void:
 	if j is Dictionary:
 		for k in VARS:
 			if j.has(k) and typeof(j[k]) in [typeof(VARS[k]), TYPE_FLOAT if typeof(VARS[k]) == TYPE_INT else -1]: d[k] = j[k]
+		if not j.has("olcum") and (int(d.kalite) != VARS.kalite or d.olcek != VARS.olcek): d.olcum = "elle" # ölçümden önceki sürümde oyuncu değiştirmiş
 	elif OS.has_feature("template"): # oyunun ilk açılışı
 		d.tam = true
 		if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: d.kalite = 0; d.olcek = .75
+		else: d.kalite = tahmin(RenderingServer.get_video_adapter_name())
 	if d.kur.length() != 16: d.kur = "%08x%08x" % [randi(), randi()]; kaydet() # bu kurulumun rastgele numarası: oyunu kapanıp yeniden giren odadaki yerini bulur
 	d.ad = ad_duzelt(d.ad); var m: Dictionary = VARS.mac.duplicate(); var e = d.mac
 	if e is Dictionary: m.zorluk = clampi(int(e.get("zorluk", 2)), 1, 4); m.kisi = clampi(int(e.get("kisi", 5)), 1, 5); m.hedef = int(e.get("hedef", 8)) if int(e.get("hedef", 8)) in [5, 8, 13] else 8; m.taraf = e.get("taraf", "?") if e.get("taraf", "?") in ["A", "S", "?"] else "?"; m.bot = e.get("bot", true) == true; m.modem = e.get("modem", false) == true
-	d.mac = m; d.kalite = clampi(int(d.kalite), 0, 3); d.kare = int(d.kare); d.olcek = clampf(d.olcek, .5, 1.0); d.fov = clampf(d.fov, 80, 120); d.duyarlik = clampf(d.duyarlik, .1, 12); d.durbun = clampf(d.durbun, .3, 4); d.parlak = clampf(d.parlak, .7, 1.5); d.nis = Nisangah.oku(d.nis); d.kap = Kaplama.duzelt_hepsi(d.kap)
+	d.mac = m; d.kalite = clampi(int(d.kalite), 0, 3); d.kare = int(d.kare); d.olcek = clampf(d.olcek, .5, 1.0); d.fov = clampf(d.fov, 80, 120); d.duyarlik = clampf(d.duyarlik, .1, 12); d.durbun = clampf(d.durbun, .3, 4); d.parlak = clampf(d.parlak, .7, 1.5); d.nis = Nisangah.oku(d.nis); d.kap = Kaplama.duzelt_hepsi(d.kap); _ok = [d.kalite, d.olcek]
+static func tahmin(kart: String) -> int: # eski ve küçük kartlar düşük kaliteden başlar: ilk haritadaki ölçüm (uyum.gd) programları iki kez hazırlatmasın
+	for q in [["GT [67]\\d\\d|GT 1030|GTX [4-7]\\d\\d|GeForce [89][0-4]0|MX ?[1-3]\\d\\d|R[57] |RX 5[45]0\\b|HD Graphics", 0], ["GTX (9[5-7]0|10[56]0|16\\d\\d)|MX ?[45]\\d\\d|RX (4[678]0|5[678]0)\\b|Arc.* A3", 1]]: if RegEx.create_from_string(q[0]).search(kart): return q[1]
+	return VARS.kalite
+static var _ok := [] # dosyadaki kalite ve oran
+static func elle() -> void: # menüden bir ayar değişti: kalite ya da oransa ölçüm bir daha karışmaz (uyum.gd)
+	if _ok != [d.kalite, d.olcek]: _ok = [d.kalite, d.olcek]; d.olcum = "elle"
 static func ad_duzelt(a) -> String: var s := str(a).strip_edges().strip_escapes().left(16); return s if s else "Oyuncu"
 static func kaydet() -> void:
 	var f := FileAccess.open(YOL, FileAccess.WRITE)

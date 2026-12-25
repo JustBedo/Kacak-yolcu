@@ -42,6 +42,7 @@ var _ks := 0 # sayılan kare
 var _kz := 12.0 # sayımın başladığı an
 func _hiz_bak() -> void: # oyun ağır kalıyorsa ne yapılacağını söyler
 	if _yavas or _z < _kz: return
+	if Uyum.sonuc: ipucu_ver(Uyum.sonuc, 9); Uyum.sonuc = ""
 	_ks += 1
 	if _z < _kz + 10: return
 	var h := _ks / (_z - _kz); _ks = 0; _kz = _z

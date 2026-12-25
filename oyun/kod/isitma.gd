@@ -3,6 +3,9 @@ class_name Isitma
 # Ekran kartı programları ve dokular o sırada hazırlanır; ilk atışta ya da ilk bombada oyun takılmaz
 # KAM: provanın yapıldığı boş yer, batıya bakar
 static var _biten := []
+static func yeniden(s: Sahne, p: Perde) -> void: # görüntü kalitesi değişti: programların çoğu yeniden hazırlanır
+	var vp := s.get_viewport(); vp.disable_3d = true; Ayarlar.uygula(vp, s.ort); await Derle.bekle(s.get_tree(), p)
+	if Harita.sag(s): _biten.clear(); await yap(s, p)
 static func yap(s: Sahne, p: Perde, KAM := Vector3(41.5, 3.2, 19)) -> void:
 	if Derle.ekransiz(): return
 	if KAM in _biten or not s.uc_boyut and not OS.has_environment("ISITMA"): await Derle.bekle(s.get_tree(), p); return

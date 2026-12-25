@@ -63,7 +63,7 @@ func _yanyana(ad: String, D: Dictionary, k: String, L: Array, deger: Array) -> v
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 6); var G := ButtonGroup.new()
 	for i in L.size(): var b := dugme(L[i], func(): D[k] = deger[i]; _uy(), 0.0); b.custom_minimum_size.y = 46; b.toggle_mode = true; b.button_group = G; b.size_flags_horizontal = SIZE_EXPAND_FILL; b.button_pressed = D[k] == deger[i]; h.add_child(b)
 	_satir(ad, h)
-func _uy() -> void: Ayarlar.kaydet(); degisti.emit()
+func _uy() -> void: Ayarlar.elle(); Ayarlar.kaydet(); degisti.emit()
 static func yuzde(v: float) -> String: return "%d" % roundi(v * 100)
 static func tam(v: float) -> String: return "%d" % roundi(v)
 static func iki(v: float) -> String: return "%.2f" % v
