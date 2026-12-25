@@ -1,7 +1,7 @@
 class_name Ayarlar
 # Kullanıcı ayarları: dosyada saklanır, değişince hemen uygulanır
 const YOL := "user://ayarlar.json"
-const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kur": "", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
+const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "muzik": .7, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kur": "", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
 const KALITE := ["Düşük", "Orta", "Yüksek", "Çok yüksek"]
 # msaa, ssaa, gölge haritası, gölge yumuşaklığı, gölge uzaklığı, köşe gölgesi, sıçrayan ışık, ayrıntı eşiği
 const K := [[0, 1, 2048, 1, 45, 0, false, 2.0], [1, 2, 4096, 2, 60, 1, false, 1.0], [2, 2, 4096, 3, 80, 2, false, 1.0], [3, 2, 8192, 4, 110, 3, true, .7]]
@@ -31,6 +31,7 @@ static func uygula(vp: Viewport, ort: Ortam = null) -> void:
 	if ort: ort.e.tonemap_exposure = d.parlak; ort.e.ssao_enabled = q[5] > 0; ort.e.ssil_enabled = q[6]; ort.gunes.directional_shadow_max_distance = q[4]
 	Engine.max_fps = d.kare if tavan == 0 else mini(tavan, d.kare) if d.kare else tavan; DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(.0001, d.ses * d.ses)))
 	var ko := AudioServer.get_bus_index("Ortam"); if ko >= 0: AudioServer.set_bus_volume_db(ko, linear_to_db(maxf(.0001, d.ortam * d.ortam)))
+	Muzik.ses_ver()
 	var kn := AudioServer.get_bus_index("Konusma"); if kn >= 0: AudioServer.set_bus_volume_db(kn, linear_to_db(maxf(.0001, d.konusma * d.konusma)))
 	if AudioServer.input_device != d.mik and (d.mik == "Default" or d.mik in AudioServer.get_input_device_list()): AudioServer.input_device = d.mik
 	var w := DisplayServer.window_get_mode(); var tam := w == DisplayServer.WINDOW_MODE_FULLSCREEN or w == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN

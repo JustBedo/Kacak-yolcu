@@ -55,6 +55,8 @@ var silah: Node3D # sağ el kemiğine bağlı düğüm
 var parca := {} # ad -> silahın parçası
 var egim := 0.0 # yukarı bakış: silahın kayması bakışla birlikte döner
 var birak := 0.0 # 0-1: silah yere, ayakların önüne iner
+var rahat := 0.0 # 0-1: silah nişandan iner, gövdenin önünde çapraz taşınır (tanıtım ve maç sonu)
+var tasima := "tufek" # taşıma biçimi: TASI
 var _yere := false # bomba kuruluyor: hareketin sonunda yerde kalır
 var _pimli := false # el bombası
 var _cozme := false # bomba çözüyor: iki el yerdeki bombanın üstünde, hareket döner
@@ -69,6 +71,7 @@ var _tek := false # fişekleri tek tek dolduruyor
 var _elde_fisek := false # fişek yalnız doldururken görünür (şarjörsüz silah)
 var _eldeki := Vector3.ZERO # şarjörün eldeki kayması (silahta)
 var _bel := -1
+var _gogus := -1
 var _cep: Vector3 # yelekteki şarjörlük, bel kemiğinde
 var _model := ""
 var _elde: Transform3D
@@ -120,7 +123,7 @@ func _kur(s: Skeleton3D) -> void:
 		_b.append(l); _don.append(Array(l).map(func(i): return s.get_bone_global_rest(i).basis.orthonormalized())); var p := PackedInt32Array()
 		for a in PARMAK: for j in 3: p.append(s.find_bone("%s_0%d_%s" % [a, j + 1, q]))
 		_pk.append(p)
-	_bel = s.find_bone("spine_02"); var r := s.get_bone_global_rest(_bel); _cep = r.affine_inverse() * (r.origin + Vector3(-.13, .0, -.215))
+	_gogus = s.find_bone("spine_03"); _bel = s.find_bone("spine_02"); var r := s.get_bone_global_rest(_bel); _cep = r.affine_inverse() * (r.origin + Vector3(-.13, .0, -.215))
 func _process_modification_with_delta(dt: float) -> void:
 	var s := get_skeleton()
 	if _b.is_empty(): _kur(s)
@@ -141,7 +144,8 @@ func _process_modification_with_delta(dt: float) -> void:
 		else: _g = move_toward(_g, 0.0 if _cik else 1.0, dt / .10)
 	if _k == null:
 		if _sav > 0: _sav = 0; nisan.ek = Vector3.ZERO
-		if _solvar: var H := s.get_bone_global_pose(_b[0][3]) * _elde * _sol; _coz(s, 1, H)
+		if rahat > 0: _tasi(s)
+		elif _solvar: var H := s.get_bone_global_pose(_b[0][3]) * _elde * _sol; _coz(s, 1, H)
 		if not _model in TUTUS: for q in 2: _parmakla(s, q, _parmak[q])
 		return
 	var u := clampf(_t * HZ, 0, _k.n - 1); var i := int(u); var j := mini(i + 1, _k.n - 1); var f := u - i
@@ -169,6 +173,25 @@ func _process_modification_with_delta(dt: float) -> void:
 	_parcalar(_k, i, j, f)
 	for a in ["sarjor", "fisek"]:
 		if parca.has(a): parca[a].position += _eldeki; parca[a].visible = _eldeki.length_squared() < .012 # şarjörlüğe giren şarjör gözden kaybolur
+# taşıma: [namlunun yönü, silahın üstünün yönü, göğse göre yeri] (iskelet ekseninde: x sağ, y yukarı, -z ileri)
+const TASI := {"tufek": [Vector3(-.74, -.46, -.48), Vector3(-.25, .80, -.55), Vector3(.12, -.11, -.25)], "yukari": [Vector3(-.66, .62, -.42), Vector3(-.45, -.15, -.88), Vector3(.13, -.15, -.26)], "tabanca": [Vector3(-.30, -.72, -.62), Vector3(-.1, .60, -.80), Vector3(.03, -.13, -.31)]}
+func _tasi(s: Skeleton3D) -> void:
+	_dikel(s, smoothstep(0, 1, rahat) * (1 - cuk)); var g := s.get_bone_global_pose(_gogus).origin; var q: Array = TASI[tasima]; var z: Vector3 = -q[0].normalized(); var x: Vector3 = q[1].cross(z).normalized(); var W := s.get_bone_global_pose(_b[0][3]) * _elde
+	W = W.interpolate_with(Transform3D(Basis(x, z.cross(x), z), g + q[2]), smoothstep(0, 1, rahat)); var r := _coz(s, 0, W * _sag); silah.transform = r.affine_inverse() * W
+	if _solvar: _coz(s, 1, W * _sol)
+# dizler açılır: kalça yükselir, ayaklar yerinde kalır
+var _bac := []
+func _dikel(s: Skeleton3D, g: float) -> void:
+	if _bac.is_empty():
+		for q in ["r", "l"]: _bac.append([s.find_bone("thigh_" + q), s.find_bone("calf_" + q), s.find_bone("foot_" + q)])
+	var kal := s.get_bone_parent(_bac[0][0]); var P := s.get_bone_global_pose(kal); var F := _bac.map(func(b): return s.get_bone_global_pose(b[2])); var yuk := .12
+	for i in 2:
+		var A := s.get_bone_global_pose(_bac[i][0]).origin; var B := s.get_bone_global_pose(_bac[i][1]).origin; var C: Vector3 = F[i].origin; var L := (A.distance_to(B) + B.distance_to(C)) * .988; var r := Vector2(C.x - A.x, C.z - A.z).length(); yuk = minf(yuk, sqrt(maxf(0, L * L - r * r)) - (A.y - C.y))
+	P.origin.y += maxf(0, yuk) * g; var ust := s.get_bone_parent(kal); s.set_bone_pose_position(kal, (s.get_bone_global_pose(ust) if ust >= 0 else Transform3D()).affine_inverse() * P.origin)
+	for i in 2:
+		var b: Array = _bac[i]; var A := s.get_bone_global_pose(b[0]); var B := s.get_bone_global_pose(b[1]); var v := B.origin - A.origin; var w := s.get_bone_global_pose(b[2]).origin - B.origin; var h: Vector3 = F[i].origin - A.origin; var a := v.length(); var c := w.length(); var m := minf(h.length(), (a + c) * .999); var u := h.normalized()
+		var k := (v - u * v.dot(u)).normalized(); var x := (a * a + m * m - c * c) / (2 * m); var v1 := u * x + k * sqrt(maxf(0, a * a - x * x)); var w1 := u * m - v1; var A1 := Basis(Quaternion(v.normalized(), v1.normalized())) * A.basis; var B1 := Basis(Quaternion(w.normalized(), w1.normalized())) * B.basis
+		s.set_bone_pose_rotation(b[0], (P.basis.inverse() * A1).get_rotation_quaternion()); s.set_bone_pose_rotation(b[1], (A1.inverse() * B1).get_rotation_quaternion()); s.set_bone_pose_rotation(b[2], (B1.inverse() * F[i].basis).get_rotation_quaternion())
 # bomba çözerken eller: birinci şahıs kaydı, eğilen başın önünde yere yakın bir yere taşınır
 const KESIM := Vector3(-.035, -.137, -.449) # kablonun kesildiği yer (göz ekseninde)
 func _bombada(s: Skeleton3D, i: int, j: int, f: float) -> void:

@@ -67,7 +67,10 @@ func herkese(m: Dictionary, haric := 0) -> void: # yalnız sahibinde: maça girm
 func konum_yolla(kime: int, b: PackedByteArray) -> void: if es.has(kime): es[kime].p.send(1, b, 0)
 func ses_yolla(kime: int, b: PackedByteArray) -> void: if es.has(kime): es[kime].p.send(2, b, 0)
 func ping(k: int) -> int: return int(es[k].p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)) if es.has(k) else 0
-func at(k: int, neden := "Odadan çıkarıldın") -> void: # konuğu çıkarır
+var _yasak := [] # çıkarılanların kurulum ve açılış numaraları: bu odaya yeniden giremezler
+func cikar(k: int) -> void: # oda sahibi istemediği konuğu çıkarır
+	if es.has(k): _yasak.append_array([es[k].kim, es[k].kur].filter(func(x): return x != "")); at(k, "Oda sahibi seni bu odadan çıkardı")
+func at(k: int, neden: String) -> void: # konuğun bağlantısını nedenini söyleyerek kapatır
 	if es.has(k): yolla(k, {"t": "yok", "neden": neden}); es[k].p.peer_disconnect_later(2)
 # ---- alma ----
 func _process(dt: float) -> void:
@@ -138,6 +141,7 @@ func _mesaj(k: int, m: Dictionary) -> void:
 			if es[k].ad: return
 			es[k].ad = Ayarlar.ad_duzelt(m.get("ad", ""))
 			for a in ["kim", "kur"]: var x: Variant = m.get(a); es[k][a] = x.left(16) if x is String else ""
+			if es[k].kim in _yasak or es[k].kur in _yasak: at(k, "Oda sahibi seni bu odadan çıkardı"); return
 			_eskisi(k); yolla(k, {"t": "hos", "no": k, "ad": ad, "kurulum": kurulum, "saat": saat.call() if saat.is_valid() else 0.0})
 		"hazir":
 			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); katildi.emit(k, {"ad": es[k].ad, "kim": es[k].kim, "kur": es[k].kur, "tk": tk if tk is String and tk in ["A", "S"] else "?"})

@@ -17,7 +17,7 @@ func _ready() -> void:
 	_sol.anchor_top = 0; _sol.anchor_bottom = 1; _sol.offset_left = 110; _sol.offset_top = 96; _sol.offset_bottom = -60; _sol.custom_minimum_size.x = 430; _sol.add_theme_constant_override("separation", 6); add_child(_sol)
 	_sol.add_child(_yaz("BASKIN", 132, Menu.YAZI, _fk)); _sol.add_child(_yaz("Taşhan  ·  Bomba", 30, Menu.TURUNCU)); var ara := Control.new(); ara.custom_minimum_size.y = 46; _sol.add_child(ara)
 	for q in [["OYNA", _ac.bind("bot")], ["ODA KUR", _ac.bind("kur")], ["KODLA GİR", _ac.bind("gir")], ["TALİM ALANI", func(): _gec("res://talim.tscn")], ["TAŞHAN'I GEZ", func(): _gec("res://tashan.tscn")], ["AYARLAR", func(): _kapa(); menu.ac(true)], ["ÇIKIŞ", func(): get_tree().quit()]]: _sol.add_child(_buyuk(q[0], q[1]))
-	_panel(); add_child(menu); menu.degisti.connect(func(): Ayarlar.uygula(get_viewport())); _ara.ara(); add_child(_ara)
+	Muzik.cal("m_menu", .8, 1.6, true); _panel(); add_child(menu); menu.degisti.connect(func(): Ayarlar.uygula(get_viewport())); _ara.ara(); add_child(_ara)
 	if Ag.su: Ag.su.kapat()
 	if Bulus.su: Bulus.su.kapat()
 	if Oyun.son_ileti: _ac("gir"); _bilgi(Oyun.son_ileti, true); Oyun.son_ileti = ""

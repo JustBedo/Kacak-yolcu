@@ -27,6 +27,8 @@ class Kisi extends RefCounted:
 	var d := 0
 	var puan := 0
 	var tur_k := 0
+	var ist := {} # maç sonu için sayımlar: hs, has, bic, bom, cozk, yil, sil {ad -> öldürme}
+	func say(k: String, n := 1.0) -> void: ist[k] = ist.get(k, 0.0) + n
 	var renk := 0
 	var ping := 0
 	var ver := {} # bana hasar verenler: id -> toplam
@@ -114,7 +116,7 @@ func dusman(a: Kisi, b: Kisi) -> bool: return a != b and a.tk != b.tk
 # ---- tur akışı ----
 func basla() -> void:
 	skor = {"A": 0, "S": 0}; seri = {"A": 0, "S": 0}; tur = 0; uz = 0; gecmis = []; no += 1; takas = 0
-	for p in hepsi(): p.k = 0; p.a = 0; p.d = 0; p.puan = 0; p.para = int(P.bas); bosalt(p); p.canli = false
+	for p in hepsi(): p.k = 0; p.a = 0; p.d = 0; p.puan = 0; p.ist = {}; p.para = int(P.bas); bosalt(p); p.canli = false
 	tur_basla()
 func dengele() -> bool:
 	for i in 10:
@@ -142,9 +144,9 @@ func tur_basla() -> void:
 	for p in hepsi(): dogur(p, l[p.tk].pop_back() if l[p.tk] else Harita.DOGUS[p.tk][0])
 	var a := hepsi("A", true); var ins := a.filter(func(p): return not p.bot); var T: Kisi = (ins if ins and randf() < .5 else a).pick_random()
 	if T: T.c4 = true; c4 = {"d": "tas", "tas": T.id}
-	faz = "don"; var n: float = simdi.call(); var don: float = SUR.don + (4 if tur == 1 else 0); son = n + don; satin_son = n + don + SUR.satin
+	faz = "don"; var n: float = simdi.call(); var tan := tur == 1 or yari in ["devre", "uzdevre"]; var don: float = SUR.don + (4 if tur == 1 else 0) + (Kursu.TANIT if tan else 0.0); son = n + don; satin_son = n + don + SUR.satin
 	for p in hepsi(): env(p)
-	durum(); haber.emit(0, {"t": "tur", "n": tur})
+	durum(); haber.emit(0, {"t": "tur", "n": tur, "tan": tan})
 # devre ve uzatma başı: para ve eşya sıfırlanır, uzatmanın ilk yarısı dışında takımlar yer değiştirir
 func _yari(t: String) -> void:
 	var deg := t != "uzatma"
@@ -195,7 +197,7 @@ func tur_bitir(kaz: String, neden: String) -> void:
 	var L := hepsi(kaz); L.sort_custom(func(x, y): return x.tur_k > y.tur_k or x.tur_k == y.tur_k and x.puan > y.puan); var en: Kisi = L[0] if L else null
 	if neden == "cozuldu": en = kisiler.get(c4.get("kim", 0), en)
 	elif neden == "patladi": en = kisiler.get(kuran, en)
-	if en: en.puan += 2
+	if en: en.puan += 2; en.say("yil")
 	faz = "son"; son = simdi.call() + SUR.son; gecmis.append([kaz, neden]); haber.emit(0, {"t": "son", "kaz": kaz, "neden": neden, "en": en.id if en else 0, "enk": en.tur_k if en else 0, "sk": skor.duplicate()})
 	for p in hepsi(): p.tur_k = 0
 	durum()
@@ -209,7 +211,7 @@ func denetle() -> void:
 	elif s == 0: tur_bitir("A", "oldu")
 func mac_bitir() -> void:
 	if faz == "bitti": return
-	faz = "bitti"; son = simdi.call() + YENI; var L := hepsi(); L.sort_custom(func(x, y): return x.puan > y.puan); haber.emit(0, {"t": "bitti", "kaz": "A" if skor.A > skor.S else "S", "en": L[0].id if L else 0}); durum()
+	faz = "bitti"; son = simdi.call() + YENI; var L := hepsi(); L.sort_custom(func(x, y): return x.puan > y.puan); haber.emit(0, {"t": "bitti", "kaz": "A" if skor.A > skor.S else "S", "en": L[0].id if L else 0, "kur": Kursu.sec(L, "A" if skor.A > skor.S else "S")}); durum()
 # ---- bildirim ----
 func env(p: Kisi) -> void: haber.emit(p.id, {"t": "env", "can": ceili(p.can), "zirh": ceili(p.zirh), "kask": p.kask, "kit": p.kit, "para": p.para, "bir": p.bir.duplicate() if p.bir else null, "iki": p.iki.duplicate() if p.iki else null, "el": p.el.duplicate(), "alis": p.alis.map(func(a): return a[0]), "c4": p.c4, "satin": satin_son}); _kirli = true
 func durum() -> void:
@@ -278,16 +280,16 @@ func atis(p: Kisi, m: Dictionary) -> void:
 		hasar(v, p, Ayar.menzil_hasar(s, maxf(0, q[2])) * float(Ayar.v.carpan[q[1]]) * minf(1, q[3]) * mini(9, q[4]), m.s, q[1], {"del": q[3] < 1})
 func bicakla(p: Kisi, m: Dictionary) -> void:
 	var n: float = simdi.call()
-	if not p.canli or faz == "don" or n - p.bz < .33: return
+	if not p.canli or faz in ["don", "bitti"] or n - p.bz < .33: return
 	p.bz = n; haber.emit(0, {"t": "bic", "i": p.id, "agir": m.get("agir", false)}); var v: Kisi = kisiler.get(m.get("h", 0))
 	if v == null or not v.canli or not dusman(p, v) or Vector2(v.y.x - p.y.x, v.y.z - p.y.z).length() > 2.6: return
 	hasar(v, p, Bicak.hasar(m.get("agir", false), Bicak.arkadan(v.yaw, p.yaw)), "bicak", 1, {})
 func hasar(v: Kisi, p: Kisi, h: float, sil: String, b: int, ek: Dictionary) -> void:
-	if not v.canli or h <= 0 or faz == "don": return
+	if not v.canli or h <= 0 or faz in ["don", "bitti"]: return
 	var kor: bool = false if ek.has("dus") else (v.kask and v.zirh > 0 if b == 0 else b != 3 and v.zirh > 0); var z := Ayar.zirhla(h, ek.get("oran", Ayar.v.silah.get(sil, {}).get("zirh", 1.0)), v.zirh, kor); v.zirh = maxf(0, v.zirh - z[1])
 	if v.zirh <= 0: v.kask = false
 	var g := minf(v.can, z[0]); v.can -= z[0]
-	if p != v: v.ver[p.id] = v.ver.get(p.id, 0) + g
+	if p != v: v.ver[p.id] = v.ver.get(p.id, 0) + g; p.say("has", g)
 	var ms := {"t": "vur", "v": v.id, "p": p.id, "h": g, "b": b, "can": maxi(0, ceili(v.can)), "zirh": ceili(v.zirh), "kor": kor, "y": ek.get("y", p.y)}; haber.emit(v.id, ms)
 	if p != v: haber.emit(p.id, ms)
 	haber.emit(0, {"t": "ac", "v": v.id, "b": b, "yon": (v.y - ek.get("y", p.y)).normalized()})
@@ -300,12 +302,18 @@ func oldur(v: Kisi, p: Kisi, sil: String, ek: Dictionary) -> void:
 	if p:
 		for i in v.ver: if v.ver[i] >= 40 and i != p.id and kisiler.has(i): y = kisiler[i]
 		if y: y.a += 1; y.puan += 1
-		p.k += 1; p.tur_k += 1; p.puan += 2; para_ver(p, int(Ayar.v.silah.get(sil, {}).get("odul", 300)))
+		p.k += 1; p.tur_k += 1; _ne_ile(p, sil, ek.get("hs", false)); p.puan += 2; para_ver(p, int(Ayar.v.silah.get(sil, {}).get("odul", 300)))
 	haber.emit(0, {"t": "ol", "o": v.id, "k": p.id if p else 0, "y": y.id if y else 0, "s": sil, "hs": ek.get("hs", false), "del": ek.get("del", false), "b": ek.get("b", 1), "yon": (v.y - ek.get("y", p.y if p else v.y)).normalized()})
 	if c4.get("kim", -1) == v.id and c4.d in ["kur", "coz"]: _c4_birak()
 	dok(v)
 	if v.zeka: v.zeka.oldu()
 	_kirli = true; denetle()
+func _ne_ile(p: Kisi, sil: String, hs: bool) -> void:
+	var s: Dictionary = Ayar.v.silah.get(sil, {})
+	if hs: p.say("hs")
+	if sil == "bicak": p.say("bic")
+	elif Ayar.v.eller.has(sil) or not s.has("rpm"): p.say("bom")
+	if s.has("rpm") or sil == "bicak": var q: Dictionary = p.ist.get_or_add("sil", {}); q[sil] = q.get(sil, 0) + 1
 func dok(p: Kisi) -> void: # ölenin silahı yere düşer
 	var s = p.bir if p.bir else p.iki
 	if s: yere_koy(s.s, s.m, s.y, p, 1.1, randf() * TAU)
@@ -435,7 +443,7 @@ func _c4_tik(n: float) -> void:
 			if p == null or not p.canli or not p.kul or p.y.distance_to(c4.p) > .5 or faz != "oyun": _c4_birak()
 			elif n - c4.bas >= c4.sure:
 				p.c4 = false; kuran = p.id; p.puan += 2; para_ver(p, int(P.kuran)); var on := Vector3(-sin(p.yaw), 0, -cos(p.yaw)); var q := p.y + on * .45 + Vector3(0, .5, 0); var o := w.isin(q, q - Vector3(0, 1.2, 0)) if w.gorur(p.y + Vector3(0, .5, 0), q) else {}
-				c4 = {"d": "kurulu", "p": o.position if o else p.y, "yaw": p.yaw, "son": n + SUR.c4, "alan": c4.alan}; faz = "kurulu"; son = c4.son; env(p); haber.emit(0, {"t": "kuruldu", "alan": c4.alan, "i": p.id}); durum(); denetle()
+				c4 = {"d": "kurulu", "p": o.position if o else p.y, "yaw": p.yaw, "son": n + SUR.c4, "alan": c4.alan}; faz = "kurulu"; son = c4.son; p.say("cozk"); env(p); haber.emit(0, {"t": "kuruldu", "alan": c4.alan, "i": p.id}); durum(); denetle()
 		"kurulu":
 			if faz == "kurulu":
 				for p in hepsi("S", true):
@@ -443,7 +451,7 @@ func _c4_tik(n: float) -> void:
 		"coz":
 			var p: Kisi = kisiler.get(c4.kim)
 			if p == null or not p.canli or not p.kul or Vector2(p.y.x - c4.p.x, p.y.z - c4.p.z).length() > 1.8: _c4_birak()
-			elif n - c4.bas >= c4.sure: c4.d = "cozuldu"; p.puan += 2; para_ver(p, int(P.cozen)); haber.emit(0, {"t": "cozuldu", "i": p.id}); tur_bitir("S", "cozuldu")
+			elif n - c4.bas >= c4.sure: c4.d = "cozuldu"; p.puan += 2; p.say("cozk"); para_ver(p, int(P.cozen)); haber.emit(0, {"t": "cozuldu", "i": p.id}); tur_bitir("S", "cozuldu")
 	if c4.d in ["kurulu", "coz"] and n >= c4.son and faz == "kurulu":
 		var q: Vector3 = c4.p; c4.d = "patladi"; haber.emit(0, {"t": "patladi", "p": q}); tur_bitir("A", "patladi"); pat_hasar(q + Vector3(0, .3, 0), 500, 7.2, 21, 1, null, "c4")
 # ---- zaman ----

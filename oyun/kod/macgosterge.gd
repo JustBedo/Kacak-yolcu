@@ -17,6 +17,7 @@ var _yil := {} # turun yıldızı: {ad, tk, x, bas, son}
 var _soz := [] # {ad, x, r, son}
 var _kiz := 0.0
 var _z := 0.0
+var _perde := 0.0
 var _k := 1.0
 static func buyuk(s: String) -> String: return s.replace("i", "İ").replace("ı", "I").to_upper()
 func _init(o: Oyuncu, m: Oyun) -> void:
@@ -34,6 +35,7 @@ func yildiz(p: Dictionary, m: Dictionary) -> void: # turun yıldızı
 	var x: String = {"cozuldu": "Bombayı çözdü", "patladi": "Bombayı kurdu"}.get(m.neden, "")
 	if m.neden == "patladi" and m.enk > 1 or x == "": x = "%d öldürme" % m.enk if m.enk else "En çok puan"
 	_yil = {"ad": "SEN" if p.id == oyn.ben else p.ad, "tk": p.tk, "x": x, "bas": _z + .5, "son": _z + 5}
+func ac_perde() -> void: _perde = _z + .3 # sahneden oyuna dönüş: karanlıktan açılır
 func ipucu_ver(x: String, sure: float) -> void: _ip = {"x": x, "son": _z + sure}
 func sohbet(ad: String, x: String, r: Color) -> void:
 	_soz.append({"ad": ad, "x": x, "r": r, "son": _z + 9})
@@ -58,10 +60,14 @@ func _process(dt: float) -> void:
 	_z += dt; _kiz = maxf(0, _kiz - dt * 1.1); isaret = maxf(0, isaret - dt * 4)
 	for h in _hasar: h.t += dt
 	_hasar = _hasar.filter(func(h): return h.t < 1.1); _olay = _olay.filter(func(o): return _z - o.t < 7); _soz = _soz.filter(func(s): return _z < s.son)
-	var c := float(oyn.env.get("can", 100)) if oy.canli else 100.0; var az := clampf((38 - c) / 38, 0, 1) * (.55 + .12 * sin(_z * 5)); (_ortu.material as ShaderMaterial).set_shader_parameter(&"guc", clampf(maxf(_kiz * .9, az), 0, 1)); _k = size.y / 1080.0; queue_redraw()
+	var c := float(oyn.env.get("can", 100)) if oy.canli else 100.0; var az := clampf((38 - c) / 38, 0, 1) * (.55 + .12 * sin(_z * 5)); (_ortu.material as ShaderMaterial).set_shader_parameter(&"guc", 0.0 if oyn.kursu and oyn.kursu.acik() else clampf(maxf(_kiz * .9, az), 0, 1)); _k = size.y / 1080.0; queue_redraw()
 func _draw() -> void:
 	if oyn.d.is_empty(): return
 	var k := _k; var d := oyn.d; var biten: bool = d.faz == "bitti"
+	if oyn.kursu and oyn.kursu.acik():
+		if oyn.kursu.bitti(): _tablo(k)
+		else: _kursu(k)
+		_sohbet(k); return
 	if not oyn.magaza.visible: _dostlar(k); _isaretler(k); _nisan(k)
 	_yonler(k); _ust(k); _olaylar(k)
 	if oy.canli: _can(k); _silahlar(k)
@@ -71,7 +77,9 @@ func _draw() -> void:
 	if oyn.dokum and not biten and (not oy.canli or d.faz == "son") and not Input.is_action_pressed("skor"): _dokum(k)
 	_is(k); _sohbet(k); _oda(k)
 	if fps_goster: yazi(f_orta, Vector2(size.x - 14 * k, size.y - 10 * k), "%d kare/sn" % Engine.get_frames_per_second(), int(17 * k), Color(YAZI, .55), 2)
-	if Input.is_action_pressed("skor") and oy.girdi or biten: _tablo(k)
+	if Input.is_action_pressed("skor") and oy.girdi or biten and oyn.kursu == null: _tablo(k)
+	_karart(maxf((_perde - _z) / .3, 1 - (oyn.kursu.bas - oyn.kursu.gecen) / .25 if oyn.kursu else 0.0))
+func _karart(a: float) -> void: if a > 0: draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, minf(1, a)))
 # ---- nişangâh ve hasar yönü ----
 func _nisan(k: float) -> void:
 	var c := (size / 2).round(); var s := Ayar.silah(oy.sil) if oy.canli and oy.sil else {}
@@ -243,6 +251,21 @@ func _iletiler(k: float) -> void:
 			_: if oyn.yakin: ip = "E: %s" % Ayar.silah(oyn.yakin.s).ad
 	if ip == "" and oyn.d.faz == "don" and not oyn.magaza.visible and Magaza.acik(oyn): ip = "B: Satın al"
 	if ip: var g := en(f_orta, ip, int(25 * k)) + 44 * k; kutu(x - g / 2, size.y * .735, g, 42 * k, ZEMIN); duz(f_orta, Vector2(x, size.y * .735 + 29 * k), ip, int(25 * k), YAZI, .5)
+# kadro sahnesi: üstte takım, oyuncuların altında ad ve başarı
+func _kursu(k: float) -> void:
+	var q := oyn.kursu; var tan := q.tanitim(); var t := q.gecen - q.bas; var kal := q.sure - q.gecen; var a := clampf(minf(t * 2.2, 9.0 if tan else kal * 3), 0, 1); var x := size.x / 2; var r: Color = TK[q.tk]; var kr := Color(.01, .012, .018); var y0 := size.y - 330 * k
+	draw_polygon([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, 250 * k), Vector2(0, 250 * k)], [Color(kr, .80 * a), Color(kr, .80 * a), Color(kr, 0), Color(kr, 0)]); draw_polygon([Vector2(0, y0), Vector2(size.x, y0), size, Vector2(0, size.y)], [Color(kr, 0), Color(kr, 0), Color(kr, .86 * a), Color(kr, .86 * a)])
+	duz(f_orta, Vector2(x, 62 * k), "TAKIMIN" if tan else "MAÇI KAZANAN", int(26 * k), Color(YAZI, .75 * a), .5); duz(f_kalin, Vector2(x, 134 * k), buyuk(Ayar.v.takim[q.tk]), int(84 * k), Color(r.lerp(Color.WHITE, .12), a), .5)
+	if tan: duz(f_orta, Vector2(x, 176 * k), "Bombayı A ya da B alanına kurun" if q.tk == "A" else "Bomba alanlarını koruyun", int(28 * k), Color(YAZI, .9 * a), .5); duz(f_orta, Vector2(size.x - 36 * k, size.y - 34 * k), "Geçmek için boşluk tuşu", int(21 * k), Color(YAZI, .55 * a), 1)
+	else: duz(f_kalin, Vector2(x, 184 * k), "%d : %d" % [oyn.d.skor[q.tk], oyn.d.skor["S" if q.tk == "A" else "A"]], int(40 * k), Color(YAZI, a), .5)
+	for i in q.L.size():
+		var p: Dictionary = q.L[i]; var u := clampf((t - (.35 if tan else .7) - i * (.14 if tan else .28)) * 3, 0, 1); var al := a * u; var ad: String = "SEN" if p.i == oyn.ben else p.ad; var uz := (92.0 if p.b else 70.0 if p.n else 46.0) * k; var e := q.kam.unproject_position(q.kisi[i].position + Vector3(0, -.05, 0)); var y := minf(e.y + 22 * k, size.y - uz - 74 * k) + (1 - u) * 26 * k
+		var g := maxf(190 * k, maxf(en(f_kalin, ad, int(27 * k)), en(f_orta, p.n, int(20 * k))) + 34 * k); var on := Color(1, .80, .28) if i == 0 and not tan else r.lerp(Color.WHITE, .25); var s := y + 31 * k
+		kutu(e.x - g / 2, y, g, uz, Color(.03, .035, .045, .84 * al)); kutu(e.x - g / 2, y, g, 4 * k, Color(RENK[mini(p.renk, RENK.size() - 1)] if tan else on, al))
+		if p.b: duz(f_kalin, Vector2(e.x, s - 3 * k), p.b, int(20 * k), Color(on, al), .5); s += 26 * k
+		duz(f_kalin, Vector2(e.x, s), ad, int(27 * k), Color(YAZI, al), .5)
+		if p.n: duz(f_orta, Vector2(e.x, s + 25 * k), p.n, int(20 * k), Color(YAZI, .7 * al), .5)
+	_karart(maxf(1 - t / .35, 1 - kal / .2 if tan else 0.0))
 # turu kazandıran oyuncunun kartı, büyük yazının altında
 func _yildizi(k: float) -> void:
 	var a := clampf(minf((_yil.son - _z) * 2, (_z - _yil.bas) * 4), 0, 1); var g := maxf(420 * k, en(f_kalin, _yil.ad, int(34 * k)) + en(f_orta, _yil.x, int(23 * k)) + 150 * k); var u := 68 * k; var x := size.x / 2 - g / 2 + (1 - a) * 30 * k; var y := size.y * .215 + 72 * k; var r: Color = TK[_yil.tk]
@@ -296,7 +319,7 @@ class Radar extends Control:
 	var t: Texture2D = load("res://doku/radar.png")
 	var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://veri/radar.json"))
 	func _init(q: MacGosterge) -> void: g = q; clip_contents = true; mouse_filter = MOUSE_FILTER_IGNORE
-	func _process(_dt: float) -> void: var k := g._k; position = Vector2(20, 20) * k; size = Vector2(EN, EN) * k; visible = g.oyn.d.get("faz", "bitti") != "bitti"; queue_redraw()
+	func _process(_dt: float) -> void: var k := g._k; position = Vector2(20, 20) * k; size = Vector2(EN, EN) * k; visible = g.oyn.d.get("faz", "bitti") != "bitti" and not (g.oyn.kursu and g.oyn.kursu.acik()); queue_redraw()
 	func _draw() -> void:
 		var o := g.oyn
 		if o.d.is_empty(): return

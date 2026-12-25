@@ -279,7 +279,7 @@ func _ates(n: float, dt: float) -> void:
 func tik(n: float, dt: float) -> void:
 	if not p.canli: return
 	if sat_t > 0 and (n > sat_t or mac.faz != "don"): sat_t = 0; u.satin_al(p)
-	if mac.faz in ["don", "bekle"]:
+	if mac.faz in ["don", "bekle", "bitti"]:
 		if n > bak_t: bak_t = n + randf_range(1.2, 3.0); bak_yaw = p.yaw + randf_range(-.5, .5)
 		_don(bak_yaw, 0.0, 2.5, dt); _yaz(); return
 	if n > alg_t: alg_t = n + randf_range(.09, .13); _algila(n)

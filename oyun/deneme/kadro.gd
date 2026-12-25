@@ -1,0 +1,13 @@
+# Deneme: takım duruşları, haritasız düz zeminde. -- <A|S> "<silah,taşıma,rahat,dönüş,çömelme>;..." <çıktı> [kamera yanı]
+extends Node3D
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args(); add_child(Ortam.new()); var zm := StandardMaterial3D.new(); zm.albedo_color = Color(.42, .38, .33); zm.roughness = .95; var z := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(60, 60); z.mesh = pm; z.material_override = zm; add_child(z); var L := []; var P := a[1].split(";")
+	for i in P.size():
+		var q := P[i].split(","); var k := Karakter.new(); add_child(k); k.takim(("S" if i % 2 == 0 else "A") if a[0] == "ikisi" else a[0]); k.sec(q[0]); k.kol.tasima = q[1]; k.kol.rahat = float(q[2]); k.position = Vector3((i - (P.size() - 1) / 2.0) * 1.05, 0, 0); L.append([k, float(q[3]), float(q[4])])
+	var c := Camera3D.new(); add_child(c); c.fov = 28; c.position = Vector3(float(a[3]) if a.size() > 3 else 0.0, 1.35, 5.4); c.look_at(Vector3(0, .98, 0)); c.current = true; get_viewport().disable_3d = true
+	for f in 40:
+		for l in L: l[0].guncelle(1 / 60.0, Vector3.ZERO, PI + deg_to_rad(l[1]), -.03, l[2])
+		await get_tree().process_frame
+	get_viewport().disable_3d = false
+	for f in 3: await get_tree().process_frame
+	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[2]); get_tree().quit()

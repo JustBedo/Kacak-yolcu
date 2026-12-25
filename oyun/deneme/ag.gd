@@ -2,6 +2,7 @@
 # godot --headless --path oyun --max-fps 60 res://deneme/ag.tscn -- deneme <kapı> "komut;komut;..."
 # bekle:<sn> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | tus:<ad>:<0/1> | nisan (en yakın rakibe dön) | vurus:<sn> (rakibe dönüp ateş et) | yan:<no>:<m> | sat:<s> | soz:<yazı> | tk:<A/S> | bas | say | yaz:<ifade> | cik
 extends Node3D
+const Olay := preload("res://deneme/olay.gd")
 var rol := OS.get_environment("ROL")
 var t: Oyun
 var iz: FileAccess
@@ -57,6 +58,9 @@ func _ready() -> void:
 				for i in 4: await get_tree().process_frame
 				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(OS.get_environment("RESIM") + c[1] + ".png")
 			"menu": t.oy.girdi = false; t.menu.ac()
+			"tikla": await Olay.new(t).tikla(c[1]) # tikla:<düğmenin yazısı> gerçek fare olayı
+			"bas_tus": await Olay.new(t).tus(OS.find_keycode_from_string(c[1])) # bas_tus:<Enter|Escape|Y ...>
+			"yazi": await Olay.new(t).yaz(":".join(c.slice(1))) # harf harf klavyeden
 			"ses": # ses:<sn>:<yol>[:<kanal>] oyunun çıkışındaki sesi dosyaya yazar (gerçek zamanlı)
 				var hat := AudioServer.get_bus_index(c[3]) if c.size() > 3 else 0; var r := AudioEffectRecord.new(); AudioServer.add_bus_effect(hat, r); r.set_recording_active(true); await get_tree().create_timer(float(c[1])).timeout; r.set_recording_active(false); var kay := r.get_recording(); kay.save_to_wav(c[2]); AudioServer.remove_bus_effect(hat, AudioServer.get_bus_effect_count(hat) - 1)
 			"yazac": t.g().yaz_ac(c[1] == "1"); t.g().giris.text = c[2]

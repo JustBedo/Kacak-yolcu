@@ -98,7 +98,7 @@ func _sekme(a: String) -> void:
 			_sutun(400); _not("Ekran kartın: %s" % RenderingServer.get_video_adapter_name()); _not("Oyun takılıyorsa önce kaliteyi bir basamak indir. Yetmezse çözünürlük oranını 75'e çek."); _not("Dikey eşitleme yırtılmayı önler ama fareyi biraz geciktirir.")
 		"ses":
 			var M := Array(AudioServer.get_input_device_list()); if not "Default" in M: M.push_front("Default")
-			_sutun(720); _surgu("Ses", D, "ses", 0, 1, .01, yuzde); _surgu("Çevre sesleri", D, "ortam", 0, 1.5, .01, yuzde); _surgu("Konuşma sesi", D, "konusma", 0, 1.5, .01, yuzde); _secim("Mikrofon", D, "mik", M.map(func(m): return "Varsayılan" if m == "Default" else m.left(40)), M)
+			_sutun(720); _surgu("Ses", D, "ses", 0, 1, .01, yuzde); _surgu("Müzik", D, "muzik", 0, 1, .01, yuzde); _surgu("Çevre sesleri", D, "ortam", 0, 1.5, .01, yuzde); _surgu("Konuşma sesi", D, "konusma", 0, 1.5, .01, yuzde); _secim("Mikrofon", D, "mik", M.map(func(m): return "Varsayılan" if m == "Default" else m.left(40)), M)
 			_sutun(400); _not("Çevre sesleri: şadırvan, rüzgâr, kuşlar, çarşı. Ayak seslerini daha iyi duymak için kısabilirsin."); _not("Konuşmak için %s tuşunu basılı tut." % Girdi.ad("konus"))
 		"tus": _tus_ciz()
 		"nisan": _nisan_ici()
