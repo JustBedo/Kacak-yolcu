@@ -144,7 +144,7 @@ static func _kasalar() -> MultiMeshInstance3D:
 	var o := MultiMeshInstance3D.new(); o.multimesh = m; o.material_override = malzeme("karanlik"); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return o
 # duvarlardaki boyalı yol işaretleri (atolye/harita/isaretler.py): [harf, yer, duvarın baktığı yön, ok (-1 sol, 0 yok, 1 sağ)]
 const ISARET := [["b", Vector3(30.8, 1.95, 56.5), Vector3.BACK, -1], ["a", Vector3(42.19, 1.95, 55.7), Vector3.LEFT, 1], ["a", Vector3(71.943, 1.95, 63), Vector3.LEFT, -1], ["b", Vector3(10.7, 1.95, 39.6), Vector3.BACK, 1], ["b", Vector3(34.748, 1.95, 39.2), Vector3.RIGHT, -1],
-	["b", Vector3(31.2, 3.75, 22.3), Vector3.RIGHT, 1], ["a", Vector3(50.1, 3.75, 21.6), Vector3.BACK, 1], ["b", Vector3(33.6, 3.75, 2.327), Vector3.BACK, -1], ["a", Vector3(41.4, 3.75, 2.377), Vector3.BACK, 1],
+	["b", Vector3(31.2, 3.75, 22.3), Vector3.RIGHT, 1], ["a", Vector3(53.4, 4.45, 21.6), Vector3.BACK, 1], ["b", Vector3(33.6, 3.75, 2.327), Vector3.BACK, -1], ["a", Vector3(41.4, 3.75, 2.377), Vector3.BACK, 1],
 	["b", Vector3(13.2, 4.15, 26.4), Vector3.FORWARD, 0], ["a", Vector3(61.6, 4.15, 3.445), Vector3.BACK, 0], ["a", Vector3(72, 4.15, 15.2), Vector3.LEFT, 0]]
 func isaret() -> void:
 	for q in ISARET:

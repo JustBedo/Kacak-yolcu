@@ -38,7 +38,7 @@ func _ready() -> void:
 	for q in [[_y.isik[0], Vector3(-2.4, 2.7, -4.4), Color(1, .93, .83)], [_y.isik[1], Vector3(2.8, 3.0, 3.2), Color(.80, .90, 1)]]:
 		var o := OmniLight3D.new(); o.light_energy = q[0]; o.light_color = q[2]; o.omni_range = 11; o.omni_attenuation = .7; o.light_cull_mask = Efekt.KISI_K; o.light_specular = .7; o.light_size = .4; o.visible = false; add_child(o); o.position = _t * q[1]; _isik.append(o)
 	for i in L.size():
-		var k := Karakter.new(); k.visible = false; add_child(k); k.takim(L[i].tk, L[i].get("renk", 0)); k.sec(L[i].s, L[i].get("kp", 0)); k.position = _t * Vector3(_y.dur[i][0], 0, _y.dur[i][1]); k.kol.rahat = 1; k.kol.tasima = "tabanca" if Ayar.durus(L[i].s) != "tufek" else "yukari" if i % 3 == 1 else "tufek"; kisi.append(k); _katman(k)
+		var k := Karakter.new(); k.visible = false; add_child(k); k.takim(L[i].tk, L[i].get("renk", 0)); k.sec(L[i].s, L[i].get("kp", 0)); k.position = _t * Vector3(_y.dur[i][0], 0, _y.dur[i][1]); k.kol.rahat = 1; k.kol.tasima = "tabanca" if Ayar.durus(L[i].s) != "tufek" else ["omuz", "yukari", "gogus", "omuz", "nisan"][i]; kisi.append(k); _katman(k)
 func _katman(n: Node) -> void:
 	if n is VisualInstance3D: n.layers = Efekt.KISI_K
 	for c in n.get_children(): _katman(c)

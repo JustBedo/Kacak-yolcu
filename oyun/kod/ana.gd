@@ -23,7 +23,7 @@ func _ready() -> void:
 	if Bulus.su: Bulus.su.kapat()
 	if Oyun.son_ileti: _ac("gir"); _bilgi(Oyun.son_ileti, true); Oyun.son_ileti = ""
 	var gu := Guncel.new(); gu.anchor_left = 1; gu.anchor_right = 1; gu.anchor_top = 1; gu.anchor_bottom = 1; gu.grow_horizontal = GROW_DIRECTION_BEGIN; gu.grow_vertical = GROW_DIRECTION_BEGIN; gu.offset_right = -30; gu.offset_bottom = -62; add_child(gu)
-	var s := _yaz("Yapım aşamasında  ·  Sürüm %d" % Guncel.NO, 20, Color(Menu.YAZI, .45)); s.anchor_left = 1; s.anchor_right = 1; s.anchor_top = 1; s.anchor_bottom = 1; s.grow_horizontal = GROW_DIRECTION_BEGIN; s.grow_vertical = GROW_DIRECTION_BEGIN; s.offset_right = -30; s.offset_bottom = -20; add_child(s)
+	var s := _yaz("Sürüm %d" % Guncel.NO, 20, Color(Menu.YAZI, .45)); s.anchor_left = 1; s.anchor_right = 1; s.anchor_top = 1; s.anchor_bottom = 1; s.grow_horizontal = GROW_DIRECTION_BEGIN; s.grow_vertical = GROW_DIRECTION_BEGIN; s.offset_right = -30; s.offset_bottom = -20; add_child(s)
 func _yaz(s: String, b: int, r := Menu.YAZI, f: Font = null) -> Label:
 	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", b); l.add_theme_color_override("font_color", r)
 	if f: l.add_theme_font_override("font", f)

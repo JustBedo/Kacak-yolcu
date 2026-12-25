@@ -35,9 +35,22 @@ def iceAyar(yol, normal=False, sikistir=True, kip=None):
     open(y, 'w').write(s)
 def doku(kay, hed):
     for t in ('renk', 'orm', 'nor'): y = OYUN + f'doku/{hed}_{t}.png'; shutil.copyfile(CIKTI + f'{kay}_{t}.png', y); iceAyar(y, t == 'nor')
+KOL = ((-.4, 1.), (0., .97), (.25, .865), (.6, .84), (1., .82), (1.25, .875), (1.6, .92), (1.88, 1.), (3., 1.)) # omuz 0, dirsek 1, bilek 2: giysi kolunun kalan kalınlığı
+def incelt(q, g):
+    """benzetimden şişkin çıkan giysi kollarını kemiğe doğru toplar; gövdeye ve eldivene doğru söner"""
+    I = iskelet(); no = I['ad'].index; p, n = q[g + 'p'].astype(float), q[g + 'n'].astype(float); k = I['yeni'][q[g + 'k'].astype(int)]; w = q[g + 'w'] / q[g + 'w'].sum(1, keepdims=True)
+    for y in 'lr':
+        S, E, B = [I['M'][no(a + y)][:3, 3] for a in ('upperarm_', 'lowerarm_', 'hand_')]; pay = (w * np.isin(k, [i for i, a in enumerate(I['ad']) if 'arm' in a and a.endswith('_' + y)])).sum(1); en = np.full(len(p), 9.); c = p.copy(); s = np.zeros(len(p))
+        for j, (A, D) in enumerate(((S, E), (E, B))):
+            v = D - A; t = (p - A) @ v / (v @ v); t = np.clip(t, -.6 if j == 0 else 0, 1 if j == 0 else 1.6); x = A + t[:, None] * v; u = np.linalg.norm(p - x, axis=1); m = u < en; en[m] = u[m]; c[m] = x[m]; s[m] = j + t[m]
+        f = 1 - (1 - np.interp(s, *np.array(KOL).T)) * np.clip(pay, 0, 1); r = p - c; e = np.where(s[:, None] < 1, E - S, B - E); e = e / np.linalg.norm(e, axis=1, keepdims=True); p = c + r * f[:, None]; nx = (n * e).sum(1, keepdims=True) * e; n = nx + (n - nx) / f[:, None]; n /= np.maximum(1e-9, np.linalg.norm(n, axis=1, keepdims=True))
+    q[g + 'p'], q[g + 'n'] = p.astype('f4'), n.astype('f4')
 def karakter(kim):
-    q = np.load(CIKTI + f'oyun_{kim}.npz'); D = {}; S = []; o = '' if kim == 'savunan' else 's_'
-    for g in ('ust', 'alt', 'yelek'): [D.__setitem__(f'{g}_{a}', x) for a, x in parca(q, g + '_', 'uv').items()]; S.append(dict(ad=g, doku=f'{kim}_{g}')); doku(o + g, f'{kim}_{g}')
+    """DOKU=1: dokuları da taşır (oyundakiler kirisik.py ile sadeleştirildi, üstüne yazılmasın)"""
+    q = dict(np.load(CIKTI + f'oyun_{kim}.npz')); D = {}; S = []; o = '' if kim == 'savunan' else 's_'
+    for g in ('ust', 'alt', 'yelek'):
+        incelt(q, g + '_'); [D.__setitem__(f'{g}_{a}', x) for a, x in parca(q, g + '_', 'uv').items()]; S.append(dict(ad=g, doku=f'{kim}_{g}'))
+        if os.environ.get('DOKU'): doku(o + g, f'{kim}_{g}')
     print(kim, yaz(kim, dict(tur='orgu', yuzey=S, kemikli=True, kol=False), D) // 1024, 'KB')
 def kollar(kim):
     q = np.load(CIKTI + f'fp_{kim}.npz'); D = {}; S = []

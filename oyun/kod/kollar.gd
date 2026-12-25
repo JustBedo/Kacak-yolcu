@@ -173,12 +173,18 @@ func _process_modification_with_delta(dt: float) -> void:
 	_parcalar(_k, i, j, f)
 	for a in ["sarjor", "fisek"]:
 		if parca.has(a): parca[a].position += _eldeki; parca[a].visible = _eldeki.length_squared() < .012 # şarjörlüğe giren şarjör gözden kaybolur
-# taşıma: [namlunun yönü, silahın üstünün yönü, göğse göre yeri] (iskelet ekseninde: x sağ, y yukarı, -z ileri)
-const TASI := {"tufek": [Vector3(-.74, -.46, -.48), Vector3(-.25, .80, -.55), Vector3(.12, -.11, -.25)], "yukari": [Vector3(-.66, .62, -.42), Vector3(-.45, -.15, -.88), Vector3(.13, -.15, -.26)], "tabanca": [Vector3(-.30, -.72, -.62), Vector3(-.1, .60, -.80), Vector3(.03, -.13, -.31)]}
+# taşıma: [namlunun yönü, silahın üstünün yönü, göğse göre yeri, sağ dirseğin yönü, sol dirseğin yönü] (iskelet ekseninde: x sağ, y yukarı, -z ileri)
+const TASI := {"omuz": [Vector3(-.14, -.50, -.85), Vector3(0, .86, -.50), Vector3(.075, .085, -.27), Vector3(.45, -.80, .40), Vector3(-.22, -.95, .12)], "gogus": [Vector3(-.62, -.20, -.76), Vector3(-.10, .95, -.20), Vector3(.01, .125, -.33), Vector3(.68, -.70, .20), Vector3(-.30, -.95, 0)],
+	"yukari": [Vector3(.08, .72, -.69), Vector3(0, .69, .72), Vector3(.165, .05, -.31), Vector3(.55, -.80, .25), Vector3(-.25, -.95, -.1)], "tabanca": [Vector3(-.10, -.42, -.90), Vector3(0, .90, -.42), Vector3(.02, .10, -.40), Vector3(.45, -.86, .22), Vector3(-.45, -.88, .15)], "nisan": []}
+var _bas := -1
 func _tasi(s: Skeleton3D) -> void:
-	_dikel(s, smoothstep(0, 1, rahat) * (1 - cuk)); var g := s.get_bone_global_pose(_gogus).origin; var q: Array = TASI[tasima]; var z: Vector3 = -q[0].normalized(); var x: Vector3 = q[1].cross(z).normalized(); var W := s.get_bone_global_pose(_b[0][3]) * _elde
-	W = W.interpolate_with(Transform3D(Basis(x, z.cross(x), z), g + q[2]), smoothstep(0, 1, rahat)); var r := _coz(s, 0, W * _sag); silah.transform = r.affine_inverse() * W
-	if _solvar: _coz(s, 1, W * _sol)
+	var o := smoothstep(0, 1, rahat); _dikel(s, o * (1 - cuk)); var g := s.get_bone_global_pose(_gogus).origin; var q: Array = TASI[tasima]
+	if q.is_empty(): _coz(s, 1, s.get_bone_global_pose(_b[0][3]) * _elde * _sol); return # nişan duruşu, yalnız dizler açık
+	var z: Vector3 = -q[0].normalized(); var x: Vector3 = q[1].cross(z).normalized(); var W := s.get_bone_global_pose(_b[0][3]) * _elde
+	if _bas < 0: _bas = s.find_bone("head")
+	var B := s.get_bone_global_pose(_bas).basis.orthonormalized(); B = B.slerp(s.get_bone_global_rest(_bas).basis.orthonormalized(), o * .85); s.set_bone_pose_rotation(_bas, (s.get_bone_global_pose(s.get_bone_parent(_bas)).basis.orthonormalized().inverse() * B).get_rotation_quaternion()) # yanağını dipçikten kaldırır
+	W = W.interpolate_with(Transform3D(Basis(x, z.cross(x), z), g + q[2]), o); var r := _coz(s, 0, W * _sag, q[3], o); silah.transform = r.affine_inverse() * W
+	if _solvar: _coz(s, 1, W * _sol, q[4], o)
 # dizler açılır: kalça yükselir, ayaklar yerinde kalır
 var _bac := []
 func _dikel(s: Skeleton3D, g: float) -> void:
@@ -228,10 +234,11 @@ func _parcalar(k: Kayit, i: int, j: int, f: float) -> void:
 func _parmakla(s: Skeleton3D, q: int, l: Array) -> void:
 	for i in l.size(): s.set_bone_pose_rotation(_pk[q][i], l[i])
 # iki kemikli kol: el verilen yere gider, dirsek bulunduğu yana bükülür; burulma kemikleri yeniden dağıtılır. Dönen: elin vardığı yer
-func _coz(s: Skeleton3D, q: int, H: Transform3D) -> Transform3D:
+func _coz(s: Skeleton3D, q: int, H: Transform3D, kut := Vector3.ZERO, gk := 0.0) -> Transform3D: # kut: dirseğin bakacağı yön, gk: ne kadar
 	var b: PackedInt32Array = _b[q]; var R: Array = _don[q]; var K := s.get_bone_global_pose(b[0]); var A := s.get_bone_global_pose(b[1]); var B := s.get_bone_global_pose(b[2]); var C := s.get_bone_global_pose(b[3])
 	var v := B.origin - A.origin; var w := C.origin - B.origin; var a := v.length(); var c := w.length(); var h := H.origin - A.origin; var d := clampf(h.length(), absf(a - c) + .01, (a + c) * .998); var u := h.normalized()
-	var k := v - u * v.dot(u); k = k.normalized() if k.length_squared() > 1e-6 else Vector3.DOWN; var x := (a * a + d * d - c * c) / (2 * d); var v1 := u * x + k * sqrt(maxf(0, a * a - x * x)); var w1 := u * d - v1; var n0 := v.cross(w); var n1 := v1.cross(w1)
+	var k := v - u * v.dot(u); k = k.normalized() if k.length_squared() > 1e-6 else Vector3.DOWN; if gk > 0: k = _dik(k.lerp(_dik(kut, u), gk), u)
+	var x := (a * a + d * d - c * c) / (2 * d); var v1 := u * x + k * sqrt(maxf(0, a * a - x * x)); var w1 := u * d - v1; var n0 := v.cross(w); var n1 := v1.cross(w1)
 	var A1: Basis; var B1: Basis
 	if n0.length_squared() > 1e-6 and n1.length_squared() > 1e-6: A1 = _eksen(v1, n1) * _eksen(v, n0).transposed() * A.basis; B1 = _eksen(w1, n1) * _eksen(w, n0).transposed() * B.basis
 	else: A1 = Basis(Quaternion(v.normalized(), v1.normalized())) * A.basis; B1 = Basis(Quaternion(w.normalized(), w1.normalized())) * B.basis
@@ -242,4 +249,5 @@ func _coz(s: Skeleton3D, q: int, H: Transform3D) -> Transform3D:
 	s.set_bone_pose_rotation(b[5], (y * Basis(e, t) * R[5]).get_rotation_quaternion()); s.set_bone_pose_rotation(b[6], (y * Basis(e, t / 2) * R[6]).get_rotation_quaternion())
 	var g: Vector3 = (s.get_bone_global_rest(b[2]).origin - s.get_bone_global_rest(b[1]).origin).normalized(); var kt: Basis = R[0].transposed(); var G: Vector3 = (K.basis.orthonormalized() * kt).transposed() * (A1 * R[1].transposed()) * g
 	s.set_bone_pose_rotation(b[4], (kt * Basis(Quaternion(g, G.normalized())) * R[4]).get_rotation_quaternion()); return Transform3D(H1, A.origin + u * d)
+static func _dik(a: Vector3, u: Vector3) -> Vector3: return (a - u * a.dot(u)).normalized()
 static func _eksen(x: Vector3, n: Vector3) -> Basis: var a := x.normalized(); var b := n.normalized(); return Basis(a, b, a.cross(b))
