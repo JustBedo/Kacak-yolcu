@@ -33,6 +33,39 @@
 0.56
 ]
 },
+"altin": {
+"metal": 1.0,
+"ort": [
+0.8,
+0.52,
+0.16
+],
+"puruz": 0.3,
+"renk": [
+0.8,
+0.52,
+0.16
+],
+"ses": "metal",
+"tur": "duz"
+},
+"arazi": {
+"boy": 21.0,
+"doku": "cobblestone_floor_13",
+"doy": 0.55,
+"iri": 0.75,
+"ort": [
+0.2206,
+0.1908,
+0.089
+],
+"ses": "toprak",
+"ton": [
+0.86,
+0.84,
+0.5
+]
+},
 "arnavut": {
 "boy": 1.0,
 "doku": "cobblestone_floor_01",
@@ -302,6 +335,22 @@
 "serit": 0.0,
 "ses": "kumas",
 "tur": "kumas"
+},
+"camuzak": {
+"metal": 0.0,
+"ort": [
+0.04,
+0.05,
+0.06
+],
+"puruz": 0.14,
+"renk": [
+0.04,
+0.05,
+0.06
+],
+"ses": "metal",
+"tur": "duz"
 },
 "cati": {
 "boy": 1.0,
@@ -679,6 +728,22 @@
 0.84
 ]
 },
+"kursun": {
+"metal": 0.0,
+"ort": [
+0.15,
+0.168,
+0.185
+],
+"puruz": 0.5,
+"renk": [
+0.15,
+0.168,
+0.185
+],
+"ses": "metal",
+"tur": "duz"
+},
 "mavi": {
 "boy": 1.0,
 "doku": "blue_painted_planks",
@@ -798,6 +863,23 @@
 ],
 "ses": "cam",
 "tur": "duz"
+},
+"selvi": {
+"boy": 2.6,
+"doku": "cobblestone_floor_13",
+"doy": 0.35,
+"iri": 0.4,
+"ort": [
+0.042,
+0.057,
+0.0236
+],
+"ses": "toprak",
+"ton": [
+0.17,
+0.25,
+0.12
+]
 },
 "siva": {
 "boy": 1.5,
@@ -924,9 +1006,9 @@
 "doy": 1.0,
 "iri": 0.0,
 "ort": [
-0.3046,
-0.2414,
-0.164
+0.4817,
+0.4274,
+0.3715
 ],
 "ses": "metal",
 "ton": [
@@ -1072,6 +1154,39 @@
 0.9
 ]
 },
+"tugla": {
+"boy": 2.0,
+"doku": "white_sandstone_bricks_03",
+"doy": 0.9,
+"iri": 0.16,
+"ort": [
+0.4389,
+0.2195,
+0.104
+],
+"ses": "tas",
+"ton": [
+0.98,
+0.6,
+0.4
+]
+},
+"turkuaz": {
+"metal": 0.0,
+"ort": [
+0.035,
+0.25,
+0.28
+],
+"puruz": 0.32,
+"renk": [
+0.035,
+0.25,
+0.28
+],
+"ses": "metal",
+"tur": "duz"
+},
 "yaprak": {
 "ort": [
 0.1,
@@ -1101,6 +1216,23 @@
 0.85,
 0.95,
 0.9
+]
+},
+"zeytin": {
+"boy": 2.2,
+"doku": "cobblestone_floor_13",
+"doy": 0.35,
+"iri": 0.4,
+"ort": [
+0.0741,
+0.0913,
+0.0374
+],
+"ses": "toprak",
+"ton": [
+0.3,
+0.4,
+0.19
 ]
 }
 }

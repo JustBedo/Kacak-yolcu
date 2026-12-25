@@ -1,6 +1,9 @@
 # Aktarılmış haritada yerinde düzeltme: köşeleri oynatır, sayılarını ve ışık haritasındaki yerlerini değiştirmez.
 # Yüzeylerin birleştiği yerlerdeki gök görünen kıl payı aralıkları kapatır, tabelaları dağıtır.  Sıra: aktar.py, duzelt.py, harita_al.gd
 import sys, json, pickle, numpy as np
+from scipy.sparse import coo_matrix
+from scipy.spatial import cKDTree
+from scipy.sparse.csgraph import connected_components
 sys.path.insert(0, '/home/user/yeni/atolye')
 from sokak import *
 HAM = '/home/user/yeni/oyun/ham/h_%s.bin'
@@ -80,14 +83,35 @@ def rampaDibi(D, z=49.2, uza=.06, egim=1.8 / 8.2):
         if m != 'arnavut' or not b.startswith('uzun'): continue
         p = d['p']; s = (np.abs(p[:, 2] - z) < .002) & (np.abs(p[:, 1]) < .002) & (d['n'][:, 1] < .99); p[s] += np.array([0, -egim * uza, uza], 'f4'); n += int(s.sum())
     return n
+def camlar(D):
+    """pencere camları: UV pencere içindeki yer (0-1, alttan yukarı), köşe rengi en/4, boy/4 ve pencereye özgü iki rastgele sayı (golge/cam.gdshader okur)"""
+    n = 0
+    for (b, m), d in D.items():
+        if m != 'cam': continue
+        p = d['p'].astype(float); t = d['t']; e = np.r_[t[:, [0, 1]], t[:, [1, 2]]]; k, no = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(p),) * 2), directed=False)
+        for i in range(k):
+            s = np.flatnonzero(no == i); q = p[s]; a = q @ birim(d['tg'][s[0], :3].astype(float) * [1, 0, 1]); y = q[:, 1]; w, h = np.ptp(a), np.ptp(y); r = np.random.default_rng(np.abs(np.round((q.min(0) + q.max(0)) * 5)).astype(int)).random(2)
+            d['u'][s] = np.c_[(a - a.min()) / w, (y - y.min()) / h]; d['c'][s] = [w / 4, h / 4, *r]; n += 1
+    return n
+def kopukYaprak(D):
+    """sarmaşıktan ayrı kalmış, duvarda asılı duran birkaç yaprak tek noktada toplanır (köşe sayısı değişmez, görünmez olur)"""
+    L = [(k, d, i, d['p'][t].mean(0)) for k, d in D.items() if k[1] == 'yaprak' and not k[0].startswith('e_ot') for i, t in enumerate(d['t'])]
+    if not L: return 0
+    P = np.array([q[3] for q in L], float); T = cKDTree(P); e = T.query_pairs(.30, output_type='ndarray'); _, no = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P),) * 2), directed=False); say = np.bincount(no); n = 0
+    for i in np.flatnonzero(say < 40):
+        j = np.flatnonzero(no == i); o = P[j].mean(0)
+        if all(no[u] == i for q in T.query_ball_point(P[j], .8) for u in q):
+            for q in j: _, d, u, _ = L[q]; d['p'][d['t'][u]] = o.astype('f4')
+            n += len(j)
+    return n
 def isle(D):
-    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D))
+    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D))
 if __name__ == '__main__':
     for ad in ('han', 'sokak', 'esya'):
         h = Ham(ad)
         if h.j.get('duzelt'): print(ad, 'zaten düzeltilmiş'); continue
         D = {}
-        for q in h.j['yuzey']: g = q['ad']; D[q['bolge'], q['mal']] = dict(p=h.al(g + '_p', 3), n=h.al(g + '_n', 3), u=h.al(g + '_u', 2), t=h.al(g + '_f', 3)[:, ::-1])
+        for q in h.j['yuzey']: g = q['ad']; D[q['bolge'], q['mal']] = dict(p=h.al(g + '_p', 3), n=h.al(g + '_n', 3), u=h.al(g + '_u', 2), c=h.al(g + '_c', 4), tg=h.al(g + '_t', 4), t=h.al(g + '_f', 3)[:, ::-1])
         E = pickle.load(open(f'/tmp/D_{ad}.pkl', 'rb'))
         for k_, d in D.items(): d['h'] = E[k_]['h']; assert np.allclose(d['p'], E[k_]['p'], atol=1e-4)
         print(ad, end=': '); isle(D); h.j['duzelt'] = 1; b = json.dumps(h.j, ensure_ascii=False).encode(); b += b' ' * (-len(b) % 4); h.bas = b'BSK1' + np.uint32(len(b)).tobytes() + b; h.yaz()

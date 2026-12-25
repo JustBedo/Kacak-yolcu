@@ -35,7 +35,7 @@ static func malzeme(ad: String) -> Material:
 	if _t.is_empty(): _t = JSON.parse_string(FileAccess.get_file_as_string("res://veri/h_malzeme.json"))
 	var s: Material
 	match ad:
-		"cam": var c := StandardMaterial3D.new(); c.albedo_color = Color(.035, .045, .05); c.roughness = .06; c.metallic_specular = .8; s = c
+		"cam": var c := ShaderMaterial.new(); c.shader = load("res://golge/cam.gdshader"); c.set_shader_parameter(&"benek", load("res://doku/benek.png")); s = c
 		"golge": var c := StandardMaterial3D.new(); c.cull_mode = BaseMaterial3D.CULL_DISABLED; s = c # yalnız gölge düşürür, iki yüzlü
 		"karanlik": var c := StandardMaterial3D.new(); c.albedo_color = Color(.012, .011, .010); c.roughness = 1.0; c.metallic_specular = 0.0; s = c
 		"fenercam": var c := StandardMaterial3D.new(); c.albedo_color = Color(.9, .62, .34); c.emission_enabled = true; c.emission = Color(1, .60, .26); c.emission_energy_multiplier = 2.2; c.roughness = .25; s = c
@@ -77,7 +77,7 @@ static func hazir(ad: String) -> Array: # hazır model (glTF) içindeki örgüle
 			k.free()
 		_n[ad] = L
 	return _n[ad]
-const PARCA := ["han", "sokak", "esya"]
+const PARCA := ["han", "sokak", "esya", "ufuk"] # ufuk: çatıların üstünden görünen şehir (atolye/harita/ufuk.py)
 # Haritayı yükleme ekranıyla parça parça kurar. Yansıma kutuları bir kez çekilir; bunun için hepsini gören bir kamera gerekir
 static func yukle(s: Node3D) -> Harita:
 	var t := s.get_tree(); var p := Perde.new("TAŞHAN"); s.add_child(p); await t.process_frame; await t.process_frame; var h := Harita.new([]); s.add_child(h)
@@ -102,6 +102,7 @@ func ekle(a: String) -> void:
 		for i in o.mesh.get_surface_count(): o.set_surface_override_material(i, malzeme(o.mesh.surface_get_name(i)))
 		if o.name.ends_with("_golge"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		if o.name.ends_with("_yaprak"): o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+		if a == "ufuk": o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for q in k.get_meta(&"nesne", []):
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(q.don)).scaled(Vector3.ONE * float(q.olcek)), Vector3(q.yer[0], q.yer[1], q.yer[2]))
 		for m in hazir(q.ad): var o := MeshInstance3D.new(); o.mesh = m[0]; o.transform = t * m[1]; o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; o.visibility_range_end = 70.0; k.add_child(o)

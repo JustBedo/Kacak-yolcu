@@ -37,6 +37,9 @@ MAL = {
     'oluk': M('rust_coarse_01', 1.6, (1.45, 1.55, 1.60), .22, ses='metal', metal=.35, iri=.1),
     'tabela': M('@tabela', 1.0, ses='metal', iri=.0),
     'kabuk': M('bark_platanus', 1.5, (1.55, 1.52, 1.38), .72, ses='ahsap', iri=.16),
+    # ufuk: uzaktan görünen şehir ve tepeler
+    'arazi': M('cobblestone_floor_13', 21., (.86, .84, .50), .55, ses='toprak', iri=.75), 'tugla': M('white_sandstone_bricks_03', 2.0, (.98, .60, .40), .9, iri=.16),
+    'selvi': M('cobblestone_floor_13', 2.6, (.17, .25, .12), .35, ses='toprak', iri=.4), 'zeytin': M('cobblestone_floor_13', 2.2, (.30, .40, .19), .35, ses='toprak', iri=.4),
     'cuval': M('hessian_380', .3, (.9, .86, .8), .9, ses='kumas'),
     'bez': M('rough_linen', .3, (1., 1., 1.), 0., ses='kumas'),
 }
@@ -47,6 +50,7 @@ MAL.update({
     'tente1': K((.44, .075, .05), (.66, .57, .42), .19), 'tente2': K((.10, .20, .12), (.66, .58, .43), .19), 'tente3': K((.09, .20, .28), (.66, .58, .43), .15),
     'bez1': K((.66, .56, .40), gecir=.75, ruzgar=1.), 'bez2': K((.50, .17, .085), gecir=.7, ruzgar=1.), 'bez3': K((.16, .33, .33), gecir=.7, ruzgar=1.), 'bez4': K((.62, .37, .11), gecir=.7, ruzgar=1.),
     'kilim1': K((1, 1, 1), desen='kilim1', gecir=.12, ruzgar=.25), 'kilim2': K((1, 1, 1), desen='kilim2', gecir=.12, ruzgar=.25), 'kilim3': K((1, 1, 1), desen='kilim3', gecir=.12, ruzgar=.25), 'kilim4': K((1, 1, 1), desen='kilim4', gecir=.12, ruzgar=.25),
+    'kursun': R((.150, .168, .185), .50), 'camuzak': R((.040, .050, .060), .14), 'altin': R((.80, .52, .16), .30, 1.), 'turkuaz': R((.035, .25, .28), .32),
     'kablo': R((.018, .018, .020), .55, ses='kumas'), 'bakir': R((.70, .34, .20), .34, 1.), 'porselen': R((.74, .73, .70), .25, ses='cam'), 'cay': R((.28, .05, .012), .10, ses='cam'),
     'bah1': R((.42, .055, .018), .95, ses='kumas'), 'bah2': R((.60, .30, .025), .95, ses='kumas'), 'bah3': R((.20, .022, .035), .95, ses='kumas'), 'bah4': R((.15, .17, .055), .95, ses='kumas'), 'bah5': R((.29, .155, .06), .95, ses='kumas'), 'bah6': R((.045, .065, .24), .95, ses='kumas'), 'bah7': R((.58, .50, .34), .95, ses='kumas'), 'ip': R((.36, .28, .18), .95, ses='kumas'), 'dalcik': R((.16, .115, .075), .9, ses='ahsap'), 'golge': R((.02, .02, .02), 1., ses='tas'), 'yaprak': dict(tur='yaprak', renk=[.10, .15, .04], ses='yaprak')})
 _O = {}
