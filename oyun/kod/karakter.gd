@@ -64,12 +64,23 @@ const TON := {"A": [[1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [1.0, .93, .84, .80, .79, .8
 var bas := MeshInstance3D.new() # baştaki ek
 func takim(tk: String, no := 0) -> void:
 	no %= EK[tk].size(); var t: Array = TON[tk][no]
+	_tk = tk
 	gov.mesh = Depo.al("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
 	for i in 2: gov.set_surface_override_material(i, Malzeme.tonlu(gov.mesh.surface_get_name(i), Color(t[i * 3], t[i * 3 + 1], t[i * 3 + 2])))
 	if bas.get_parent() == null:
 		var b := BoneAttachment3D.new(); b.bone_name = "head"; isk.add_child(b); b.add_child(bas); bas.transform = isk.get_bone_global_rest(isk.find_bone("head")).affine_inverse()
 	bas.mesh = Depo.al("res://varlik/b_%s.res" % EK[tk][no]) if EK[tk][no] else null
 	if bas.mesh: Malzeme.ver(bas)
+# birinci şahısta aşağı bakınca görülen kendi bacakları
+var bacak: MeshInstance3D
+var _tk := ""
+func bacaklar(ac: bool) -> void:
+	if not ac:
+		if bacak: bacak.visible = false
+		return
+	if bacak == null: bacak = MeshInstance3D.new(); bacak.name = "bacak"; bacak.skin = gov.skin; bacak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; isk.add_child(bacak); bacak.skeleton = NodePath("..")
+	bacak.visible = true; bacak.mesh = Bacaklar.orgu(gov.mesh, _tk); var n := bacak.mesh.get_surface_count()
+	for i in n: bacak.set_surface_override_material(i, gov.get_active_material(1 if i == n - 1 else 0))
 var kap := 0 # silahının kaplaması
 func sec(yeni: String, kp := 0) -> void:
 	if ad == yeni and kap == kp: return

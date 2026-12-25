@@ -196,7 +196,7 @@ func _durum(m: Dictionary) -> void:
 		satir[q.id] = q
 		if q.id == ben:
 			if kendi: kendi.bilgi(q)
-			else: kendi = Oteki.new(ben, q, w); add_child(kendi); kendi.gizle(true); if q.canli: kendi.dogdu()
+			else: kendi = Oteki.new(ben, q, w); add_child(kendi); kendi.gizle(true); oy.beden = kendi; if q.canli: kendi.dogdu()
 			continue
 		if ot.has(q.id): ot[q.id].bilgi(q)
 		else: var o := Oteki.new(q.id, q, w); add_child(o); ot[q.id] = o; o.adim.connect(_ot_adim); o.indi.connect(func(p): ses.cal3("inis", p.y, .6, 2.5, 22)); o.olay.connect(_ot_olay); if q.canli: o.dogdu()

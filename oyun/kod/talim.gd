@@ -3,9 +3,11 @@ extends Sahne
 # Talim alanı: yürüme, ateş etme ve hareketli hedefler. Yeni silah ve hareketler önce burada denenir
 var hed: Array = [] # {id, k: Karakter, y, yaw, cuk, h, can, yol, u, t}
 var kural: Bombalar
+var beden: Oteki # kendi gövden: gölgesi ve aşağı bakınca görülen bacakların
 func _hazirla(o: Oyuncu) -> void:
 	Sis.harita(izgara); kural = Bombalar.new(w, func(): return _saat); kural.haber.connect(bom.al); kural.patladi.connect(_patladi); kural.yakti.connect(_yakti); _ellerim(o)
 	o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); o.ver("kumru" if takim == "S" else "serce"); o.c4 = true; var d := dogus(); o.dog(d[0], d[1]); o.sec("kurt"); o.atti.connect(_atti)
+	beden = Oteki.new(0, {"ad": "", "tk": takim}, w); add_child(beden); beden.gizle(true); beden.dogdu(); o.beden = beden
 	for q in adamlar():
 		var k := Karakter.new(); add_child(k); k.takim(q[0], hed.size() % 5); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
 # 1 ve 2'ye yeniden basınca aynı yuvadaki sıradaki silah gelir: her silah denenebilsin
@@ -26,7 +28,9 @@ func _yakti(_p: Vector3, _r: float, _kim: int, _tip: String, L: Array) -> void:
 func _yarala(h: Dictionary, can: float, yon: Vector3) -> void:
 	h.can -= can; gos.isaret = 1; gos.isaret_kafa = false; h.k.vuruldu(yon.normalized(), false); ses.cal("oldur" if h.can <= 0 else "vuc", .4)
 	if h.can <= 0: h.t = 2.5; h.k.agac.active = false
-func _process(dt: float) -> void: if oy: bom.guncelle(dt)
+func _process(dt: float) -> void:
+	if oy == null: return
+	bom.guncelle(dt); beden.guncelle(an(), dt)
 # haritaya göre değişenler
 var izgara := "talim" # sisin yayıldığı boşluk ızgarası
 var takim := "S" # oyuncunun takımı; karşı takımdakiler vurulur
@@ -50,7 +54,7 @@ func _atti(b: Dictionary) -> void:
 		if h.can <= 0: h.t = 2.5; h.k.agac.active = false
 func _physics_process(dt: float) -> void:
 	if oy == null: return
-	_saat += dt; kural.tik()
+	_saat += dt; kural.tik(); beden.ekle({"t": _saat, "y": oy.g.y, "h": oy.g.h, "yaw": oy.yaw, "pitch": oy.pitch, "cuk": oy.g.cuk, "yerde": oy.g.yer, "sil": oy.sil, "dol": oy.dol_bit > 0, "bos": oy.elde.bos, "kul": false, "durb": oy.durb, "eld": oy.el_d}, _saat)
 	for h in hed:
 		var k: Karakter = h.k
 		if h.can <= 0:

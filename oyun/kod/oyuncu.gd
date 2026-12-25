@@ -68,6 +68,7 @@ var _y0 := Vector3.ZERO
 var _g0 := Govde.GOZ_AYAK
 var _g1 := Govde.GOZ_AYAK
 var _adim := Vector3.ZERO
+var beden: Oteki # kendi gövden: gölgesi ve bacakların
 var _fz := 0.0 # atılan adım sayısı (kesirli): her tam sayıda bir ayak basar
 var _fz0 := 0.0
 var _d := Vector2.ZERO
@@ -184,7 +185,8 @@ func _process(dt: float) -> void:
 	_saat += dt; var n := simdi(); var a := Engine.get_physics_interpolation_fraction(); _adim *= exp(-dt * 13)
 	if canli:
 		var e = mer(); elde.bos = e != null and e.m == 0
-		kam.global_position = _y0.lerp(g.y, a) + Vector3(0, lerpf(_g0, _g1, a), 0) - _adim
+		var ay := _y0.lerp(g.y, a) - _adim; kam.global_position = ay + Vector3(0, lerpf(_g0, _g1, a), 0)
+		if beden and beden.gizli: beden.k.position = ay + Basis(Vector3.UP, yaw) * Vector3(0, 0, Bacaklar.GERI) # aşağı bakınca görülen bacaklar kamerayla birlikte gider
 		if sil: _ates(n)
 		var s := Ayar.silah(sil) if sil else {}
 		if s.has("rpm"):

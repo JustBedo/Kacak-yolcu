@@ -37,7 +37,7 @@ var w: Dunya
 func _init(no: int, satir: Dictionary, d: Dunya) -> void:
 	id = no; w = d; add_child(k); k.takim(satir.tk, satir.get("renk", 0)); k.silah.add_child(alev); k.kol.olay.connect(func(a): olay.emit(self, a)); bilgi(satir); visible = false
 func bilgi(satir: Dictionary) -> void:
-	if b and (b.tk != satir.tk or b.get("renk", 0) != satir.get("renk", 0)): k.takim(satir.tk, satir.get("renk", 0)); _katman(k)
+	if b and (b.tk != satir.tk or b.get("renk", 0) != satir.get("renk", 0)): k.takim(satir.tk, satir.get("renk", 0)); _katman(k); k.bacaklar(gizli)
 	b = satir; _bomba()
 	if sil and k.kap != kap(): _silah()
 func kap() -> int: return int(b.get("kb" if b.get("bir", "") == sil else "ki" if b.get("iki", "") == sil else "kk" if sil == "bicak" else "", 0)) # elindeki silahın kaplaması
@@ -82,7 +82,7 @@ func guncelle(an: float, dt: float) -> void:
 	_kur = move_toward(_kur, 1.0 if kur or coz else 0.0, dt / .3)
 	if _kur > 0: var z := smoothstep(0, 1, _kur); cuk = maxf(cuk, z); pitch = lerpf(pitch, -.85 if coz else -.70, z)
 	_yy = lerpf(_yy, y.y, 1 - exp(-dt * 18)) if visible and absf(_yy - y.y) < 1.2 and yerde else y.y
-	k.position = Vector3(y.x, _yy, y.z); k.guncelle(dt, h, yaw, pitch, cuk); visible = not sakli; var hz := Vector2(h.x, h.z).length(); k.hava = not yerde and (_hav > .05 or absf(h.y) > 1.2)
+	k.position = Vector3(y.x, _yy, y.z) + (Basis(Vector3.UP, yaw) * Vector3(0, 0, Bacaklar.GERI) if gizli else Vector3.ZERO); k.guncelle(dt, h, yaw, pitch, cuk); visible = not sakli; var hz := Vector2(h.x, h.z).length(); k.hava = not yerde and (_hav > .05 or absf(h.y) > 1.2)
 	if k.basti and yerde and hz > 3.4 and cuk < .5: adim.emit(self)
 	if not yerde: _hav += dt
 	elif _hav > 0: if _hav > .32: indi.emit(self); _hav = 0
@@ -90,12 +90,13 @@ func _silah() -> void:
 	k.sec(sil, kap()); _katman(k); _bomba()
 	if k.bilgi.nokta.has("namlu"): var q: Array = k.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 func _katman(n: Node) -> void:
+	if n == k.bacak: k.bacak.layers = Efekt.KISI_K; return
 	if n is VisualInstance3D:
 		n.layers = Efekt.KISI_K
 		if n is GeometryInstance3D and not n is Decal and n.get_parent() != alev: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if gizli else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for c in n.get_children(): _katman(c)
 func gizle(g: bool) -> void:
-	if gizli != g: gizli = g; _katman(k)
+	if gizli != g: gizli = g; _katman(k); k.bacaklar(g)
 func namlu() -> Vector3: return k.nokta("namlu") if k.bilgi and k.bilgi.nokta.has("namlu") else y + Vector3(0, 1.35, 0) + Isabet.bakis(yaw, pitch) * .5
 func ates(s: Dictionary) -> void:
 	k.ates(s.has("elKur"))

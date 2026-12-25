@@ -36,6 +36,7 @@ static func yukle(t: SceneTree, oran: Callable) -> void:
 			_d[y] = ResourceLoader.load_threaded_get(y); return false)
 		if oran.is_valid(): oran.call(.7 * (1 - float(bek.size()) / L.size()))
 		await t.process_frame
+	for q in [["savunan", "S"], ["saldiran", "A"]]: Bacaklar.orgu(al("res://varlik/%s.res" % q[0]), q[1]); await t.process_frame
 	var K := []
 	for m: String in modeller(): for k in Elde.KLIP: if _d.get("res://varlik/k_fp_%s_%s.res" % [m, k]): K.append([m, k])
 	var S := []; S.resize(K.size()); var g := WorkerThreadPool.add_group_task(func(i: int) -> void: S[i] = Kollar._oku(K[i][0], K[i][1]), K.size())
