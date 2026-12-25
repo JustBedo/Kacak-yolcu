@@ -3,7 +3,7 @@ class_name Kaplama
 # kare: tüfekte bir desen karesinin boyu (m); pu ve me: desenin alfa 0 ve 1 yerlerinde pürüz ve metallik; metal: yalnız metal gövde boyanır
 const L := [
 	{"ad": "Fabrika", "yaz": "Atölyeden çıktığı gibi"},
-	{"ad": "İznik", "d": "cini", "kare": .108, "pu": [.24, .26], "me": [0, .55], "yaz": "Sekiz köşeli yıldız ve haç çiniler, araları altın"},
+	{"ad": "İznik", "d": "cini", "kare": .108, "pu": [.24, .26], "me": [0, .55], "yaz": "Sekiz köşeli yıldız çiniler, araları altın"},
 	{"ad": "Kilim", "d": "kilim", "kare": .138, "pu": [.94, .94], "me": [0, 0], "yaz": "Kök boyalı dokuma, göz ve koçboynuzu motifi"},
 	{"ad": "Ebru", "d": "ebru", "kare": .25, "pu": [.27, .27], "me": [0, 0], "yaz": "Teknede çekilmiş gelgit, üstü cilalı"},
 	{"ad": "Şam çeliği", "d": "sam", "kare": .20, "pu": [.44, .22], "me": [1, 1], "metal": true, "yaz": "Kat kat dövülmüş, asitle açılmış çelik"},

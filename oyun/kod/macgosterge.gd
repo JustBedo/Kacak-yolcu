@@ -45,7 +45,7 @@ func _hiz_bak() -> void: # oyun ağır kalıyorsa ne yapılacağını söyler
 	_ks += 1
 	if _z < _kz + 10: return
 	var h := _ks / (_z - _kz); _ks = 0; _kz = _z
-	if h > 42 or Ayarlar.d.kalite == 0 or Ayarlar.d.kare and Ayarlar.d.kare < 60 or not get_window().has_focus() or Sahne.denemede(): return
+	if h > (float(OS.get_environment("HIZ")) if OS.has_environment("HIZ") else 42.0) or Ayarlar.d.kalite == 0 or Ayarlar.d.kare and Ayarlar.d.kare < 60 or not get_window().has_focus() or Sahne.denemede() and not OS.has_environment("HIZ"): return
 	_yavas = true; ipucu_ver("Oyun yavaş çalışıyor. Esc'ye bas, Görüntü bölümünde kaliteyi bir basamak indir", 9)
 func sohbet(ad: String, x: String, r: Color) -> void:
 	_soz.append({"ad": ad, "x": x, "r": r, "son": _z + 9})
