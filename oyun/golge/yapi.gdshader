@@ -23,6 +23,6 @@ void fragment() {
 	a = mix(vec3(dot(a, vec3(.2126, .7152, .0722))), a, doy) * ton;
 	a *= 1. + iri * ((g1.r - .5) * 1.6 + (g2.g - .5) * 2.2); a *= mix(vec3(1.03, 1., .955), vec3(.975, 1., 1.035), g2.b); a *= mix(vec3(.76, .74, .72), vec3(1.20, 1.19, 1.17), COLOR.b);
 	float iz = dik ? smoothstep(.56, .86, g3.r) * .35 : 0.; float k = clamp(COLOR.r * 1.15 + iz * (.4 + COLOR.r) + (g1.a - .5) * .5 * smoothstep(.02, .3, COLOR.r) + (1. - o.r) * .25, 0., 1.) * kirguc; k = smoothstep(.10, .95, k);
-	a = mix(a, a * kirton, k); ALBEDO = clamp(a, 0., .92); ROUGHNESS = clamp(o.g * puruz + k * .08, .04, 1.); METALLIC = metal * (1. - k * .6); SPECULAR = .42; AO = o.r; AO_LIGHT_AFFECT = .25; NORMAL_MAP = texture(nor, u).xyz; NORMAL_MAP_DEPTH = ngu;
+	a = mix(a, a * kirton, k); ALBEDO = clamp(a, 0., .92); ROUGHNESS = clamp(o.g * puruz + k * .08, .04, 1.); METALLIC = metal * (1. - k * .6); SPECULAR = mix(.42, .20, smoothstep(.55, .92, ROUGHNESS)); AO = o.r; AO_LIGHT_AFFECT = .25; NORMAL_MAP = texture(nor, u).xyz; NORMAL_MAP_DEPTH = ngu;
 	if (!FRONT_FACING) { ALBEDO *= ic; SPECULAR = .1; ROUGHNESS = 1.; }
 }

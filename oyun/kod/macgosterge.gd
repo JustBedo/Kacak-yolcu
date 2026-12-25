@@ -62,7 +62,9 @@ func _process(dt: float) -> void:
 	_hasar = _hasar.filter(func(h): return h.t < 1.1); _olay = _olay.filter(func(o): return _z - o.t < 7); _soz = _soz.filter(func(s): return _z < s.son)
 	var c := float(oyn.env.get("can", 100)) if oy.canli else 100.0; var az := clampf((38 - c) / 38, 0, 1) * (.55 + .12 * sin(_z * 5)); (_ortu.material as ShaderMaterial).set_shader_parameter(&"guc", 0.0 if oyn.kursu and oyn.kursu.acik() else clampf(maxf(_kiz * .9, az), 0, 1)); _k = size.y / 1080.0; queue_redraw()
 func _draw() -> void:
-	if oyn.d.is_empty(): return
+	if oyn.d.is_empty(): # konuğun haritası sahibininkinden önce açıldı
+		if _z > .8: var g := 560 * _k; var u := size.y * .44; kutu(size.x / 2 - g / 2, u, g, 78 * _k, ZEMIN); duz(f_orta, Vector2(size.x / 2, u + 49 * _k), "Oda sahibinin haritası açılıyor", int(30 * _k), YAZI, .5)
+		return
 	var k := _k; var d := oyn.d; var biten: bool = d.faz == "bitti"
 	if oyn.kursu and oyn.kursu.acik():
 		if oyn.kursu.bitti(): _tablo(k)
@@ -208,7 +210,7 @@ func _can(k: float) -> void:
 	resim(ikon("can"), x + 2 * k, y - 37 * k, 27 * k, r); duz(f_kalin, Vector2(x + 40 * k, y - 8 * k), str(can), int(50 * k), r); kutu(x + 110 * k, y - 22 * k, 62 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 110 * k, y - 22 * k, .62 * k * can, 6 * k, r)
 	resim(ikon("kask" if e.get("kask") else "zirh"), x + 190 * k, y - 38 * k, 29 * k, Color(YAZI, .95 if zirh else .35)); duz(f_kalin, Vector2(x + 228 * k, y - 8 * k), str(zirh), int(50 * k), Color(YAZI, 1.0 if zirh else .45)); kutu(x + 296 * k, y - 22 * k, 56 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 296 * k, y - 22 * k, .56 * k * zirh, 6 * k, YAZI)
 	if e.get("kit"): resim(ikon("kit"), x + 372 * k, y - 42 * k, 32 * k, TK.S)
-	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): yazi(f_kalin, Vector2(x - 6 * k, y - 72 * k), Magaza.para(int(e.get("para", 0))), int(32 * k), Color(.66, .94, .52))
+	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): var pr := Magaza.para(int(e.get("para", 0))); kutu(x - 10 * k, y - 104 * k, en(f_kalin, pr, int(32 * k)) + 22 * k, 42 * k, ZEMIN); duz(f_kalin, Vector2(x + k, y - 72 * k), pr, int(32 * k), Color(.66, .94, .52))
 func _silahlar(k: float) -> void:
 	var y := size.y - 30 * k; var sx := size.x - 32 * k; var e = oy.mer(); var s := Ayar.silah(oy.sil) if oy.sil else {}
 	if e:
@@ -217,7 +219,9 @@ func _silahlar(k: float) -> void:
 	for q in [["1", oy.bir], ["2", oy.iki]]: if q[1]: L.append([q[0], q[1].s])
 	L.append(["3", "bicak"]); for a in Ayar.v.eller: if oy.el.get(a, 0) > 0: L.append(["4", a])
 	if oyn.env.get("c4"): L.append(["5", "c4"])
-	y -= 78 * k
+	y -= 78 * k; var yuk := 2 * k # listenin arkası: parlak zeminde de okunsun
+	for q in L: yuk += ((34.0 if q[1] == oy.sil else 26.0) * (.8 if q[1] == "bicak" else 1.0) + 13) * k
+	var ko := [Vector2(sx - 250 * k, y - yuk), Vector2(sx + 10 * k, y - yuk), Vector2(sx + 10 * k, y + 9 * k), Vector2(sx - 250 * k, y + 9 * k)]; draw_polygon(PackedVector2Array(ko), PackedColorArray([Color(ZEMIN, 0), ZEMIN, ZEMIN, Color(ZEMIN, 0)]))
 	for i in range(L.size() - 1, -1, -1):
 		var sec: bool = L[i][1] == oy.sil; var r := Color(YAZI, 1.0 if sec else .42); var t := silah_ikon(L[i][1]) if L[i][1] != "c4" else ikon("bomba"); var u := (34.0 if sec else 26.0) * k
 		if L[i][1] == "bicak": u *= .8

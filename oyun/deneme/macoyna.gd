@@ -17,7 +17,7 @@ func _ready() -> void:
 			"yer": var y := c[1].split_floats(","); o.g.y = Vector3(y[0], y[1], y[2]); o.g.h = Vector3.ZERO; ben.y = o.g.y
 			"resim", "resim3":
 				vp.disable_3d = c[0] == "resim"
-				for i in 3: await get_tree().process_frame
+				for i in int(c[2]) if c.size() > 2 else 3: await get_tree().process_frame # resim3:<ad>:1 çabuk bakış
 				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(a[1] + c[1] + ".png"); vp.disable_3d = true
 			"film": # film:<ad>:<kaç resim>:<kaç karede bir>
 				vp.disable_3d = false

@@ -1,6 +1,6 @@
 # Odada oynama denemesi (ekransız, gerçek zamanlı). İki ayrı süreç: ROL=sahip ya da ROL=konuk
 # godot --headless --path oyun --max-fps 60 res://deneme/ag.tscn -- deneme <kapı> "komut;komut;..."
-# bekle:<sn> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | tus:<ad>:<0/1> | nisan (en yakın rakibe dön) | vurus:<sn> (rakibe dönüp ateş et) | yan:<no>:<m> | sat:<s> | soz:<yazı> | tk:<A/S> | bas | say | yaz:<ifade> | cik
+# bekle:<sn> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | tus:<ad>:<0/1> | nisan (en yakın rakibe dön) | vurus:<sn> (rakibe dönüp ateş et) | yan:<no>:<m> | sat:<s> | soz:<yazı> | tk:<A/S> | bas | say | yaz:<ifade> | cik[:oyun]
 extends Node3D
 const Olay := preload("res://deneme/olay.gd")
 var rol := OS.get_environment("ROL")
@@ -30,8 +30,10 @@ func _ready() -> void:
 		yaz("bağlan ", error_string(ag.baglan(0, Oyun.kurulum.ad, "127.0.0.1", kapi))); var s := [0]; ag.ulasilamadi.connect(func(): s[0] = -1; yaz("ulaşılamadı")); ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
 		while s[0] == 0: await get_tree().process_frame
 		if s[0] < 0: get_tree().quit(); return
+	if rol == "sahip" and OS.has_environment("UYU"): await get_tree().create_timer(float(OS.get_environment("UYU"))).timeout # haritası konuklardan geç açılan sahip
+	if OS.has_environment("EKRAN"): get_viewport().disable_3d = true # ekranlı ama yalnız göstergeler: gerçek kapanış denenir
 	t = load("res://oyun.tscn").instantiate(); add_child(t); Ayarlar.d.kap = Oyun.kurulum.get("kap", {}); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in (["son", "tur", "bitti", "devre", "dog"] if OS.has_environment("KISA") else ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]): yaz("  haber ", str(m).left(230)))
-	get_viewport().disable_3d = OS.has_environment("RESIM")
+	get_viewport().disable_3d = OS.has_environment("RESIM") or OS.has_environment("EKRAN")
 	while t.oy == null: await get_tree().process_frame
 	if t.mac: t.mac.haber.connect(func(_k, m): if m.t in ["son", "tur", "bitti", "devre", "kuruldu", "yazi"]: yaz("  hakem ", str(m).left(170)))
 	yaz("sahne hazır"); var o := t.oy; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -84,7 +86,9 @@ func _ready() -> void:
 			"bas": if t.mac: t.mac.son = 0.0
 			"say": say()
 			"yaz": var e := Expression.new(); c[1] = q.strip_edges().split(":", true, 1)[1]; e.parse(c[1], ["t", "o"]); yaz(c[1], " = ", e.execute([t, o]))
-			"cik": get_tree().quit(); return
+			"cik": # cik:oyun oyunun kendi kapanışı
+				if c.size() > 1: Derle.cik(get_tree()); return
+				get_tree().quit(); return
 	say(); get_tree().quit()
 func yan(p: Oteki, uz: float) -> void:
 	for i in 24:

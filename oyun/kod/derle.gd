@@ -28,7 +28,7 @@ static func _gelismis(t: SceneTree) -> void:
 	var o := RS.instance_create2(i, v.find_world_3d().scenario)
 	for n in 3: await t.process_frame
 	RS.free_rid(o); RS.free_rid(i); v.queue_free()
-# Bütün işçileri aynı anda boşta yakalayana kadar bekler: önceden verilmiş derlemelerin hepsi bitmiş demektir. Yükleme çizgisi bu sırada çizilir
+# Arka plandaki bütün derlemeler bitene kadar bekler. Yükleme çizgisi bu sırada çizilir
 static func bekle(t: SceneTree, p: Perde = null) -> void:
 	if ekransiz(): return
 	for i in 3: await t.process_frame # yeni malzemelerin programları kare sonunda istenir
@@ -38,20 +38,34 @@ static func bekle(t: SceneTree, p: Perde = null) -> void:
 		if await _bosta(t): break
 	sure += (Time.get_ticks_msec() - bas) / 1000.0; print_verbose("Derle: bitti")
 	if yavas and is_instance_valid(p): p.yaz("yükleniyor")
+# İki sıra var. Düşük öncelikliler (özelleşen programlar) teker teker alınır: sıranın sonuna konan boş iş bitince öncekilerin hepsi
+# alınmış demektir. Sonra yüksek öncelikli n iş verilir: n işçinin hepsi aynı anda bunlardaysa süren başka iş de kalmamıştır
 static func _bosta(t: SceneTree) -> bool:
-	var n := OS.get_processor_count(); var k := Mutex.new(); var q := [0, 0]; var g := WorkerThreadPool.add_group_task(_isci.bind(k, q, n), n, n, true)
+	var a := WorkerThreadPool.add_task(_bos); while not WorkerThreadPool.is_task_completed(a): await t.process_frame
+	WorkerThreadPool.wait_for_task_completion(a); var n := OS.get_processor_count(); var k := Mutex.new(); var q := [0, 0]; var g := WorkerThreadPool.add_group_task(_isci.bind(k, q, n), n, n, true)
 	while not WorkerThreadPool.is_group_task_completed(g): await t.process_frame
 	WorkerThreadPool.wait_for_group_task_completion(g); return q[1] == n
-# Oyundan çıkış. İşçilerin sırasında iş varken çıkılırsa motor uyuyan işçileri uyandırmayı unutur ve oyun görünmeden açık kalır: önce işler biter
+static func _bos() -> void: pass
+# Oyundan çıkış. İşçilerin sırasında iş varken çıkılırsa motor uyuyan işçileri uyandırmayı unutur ve oyun görünmeden açık kalır. Önce ekran
+# kararır, sahne kapanır (odadakilere haber gider), sonra işler biter. Birkaç saniyede bitmezse oyun kendini kapatır: ayarlar değiştikçe yazıldı, kaybolan bir şey yok
 static var _cikiyor := false
+static var _son := false
 static func cik(t: SceneTree) -> void:
 	if _cikiyor: return
 	_cikiyor = true
 	if not ekransiz():
-		t.root.disable_3d = true; var son := Time.get_ticks_msec() + 8000; await t.process_frame
-		while not await _bosta(t):
-			if Time.get_ticks_msec() > son: OS.kill(OS.get_process_id())
+		t.root.disable_3d = true; var y := CanvasLayer.new(); y.layer = 120; var r := ColorRect.new(); r.color = Color.BLACK; y.add_child(r); r.set_anchors_preset(Control.PRESET_FULL_RECT); t.root.add_child.call_deferred(y)
+		for i in 2: await t.process_frame
+		t.unload_current_scene(); t.root.disable_3d = true; _durul(t); var son := Time.get_ticks_msec() + 4000
+		while not _son:
+			await t.process_frame
+			if Time.get_ticks_msec() < son: continue
+			if OS.is_restart_on_exit_set(): OS.create_process(OS.get_executable_path(), OS.get_restart_on_exit_arguments())
+			OS.kill(OS.get_process_id())
 	t.quit()
+static func _durul(t: SceneTree) -> void:
+	while not await _bosta(t): pass
+	_son = true
 static func _isci(_i: int, k: Mutex, q: Array, n: int) -> void:
 	k.lock(); q[0] += 1; k.unlock(); var son := Time.get_ticks_msec() + 40
 	while Time.get_ticks_msec() < son:

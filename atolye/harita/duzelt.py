@@ -125,6 +125,25 @@ def kopukYaprak(D):
             for q in j: _, d, u, _ = L[q]; d['p'][d['t'][u]] = o.astype('f4')
             n += len(j)
     return n
+def tepe(D, adet=8, uz=.33):
+    """saksı bitkilerinin yaprakları hep dışarı uzandığı için üstten bakınca ortadaki toprak kara bir delik gibi görünüyordu: her saksıda birkaç kart yüzünü dışarı dönüp ortayı örter"""
+    r = np.random.default_rng(7); birim = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True); n = 0; KA = []
+    for k, d in D.items():
+        if k[1] != 'yaprak' or k[0].startswith('e_ot'): continue
+        _, i, say = np.unique(d['h'], return_inverse=True, return_counts=True); sira = np.argsort(i.reshape(-1), kind='stable'); bas = np.r_[0, np.cumsum(say)[:-1]]
+        KA += [(d, sira[b:b + 9]) for b, q in zip(bas, say) if q == 9]
+    if not KA: return 0
+    kok = np.array([d['p'][v[:3]].mean(0) for d, v in KA], float); uc = np.array([d['p'][v[6:]].mean(0) for d, v in KA], float); T = cKDTree(kok); yon = [(np.radians(78), r.uniform(0, 7))] + [(np.radians(54), a * 2 * np.pi / 3) for a in range(3)] + [(np.radians(26), .5 + a * np.pi / 2) for a in range(4)]
+    for k, d in D.items():
+        if k[1] != 'toprak': continue
+        for h in np.unique(d['h']):
+            P = d['p'][d['h'] == h]
+            if len(P) < 20: continue
+            o = np.r_[(P[:, 0].min() + P[:, 0].max()) / 2, P[:, 1].max(), (P[:, 2].min() + P[:, 2].max()) / 2]; j = [q for q in T.query_ball_point(o, .24) if np.linalg.norm(uc[q] - o) > np.linalg.norm(kok[q] - o)]; dik_ = birim(uc[j] - kok[j])[:, 1] if j else []; j = np.array(j, int)[np.argsort(-np.asarray(dik_))][:adet]; don = r.uniform(0, 2 * np.pi)
+            for q, (e, a) in zip(j, yon):
+                g, v = KA[q]; p = g['p'][v].astype(float); X = birim(p[2] - p[0]); Y = birim(p[6:].mean(0) - p[:3].mean(0)); Y = birim(Y - (Y @ X) * X); Z = np.cross(X, Y); a = a + don + r.uniform(-.25, .25); e = e + r.uniform(-.12, .12); z = np.array([np.cos(a) * np.cos(e), np.sin(e), np.sin(a) * np.cos(e)]); y = np.array([-np.cos(a) * np.sin(e), np.cos(e), -np.sin(a) * np.sin(e)]); f = r.uniform(-.9, .9); y = y * np.cos(f) + np.cross(z, y) * np.sin(f); x = np.cross(y, z); M = np.array([x, y, z]).T @ np.array([X, Y, Z]); m = p[4]
+                g['p'][v] = ((p - m) @ M.T + o + z * uz * r.uniform(.85, 1.15)).astype('f4'); g['n'][v] = birim(z + [0, .5, 0]).astype('f4'); g['tg'][v, :3] = (g['tg'][v, :3] @ M.T).astype('f4'); n += 1
+    return n
 def cevir(D, ad):
     """içi dışına dönük kurulmuş parçalar (ters.json: pencere çerçeveleri, havuz panoları, çanak antenler): yüzü, normali ve teğeti döner, kiri yeniden hesaplanır"""
     from aktar import boya
@@ -137,7 +156,7 @@ def cevir(D, ad):
     for d, v, e in A.values(): d['c'][v, 0] = e['c'][:, 0]; d['c'][v, 3] = e['c'][:, 3]
     return len(A)
 def isle(D):
-    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'dikiş', dik(D))
+    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'saksı tepesi', tepe(D), 'dikiş', dik(D))
 if __name__ == '__main__':
     for ad in ('han', 'sokak', 'esya'):
         h = Ham(ad)

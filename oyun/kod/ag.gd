@@ -66,6 +66,7 @@ func herkese(m: Dictionary, haric := 0) -> void: # yalnız sahibinde: maça girm
 		es[k].p.send(0, b, ENetPacketPeer.FLAG_RELIABLE)
 func konum_yolla(kime: int, b: PackedByteArray) -> void: if es.has(kime): es[kime].p.send(1, b, 0)
 func ses_yolla(kime: int, b: PackedByteArray) -> void: if es.has(kime): es[kime].p.send(2, b, 0)
+func kayit(k: int) -> Dictionary: return {"ad": es[k].ad, "kim": es[k].kim, "kur": es[k].kur, "kap": es[k].kap, "tk": es[k].tk} # girenin tanıtım kartı
 func ping(k: int) -> int: return int(es[k].p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)) if es.has(k) else 0
 var _yasak := [] # çıkarılanların kurulum ve açılış numaraları: bu odaya yeniden giremezler
 func cikar(k: int) -> void: # oda sahibi istemediği konuğu çıkarır
@@ -145,7 +146,7 @@ func _mesaj(k: int, m: Dictionary) -> void:
 			if es[k].kim in _yasak or es[k].kur in _yasak: at(k, "Oda sahibi seni bu odadan çıkardı"); return
 			_eskisi(k); yolla(k, {"t": "hos", "no": k, "ad": ad, "kurulum": kurulum, "saat": saat.call() if saat.is_valid() else 0.0})
 		"hazir":
-			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); katildi.emit(k, {"ad": es[k].ad, "kim": es[k].kim, "kur": es[k].kur, "kap": es[k].kap, "tk": tk if tk is String and tk in ["A", "S"] else "?"})
+			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); es[k].tk = tk if tk is String and tk in ["A", "S"] else "?"; katildi.emit(k, kayit(k))
 		_:
 			var t := Denet.konuktan(m)
 			if t and es[k].hazir: geldi.emit(k, t)

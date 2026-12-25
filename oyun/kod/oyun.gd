@@ -67,7 +67,7 @@ func _menu_ek(k: VBoxContainer) -> void: # duraklatma penceresinde oda işleri
 	for no in ag.es: var n: int = no; f.add_child(menu.dugme(satir.get(n, {}).get("ad", ag.es[n].ad), func(): ag.cikar(n); menu.kapat(), 140.0))
 	satir_.call("Odadan çıkar", [f])
 func bk() -> Dictionary: return satir.get(ben, {})
-func tk() -> String: return bk().get("tk", kurulum.taraf)
+func tk() -> String: var t: String = bk().get("tk", kurulum.taraf); return "A" if t == "?" else t # rastgele seçen konuğun takımı ilk haberle belli olur
 func dostlar() -> Array: return ot.values().filter(func(o): return o.b.tk == tk())
 func _hazirla(o: Oyuncu) -> void:
 	o.hedefler = _hedefler; o.atti.connect(_atti); o.dustu.connect(func(h): gonder({"t": "dus", "h": h})); o.canli = false; o.elde.visible = false; izle = Izle.new(w); add_child(izle); izle.position = Vector3(38, 14, 44); izle.rotation = Vector3(-.35, 0, 0)
@@ -82,6 +82,9 @@ func _hazirla(o: Oyuncu) -> void:
 	if ag == null or not oda.bos:
 		for t in ["A", "S"]:
 			for i in int(kurulum.kisi) - (1 if t == kurulum.taraf else 0): botlar.ekle(no, t); no += 1
+	if ag: # haritası bizimkinden önce açılan konuklar
+		for k in ag.es.keys():
+			if ag.es[k].hazir: oda.katil(k, ag.kayit(k))
 func _gosterge(o: Oyuncu) -> Gosterge: var q := MacGosterge.new(o, self); magaza = Magaza.new(q); q.add_child(magaza); telsiz = Telsiz.new(q); q.add_child(telsiz); return q
 func _exit_tree() -> void:
 	super()
