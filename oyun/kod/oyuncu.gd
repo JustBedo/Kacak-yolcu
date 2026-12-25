@@ -91,14 +91,15 @@ var goz: Vector3:
 func mer():
 	return bir if bir and bir.s == sil else iki if iki and iki.s == sil else null
 func var_mi(a: String) -> bool: return a == "bicak" or (bir and bir.s == a) or (iki and iki.s == a) or el.get(a, 0) > 0 or a == "c4" and c4
+func kap(a: String) -> int: return int(bir.get("kp", 0)) if bir and bir.s == a else int(iki.get("kp", 0)) if iki and iki.s == a else int(Ayarlar.d.kap.get(a, 0)) # silahın kaplaması
 func ver(a: String) -> void:
-	var s := Ayar.silah(a); var e := {"s": a, "m": int(s.sar), "y": int(s.yed)}
+	var s := Ayar.silah(a); var e := {"s": a, "m": int(s.sar), "y": int(s.yed), "kp": int(Ayarlar.d.kap.get(a, 0))}
 	if s.yuva == 1: bir = e
 	else: iki = e
 func sec(a: String, zorla := false) -> void:
 	if a == sil and not zorla or not var_mi(a) or cozuyor: return
 	if sil: onceki = sil
-	sil = a; el_d = 0; _el_cik = false; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; durbun(0); _durb_geri = 0; _seri = 0; elde.sec(a); _katman(elde); silah_degisti.emit(a)
+	sil = a; el_d = 0; _el_cik = false; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; durbun(0); _durb_geri = 0; _seri = 0; elde.sec(a, kap(a)); _katman(elde); silah_degisti.emit(a)
 	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 var cozuyor := false
 func cozme(a: bool, kitli := false) -> void: # bomba çözülürken silahın yerinde yan keski ya da çıplak eller görünür

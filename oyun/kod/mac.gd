@@ -30,6 +30,7 @@ class Kisi extends RefCounted:
 	var ist := {} # maç sonu için sayımlar: hs, has, bic, bom, cozk, yil, sil {ad -> öldürme}
 	func say(k: String, n := 1.0) -> void: ist[k] = ist.get(k, 0.0) + n
 	var renk := 0
+	var kap := {} # kendi silah kaplamaları: ad -> Kaplama.kod
 	var ping := 0
 	var ver := {} # bana hasar verenler: id -> toplam
 	var y := Vector3.ZERO # ayak
@@ -91,8 +92,8 @@ var bomb: Bombalar
 func _init(dunya: Dunya, yol_: Yol, saat: Callable) -> void:
 	w = dunya; yol = yol_; simdi = saat; bomb = Bombalar.new(w, simdi); bomb.haber.connect(func(m): haber.emit(0, m)); bomb.patladi.connect(_patladi); bomb.yakti.connect(_yakti)
 # ---- oyuncular ----
-func ekle(id: int, ad: String, tk: String, bot := false) -> Kisi:
-	var p := Kisi.new(); p.id = id; p.ad = ad; p.tk = tk; p.bot = bot; p.para = int(P.bas); kisiler[id] = p; renk_ver(p); _kirli = true
+func ekle(id: int, ad: String, tk: String, bot := false, kap := {}) -> Kisi:
+	var p := Kisi.new(); p.id = id; p.kap = kap; p.ad = ad; p.tk = tk; p.bot = bot; p.para = int(P.bas); kisiler[id] = p; renk_ver(p); _kirli = true
 	if faz == "don": dogur(p)
 	return p
 func renk_ver(p: Kisi) -> void: # takım içindeki boş ilk renk
@@ -146,7 +147,8 @@ func tur_basla() -> void:
 	if T: T.c4 = true; c4 = {"d": "tas", "tas": T.id}
 	faz = "don"; var n: float = simdi.call(); var tan := tur == 1 or yari in ["devre", "uzdevre"]; var don: float = SUR.don + (4 if tur == 1 else 0) + (Kursu.TANIT if tan else 0.0); son = n + don; satin_son = n + don + SUR.satin
 	for p in hepsi(): env(p)
-	durum(); haber.emit(0, {"t": "tur", "n": tur, "tan": tan})
+	durum(); var kp := {}; if tan: for p in hepsi(): kp[p.id] = p.kap
+	haber.emit(0, {"t": "tur", "n": tur, "tan": tan, "kap": kp})
 # devre ve uzatma başı: para ve eşya sıfırlanır, uzatmanın ilk yarısı dışında takımlar yer değiştirir
 func _yari(t: String) -> void:
 	var deg := t != "uzatma"
@@ -163,13 +165,13 @@ func _isinma() -> void: # arkadaşını beklerken boş haritada gezilir, atış 
 var kazanma: int: # maçı bitiren tur sayısı (uzatmada artar)
 	get: return hedef + uz * (3 if hedef > 4 else 2) if uz else hedef
 func bosalt(p: Kisi) -> void: p.bir = null; p.iki = null; p.zirh = 0; p.kask = false; p.kit = false; p.el = {}; p.alis = []
-static func yeni_silah(s: String) -> Dictionary: var S := Ayar.silah(s); return {"s": s, "m": int(S.get("sar", 0)), "y": int(S.get("yed", 0)), "kul": false}
+static func yeni_silah(p: Kisi, s: String) -> Dictionary: var S := Ayar.silah(s); return {"s": s, "m": int(S.get("sar", 0)), "y": int(S.get("yed", 0)), "kul": false, "kp": int(p.kap.get(s, 0))} # kaplama silahta kalır: başkası alınca da görünür
 func dogur(p: Kisi, d := Vector3.INF) -> void:
 	var eski := p.canli; p.can = 100; p.canli = true; p.ver.clear(); p.c4 = false; p.kul = false; p.jeton = 5; p.eld = 0; p.kor = 0
 	if not eski: bosalt(p)
 	p.alis = []
-	if p.iki == null: p.iki = yeni_silah("serce" if p.tk == "A" else "kumru")
-	if tum_silah: p.bir = yeni_silah(tum_silah[p.tk]); p.iki = yeni_silah(p.iki.s); p.zirh = 100; p.kask = true
+	if p.iki == null: p.iki = yeni_silah(p, "serce" if p.tk == "A" else "kumru")
+	if tum_silah: p.bir = yeni_silah(p, tum_silah[p.tk]); p.iki = yeni_silah(p, p.iki.s); p.zirh = 100; p.kask = true
 	else:
 		for e in [p.bir, p.iki]: if e: var S := Ayar.silah(e.s); e.m = int(S.sar); e.y = int(S.yed)
 	p.sil = p.bir.s if p.bir else p.iki.s if p.iki else "bicak"
@@ -216,7 +218,7 @@ func mac_bitir() -> void:
 func env(p: Kisi) -> void: haber.emit(p.id, {"t": "env", "can": ceili(p.can), "zirh": ceili(p.zirh), "kask": p.kask, "kit": p.kit, "para": p.para, "bir": p.bir.duplicate() if p.bir else null, "iki": p.iki.duplicate() if p.iki else null, "el": p.el.duplicate(), "alis": p.alis.map(func(a): return a[0]), "c4": p.c4, "satin": satin_son}); _kirli = true
 func durum() -> void:
 	_kirli = false; _durum_t = simdi.call()
-	haber.emit(0, {"t": "durum", "faz": faz, "son": son, "tur": tur, "skor": skor.duplicate(), "hedef": kazanma, "uz": uz, "c4": c4.duplicate(), "yer": yer.duplicate(true), "kisi": kisiler.values().map(func(p): return {"id": p.id, "ad": p.ad, "tk": p.tk, "bot": p.bot, "canli": p.canli, "can": ceili(p.can), "k": p.k, "a": p.a, "d": p.d, "puan": p.puan, "para": p.para, "ping": p.ping, "bir": p.bir.s if p.bir else "", "iki": p.iki.s if p.iki else "", "zirh": p.zirh > 0, "kask": p.kask, "kit": p.kit, "renk": p.renk, "c4": p.c4})})
+	haber.emit(0, {"t": "durum", "faz": faz, "son": son, "tur": tur, "skor": skor.duplicate(), "hedef": kazanma, "uz": uz, "c4": c4.duplicate(), "yer": yer.duplicate(true), "kisi": kisiler.values().map(func(p): return {"id": p.id, "ad": p.ad, "tk": p.tk, "bot": p.bot, "canli": p.canli, "can": ceili(p.can), "k": p.k, "a": p.a, "d": p.d, "puan": p.puan, "para": p.para, "ping": p.ping, "bir": p.bir.s if p.bir else "", "iki": p.iki.s if p.iki else "", "zirh": p.zirh > 0, "kask": p.kask, "kit": p.kit, "renk": p.renk, "c4": p.c4, "kb": p.bir.get("kp", 0) if p.bir else 0, "ki": p.iki.get("kp", 0) if p.iki else 0, "kk": p.kap.get("bicak", 0)})})
 # ---- oyunculardan gelenler ----
 # s: {dn, y, h, yaw, pitch, cuk, egik, yerde, kul, sil, m}
 func konum(id: int, s: Dictionary) -> void:
@@ -316,12 +318,12 @@ func _ne_ile(p: Kisi, sil: String, hs: bool) -> void:
 	if s.has("rpm") or sil == "bicak": var q: Dictionary = p.ist.get_or_add("sil", {}); q[sil] = q.get(sil, 0) + 1
 func dok(p: Kisi) -> void: # ölenin silahı yere düşer
 	var s = p.bir if p.bir else p.iki
-	if s: yere_koy(s.s, s.m, s.y, p, 1.1, randf() * TAU)
-	for e in Ayar.v.eller: if p.el.get(e, 0) > 0: yere_koy(e, 1, 0, p, .8, randf() * TAU); break
+	if s: yere_koy(s, p, 1.1, randf() * TAU)
+	for e in Ayar.v.eller: if p.el.get(e, 0) > 0: yere_koy({"s": e, "m": 1, "y": 0}, p, .8, randf() * TAU); break
 	if p.c4: p.c4 = false; _c4_dusur(p)
 	p.bir = null; p.iki = null; p.el = {}; p.kit = false; p.alis = []
-func yere_koy(s: String, m: int, y: int, p: Kisi, hiz: float, yon: float, bek := .25) -> void:
-	var o := p.y + Vector3(0, 1.1, 0); var v := Vector3(-sin(yon), .9, -cos(yon)) * hiz; var id := _sayac; _sayac += 1; var q := Atilan.sonuc(w, o, v); yer[id] = {"id": id, "s": s, "m": m, "y": y, "p": q, "o": o, "v": v, "yaw": randf() * TAU, "bas": simdi.call() + bek, "kim": p.id}; haber.emit(0, {"t": "yere", "d": yer[id]})
+func yere_koy(e: Dictionary, p: Kisi, hiz: float, yon: float, bek := .25) -> void: # e: {s, m, y, kp}
+	var o := p.y + Vector3(0, 1.1, 0); var v := Vector3(-sin(yon), .9, -cos(yon)) * hiz; var id := _sayac; _sayac += 1; var q := Atilan.sonuc(w, o, v); yer[id] = {"id": id, "s": e.s, "m": e.m, "y": e.y, "kp": e.get("kp", 0), "p": q, "o": o, "v": v, "yaw": randf() * TAU, "bas": simdi.call() + bek, "kim": p.id}; haber.emit(0, {"t": "yere", "d": yer[id]})
 	if yer.size() > 30: yer.erase(yer.keys()[0])
 	_kirli = true
 # ---- satın alma, bırakma, alma ----
@@ -348,8 +350,8 @@ func sat(p: Kisi, s: String) -> bool:
 			else:
 				var y := "bir" if E.yuva == 1 else "iki"; var e = p.get(y)
 				if e and e.s == s: return false
-				if e: yere_koy(e.s, e.m, e.y, p, 1.5, p.yaw); p.alis = p.alis.filter(func(a): return a[0] != e.s)
-				p.set(y, yeni_silah(s)); p.sil = s
+				if e: yere_koy(e, p, 1.5, p.yaw); p.alis = p.alis.filter(func(a): return a[0] != e.s)
+				p.set(y, yeni_silah(p, s)); p.sil = s
 	p.para -= f; p.alis.append([s, f]); env(p); haber.emit(p.id, {"t": "aldin", "s": s}); return true
 func iade(p: Kisi, s: String) -> bool: # kullanılmamış eşya satın alma süresinde geri verilir
 	var i := -1
@@ -373,7 +375,7 @@ func iade(p: Kisi, s: String) -> bool: # kullanılmamış eşya satın alma sür
 			else:
 				var y := "bir" if E.yuva == 1 else "iki"; var e = p.get(y)
 				if e == null or e.s != s or e.kul or e.m < E.sar: return false
-				p.set(y, yeni_silah("serce" if p.tk == "A" else "kumru") if y == "iki" else null)
+				p.set(y, yeni_silah(p, "serce" if p.tk == "A" else "kumru") if y == "iki" else null)
 	p.alis.remove_at(i); para_ver(p, f); haber.emit(p.id, {"t": "iade", "s": s}); return true
 func birak(p: Kisi, s: String, hiz := 4.2) -> void:
 	if not p.canli or faz == "bekle": return
@@ -381,7 +383,7 @@ func birak(p: Kisi, s: String, hiz := 4.2) -> void:
 		if p.c4 and c4.d != "kur": p.c4 = false; _c4_dusur(p, true); env(p)
 		return
 	var y := "bir" if p.bir and p.bir.s == s else "iki" if p.iki and p.iki.s == s else ""
-	if y: var e = p.get(y); p.set(y, null); p.alis = p.alis.filter(func(a): return a[0] != s); yere_koy(e.s, e.m, e.y, p, hiz, p.yaw, .9); env(p)
+	if y: var e = p.get(y); p.set(y, null); p.alis = p.alis.filter(func(a): return a[0] != s); yere_koy(e, p, hiz, p.yaw, .9); env(p)
 func al(p: Kisi, id: int) -> void:
 	var d = yer.get(id)
 	if d and p.canli and p.y.distance_to(d.p) < 2.6: _alver(p, d)
@@ -392,8 +394,8 @@ func _alver(p: Kisi, d: Dictionary) -> void:
 		p.el[d.s] = p.el.get(d.s, 0) + 1
 	else:
 		var y := "bir" if S.yuva == 1 else "iki"; var e = p.get(y)
-		if e: yere_koy(e.s, e.m, e.y, p, 2, p.yaw, .9)
-		p.set(y, {"s": d.s, "m": d.m, "y": d.y, "kul": true})
+		if e: yere_koy(e, p, 2, p.yaw, .9)
+		p.set(y, {"s": d.s, "m": d.m, "y": d.y, "kul": true, "kp": d.get("kp", 0)})
 	yer.erase(d.id); env(p); haber.emit(p.id, {"t": "aldin", "s": d.s, "yer": true}); haber.emit(0, {"t": "yerden", "id": d.id})
 # patlama hasarı: Gauss eğrisi, duvar arkası korur
 func pat_hasar(o: Vector3, az: float, sig: float, r: float, oran: float, kim: Kisi, sil: String) -> void:

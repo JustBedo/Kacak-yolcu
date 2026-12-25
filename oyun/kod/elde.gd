@@ -12,6 +12,7 @@ var silah: Node3D
 var oyn: AnimationPlayer
 var kit := AnimationLibrary.new()
 var ad := "" # modelin adı
+var kap := 0 # kaplaması
 var bilgi: Dictionary
 var parca := {}
 var yuz: BombaYuz # bombanın göstergesi
@@ -54,8 +55,10 @@ func _init() -> void:
 	silah = Node3D.new(); silah.name = "silah"; add_child(silah); oyn = AnimationPlayer.new(); add_child(oyn); oyn.add_animation_library("", kit); oyn.animation_finished.connect(_bitti); oyn.mixer_applied.connect(_surgu)
 func takim(tk: String) -> void:
 	kol.mesh = load("res://varlik/fp_%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(kol, true)
-func sec(yeni: String) -> void:
+func sec(yeni: String, kp := 0) -> void:
 	yeni = Ayar.model(yeni)
+	if ad == yeni and kap != kp: for g in parca: Kaplama.ver(parca[g], ad, kp, true)
+	kap = kp
 	if ad != yeni:
 		ad = yeni; bilgi = Ayar.bilgi(ad)
 		if yuz: silah.remove_child(yuz); yuz.queue_free(); yuz = null
@@ -63,7 +66,7 @@ func sec(yeni: String) -> void:
 		for c in parca.values(): silah.remove_child(c); c.queue_free()
 		parca.clear()
 		for g in bilgi.gruplar:
-			var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); o.extra_cull_margin = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silah.add_child(o); Malzeme.ver(o, true); parca[g] = o
+			var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, g]); o.extra_cull_margin = 2; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; silah.add_child(o); Kaplama.ver(o, ad, kap, true); parca[g] = o
 		for k in kit.get_animation_list(): kit.remove_animation(k)
 		for k in KLIP:
 			var y := "res://varlik/k_fp_%s_%s.res" % [ad, k]

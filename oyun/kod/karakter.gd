@@ -55,15 +55,19 @@ func _ready() -> void:
 	agac.anim_player = agac.get_path_to(oyn); agac.active = true
 func takim(tk: String) -> void:
 	gov.mesh = load("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
-func sec(yeni: String) -> void:
-	if ad == yeni: return
+var kap := 0 # silahının kaplaması
+func sec(yeni: String, kp := 0) -> void:
+	if ad == yeni and kap == kp: return
 	ad = yeni; _sinif(Ayar.durus(ad))
-	if model == Ayar.model(ad): return
+	if model == Ayar.model(ad):
+		if kap != kp: kap = kp; for g in parca: Kaplama.ver(parca[g], model, kap)
+		return
+	kap = kp
 	model = Ayar.model(ad); bilgi = Ayar.bilgi(model)
 	for c in parca.values(): silah.remove_child(c); c.queue_free()
 	parca.clear()
 	for g in bilgi.gruplar:
-		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [model, g]); silah.add_child(o); Malzeme.ver(o); parca[g] = o
+		var o := MeshInstance3D.new(); o.name = g; o.mesh = load("res://varlik/s_%s_%s.res" % [model, g]); silah.add_child(o); Kaplama.ver(o, model, kap); parca[g] = o
 	kol.tut(model, bilgi, silah, parca)
 # taşıyanın sırtındaki bomba
 var _sirt: BoneAttachment3D

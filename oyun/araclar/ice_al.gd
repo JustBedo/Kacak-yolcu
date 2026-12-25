@@ -23,6 +23,10 @@ func orgu(b: Dictionary, ad: String) -> void:
 		var g: String = y.ad; var a := []; a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = v3(b, g + "_p"); a[Mesh.ARRAY_NORMAL] = v3(b, g + "_n"); a[Mesh.ARRAY_TANGENT] = f32(b, g + "_t"); a[Mesh.ARRAY_TEX_UV] = v2(b, g + "_u"); a[Mesh.ARRAY_INDEX] = i32(b, g + "_f")
 		if b.dizi.has(g + "_u2"): a[Mesh.ARRAY_TEX_UV2] = v2(b, g + "_u2")
+		if b.dizi.has(g + "_c"): # kaplama bölgeleri: köşe rengi
+			var c := f32(b, g + "_c"); var r := PackedColorArray(); r.resize(c.size() / 4)
+			for i in r.size(): r[i] = Color(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], c[i * 4 + 3])
+			a[Mesh.ARRAY_COLOR] = r
 		if b.get("kemikli", false): a[Mesh.ARRAY_BONES] = i32(b, g + "_k"); a[Mesh.ARRAY_WEIGHTS] = f32(b, g + "_w")
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, null, y.doku)
 	if not b.get("kol", false): im.generate_lods(25, 60, [])

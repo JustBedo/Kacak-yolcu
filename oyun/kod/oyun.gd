@@ -72,7 +72,7 @@ func _hazirla(o: Oyuncu) -> void:
 	if ag: sesli = Sesli.new(); add_child(sesli); sesli.ben = ag.no; sesli.paket.connect(_soyle); ag.konusma.connect(_duy)
 	if ag: ag.geldi.connect(_agdan); ag.konumlar.connect(_konumdan); ag.ayrildi.connect(_ayrildi)
 	if konuk(): ben = ag.no; ag.yolla(Ag.SAHIP, {"t": "hazir", "tk": kurulum.taraf}); return
-	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf); var no := Oda.BOT; mac.yeniden = true
+	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf, false, Ayarlar.d.kap); var no := Oda.BOT; mac.yeniden = true
 	if ag: oda = Oda.new(ag, mac, botlar, int(kurulum.kisi)); oda.bos = not kurulum.get("bot", true); ag.katildi.connect(oda.katil); ag.saat = func(): return _saat
 	if ag == null or not oda.bos:
 		for t in ["A", "S"]:
@@ -169,7 +169,7 @@ func _aldin(s: String, yerden: bool) -> void:
 	var y: int = Ayar.v.silah[s].yuva if Ayar.v.silah.has(s) else 0
 	if not y in [1, 2]: return # el bombaları çantaya girer, elde kalan değişmez
 	var q := "bir" if y == 1 else "iki"; var bos: bool = oy.sil == "bicak" or y == 1 and oy.iki != null and oy.sil == oy.iki.s; var e = env.get(q)
-	if e: oy.set(q, {"s": e.s, "m": e.m, "y": e.y}); if not yerden or bos or oy.sil == s or not oy.var_mi(oy.sil): oy.sec(s, true)
+	if e: oy.set(q, {"s": e.s, "m": e.m, "y": e.y, "kp": e.get("kp", 0)}); if not yerden or bos or oy.sil == s or not oy.var_mi(oy.sil): oy.sec(s, true)
 # en yakındaki ya da bakılan yerdeki silah
 func _yakindaki() -> Dictionary:
 	var en := {}; var ep := 0.0; var on := Isabet.bakis(oy.yaw, oy.pitch)
@@ -208,14 +208,14 @@ func _durum(m: Dictionary) -> void:
 	for id in yerde.keys(): if not m.yer.has(id): yerde[id].queue_free(); yerde.erase(id)
 func _yere(q: Dictionary, hazir := false) -> void:
 	if yerde.has(q.id): return
-	var y := Yerdeki.new(w, q.s, q.p, q.p if hazir else q.o, Vector3.ZERO if hazir else q.v, q.yaw); add_child(y); yerde[q.id] = y; y.carpti.connect(func(p, h): ses.cal3("sek", p, minf(.8, h * .12), 2.5, 30))
+	var y := Yerdeki.new(w, q.s, q.p, q.p if hazir else q.o, Vector3.ZERO if hazir else q.v, q.yaw, q.get("kp", 0)); add_child(y); yerde[q.id] = y; y.carpti.connect(func(p, h): ses.cal3("sek", p, minf(.8, h * .12), 2.5, 30))
 func _dog(m: Dictionary) -> void:
 	dn = m.dn; oy.dog(m.y, m.yaw); oy.elde.visible = true; oy.kam.make_current(); izle.sec(null); olduren = {}; oy.bir = null; oy.iki = null; oy.el = {}; env = {}; oy.c4 = false; oy.sil = ""; oy.onceki = ""; _once = ""; if kendi: kendi.dogdu(); kendi.gizle(true)
 	set_meta(&"sec", m.s)
 func _env(m: Dictionary) -> void: # mermi sayısını oyuncu tutar; hakemden yalnız silahlar değişince alınır
 	for q in ["bir", "iki"]:
 		var a = oy.get(q); var y = m[q]
-		oy.set(q, a if a and y and a.s == y.s and not has_meta(&"sec") else {"s": y.s, "m": y.m, "y": y.y} if y else null)
+		oy.set(q, a if a and y and a.s == y.s and not has_meta(&"sec") else {"s": y.s, "m": y.m, "y": y.y, "kp": y.get("kp", 0)} if y else null)
 	oy.el = m.el; oy.c4 = m.c4; env = m
 	if has_meta(&"sec"): var s: String = get_meta(&"sec"); remove_meta(&"sec"); oy.sec(s, true)
 	elif oy.canli and not oy.var_mi(oy.sil): oy.sec(_once if _once and oy.var_mi(_once) else en_iyi(), true); _once = ""
@@ -226,7 +226,7 @@ func _tur(m: Dictionary) -> void:
 	yerde.clear()
 	for o: Oteki in ot.values(): o.dogdu()
 	_tur_no = m.n; _son10 = false; kursu_kapat()
-	if m.get("tan", false) and oy.canli: kursu = Kursu.tanit(self); add_child(kursu); kursu.guncelle(0); Muzik.cal("m_tanit", .9)
+	if m.get("tan", false) and oy.canli: kursu = Kursu.tanit(self, m.get("kap", {})); add_child(kursu); kursu.guncelle(0); Muzik.cal("m_tanit", .9)
 	else: _tur_yaz()
 func _tur_yaz() -> void: g().mesaj("%d. TUR" % _tur_no, "Bombayı alana kur ya da rakibi bitir" if tk() == "A" else "Bombanın kurulmasını engelle", 4, MacGosterge.TK[tk()])
 func kursu_kapat() -> void:

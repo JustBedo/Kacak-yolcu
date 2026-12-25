@@ -28,9 +28,9 @@ func _init(o: Oyun, a: String, takim: String, l: Array) -> void:
 	oyn = o; ad = a; tk = takim; L = l.slice(0, 5).filter(func(p): return Ayar.v.silah.has(p.s)); _y = YERLER[a]; _t = Transform3D(Basis(Vector3.UP, deg_to_rad(_y.bak)), _y.yer)
 	if tanitim(): bas = 0; sure = TANIT
 func tanitim() -> bool: return ad != "son"
-static func tanit(o: Oyun) -> Kursu: # kendi takımın: ortada sen, yanında arkadaşların
+static func tanit(o: Oyun, kp: Dictionary) -> Kursu: # kendi takımın: ortada sen, yanında arkadaşların
 	var l := o.satir.values().filter(func(p): return p.tk == o.tk()); l.sort_custom(func(a, b): return a.id == o.ben or b.id != o.ben and (not a.bot and b.bot or a.bot == b.bot and a.id < b.id)); var r := []
-	for i in mini(5, l.size()): r.append({"i": l[i].id, "ad": l[i].ad, "tk": l[i].tk, "s": SILAH[l[i].tk][i], "b": "", "n": "", "renk": l[i].renk})
+	for i in mini(5, l.size()): r.append({"i": l[i].id, "ad": l[i].ad, "tk": l[i].tk, "s": SILAH[l[i].tk][i], "b": "", "n": "", "renk": l[i].renk, "kp": int(kp.get(l[i].id, {}).get(SILAH[l[i].tk][i], 0))})
 	return Kursu.new(o, o.tk(), o.tk(), r)
 func _ready() -> void:
 	kam.fov = _y.fov; kam.near = .05; kam.far = 600; add_child(kam); _kamera(0.0)
@@ -38,7 +38,7 @@ func _ready() -> void:
 	for q in [[_y.isik[0], Vector3(-2.4, 2.7, -4.4), Color(1, .93, .83)], [_y.isik[1], Vector3(2.8, 3.0, 3.2), Color(.80, .90, 1)]]:
 		var o := OmniLight3D.new(); o.light_energy = q[0]; o.light_color = q[2]; o.omni_range = 11; o.omni_attenuation = .7; o.light_cull_mask = Efekt.KISI_K; o.light_specular = .7; o.light_size = .4; o.visible = false; add_child(o); o.position = _t * q[1]; _isik.append(o)
 	for i in L.size():
-		var k := Karakter.new(); k.visible = false; add_child(k); k.takim(L[i].tk); k.sec(L[i].s); k.position = _t * Vector3(_y.dur[i][0], 0, _y.dur[i][1]); k.kol.rahat = 1; k.kol.tasima = "tabanca" if Ayar.durus(L[i].s) != "tufek" else "yukari" if i % 3 == 1 else "tufek"; kisi.append(k); _katman(k)
+		var k := Karakter.new(); k.visible = false; add_child(k); k.takim(L[i].tk); k.sec(L[i].s, L[i].get("kp", 0)); k.position = _t * Vector3(_y.dur[i][0], 0, _y.dur[i][1]); k.kol.rahat = 1; k.kol.tasima = "tabanca" if Ayar.durus(L[i].s) != "tufek" else "yukari" if i % 3 == 1 else "tufek"; kisi.append(k); _katman(k)
 func _katman(n: Node) -> void:
 	if n is VisualInstance3D: n.layers = Efekt.KISI_K
 	for c in n.get_children(): _katman(c)
@@ -73,4 +73,4 @@ static func sec(H: Array, kaz: String) -> Array: # H: bütün Mac.Kisi'ler
 		var en: Mac.Kisi = null
 		for p in T: if not R.has(p.id) and al.call(p, q[0]) >= q[1] and (en == null or al.call(p, q[0]) > al.call(en, q[0])): en = p
 		if en and H.all(func(p): return R.has(p.id) or al.call(p, q[0]) <= al.call(en, q[0])): R[en.id] = [q[2], q[3] % al.call(en, q[0])]
-	return T.map(func(p): var s: Dictionary = p.ist.get("sil", {}); var w := s.keys(); w.sort_custom(func(a, b): return s[a] > s[b]); var b: Array = R.get(p.id, ["", "%d öldürme, %d asist" % [p.k, p.a]]); return {"i": p.id, "ad": p.ad, "tk": p.tk, "s": w[0] if w else "serce" if p.tk == "A" else "kumru", "b": b[0], "n": b[1], "renk": p.renk})
+	return T.map(func(p): var s: Dictionary = p.ist.get("sil", {}); var w := s.keys(); w.sort_custom(func(a, b): return s[a] > s[b]); var b: Array = R.get(p.id, ["", "%d öldürme, %d asist" % [p.k, p.a]]); return {"i": p.id, "ad": p.ad, "tk": p.tk, "s": w[0] if w else "serce" if p.tk == "A" else "kumru", "b": b[0], "n": b[1], "renk": p.renk, "kp": p.kap.get(w[0] if w else "serce" if p.tk == "A" else "kumru", 0)})

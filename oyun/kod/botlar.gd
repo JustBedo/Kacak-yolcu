@@ -19,7 +19,7 @@ func zorluk(s: int) -> void:
 	zor = Bot.ZOR[clampi(s, 1, 4)]
 	for b: Bot in l.values(): b.ayarla()
 func ekle(id: int, tk: String) -> Mac.Kisi:
-	var p := mac.ekle(id, _ad(), tk, true); p.zeka = Bot.new(self, p); l[id] = p.zeka
+	var p := mac.ekle(id, _ad(), tk, true, Kaplama.rastgele()); p.zeka = Bot.new(self, p); l[id] = p.zeka
 	if p.canli: p.zeka.dogdu()
 	return p
 func cikar(id: int) -> void:

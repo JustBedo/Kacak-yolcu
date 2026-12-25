@@ -40,6 +40,8 @@ func _init(no: int, satir: Dictionary, d: Dunya) -> void:
 func bilgi(satir: Dictionary) -> void:
 	if b and b.tk != satir.tk: k.takim(satir.tk)
 	b = satir; _bomba()
+	if sil and k.kap != kap(): _silah()
+func kap() -> int: return int(b.get("kb" if b.get("bir", "") == sil else "ki" if b.get("iki", "") == sil else "kk" if sil == "bicak" else "", 0)) # elindeki silahın kaplaması
 func _bomba() -> void: # bombayı taşıyanın sırtında görünür
 	var a: bool = b.get("c4", false) and sil != "c4" and canli
 	if a != _sirt: _sirt = a; k.sirtta(a); _katman(k)
@@ -88,7 +90,7 @@ func guncelle(an: float, dt: float) -> void:
 	if not yerde: _hav += dt
 	elif _hav > 0: if _hav > .32: indi.emit(self); _hav = 0
 func _silah() -> void:
-	k.sec(sil); _katman(k); _bomba()
+	k.sec(sil, kap()); _katman(k); _bomba()
 	if k.bilgi.nokta.has("namlu"): var q: Array = k.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 func _katman(n: Node) -> void:
 	if n is VisualInstance3D:

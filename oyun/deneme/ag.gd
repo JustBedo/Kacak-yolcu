@@ -11,6 +11,7 @@ var _n := 0
 func _ready() -> void:
 	process_priority = 100
 	var a := OS.get_cmdline_user_args(); var kapi := int(a[1]); Ayarlar.yukle(); var ag := Ag.kur(get_tree()); process_priority = 100; Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3)
+	Ayarlar.d.kap = Oyun.kurulum.get("kap", {}) # silah kaplamaları kurulumdan
 	if OS.has_environment("KIM"): Ag.kim = OS.get_environment("KIM"); Ayarlar.d.kur = OS.get_environment("KIM") + "kurulum"
 	else: Ayarlar.d.kur = "%08x" % (OS.get_process_id() * 7919) # aynı makinede birkaç oyuncu denenir
 	if OS.has_environment("IZ"): iz = FileAccess.open(OS.get_environment("IZ"), FileAccess.WRITE)
@@ -29,7 +30,7 @@ func _ready() -> void:
 		yaz("bağlan ", error_string(ag.baglan(0, Oyun.kurulum.ad, "127.0.0.1", kapi))); var s := [0]; ag.ulasilamadi.connect(func(): s[0] = -1; yaz("ulaşılamadı")); ag.katildi.connect(func(no, m): s[0] = no; yaz("kabul ", no, " ", m)); ag.ayrildi.connect(func(_no, n): s[0] = -1; yaz("ayrıldı: ", n))
 		while s[0] == 0: await get_tree().process_frame
 		if s[0] < 0: get_tree().quit(); return
-	t = load("res://oyun.tscn").instantiate(); add_child(t); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in (["son", "tur", "bitti", "devre", "dog"] if OS.has_environment("KISA") else ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]): yaz("  haber ", str(m).left(230)))
+	t = load("res://oyun.tscn").instantiate(); add_child(t); Ayarlar.d.kap = Oyun.kurulum.get("kap", {}); if rol == "konuk": ag.geldi.connect(func(_no, m): olay[m.t] = olay.get(m.t, 0) + 1; if m.t in (["son", "tur", "bitti", "devre", "dog"] if OS.has_environment("KISA") else ["vur", "ol", "son", "tur", "dog", "bitti", "devre", "aldin", "iade", "soh", "yazi", "el", "pat"]): yaz("  haber ", str(m).left(230)))
 	get_viewport().disable_3d = OS.has_environment("RESIM")
 	while t.oy == null: await get_tree().process_frame
 	if t.mac: t.mac.haber.connect(func(_k, m): if m.t in ["son", "tur", "bitti", "devre", "kuruldu", "yazi"]: yaz("  hakem ", str(m).left(170)))

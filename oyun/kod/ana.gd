@@ -1,6 +1,6 @@
 class_name Ana
 extends Control
-# Ana menü: maç kurma, talim, haritayı gezme, ayarlar
+# Ana menü: maç kurma, talim, haritayı gezme, silah kaplamaları, ayarlar
 const ZOR := ["Kolay", "Orta", "Zor", "Çok zor"]
 var _fk: FontFile = load("res://yazi/BarlowCondensed-Bold.ttf")
 var _fo: FontFile = load("res://yazi/BarlowCondensed-SemiBold.ttf")
@@ -10,14 +10,15 @@ var _pan := PanelContainer.new()
 var _t := 0.0
 var menu := Menu.new()
 var ses := Ses.new()
+var cep := Cephane.new()
 func _ready() -> void:
 	Ayarlar.tavan = 120; Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Ayarlar.uygula(get_viewport()); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; set_anchors_preset(PRESET_FULL_RECT); theme = Menu.tema(_fo); add_child(ses)
 	_res.texture = load("res://doku/ana.jpg"); _res.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _res.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _res.set_anchors_preset(PRESET_FULL_RECT); add_child(_res)
 	var g := Gradient.new(); g.set_color(0, Color(.02, .025, .035, .90)); g.set_color(1, Color(.02, .025, .035, 0)); g.add_point(.45, Color(.02, .025, .035, .62)); var d := GradientTexture2D.new(); d.gradient = g; var k := TextureRect.new(); k.texture = d; k.anchor_bottom = 1; k.anchor_right = .62; k.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; add_child(k)
 	_sol.anchor_top = 0; _sol.anchor_bottom = 1; _sol.offset_left = 110; _sol.offset_top = 96; _sol.offset_bottom = -60; _sol.custom_minimum_size.x = 430; _sol.add_theme_constant_override("separation", 6); add_child(_sol)
 	_sol.add_child(_yaz("BASKIN", 132, Menu.YAZI, _fk)); _sol.add_child(_yaz("Taşhan  ·  Bomba", 30, Menu.TURUNCU)); var ara := Control.new(); ara.custom_minimum_size.y = 46; _sol.add_child(ara)
-	for q in [["OYNA", _ac.bind("bot")], ["ODA KUR", _ac.bind("kur")], ["KODLA GİR", _ac.bind("gir")], ["TALİM ALANI", func(): _gec("res://talim.tscn")], ["TAŞHAN'I GEZ", func(): _gec("res://tashan.tscn")], ["AYARLAR", func(): _kapa(); menu.ac(true)], ["ÇIKIŞ", func(): get_tree().quit()]]: _sol.add_child(_buyuk(q[0], q[1]))
-	Muzik.cal("m_menu", .8, 1.6, true); _panel(); add_child(menu); menu.degisti.connect(func(): Ayarlar.uygula(get_viewport())); _ara.ara(); add_child(_ara)
+	for q in [["OYNA", _ac.bind("bot")], ["ODA KUR", _ac.bind("kur")], ["KODLA GİR", _ac.bind("gir")], ["TALİM ALANI", func(): _gec("res://talim.tscn")], ["TAŞHAN'I GEZ", func(): _gec("res://tashan.tscn")], ["SİLAHLARIM", func(): _kapa(); _sol.visible = false; cep.ac()], ["AYARLAR", func(): _kapa(); menu.ac(true)], ["ÇIKIŞ", func(): get_tree().quit()]]: _sol.add_child(_buyuk(q[0], q[1]))
+	Muzik.cal("m_menu", .8, 1.6, true); _panel(); add_child(menu); cep.ses = ses; add_child(cep); cep.kapandi.connect(func(): _sol.visible = true); menu.degisti.connect(func(): Ayarlar.uygula(get_viewport())); _ara.ara(); add_child(_ara)
 	if Ag.su: Ag.su.kapat()
 	if Bulus.su: Bulus.su.kapat()
 	if Oyun.son_ileti: _ac("gir"); _bilgi(Oyun.son_ileti, true); Oyun.son_ileti = ""
@@ -28,7 +29,7 @@ func _yaz(s: String, b: int, r := Menu.YAZI, f: Font = null) -> Label:
 	if f: l.add_theme_font_override("font", f)
 	return l
 func _buyuk(ad: String, is_: Callable) -> Button:
-	var b := Button.new(); b.text = ad; b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_override("font", _fk); b.add_theme_font_size_override("font_size", 46); b.custom_minimum_size.y = 66; var bos := StyleBoxEmpty.new(); bos.content_margin_left = 4
+	var b := Button.new(); b.text = ad; b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_override("font", _fk); b.add_theme_font_size_override("font_size", 41); b.custom_minimum_size.y = 58; var bos := StyleBoxEmpty.new(); bos.content_margin_left = 4
 	for q in ["normal", "focus", "pressed"]: b.add_theme_stylebox_override(q, bos)
 	var u := StyleBoxFlat.new(); u.bg_color = Color(1, 1, 1, .06); u.border_color = Menu.TURUNCU; u.border_width_left = 5; u.content_margin_left = 20; b.add_theme_stylebox_override("hover", u); b.add_theme_color_override("font_hover_color", Color.WHITE); b.add_theme_color_override("font_color", Color(Menu.YAZI, .82))
 	b.mouse_entered.connect(func(): ses.cal("tikla", .18, 1.5)); b.pressed.connect(func(): ses.cal("tikla", .5); is_.call()); return b

@@ -22,6 +22,7 @@ def iskeletYaz():
     I = iskelet(); M = C4 @ I['M']; eb = I['eb']; L = np.array([M[i] if eb[i] < 0 else np.linalg.inv(M[eb[i]]) @ M[i] for i in range(len(eb))]); yaz('iskelet', dict(tur='iskelet', ad=I['ad'], ebeveyn=eb), dict(yerel=L[:, :3].reshape(-1), dunya=M[:, :3].reshape(-1))); print('iskelet', len(eb))
 def parca(q, on, uv):
     d = dict(p=q[on + 'p'] @ C.T, n=q[on + 'n'] @ C.T, t=np.c_[q[on + 't'][:, :3] @ C.T, q[on + 't'][:, 3]]); u = q[on + uv]; d['u'] = np.c_[u[:, 0], 1 - u[:, 1]]; d['f'] = q[on + 'f'][:, ::-1] # oyunda ön yüz saat yönünde
+    if on + 'c' in q: d['c'] = q[on + 'c'] # kaplama bölgeleri
     if on + 'k' in q: d['k'] = iskelet()['yeni'][q[on + 'k'].astype(int)]; w = q[on + 'w'].astype(np.float64); d['w'] = w / w.sum(1, keepdims=True)
     return d
 def iceAyar(yol, normal=False, sikistir=True, kip=None):
@@ -61,6 +62,8 @@ def silah(ad):
     q = np.load(CIKTI + f'silah_{ad}.npz'); q = fisekAyir({a: q[a] for a in q.files}); G = [a[:-2] for a in q if a.endswith('_f')]
     for g in G: yaz(f's_{ad}_{g}', dict(tur='orgu', yuzey=[dict(ad=g, doku=f'saydam_{g}' if g in ('cam', 'sivi') else f'w_{ad}')], kemikli=False), {f'{g}_{a}': x for a, x in parca(q, g + '_', 'u').items()})
     doku(f'w_{ad}', f'w_{ad}'); N = {a[6:]: (C @ q[a]).round(5).tolist() for a in q if a.startswith('nokta_')}; B = dict(gruplar=G, nokta=N); t = CIKTI + f'tutus_{ad}.npz'
+    if 'govde_c' in q: # kaplama: boyalı gruplar ve boyalı yerlerin namlu boyunca aralığı
+        z = {g: q[g + '_p'][:, 1] for g in G}; ar = lambda f: [round(float(h(np.concatenate([z[g][f(q[g + '_c'])] for g in G]))), 4) for h in (np.min, np.max)]; B['kap'] = dict(g={g: 1 for g in G if (q[g + '_c'][:, :2] > .5).any()}, m=ar(lambda c: c[:, 0] > .5), t=ar(lambda c: (c[:, :2] > .5).any(1)))
     if os.path.exists(t):
         I = iskelet(); q = np.load(t); no = I['ad'].index; B['elde'] = (np.linalg.inv(q['kabza_H'] @ I['M'][no('hand_r')]) @ C4.T)[:3].reshape(-1).round(6).tolist() # silahın sağ el kemiğindeki yeri
         # sol el kemiğinin silahtaki yeri ve parmakların kendi üst kemiğine göre dönmesi (başkalarının gördüğü tutuş)

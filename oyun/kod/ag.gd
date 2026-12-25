@@ -97,8 +97,8 @@ func _baglandi(p: ENetPacketPeer, surum: int) -> void:
 		var k := 2
 		while es.has(k): k += 1
 		if k > AZAMI + 1: p.send(0, paketle({"t": "yok", "neden": "Oda dolu"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
-		es[k] = {"p": p, "ad": "", "hazir": false, "tk": "?", "say": 0, "sn": 0, "kim": "", "kur": "", "gel": 0}; return
-	_bek = 6; es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad, "kim": kim, "kur": Ayarlar.d.get("kur", "")})
+		es[k] = {"p": p, "ad": "", "hazir": false, "tk": "?", "say": 0, "sn": 0, "kim": "", "kur": "", "kap": {}, "gel": 0}; return
+	_bek = 6; es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad, "kim": kim, "kur": Ayarlar.d.get("kur", ""), "kap": Ayarlar.d.get("kap", {})})
 func _koptu(p: ENetPacketPeer, veri: int) -> void:
 	var k := _no(p)
 	if k == 0:
@@ -141,10 +141,11 @@ func _mesaj(k: int, m: Dictionary) -> void:
 			if es[k].ad: return
 			es[k].ad = Ayarlar.ad_duzelt(m.get("ad", ""))
 			for a in ["kim", "kur"]: var x: Variant = m.get(a); es[k][a] = x.left(16) if x is String else ""
+			es[k].kap = Kaplama.duzelt_hepsi(m.get("kap"))
 			if es[k].kim in _yasak or es[k].kur in _yasak: at(k, "Oda sahibi seni bu odadan çıkardı"); return
 			_eskisi(k); yolla(k, {"t": "hos", "no": k, "ad": ad, "kurulum": kurulum, "saat": saat.call() if saat.is_valid() else 0.0})
 		"hazir":
-			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); katildi.emit(k, {"ad": es[k].ad, "kim": es[k].kim, "kur": es[k].kur, "tk": tk if tk is String and tk in ["A", "S"] else "?"})
+			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); katildi.emit(k, {"ad": es[k].ad, "kim": es[k].kim, "kur": es[k].kur, "kap": es[k].kap, "tk": tk if tk is String and tk in ["A", "S"] else "?"})
 		_:
 			var t := Denet.konuktan(m)
 			if t and es[k].hazir: geldi.emit(k, t)

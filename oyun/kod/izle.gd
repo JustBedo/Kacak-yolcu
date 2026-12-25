@@ -29,7 +29,7 @@ func sec(o: Oteki) -> void:
 	o.gizle(true); elde.takim(o.b.tk); _yaw = o.yaw; _pitch = o.pitch; _goz = lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, o.cuk); _dol = o.dol; _kur = false; _coz = false; _silah()
 func _silah() -> void:
 	if kim.sil == "": return
-	elde.sec(kim.sil); elde.oyna("dur", 0); _katman(elde); _eld = 0
+	elde.sec(kim.sil, kim.kap()); elde.oyna("dur", 0); _katman(elde); _eld = 0
 	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
 func _katman(n: Node) -> void:
 	if n is VisualInstance3D: n.layers = Efekt.EL_K

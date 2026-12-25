@@ -37,7 +37,7 @@ func katil(no: int, b: Dictionary) -> void:
 	while mac.hepsi().any(func(p): return p.ad == ad): ad = "%s (%d)" % [str(b.ad).left(12), k]; k += 1
 	var para := 0; var cik := _cikacak(t) if mac.hepsi(t).size() >= kisi else null
 	if cik: para = cik.para; if mac.faz in ["bekle", "don", "bitti"] or not cik.canli: bot.cikar(cik.id) # çatışan bot tur sonuna kadar kalır
-	var p := mac.ekle(no, ad, t); p.para = maxi(p.para, para)
+	var p := mac.ekle(no, ad, t, false, b.get("kap", {})); p.para = maxi(p.para, para)
 	if es:
 		p.k = es.k; p.a = es.a; p.d = es.d; p.puan = es.puan
 		if mac.takas == es.takas: p.para = es.para
