@@ -68,7 +68,8 @@ var _y0 := Vector3.ZERO
 var _g0 := Govde.GOZ_AYAK
 var _g1 := Govde.GOZ_AYAK
 var _adim := Vector3.ZERO
-var _yol := 0.0
+var _fz := 0.0 # atılan adım sayısı (kesirli): her tam sayıda bir ayak basar
+var _fz0 := 0.0
 var _d := Vector2.ZERO
 var _inis := 0.0
 
@@ -174,11 +175,10 @@ func _physics_process(dt: float) -> void:
 	if g.inis > 3.2: _inis = g.inis; vk.y -= minf(4, g.inis * .16); indi.emit(g.inis)
 	if g.dusus > 0: dustu.emit(g.dusus); g.dusus = 0
 	var v := Vector2(g.h.x, g.h.z).length()
-	if g.yer and v > 1:
-		_yol += v * dt
-		if _yol > (2.05 if v > 3.4 else 1.5):
-			_yol = 0
-			if v > 3.4 and not g.egik: adim.emit(altindaki(), .3)
+	_fz0 = _fz
+	if g.yer and v > .25:
+		_fz += dt * 3.33 * sqrt(v / 5.46) # tüfekle koşarken adım .30 sn: ötekilerin gördüğü bacaklarla aynı
+		if int(_fz) != int(_fz0) and v > 3.4 and not g.egik: adim.emit(altindaki(), .3)
 func altindaki() -> String: return Dunya.malzeme(w.isin(g.y + Vector3(0, .3, 0), g.y - Vector3(0, .4, 0)))
 func _process(dt: float) -> void:
 	_saat += dt; var n := simdi(); var a := Engine.get_physics_interpolation_fraction(); _adim *= exp(-dt * 13)
@@ -196,7 +196,7 @@ func _process(dt: float) -> void:
 		if _durb_geri and dol_bit <= 0 and n >= sonraki - .12: durbun(_durb_geri); _durb_geri = 0
 	_pk = _pk.lerp(pun, 1 - exp(-dt * 38)); vk *= exp(-dt * 9); sars = maxf(0, sars - dt * 1.7); var r := sars * sars * .05
 	kam.rotation = Vector3(pitch + (_pk.y * .45 + vk.y) * D2 + randf_range(-r, r), yaw - (_pk.x * .45 + vk.x * .4) * D2 + randf_range(-r, r), randf_range(-r, r) * .6); kam.fov = lerpf(kam.fov, dikey(Ayar.silah(sil).durbun[durb - 1]) if durb else fov, 1 - exp(-dt * 32)) if durb or absf(kam.fov - fov) > .05 else fov
-	elde.guncelle(dt, {"hiz": minf(1, Vector2(g.h.x, g.h.z).length() / 6.2), "yer": g.yer, "dx": _d.x, "dy": _d.y, "cuk": g.cuk, "inis": _inis, "pun": pun}); _d = Vector2.ZERO; _inis = 0
+	elde.guncelle(dt, {"hiz": minf(1, Vector2(g.h.x, g.h.z).length() / 6.2), "yer": g.yer, "fz": lerpf(_fz0, _fz, a), "dx": _d.x, "dy": _d.y, "cuk": g.cuk, "inis": _inis, "pun": pun}); _d = Vector2.ZERO; _inis = 0
 # birinci şahıs silahındaki bir noktanın dünyada göründüğü yer (silahın görüş açısı dardır)
 func el_yeri(k: String) -> Vector3:
 	var v := kam.global_transform.affine_inverse() * elde.nokta(k); var o := tan(fov * D2 / 2) / tan(Elde.ACI * D2 / 2); return kam.global_transform * Vector3(v.x * o, v.y * o, v.z)

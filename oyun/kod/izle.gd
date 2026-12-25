@@ -11,6 +11,7 @@ var _o := Vector3.ZERO # öldüğü andaki göz
 var _yaw := 0.0
 var _pitch := 0.0
 var _goz := 0.0
+var _fz := 0.0 # izlenenin adım sayacı
 var _dol := false
 var _dolbos := false
 var durb := 0 # izlenenin dürbün basamağı
@@ -66,4 +67,5 @@ func guncelle(dt: float) -> void:
 	if kim.durb != durb: durb = kim.durb; elde.visible = durb == 0
 	fov = lerpf(fov, Oyuncu.dikey(Ayar.silah(kim.sil).durbun[durb - 1]) if durb and Ayar.silah(kim.sil).has("durbun") else aci, 1 - exp(-dt * 32))
 	_dol = kim.dol; var q := 1 - exp(-dt * 30); var dy := angle_difference(_yaw, kim.yaw) * q; var dp := (kim.pitch - _pitch) * q; _yaw = wrapf(_yaw + dy, -PI, PI); _pitch += dp; _goz = lerpf(_goz, lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, kim.cuk), 1 - exp(-dt * 14)); global_position = Vector3(kim.y.x, kim._yy + _goz, kim.y.z); rotation = Vector3(_pitch, _yaw, 0)
-	elde.guncelle(dt, {"hiz": minf(1, Vector2(kim.h.x, kim.h.z).length() / 6.2), "yer": kim.yerde, "dx": -dy, "dy": -dp, "cuk": kim.cuk, "inis": 0.0})
+	var v := Vector2(kim.h.x, kim.h.z).length(); _fz += dt * 3.33 * sqrt(v / 5.46); _fz += wrapf(kim.k.evre * 2 - _fz, -1, 1) * (1 - exp(-dt * 8)) # bacakların evresini izler
+	elde.guncelle(dt, {"hiz": minf(1, v / 6.2), "yer": kim.yerde, "fz": _fz, "dx": -dy, "dy": -dp, "cuk": kim.cuk, "inis": 0.0})

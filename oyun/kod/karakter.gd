@@ -26,6 +26,8 @@ var ayaklar := Ayaklar.new()
 var _yon := 0.0 # adımların yönü (gövdenin altına göre, sağa +)
 var _geri := false # geri koşu düzeni
 var _yuru := 0.0 # yürüyüşün ağırlığı
+var evre := 0.0 # adımların evresi (0-1): 0 = sol, .5 = sağ ayak yere basar
+var basti := false # bu karede bir ayak yere bastı
 
 # Nişan eğimi, geri tepme ve vurulma: omurgaya kemik üstünden biner
 class Nisan extends SkeletonModifier3D:
@@ -142,6 +144,7 @@ func guncelle(dt: float, h: Vector3, yaw: float, egim: float, cuk_: float) -> vo
 	agac["parameters/adim/blend_position"] = d * clampf(v, YURU * 1.001, KOS); agac["parameters/cokadim/blend_position"] = d * COK
 	agac["parameters/hiz/scale"] = clampf(v / clampf(v, YURU, KOS), .35, 1.25); agac["parameters/cokhiz/scale"] = clampf(v / COK, .4, 1.6)
 	agac["parameters/ayakta/blend_amount"] = _yuru; agac["parameters/cokuk/blend_amount"] = _yuru; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
+	var al := "parameters/cokadim/" if cuk > .5 else "parameters/adim/"; var e: float = agac[al + "current_position"] / maxf(agac[al + "current_length"], .01); basti = _yuru > .5 and int(e * 2) != int(evre * 2); evre = e
 	ucus = move_toward(ucus, 1.0 if hava else 0.0, dt / (.14 if hava else .10)); agac["parameters/ucus/blend_amount"] = smoothstep(0, 1, ucus)
 # İleri ve geri koşunun ayak düzeni ayrıdır, ikisi karıştırılmaz: arada kalan yönlerde biri seçilir, bacaklar kalan açı kadar döner. Yön birden değişince poz yumuşatılır
 const GERI := PI * .75

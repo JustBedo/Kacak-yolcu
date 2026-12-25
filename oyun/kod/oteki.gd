@@ -32,7 +32,6 @@ var canli := false
 var sakli := false # kadro sahnesi açıkken görünmez
 var gizli := false # gözünden izleniyor: yalnız gölgesi görünür
 var _yy := 0.0
-var _yol := 0.0
 var _hav := 0.0
 var w: Dunya
 func _init(no: int, satir: Dictionary, d: Dunya) -> void:
@@ -84,9 +83,7 @@ func guncelle(an: float, dt: float) -> void:
 	if _kur > 0: var z := smoothstep(0, 1, _kur); cuk = maxf(cuk, z); pitch = lerpf(pitch, -.85 if coz else -.70, z)
 	_yy = lerpf(_yy, y.y, 1 - exp(-dt * 18)) if visible and absf(_yy - y.y) < 1.2 and yerde else y.y
 	k.position = Vector3(y.x, _yy, y.z); k.guncelle(dt, h, yaw, pitch, cuk); visible = not sakli; var hz := Vector2(h.x, h.z).length(); k.hava = not yerde and (_hav > .05 or absf(h.y) > 1.2)
-	if yerde and hz > 3.4 and cuk < .5:
-		_yol += hz * dt
-		if _yol > 2.05: _yol = 0; adim.emit(self)
+	if k.basti and yerde and hz > 3.4 and cuk < .5: adim.emit(self)
 	if not yerde: _hav += dt
 	elif _hav > 0: if _hav > .32: indi.emit(self); _hav = 0
 func _silah() -> void:
