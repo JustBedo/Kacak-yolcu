@@ -34,6 +34,10 @@ def han(S):
     # kat silmesi
     S.bolge = 'han_ust'; yk = Y1 + HK; silme(S, [(X0, Z1), (X0, Z0), (X1, Z0)], yk, 'kat'); galeri(S, ax, az, yk + .20)
     dogu(S); guney(S)
+def hanEk(S):
+    """köşe tonozu ile batı kanadının arasındaki takviye kemeri ve gömme ayağı. Kendi rastgele dizisiyle en sonda kurulur: haritanın geri kalanı değişmez"""
+    r = S.r; S.r = np.random.default_rng(41); S.bolge = 'han_alt'; hs = 2.55; z = 8.4; ayak(S, XB + .14, z, .62, .28, Y1, Y1 + hs, (0, 0, -1), taban=False)
+    kemerTasi(S, Cerceve([XB + .28, Y1 + hs, z], [1, 0, 0]), Kemer(3.2 - .28, 1.82), (3.2 - .28) / 2, 0, .48, .24, -.24, arka=-.24, gen=.27); S.r = r
 def pencereKucuk(D, s, h, w=.55, hh=.75): # küçük demir parmaklıklı oda penceresi
     S, c = D.S, D.c; a, b = s - w / 2, s + w / 2; D.ac(box(a, h, b, h + hh), .24, ark=('kesme', .23)); D.ort(box(a - .13, h - .12, b + .13, h + hh + .16)); kutular(S, 'tas', c, [[a - .15, h - .14, 0], [a - .15, h + hh, 0], [a - .15, h, 0], [b, h, 0]], [[b + .15, h, .035], [b + .15, h + hh + .18, .028], [a, h + hh, .022], [b + .15, h + hh, .022]], .008, ('arka',)); demirKafes(S, c, a, b, h, h + hh, -.06, .009, .11, .13); duzlem(S, 'karanlik', c, box(a, h, b, h + hh), -.23, 0)
 def galeri(S, ax, az, y):

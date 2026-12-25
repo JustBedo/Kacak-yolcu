@@ -53,8 +53,20 @@ func _init() -> void:
 	add_child(oyn); add_child(agac); agac.anim_player = NodePath("../" + String(oyn.name)) if oyn.name else NodePath()
 func _ready() -> void:
 	agac.anim_player = agac.get_path_to(oyn); agac.active = true
-func takim(tk: String) -> void:
+# Takımdakiler birbirinin kopyası durmaz: her birinin başında ayrı ek (kafa kemiğine bağlı), giysisinde hafif ton farkı var.
+# no: takım içindeki oyuncu rengi, o yüzden aynı takımda iki kişi aynı eki takmaz
+const EK := {"A": ["", "kasket", "bere", "kenarli", "kulaklik"], "S": ["", "gece", "cene", "ortu", "kamera"]}
+const TON := {"A": [[1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [1.0, .93, .84, .80, .79, .80], [.88, .91, .95, .93, .96, .88], [.96, .98, .84, .74, .77, .66], [.84, .82, .80, .97, .90, .80]], # üstün ve altın tonu
+	"S": [[1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [.88, .91, .95, .90, .92, .95], [1.0, 1.0, .97, .80, .82, .87], [.95, .99, 1.0, .97, 1.0, 1.0], [.84, .86, .90, .93, .95, 1.0]]}
+var bas := MeshInstance3D.new() # baştaki ek
+func takim(tk: String, no := 0) -> void:
+	no %= EK[tk].size(); var t: Array = TON[tk][no]
 	gov.mesh = Depo.al("res://varlik/%s.res" % ("savunan" if tk == "S" else "saldiran")); Malzeme.ver(gov)
+	for i in 2: gov.set_surface_override_material(i, Malzeme.tonlu(gov.mesh.surface_get_name(i), Color(t[i * 3], t[i * 3 + 1], t[i * 3 + 2])))
+	if bas.get_parent() == null:
+		var b := BoneAttachment3D.new(); b.bone_name = "head"; isk.add_child(b); b.add_child(bas); bas.transform = isk.get_bone_global_rest(isk.find_bone("head")).affine_inverse()
+	bas.mesh = Depo.al("res://varlik/b_%s.res" % EK[tk][no]) if EK[tk][no] else null
+	if bas.mesh: Malzeme.ver(bas)
 var kap := 0 # silahının kaplaması
 func sec(yeni: String, kp := 0) -> void:
 	if ad == yeni and kap == kp: return

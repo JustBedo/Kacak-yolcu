@@ -10,6 +10,11 @@ static func al(ad: String, el := false) -> BaseMaterial3D:
 	var m := _orm(el); m.albedo_texture = doku(ad + "_renk"); m.orm_texture = doku(ad + "_orm"); m.normal_texture = doku(ad + "_nor")
 	if ad.begins_with("fp_"): m.metallic_specular = .30 # kumaş ve mat deri: çevreyi parlak yansıtmasın
 	_d[k] = m; return m
+static func tonlu(ad: String, ton: Color) -> BaseMaterial3D: # aynı dokunun hafif renklendirilmişi: program aynıdır, yeniden derlenmez
+	if ton == Color.WHITE: return al(ad)
+	var k := ad + "#" + ton.to_html(false)
+	if not _d.has(k): var m: BaseMaterial3D = al(ad).duplicate(); m.albedo_color = ton; _d[k] = m
+	return _d[k]
 static func _orm(el: bool) -> ORMMaterial3D:
 	var m := ORMMaterial3D.new(); m.normal_enabled = true; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; m.ao_light_affect = .35; m.roughness = 1.0; m.metallic = 1.0
 	if el: elde(m)

@@ -36,9 +36,9 @@ var _yol := 0.0
 var _hav := 0.0
 var w: Dunya
 func _init(no: int, satir: Dictionary, d: Dunya) -> void:
-	id = no; w = d; add_child(k); k.takim(satir.tk); k.silah.add_child(alev); k.kol.olay.connect(func(a): olay.emit(self, a)); bilgi(satir); visible = false
+	id = no; w = d; add_child(k); k.takim(satir.tk, satir.get("renk", 0)); k.silah.add_child(alev); k.kol.olay.connect(func(a): olay.emit(self, a)); bilgi(satir); visible = false
 func bilgi(satir: Dictionary) -> void:
-	if b and b.tk != satir.tk: k.takim(satir.tk)
+	if b and (b.tk != satir.tk or b.get("renk", 0) != satir.get("renk", 0)): k.takim(satir.tk, satir.get("renk", 0)); _katman(k)
 	b = satir; _bomba()
 	if sil and k.kap != kap(): _silah()
 func kap() -> int: return int(b.get("kb" if b.get("bir", "") == sil else "ki" if b.get("iki", "") == sil else "kk" if sil == "bicak" else "", 0)) # elindeki silahın kaplaması

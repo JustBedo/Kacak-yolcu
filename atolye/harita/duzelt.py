@@ -166,9 +166,29 @@ def cevir(D, ad):
     if A: boya({(q[0] + '#%d' % q[2], q[1]): e for q, (_, _, e) in A.items()}, ek=(D,))
     for d, v, e in A.values(): d['c'][v, 0] = e['c'][:, 0]; d['c'][v, 3] = e['c'][:, 3]
     return len(A)
-def isle(D):
-    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'saksı tepesi', tepe(D), 'dikiş', dik(D), 'kilim', kilimler(D))
+def koseHarc(D, W, tas_=.03, der=.014):
+    """Taşların arkasındaki harç levhası iç köşedeki boşluğu kapatsın diye duvar ucundan 3 cm taşar. Dış köşede taşan yer havada kalır ve binanın kenarında kara bir çizgi olarak görünürdü:
+    orada komşu duvarın harcına kadar kısalır. Dik komşusu olmayan uç, arkası havadaysa duvarın ucunda biter. W: ışın atılan dünya"""
+    H = {}; T = []; say = [0, 0]
+    for k, d in D.items():
+        if k[1] == 'harc': [H.setdefault(h, []).append((d, np.flatnonzero(d['h'] == h))) for h in np.unique(d['h'])]
+    for q in H.values():
+        p = np.concatenate([d['p'][v] for d, v in q]); N = np.concatenate([d['n'][v] for d, v in q]); n = N.mean(0); n /= np.linalg.norm(n) + 1e-9; t = np.array([-n[2], 0, n[0]])
+        if abs(n[1]) < .05 and (N @ n).min() > .99 and np.ptp(p @ n) < .004 and np.ptp(p[:, 1]) > .3: T.append(dict(q=q, n=n, t=t, o=(p @ n).mean(), s=((p @ t).min(), (p @ t).max()), y=(p[:, 1].min(), p[:, 1].max())))
+    def acik(q, t, s): # levhanın arkasındaki noktadan beş yöne ışın: üçü ya da çoğu dışarı çıkıyorsa orası havadır
+        n = q['n']; Y = np.linspace(q['y'][0] + .1, q['y'][1] - .1, 5); o = np.repeat((t * s + n * (q['o'] - .012))[None], 25, 0); o[:, 1] = np.repeat(Y, 5); y = np.array([-n, t, birim(t - n), birim(t - 2 * n), birim(2 * t - n)]); y = np.tile(y, (5, 1)); i, u = W.at(o.astype('f4'), y.astype('f4')); return (((i >= 0) & ((W.n[i] * y).sum(1) < 0) & (u > .05)).reshape(5, 5).sum(1) > 2).sum()
+    for q in T:
+        for e in (-1, 1):
+            t = q['t'] * e; s = q['s'][1] if e > 0 else -q['s'][0]; c = t * (s - tas_) + q['n'] * (q['o'] + der); g = c - q['n'] * .1; son = None
+            if any((b['n'] @ t) > .9 and min(b['y'][1], q['y'][1]) - max(b['y'][0], q['y'][0]) > .3 and abs(c @ b['n'] - b['o'] - der) < .012 and b['s'][0] - .001 < g @ b['t'] < b['s'][1] + .001 for b in T if b is not q): son = s - tas_ - der + .0005; say[0] += 1
+            elif acik(q, t, s - .012) > 1 and acik(q, t, s - tas_ - .015) < 1: son = s - tas_ - .001; say[1] += 1
+            if son is None: continue
+            for d, v in q['q']: x = d['p'][v] @ t; m = x > son; d['p'][v[m]] -= ((x[m] - son)[:, None] * t).astype('f4')
+    return say
+def isle(D, W):
+    print('harç ucu', koseHarc(D, W), 'geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'saksı tepesi', tepe(D), 'dikiş', dik(D), 'kilim', kilimler(D))
 if __name__ == '__main__':
+    import denetle; W = denetle.Dunya()
     for ad in ('han', 'sokak', 'esya'):
         h = Ham(ad)
         if h.j.get('duzelt'): print(ad, 'zaten düzeltilmiş'); continue
@@ -176,6 +196,6 @@ if __name__ == '__main__':
         for q in h.j['yuzey']: g = q['ad']; D[q['bolge'], q['mal']] = dict(p=h.al(g + '_p', 3), n=h.al(g + '_n', 3), u=h.al(g + '_u', 2), c=h.al(g + '_c', 4), tg=h.al(g + '_t', 4), t=h.al(g + '_f', 3)[:, ::-1])
         E = pickle.load(open(f'/tmp/D_{ad}.pkl', 'rb'))
         for k_, d in D.items(): d['h'] = E[k_]['h']; assert np.allclose(d['p'], E[k_]['p'], atol=1e-4)
-        print(ad, end=': '); isle(D); print('   ters dönmüş parça', cevir(D, ad)); h.j['duzelt'] = 1; b = json.dumps(h.j, ensure_ascii=False).encode(); b += b' ' * (-len(b) % 4); h.bas = b'BSK1' + np.uint32(len(b)).tobytes() + b; h.yaz()
+        print(ad, end=': '); isle(D, W); print('   ters dönmüş parça', cevir(D, ad)); h.j['duzelt'] = 1; b = json.dumps(h.j, ensure_ascii=False).encode(); b += b' ' * (-len(b) % 4); h.bas = b'BSK1' + np.uint32(len(b)).tobytes() + b; h.yaz()
         for k_, d in D.items(): E[k_]['p'] = d['p'].copy(); E[k_]['n'] = d['n'].copy(); E[k_]['t'] = d['t'].copy(); E[k_]['c'] = d['c'].copy(); E[k_]['u'] = np.c_[d['u'][:, 0], -d['u'][:, 1]]
         pickle.dump(E, open(f'/tmp/D_{ad}.pkl', 'wb'))

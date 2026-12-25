@@ -79,7 +79,9 @@ static func hazir(ad: String) -> Array: # hazır model (glTF) içindeki örgüle
 	return _n[ad]
 const PARCA := ["han", "sokak", "esya", "ufuk"] # ufuk: çatıların üstünden görünen şehir (atolye/harita/ufuk.py)
 # Haritayı yükleme ekranıyla parça parça kurar. Yansıma kutuları bir kez çekilir; bunun için hepsini gören bir kamera gerekir
-static func yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahibi çıkar): her beklemeden sonra bakılır
+static func yukle(s: Node3D) -> Harita:
+	Ayarlar.sinir(false); var h: Harita = await _yukle(s); Ayarlar.sinir(); return h # adımlar kare sayarak ilerler: kare sınırı yüklemeyi uzatırdı
+static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahibi çıkar): her beklemeden sonra bakılır
 	var t := s.get_tree(); var p := Perde.new("TAŞHAN", "Bomba  ·  A ve B alanı", "res://doku/yukle_%d.jpg" % (randi() % 3)); s.add_child(p); await t.process_frame; await t.process_frame
 	if not sag(s): return null
 	var h := Harita.new([]); s.add_child(h); var z := Zerre.new(); z.add_to_group(&"zerre"); h.add_child(z)
@@ -100,7 +102,7 @@ static func yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahi
 	p.dilim(.6, 1); p.yaz("ışık ve yansımalar yerleşiyor"); print_verbose("Harita: ışık"); h.isik(); await t.process_frame
 	if not sag(s): return null
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
-		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12
+		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; k.cull_mask = YANSIMA_K; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12 # kamera kutuları görür, haritayı çizmez: her karede yalnız bir kutunun bir yüzü çizilir
 		for i in n:
 			await t.process_frame
 			if not sag(s): break
@@ -147,9 +149,10 @@ const YANSIMA := [[Vector3(17, 6, 17.6), Vector3(19.4, 9.6, 18.2), false], [Vect
 	[Vector3(54, 6, 24.6), Vector3(12.4, 9.4, 6.4), false], [Vector3(61.2, 6, 11.3), Vector3(22, 9.4, 16.2), false], [Vector3(67.8, 5.6, 30), Vector3(8.8, 8.6, 22), false], [Vector3(67.8, 4.4, 47.6), Vector3(8.8, 9.4, 13.4), false], [Vector3(61.2, 4, 61.2), Vector3(22.4, 8.4, 7.8), false], [Vector3(38.4, 4, 61.2), Vector3(24.4, 8.4, 9.9), false],
 	[Vector3(16.2, 4, 61.8), Vector3(20.6, 8.4, 6.2), false], [Vector3(38.4, 4.6, 37), Vector3(7.7, 9.6, 14.4), false], [Vector3(38.4, 4, 50.2), Vector3(7.7, 8.4, 12.6), false], [Vector3(9, 4, 49.9), Vector3(6.2, 8.4, 5.4), false], [Vector3(12.6, 2.3, 42.6), Vector3(13.4, 4.8, 6.2), true], [Vector3(27, 1.8, 42), Vector3(15, 3.8, 3.2), true],
 	[Vector3(16.2, 4.4, 33), Vector3(6.2, 9, 12.2), false], [Vector3(9, 2, 55.6), Vector3(4.6, 4.4, 5.4), true], [Vector3(29, 3.9, 19.2), Vector3(4.4, 4.4, 3.2), true], [Vector3(37.8, 4.2, 12.6), Vector3(4.8, 5, 3.8), true], [Vector3(48, 4, 6.6), Vector3(5, 4.6, 3.8), true], [Vector3(28.85, 3.5, 25.2), Vector3(3.7, 3.6, 8.3), true]]
+const YANSIMA_K := 1 << 19 # yükleme kamerasının gördüğü tek katman
 func yansima(yakin = null) -> int: # yakin: yalnız bu noktaya yakın olanlar (deneme için)
 	var n := 0
 	for q in YANSIMA:
 		if yakin != null and not AABB(q[0] - q[1] * .5, q[1]).grow(5.).has_point(yakin): continue
-		n += 1; var r := ReflectionProbe.new(); r.position = q[0]; r.size = q[1]; r.interior = q[2]; r.ambient_mode = ReflectionProbe.AMBIENT_DISABLED; r.box_projection = true; r.enable_shadows = true; r.blend_distance = .6; r.max_distance = 70; r.mesh_lod_threshold = 4.; r.origin_offset = Vector3.ZERO if q[2] else Vector3(0, -1.2, 0); r.update_mode = ReflectionProbe.UPDATE_ONCE; add_child(r)
+		n += 1; var r := ReflectionProbe.new(); r.position = q[0]; r.size = q[1]; r.interior = q[2]; r.ambient_mode = ReflectionProbe.AMBIENT_DISABLED; r.box_projection = true; r.enable_shadows = true; r.blend_distance = .6; r.max_distance = 70; r.mesh_lod_threshold = 4.; r.origin_offset = Vector3.ZERO if q[2] else Vector3(0, -1.2, 0); r.update_mode = ReflectionProbe.UPDATE_ONCE; r.layers = 1 | YANSIMA_K; add_child(r)
 	return n

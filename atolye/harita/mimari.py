@@ -168,7 +168,7 @@ def kepenkKanat(S, c, s, h0, h1, w, d, aci, yon, mal='mavi'):
     """menteşesi (s, d) olan tahta kepenk kanadı. yon +1: menteşe solda, sağa uzanır; aci: duvardan açılma (derece, 0 kapalı, 180 duvara yaslı)"""
     f = np.radians(aci); a = c.a * np.cos(f) * yon + c.n * np.sin(f); k = Cerceve(c.nok([s, 0, d]), a if yon > 0 else -a, c.b); p, q = (0, w) if yon > 0 else (-w, 0); tahtalar(S, mal, k, p + .002, q - .002, h0 + .01, h1 - .01, .014, .028, .12, yok=(), yog=.7)
     for y in (.16, .84): kutu(S, mal, k, p + .03, q - .03, h0 + (h1 - h0) * y - .04, h0 + (h1 - h0) * y + .04, .014, .034, .004, ('arka',), don=True, yog=.5); kutu(S, 'demir', k, p + .0 if yon > 0 else q - w * .8, p + w * .8 if yon > 0 else q, h0 + (h1 - h0) * y - .012, h0 + (h1 - h0) * y + .012, .032, .039, .002, ('arka',), yog=.4)
-SOVE = [(0, -.01), (0, .045), (.022, .06), (.045, .046), (.110, .046), (.124, .030), (.160, .030), (.160, -.01)]
+SOVE = [(.160, -.01), (.160, .030), (.124, .030), (.110, .046), (.045, .046), (.022, .06), (0, .045), (0, -.01)] # sıra önemli: ters dizilirse yüzü duvara bakar
 ALIN = [(0, 0), (.025, 0), (.03, .03), (.018, .045), (.045, .075), (.09, .095), (.12, .10), (.12, .135), (.105, .15), (0, .16)]
 def pencere(D, s, h, w=.95, hh=1.55, alin=True, parmak=True, kepenk=None, dogr='mavi', friz=True, aci=(172, 168)):
     """oymalı taş çerçeveli pencere: söve, denizlik, friz, taçlı sivri alınlık, demir parmaklık, doğrama, kepenk"""

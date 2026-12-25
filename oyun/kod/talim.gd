@@ -7,7 +7,7 @@ func _hazirla(o: Oyuncu) -> void:
 	Sis.harita(izgara); kural = Bombalar.new(w, func(): return _saat); kural.haber.connect(bom.al); kural.patladi.connect(_patladi); kural.yakti.connect(_yakti); _ellerim(o)
 	o.hedefler = _hedefler; o.elde.takim(takim); o.yedek_bitmez = true; o.ver("kurt"); o.ver("kumru" if takim == "S" else "serce"); o.c4 = true; var d := dogus(); o.dog(d[0], d[1]); o.sec("kurt"); o.atti.connect(_atti)
 	for q in adamlar():
-		var k := Karakter.new(); add_child(k); k.takim(q[0]); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
+		var k := Karakter.new(); add_child(k); k.takim(q[0], hed.size() % 5); k.sec("kurt"); hed.append({"id": hed.size() + 1, "k": k, "tk": q[0], "a": q[1], "b": q[2], "v": q[3], "cuk": q[4], "y": q[1], "yaw": 0.0, "u": randf(), "yon": 1.0, "can": 100.0, "t": 0.0})
 # 1 ve 2'ye yeniden basınca aynı yuvadaki sıradaki silah gelir: her silah denenebilsin
 func _unhandled_input(ev: InputEvent) -> void:
 	if oy and oy.girdi and oy.canli and not ev.is_echo():

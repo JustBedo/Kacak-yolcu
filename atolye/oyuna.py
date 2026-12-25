@@ -72,6 +72,11 @@ def silah(ad):
             if y == 'sol': B['sol'] = (C4 @ q[k + '_H'] @ I['M'][no('hand_l')])[:3].reshape(-1).round(6).tolist()
             B[y + 'p'] = parmakYerel(I, 'l' if y == 'sol' else 'r', q[k + '_Q'])
     json.dump(B, open(OYUN + f'veri/s_{ad}.json', 'w')); print('silah', ad, G)
+def baslik(tk):
+    """takımın baş ekleri: her biri ayrı örgü, dokuları ortak"""
+    q = np.load(CIKTI + f'silah_baslik_{tk}.npz'); G = [a[:-2] for a in q.files if a.endswith('_f')]
+    for g in G: yaz(f'b_{g}', dict(tur='orgu', yuzey=[dict(ad=g, doku=f'baslik_{tk}')], kemikli=False), {f'{g}_{a}': x for a, x in parca(q, g + '_', 'u').items()})
+    doku(f'baslik_{tk}', f'baslik_{tk}'); print('başlık', tk, G)
 def klip(ad, G, fps, dongu, ek=None, olay=None):
     """G: (kare, kemik, 4,4) atölye dünyasında; ek: {silah parçası: (kare,4,4)}; yerel yer + dördey yazılır"""
     from hareket import matq
@@ -85,4 +90,4 @@ def surekli(q):
 if __name__ == '__main__':
     os.makedirs(OYUN + 'ham', exist_ok=True)
     for a in sys.argv[1:]:
-        t, _, k = a.partition(':'); {'iskelet': lambda k: iskeletYaz(), 'karakter': karakter, 'kollar': kollar, 'silah': silah}[t](k)
+        t, _, k = a.partition(':'); {'iskelet': lambda k: iskeletYaz(), 'karakter': karakter, 'kollar': kollar, 'silah': silah, 'baslik': baslik}[t](k)

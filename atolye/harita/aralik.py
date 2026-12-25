@@ -16,6 +16,9 @@ def gor(o, d):
         i, u = W.at(o[None] + d[k] * s[k, None], d[k]); v = i >= 0; arka = v & ((W.n[i] * d[k]).sum(1) > 1e-3) & ~cift[i]; son = v & ~arka; t[k[son]] = s[k[son]] + u[son]; no[k[son]] = i[son]; q = k[arka]; y = ar[q] < 0; ar[q[y]] = i[arka][y]; au[q[y]] = s[q[y]] + u[arka][y]; s[q] += u[arka] + 2e-4; k = q
         if not len(k): break
     return t, no, ar, au
+def uzunluk(x, y): # parçanın görüntüdeki boyu ve eni (nokta)
+    if len(x) < 3: return float(len(x)), 1.
+    v = np.stack([x - x.mean(), y - y.mean()]); a = np.linalg.svd(v @ v.T)[0][:, 0]; b = float(np.ptp(a @ v)) + 1; return b, len(x) / b
 def bak(p):
     K = []; g = (np.arange(E) + .5) / E * 2 - 1; X, Y = np.meshgrid(g, -g)
     for f, u in YON:
@@ -26,8 +29,8 @@ def bak(p):
             yy, xx = np.nonzero(L[st[j, 1]:st[j, 1] + st[j, 3], st[j, 0]:st[j, 0] + st[j, 2]] == j); yy += st[j, 1]; xx += st[j, 0]; q = len(yy) // 2; y0, x0 = yy[q], xx[q]; i = y0 * E + x0; ua = au[i]; y1, y2, x1, x2 = max(0, y0 - 6), min(E, y0 + 7), max(0, x0 - 6), min(E, x0 + 7); c = z[y1:y2, x1:x2]; b = no.reshape(E, E)[y1:y2, x1:x2]; g_ = ~m[y1:y2, x1:x2] & (b >= 0); g_ &= c * bo[y0, x0] < ua + .05
             if g_.any(): v = np.argmax(np.where(g_, c, -1)); za = c.flat[v] * bo[y0, x0]; ad = W.no[b.flat[v]]
             else: za = ua; ad = -1
-            K.append([*(p + d[i] * za), *p, st[j, 4], za, ad, W.no[ar[i]], W.no[no[i]] if no[i] >= 0 else -1, float(t[i])])
-    return np.array(K).reshape(-1, 12)
+            K.append([*(p + d[i] * za), *p, st[j, 4], za, ad, W.no[ar[i]], W.no[no[i]] if no[i] >= 0 else -1, float(t[i]), *uzunluk(xx, yy)])
+    return np.array(K).reshape(-1, 14)
 if __name__ == '__main__':
     Z = np.load('/tmp/gezinti.npy'); r = np.random.default_rng(int(sys.argv[3]) if len(sys.argv) > 3 else 3); s = [int(r.integers(len(Z)))]; u = np.linalg.norm(Z - Z[s[0]], axis=1)
     while len(s) < n: j = int(u.argmax()); s.append(j); u = np.minimum(u, np.linalg.norm(Z - Z[j], axis=1))

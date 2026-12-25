@@ -1,7 +1,7 @@
 # TAŞHAN: bütün harita. Eksen: x doğu, z güney, y yukarı (m). Alt kot 0, üst kot 1.8, balkon 3.6
 import sys, time, os, pickle
 from sokak import *
-from han import han, korKemer, sove
+from han import han, hanEk, korKemer, sove
 Y1, Y2 = 1.8, 3.6
 def savunma(S):
     """savunmanın doğduğu konak avlusu"""
@@ -173,7 +173,12 @@ def govdeler(S):
         for a in parca(q.difference(P)): blok(S, a, h, ic=.0 if False else .42)
         for p, y in ORTULU:
             for a in parca(q.intersection(p.buffer(.45, join_style=2)).difference(U.buffer(.42, join_style=2))): golge(S, a, max(y, .5), h - .02, 0); duzlem(S, 'golge', Cerceve([0, y, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]), a, 0, 0, yog=.02)
-PARCA = dict(han=[han], sokak=[savunma, gecitler, carsi, kisa, meydan, uzun, orta, asagi, abbara, altlik, govdeler])
+def sokakEk(S):
+    """sonradan görülen açıklıkları kapatan parçalar. Kendi rastgele dizisiyle en sonda kurulur: haritanın geri kalanı değişmez"""
+    r = S.r; S.r = np.random.default_rng(43); S.bolge = 'carsi'; D = Duvar(S, (31.35, 21.6), (31.35, 16.8), Y1, Y1 + 8.8, 'kesme', .8, tas=IRI)
+    for e in (0, 1): yanDuvar(S, D, e, Y1 - .02, Y1 + 4.02, .17) # taç kapının komşu duvarlardan 15 cm öne çıkan yanları
+    S.r = r
+PARCA = dict(han=[han, hanEk], sokak=[savunma, gecitler, carsi, kisa, meydan, uzun, orta, asagi, abbara, altlik, govdeler, sokakEk])
 def ek(ad): """eşyaların köşe gölgesi için duvar ve zeminler"""; return [pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')) for a in ('han', 'sokak')] if ad == 'esya' else []
 if __name__ == '__main__':
     from aktar import *
