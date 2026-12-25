@@ -1,9 +1,10 @@
 class_name Guncel
 extends PanelContainer
-# Ana menünün altındaki "yeni sürüm var" satırı. Yayın sayfasındaki surum.json'a bakar, küçük yamayı indirip sağlamasını denetler; yama sonraki açılışta yerine konur (yama.gd)
+# Ana menünün altındaki "yeni sürüm var" satırı. baskin/yeni klasöründeki surum.json'a bakar, küçük yamayı indirip sağlamasını denetler; yama sonraki açılışta yerine konur (yama.gd)
 const NO := 1 # her yayında artar
 const _yama := preload("res://kod/yama.gd")
-const YAYIN := "https://github.com/JustBedo/Kacak-yolcu/releases/"
+const YAYIN := "https://github.com/JustBedo/Kacak-yolcu/releases/" # oyunun tamamının indiği sayfa
+const YAMA := "https://justbedo.github.io/Kacak-yolcu/baskin/yeni/" # küçük güncellemeler: depodaki baskin/yeni klasörü (main dalı)
 static var son := {} # surum.json: açılışta bir kez sorulur
 static var hazir := false
 var _y := Label.new()
@@ -12,7 +13,7 @@ var _is := Callable()
 var _h: HTTPRequest
 var _inen := -1
 var _ilerleme := 0
-static func adres() -> String: return OS.get_environment("GUNCEL") if OS.is_debug_build() else YAYIN + "download/baskin/"
+static func adres() -> String: return OS.get_environment("GUNCEL") if OS.is_debug_build() else YAMA
 func _ready() -> void:
 	var s := StyleBoxFlat.new(); s.bg_color = Color(.045, .05, .065, .92); s.border_color = Menu.TURUNCU; s.border_width_left = 4; s.content_margin_left = 24; s.content_margin_right = 14; s.content_margin_top = 12; s.content_margin_bottom = 12; add_theme_stylebox_override("panel", s)
 	var k := HBoxContainer.new(); k.add_theme_constant_override("separation", 24); add_child(k); visible = false; _y.add_theme_font_size_override("font_size", 22); _y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; _y.size_flags_horizontal = SIZE_EXPAND_FILL

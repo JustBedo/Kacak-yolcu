@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baskın'ı indir</title>
+<meta name="description" content="Taşhan haritasında beşe beş bomba modu. Windows için, ücretsiz, hesap açmadan.">
+<meta property="og:title" content="Baskın">
+<meta property="og:description" content="Taşhan haritasında beşe beş bomba modu. Windows için, ücretsiz, hesap açmadan.">
+<meta property="og:image" content="https://justbedo.github.io/Kacak-yolcu/baskin/yeni/kapak.jpg">
+<style>
+@font-face { font-family: Barlow; font-weight: 500; src: url(orta.ttf); font-display: swap }
+@font-face { font-family: Barlow; font-weight: 700; src: url(kalin.ttf); font-display: swap }
+:root { --zemin: #0f1216; --kagit: #171b21; --yazi: #f1efe7; --soluk: #aeb1b0; --turuncu: #f08a3c; --cizgi: #2a3038 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--zemin); color: var(--yazi); font: 500 1.25rem/1.5 Barlow, "Arial Narrow", sans-serif }
+a { color: inherit }
+a:focus-visible { outline: 3px solid var(--yazi); outline-offset: 3px }
+.ic { width: min(1120px, 100% - 2.5rem); margin-inline: auto }
+.kapak { position: relative; min-height: min(94vh, 860px); display: flex; align-items: flex-end; background: #14171b url(kapak.jpg) 62% 30% / cover }
+.kapak::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(12 14 17 / .82), rgb(12 14 17 / .30) 55%, transparent), linear-gradient(0deg, var(--zemin), transparent 38%) }
+.kapak .ic { position: relative; padding-block: 5rem 3.5rem }
+h1 { font-size: clamp(4.5rem, 15vw, 10rem); line-height: .86; margin: 0; letter-spacing: -.01em }
+.alt { font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.3; max-width: 24em; margin: 1rem 0 2rem }
+.indir { display: inline-block; background: var(--turuncu); color: #16100a; font-weight: 700; font-size: 1.75rem; line-height: 1.1; padding: 1rem 1.75rem 1.1rem; text-decoration: none }
+.indir small { display: block; font-size: 1.1rem; font-weight: 500; margin-top: .3rem }
+.indir:hover { background: #ffa05a }
+.zip { margin: 1.1rem 0 0; color: var(--soluk) }
+section { padding-block: 3.5rem; border-top: 1px solid var(--cizgi) }
+h2 { font-size: 2.25rem; line-height: 1.1; margin: 0 0 1.5rem }
+ol { list-style: none; counter-reset: a; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem }
+li.adim { counter-increment: a; padding-top: .9rem; border-top: 4px solid var(--turuncu) }
+li.adim::before { content: counter(a); display: block; font-weight: 700; font-size: 2.5rem; line-height: 1 }
+li.adim b { display: block; font-size: 1.5rem; margin: .4rem 0 .25rem }
+.resim { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr) }
+.resim figure { margin: 0 }
+.resim figure:first-child { grid-column: 1 / -1 }
+.resim img { width: 100%; height: auto; display: block }
+figcaption { color: var(--soluk); padding-top: .4rem }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.75rem; margin: 0 }
+dt { color: var(--soluk) } dd { margin: 0 }
+footer { border-top: 1px solid var(--cizgi); padding-block: 2rem 3rem; color: var(--soluk) }
+@media (max-width: 640px) { .resim { grid-template-columns: 1fr } dl { grid-template-columns: 1fr; gap: 0 } dd { margin-bottom: .8rem } .kapak { background-position: 79% 30% } .kapak::before { background: linear-gradient(0deg, var(--zemin) 12%, rgb(12 14 17 / .45) 62%, transparent) } }
+</style>
+</head>
+<body>
+<header class="kapak">
+  <div class="ic">
+    <h1>BASKIN</h1>
+    <p class="alt">Taşhan'da beşe beş bomba modu. Tek başına botlarla ya da arkadaşlarınla, hesap açmadan.</p>
+    <a class="indir" href="https://github.com/JustBedo/Kacak-yolcu/releases/download/baskin/BaskinKur.exe">Windows için indir<small>Kurulum programı, 780 MB</small></a>
+    <p class="zip">Kurmak istemiyorsan <a href="https://github.com/JustBedo/Kacak-yolcu/releases/download/baskin/Baskin.zip">zip dosyası</a>, 900 MB</p>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="ic">
+      <h2>Arkadaşının odasına girmek</h2>
+      <ol>
+        <li class="adim"><b>İndir ve kur</b>BaskinKur.exe dosyasına çift tıkla, İleri düğmesiyle ilerle. Oyun masaüstündeki simgeden açılır.</li>
+        <li class="adim"><b>Windows uyarırsa</b>Oyun imzalı bir şirket programı değil. Linki arkadaşın attıysa "Ek bilgi", sonra "Yine de çalıştır" de.</li>
+        <li class="adim"><b>Kodu yaz</b>Ana menüde KODLA GİR de ve arkadaşının verdiği beş harfi yaz. Odayı kuran kişi oyunda kalmalı.</li>
+      </ol>
+    </div>
+  </section>
+  <section>
+    <div class="ic">
+      <h2>Oyundan</h2>
+      <div class="resim">
+        <figure><img src="takim.jpg" width="1600" height="900" alt="Saldıran takımın beş oyuncusu Taşhan'ın kemerli sokağında yan yana duruyor" loading="lazy"><figcaption>Maçtan önce takımın tanıtılır</figcaption></figure>
+        <figure><img src="avlu.jpg" width="960" height="540" alt="Taşhan'ın kemerli avlusu ve ortasındaki şadırvan" loading="lazy"><figcaption>Hanın avlusu, B alanı</figcaption></figure>
+        <figure><img src="meydan.jpg" width="960" height="540" alt="Çınarlı meydan" loading="lazy"><figcaption>Çınarlı meydan, A alanı</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="ic">
+      <h2>Gerekenler</h2>
+      <dl>
+        <dt>Windows</dt><dd>10 ya da 11, 64 bit</dd>
+        <dt>Ekran kartı</dt><dd>Vulkan destekli</dd>
+        <dt>Bellek</dt><dd>8 GB</dd>
+        <dt>Boş yer</dt><dd>3 GB</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer><div class="ic">Telefondan mı bakıyorsun? <a href="../">Tarayıcıda oynanan ilk Baskın</a> telefonda da çalışır.</div></footer>
+</body>
+</html>

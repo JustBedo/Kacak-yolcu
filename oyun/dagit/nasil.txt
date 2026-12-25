@@ -40,7 +40,7 @@ SİLAH KAPLAMALARI
 Ana menüde SİLAHLARIM sayfasında her silaha bir desen seçilir. Desenin yeri ve aşınması da ayarlanır. Hepsi baştan açıktır. Seçtiğin kaplamayı odadaki herkes görür, silahı yere bırakırsan alan kişide kalır.
 
 GÜNCELLEME
-Oyun açılınca GitHub'daki yayın sayfasına yeni sürüm var mı diye bakar, başka bir şey göndermez. Varsa ana menüde "Güncelle" düğmesi çıkar ve yalnız değişen dosyalar iner. Güncellemeden sonra oyun açılmazsa oyunun klasöründeki yama1.pck dosyasını sil. Kurulum programıyla kurduysan klasörü açmak için masaüstündeki simgeye sağ tıkla ve "Dosya konumunu aç" de.
+Oyun açılınca GitHub'daki sayfasına yeni sürüm var mı diye bakar, başka bir şey göndermez. Varsa ana menüde "Güncelle" düğmesi çıkar ve yalnız değişen dosyalar iner. Güncellemeden sonra oyun açılmazsa oyunun klasöründeki yama1.pck dosyasını sil. Kurulum programıyla kurduysan klasörü açmak için masaüstündeki simgeye sağ tıkla ve "Dosya konumunu aç" de.
 
 GEREKENLER
 Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 3 GB boş yer.

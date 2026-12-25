@@ -7,7 +7,7 @@ extends Node3D
 const YERLER := {
 	"son": {"yer": Vector3(36.2, 1.8, 18.3), "bak": -78.0, "kam": [Vector3(-.9, 1.50, 6.3), Vector3(.5, 1.16, 5.3)], "fov": 38.0, "hedef": .98, "isik": [.5, .7], "dur": [[0.0, 0.0, 6.0, 0.0], [1.06, .50, -12.0, 0.0], [-1.06, .50, 15.0, 0.0], [1.98, .05, -10.0, 1.0], [-1.98, .05, 20.0, 1.0]]},
 	"A": {"yer": Vector3(38.4, 0, 56.4), "bak": 180.0, "kam": [Vector3(1.9, 1.35, 4.6), Vector3(-1.3, 1.25, 4.2)], "fov": 42.0, "hedef": 1.05, "isik": [.5, .7], "dur": [[0.0, 0.0, 0.0, 0.0], [1.02, .42, -10.0, 0.0], [-1.02, .42, 12.0, 0.0], [2.0, .80, -18.0, 0.0], [-2.0, .80, 20.0, 0.0]]},
-	"S": {"yer": Vector3(37.2, 1.8, 8.6), "bak": 0.0, "kam": [Vector3(1.9, 1.35, 4.6), Vector3(-1.3, 1.25, 4.2)], "fov": 42.0, "hedef": 1.05, "isik": [3.0, 2.4], "dur": [[0.0, 0.0, 0.0, 0.0], [1.02, .42, -10.0, 0.0], [-1.02, .42, 12.0, 0.0], [2.0, .80, -18.0, 0.0], [-2.0, .80, 20.0, 0.0]]}}
+	"S": {"yer": Vector3(37.2, 1.8, 8.6), "bak": 0.0, "kam": [Vector3(1.9, 1.35, 4.6), Vector3(-1.3, 1.25, 4.2)], "fov": 42.0, "hedef": 1.05, "isik": [4.0, 2.6], "dur": [[0.0, 0.0, 0.0, 0.0], [1.02, .42, -10.0, 0.0], [-1.02, .42, 12.0, 0.0], [2.0, .80, -18.0, 0.0], [-2.0, .80, 20.0, 0.0]]}}
 const TANIT := 5.0 # takım tanıtımı (sn); hakem ilk turun hazırlık süresini bu kadar uzatır
 const SILAH := {"A": ["kurt", "kartal", "akrep", "kirpi", "kurt"], "S": ["pars", "kartal", "akrep", "kirpi", "pars"]} # tanıtımda elde görünenler
 var oyn: Oyun
@@ -38,7 +38,7 @@ func _ready() -> void:
 	for q in [[_y.isik[0], Vector3(-2.4, 2.7, -4.4), Color(1, .93, .83)], [_y.isik[1], Vector3(2.8, 3.0, 3.2), Color(.80, .90, 1)]]:
 		var o := OmniLight3D.new(); o.light_energy = q[0]; o.light_color = q[2]; o.omni_range = 11; o.omni_attenuation = .7; o.light_cull_mask = Efekt.KISI_K; o.light_specular = .7; o.light_size = .4; o.visible = false; add_child(o); o.position = _t * q[1]; _isik.append(o)
 	for i in L.size():
-		var k := Karakter.new(); k.visible = false; add_child(k); k.takim(L[i].tk, L[i].get("renk", 0)); k.sec(L[i].s, L[i].get("kp", 0)); k.position = _t * Vector3(_y.dur[i][0], 0, _y.dur[i][1]); k.kol.rahat = 1; k.kol.tasima = "tabanca" if Ayar.durus(L[i].s) != "tufek" else ["omuz", "yukari", "gogus", "omuz", "nisan"][i]; kisi.append(k); _katman(k)
+		var k := Karakter.new(); k.visible = false; add_child(k); k.takim(L[i].tk, L[i].get("renk", 0)); k.sec(L[i].s, L[i].get("kp", 0)); k.position = _t * Vector3(_y.dur[i][0], 0, _y.dur[i][1]); k.kol.rahat = 1; k.kol.tasima = ["omuz", "yukari", "gogus", "omuz", "nisan"][i] if Ayar.durus(L[i].s) == "tufek" else "nisan" if Ayar.durus(L[i].s) == "bicak" else "tabanca"; kisi.append(k); _katman(k)
 func _katman(n: Node) -> void:
 	if n is VisualInstance3D: n.layers = Efekt.KISI_K
 	for c in n.get_children(): _katman(c)

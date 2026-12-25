@@ -11,5 +11,3 @@ Bir kişi ODA KUR der, ekranda beş harfli bir kod çıkar. Ötekiler KODLA GİR
 
 **Gerekenler**
 Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 3 GB boş yer. Haritanın ilk açılışı uzun sürebilir, sonrakiler kısalır.
-
-`surum.json` oyunun yeni sürüm olup olmadığına bakması içindir, indirmene gerek yok.

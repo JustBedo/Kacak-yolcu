@@ -179,7 +179,9 @@ const TASI := {"omuz": [Vector3(-.14, -.50, -.85), Vector3(0, .86, -.50), Vector
 var _bas := -1
 func _tasi(s: Skeleton3D) -> void:
 	var o := smoothstep(0, 1, rahat); _dikel(s, o * (1 - cuk)); var g := s.get_bone_global_pose(_gogus).origin; var q: Array = TASI[tasima]
-	if q.is_empty(): _coz(s, 1, s.get_bone_global_pose(_b[0][3]) * _elde * _sol); return # nişan duruşu, yalnız dizler açık
+	if q.is_empty(): # nişan ya da bıçak duruşu: yalnız dizler açılır
+		if _solvar: _coz(s, 1, s.get_bone_global_pose(_b[0][3]) * _elde * _sol)
+		return
 	var z: Vector3 = -q[0].normalized(); var x: Vector3 = q[1].cross(z).normalized(); var W := s.get_bone_global_pose(_b[0][3]) * _elde
 	if _bas < 0: _bas = s.find_bone("head")
 	var B := s.get_bone_global_pose(_bas).basis.orthonormalized(); B = B.slerp(s.get_bone_global_rest(_bas).basis.orthonormalized(), o * .85); s.set_bone_pose_rotation(_bas, (s.get_bone_global_pose(s.get_bone_parent(_bas)).basis.orthonormalized().inverse() * B).get_rotation_quaternion()) # yanağını dipçikten kaldırır

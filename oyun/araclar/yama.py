@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Yayın sayfasına konacak küçük güncelleme: python3 araclar/yama.py <godot> <arkadaşlardaki Baskin.pck> <çıktı klasörü> ["ne değişti"]
+# Küçük güncelleme, çıkanlar main dalındaki baskin/yeni klasörüne konur (en çok 100 MB): python3 araclar/yama.py <godot> <arkadaşlardaki Baskin.pck> <çıktı klasörü> ["ne değişti"]
 # Çıkanlar: yama<taban>.pck (değişen dosyalar), surum.json (sürüm, boy, sağlama). Önce kod/guncel.gd içindeki NO artırılır.
 # Büyük paket yeniden dağıtılacaksa kod/yama.gd içindeki TABAN da artırılır ve yama gerekmez: godot yerine - yazılır, yalnız surum.json çıkar.
 import hashlib, json, os, re, subprocess, sys
