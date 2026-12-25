@@ -212,22 +212,23 @@ func _soru_tik() -> void: # yanıt gelmezse iki kez daha sorar
 		_soru += 1; bildir("Yanıt bekleniyor, kodu bir daha kontrol et"); _sor()
 func _mesaj(m: Dictionary) -> void:
 	_nabiz = 0
-	if m.get("event") == "open":
+	var olay := str(m.get("event"))
+	if olay == "open":
 		_acik = true; _bekle = 3.0
 		if ag.sahip: hazir = true; ag.kurulum.kod = kod; bildir("Oda kodu: " + kod)
 		else: _soru = maxi(_soru, 1); bildir("Oda aranıyor"); _sor()
-	if m.get("event") != "message" or not m.get("message") is String: return
-	var q := _coz_ileti(m["message"])
-	if ag.sahip and q.get("t") == "gel":
+	if olay != "message" or not m.get("message") is String: return
+	var q := _coz_ileti(m["message"]); var tur := str(q.get("t")); var surum := str(q.get("s")).to_int() # tür ve sürüm karşı taraftan gelir: başka türden değerler de olabilir
+	if ag.sahip and tur == "gel":
 		var n: Variant = q.get("n"); var y: Variant = q.get("y"); if not n is String or n.length() != 12 or not n.is_valid_hex_number() or not y is String or not y.begins_with(KONU) or y.length() != 27 or not y.substr(3).is_valid_hex_number(): return
 		if _hak < 1 or _yanit.get(n, 0) >= 3 or _yanit.size() > 400: return
 		_hak -= 1; _yanit[n] = _yanit.get(n, 0) + 1
-		if q.get("s") != Ag.SURUM: _yolla(y, {"t": "surum", "n": n}); return
+		if surum != Ag.SURUM: _yolla(y, {"t": "surum", "n": n}); return
 		var A := _adres.duplicate(); if _up_ip and uygun(_up_ip) and not [_up_ip, _kapi] in A: A.append([_up_ip, _kapi])
 		_yolla(y, {"t": "al", "k": A, "n": n}); _del_ekle(adres_oku(q.get("k")), n.hex_decode())
-	elif not ag.sahip and _u and _aday.is_empty() and q.get("n") == _not.hex_encode():
-		if q.get("t") == "surum": olmadi.emit("Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"); return
-		if q.get("t") != "al": return
+	elif not ag.sahip and _u and _aday.is_empty() and str(q.get("n")) == _not.hex_encode():
+		if tur == "surum": olmadi.emit("Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"); return
+		if tur != "al": return
 		_aday = adres_oku(q.get("k")); bildir("Oda bulundu, bağlanılıyor"); _del_ekle(_aday, PackedByteArray()); _dinle = 8
 		if _aday.is_empty(): olmadi.emit("Odaya ulaşılamadı")
 func _del_ekle(L: Array, n: PackedByteArray) -> void: for a in L: _del.append({"ip": a[0], "kapi": a[1], "son": _an + 8, "b": PackedByteArray(DELIK) + n}); while _del.size() > 40: _del.pop_front()
@@ -273,5 +274,7 @@ func _lan_tik(dt: float) -> void:
 		for h in H: _ara.set_dest_address(h, LAN); _ara.put_packet("BASKIN?".to_ascii_buffer())
 		for k in odalar.keys(): if _an - odalar[k].t > 5: odalar.erase(k)
 	while _ara.get_available_packet_count() > 0:
-		var m: Variant = JSON.parse_string(_ara.get_packet().get_string_from_utf8()); var ip := _ara.get_packet_ip()
-		if m is Dictionary and m.get("o") == "baskin" and m.get("s") == Ag.SURUM and m.get("ad") is String and m.get("kod") is String and m.get("kapi") is float and m.get("var") is float and m.get("en") is float: odalar["%s:%d" % [ip.trim_prefix("::ffff:"), int(m.kapi)]] = {"ad": Ayarlar.ad_duzelt(m.ad), "kod": m.kod.left(5), "var": int(m["var"]), "en": int(m.en), "t": _an}
+		var J := JSON.new(); var m: Variant = J.data if J.parse(_ara.get_packet().get_string_from_utf8()) == OK else null; var ip := _ara.get_packet_ip()
+		if m is Dictionary and odalar.size() < 40 and m.get("o") is String and m.o == "baskin" and m.get("s") is float and int(m.s) == Ag.SURUM and m.get("ad") is String and m.get("kod") is String and m.get("kapi") is float and m.get("var") is float and m.get("en") is float:
+			var yer := "%s:%d" % [ip.trim_prefix("::ffff:"), int(m.kapi)]; var ayni := odalar.keys().filter(func(q): return q != yer and odalar[q].kod == m.kod.left(5)) # iki ağ kartı olan bilgisayar bir kez görünür
+			if ayni.is_empty(): odalar[yer] = {"ad": Ayarlar.ad_duzelt(m.ad), "kod": m.kod.left(5), "var": int(m["var"]), "en": int(m.en), "t": _an}
