@@ -78,7 +78,7 @@ func kutu(p: Vector3, b: Vector3, mal: Material, m: String, donme := 0.0) -> voi
 func esya(ad: String, p: Vector3, donme: float, b: Vector3, m: String) -> void:
 	var o: Node3D = load("res://model/%s/%s_2k.gltf" % [ad, ad]).instantiate(); var c := StaticBody3D.new(); c.set_meta(&"m", m); var s := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = b; s.shape = q; s.position.y = b.y / 2; c.add_child(s); c.add_child(o); c.position = p; c.rotation.y = donme; add_child(c)
 func _alan() -> void:
-	Sis.harita(izgara); var t := get_tree(); var p := Perde.new("TALİM ALANI", "Hedefler, sonsuz mermi", "res://doku/ana.jpg"); add_child(p); await t.process_frame; await t.process_frame; p.dilim(0, .7); await Depo.yukle(t, p.oran); await Derle.basla(t)
+	Sis.harita(izgara); var t := get_tree(); var p := Perde.new("TALİM ALANI", "Hedefler, sonsuz mermi", "res://doku/ana.jpg"); add_child(p); await t.process_frame; await t.process_frame; p.dilim(0, .7); p.yaz("silahlar ve karakterler okunuyor"); await Depo.yukle(t, p.oran); await Derle.basla(t)
 	if not is_inside_tree(): return
 	var yer := ph("cobblestone_floor_08", 2.0); var tas := ph("sandstone_blocks_05", 3.0); var tug := ph("white_sandstone_bricks_03", 2.0)
 	kutu(Vector3(0, -.25, 0), Vector3(30, .5, 36), yer, "tas")
@@ -87,4 +87,4 @@ func _alan() -> void:
 	for i in 4: kutu(Vector3(-12.2 + i * .0, .15 + i * .3, -2 - i * .34), Vector3(4.2, .3 + 0 * i, 1.4), tug, "tas") if i < 0 else kutu(Vector3(-12.3, .09 + i * .18, -4 - i * .34), Vector3(4, .18 + i * .0, 3.0 - i * .34), tug, "tas")
 	esya("wooden_crate_02", Vector3(4.4, 0, -4.6), .2, Vector3(.53, .46, 1.17), "ahsap"); esya("wooden_crate_02", Vector3(4.5, .46, -4.6), .1, Vector3(.53, .46, 1.17), "ahsap"); esya("wooden_crate_01", Vector3(2.2, 0, -5.4), 1.2, Vector3(.83, .36, .42), "ahsap"); esya("wooden_crate_02", Vector3(-6.5, 0, 4.2), 1.5, Vector3(.53, .46, 1.17), "ahsap")
 	esya("wine_barrel_01", Vector3(-7.9, 0, 4.1), .7, Vector3(.6, .87, .6), "ahsap"); esya("wine_barrel_01", Vector3(-8.7, 0, 4.0), 2.1, Vector3(.6, .87, .6), "ahsap"); esya("Barrel_01", Vector3(8.4, 0, -4.6), .4, Vector3(.48, .87, .48), "metal"); esya("Barrel_01", Vector3(9.0, 0, -5.1), 1.4, Vector3(.48, .87, .48), "metal"); esya("Barrel_01", Vector3(-1.2, 0, 2.6), 2.4, Vector3(.48, .87, .48), "metal")
-	await Isitma.yap(self, p, Vector3(10, 2.2, .5)); p.queue_free()
+	p.yaz("son hazırlıklar"); await Isitma.yap(self, p, Vector3(10, 2.2, .5)); p.queue_free()

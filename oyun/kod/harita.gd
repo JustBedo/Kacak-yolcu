@@ -84,20 +84,20 @@ static func yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahi
 	if not sag(s): return null
 	var h := Harita.new([]); s.add_child(h); var z := Zerre.new(); z.add_to_group(&"zerre"); h.add_child(z)
 	if "ort" in s and s.ort: s.ort.huzme = true
-	p.dilim(0, .25); await Depo.yukle(t, p.oran); await Derle.basla(t)
+	p.dilim(0, .25); p.yaz("silahlar ve karakterler okunuyor"); await Depo.yukle(t, p.oran); await Derle.basla(t)
 	if not sag(s): return null
 	# parçalar 3B çizim kapalıyken kurulur, programları bitince eklenir (bkz. Derle)
-	p.dilim(.25, .4); var gor := s.get_viewport(); var kapali: bool = not s.uc_boyut if s is Sahne else gor.disable_3d; gor.disable_3d = true; var K: Array[Node3D] = []
+	p.dilim(.25, .4); p.yaz("Taşhan kuruluyor"); var gor := s.get_viewport(); var kapali: bool = not s.uc_boyut if s is Sahne else gor.disable_3d; gor.disable_3d = true; var K: Array[Node3D] = []
 	for i in PARCA.size():
 		K.append(h.kur(PARCA[i])); p.oran((i + 1.0) / PARCA.size()); await t.process_frame
 		if not sag(s): _birak(K); return null
 	await Derle.bekle(t, p)
 	if not sag(s): _birak(K); return null
-	gor.disable_3d = kapali; p.dilim(.4, .6); print_verbose("Harita: parçalar ekleniyor")
+	gor.disable_3d = kapali; p.dilim(.4, .6); p.yaz("sokaklar yerleşiyor"); print_verbose("Harita: parçalar ekleniyor")
 	for i in K.size():
 		h.add_child(K[i]); p.oran((i + 1.0) / K.size()); await t.process_frame; await t.process_frame
 		if not sag(s): _birak(K); return null
-	p.dilim(.6, 1); print_verbose("Harita: ışık"); h.isik(); await t.process_frame
+	p.dilim(.6, 1); p.yaz("ışık ve yansımalar yerleşiyor"); print_verbose("Harita: ışık"); h.isik(); await t.process_frame
 	if not sag(s): return null
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
 		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12
@@ -108,7 +108,7 @@ static func yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahi
 		gor.mesh_lod_threshold = e; gor.use_occlusion_culling = true
 		if not sag(s): return null
 		k.queue_free()
-	if s is Sahne: await Isitma.yap(s, p)
+	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p)
 	if not sag(s): return null
 	p.queue_free(); return h
 static func sag(s) -> bool: return is_instance_valid(s) and s.is_inside_tree()

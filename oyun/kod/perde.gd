@@ -33,3 +33,4 @@ var _b := 1.0
 func dilim(a: float, b: float) -> void: _a = a; _b = b # işin çizgideki payı
 func oran(o: float) -> void: _oran.anchor_right = lerpf(_a, _b, o)
 func yaz(x: String) -> void: _alt.text = x
+func yazi() -> String: return _alt.text

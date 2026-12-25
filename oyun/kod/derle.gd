@@ -32,12 +32,12 @@ static func _gelismis(t: SceneTree) -> void:
 static func bekle(t: SceneTree, p: Perde = null) -> void:
 	if ekransiz(): return
 	for i in 3: await t.process_frame # yeni malzemelerin programları kare sonunda istenir
-	var bas := Time.get_ticks_msec(); var yavas := false; print_verbose("Derle: bekleniyor")
+	var bas := Time.get_ticks_msec(); var yavas := false; var eski := ""; print_verbose("Derle: bekleniyor")
 	while Time.get_ticks_msec() < bas + 300000:
-		if is_instance_valid(p) and not yavas and Time.get_ticks_msec() > bas + 1500: yavas = true; p.yaz("ekran kartı hazırlanıyor, uzun sürmesi yalnız ilk açılışta olur")
+		if is_instance_valid(p) and not yavas and Time.get_ticks_msec() > bas + 1500: yavas = true; eski = p.yazi(); p.yaz("ekran kartı hazırlanıyor, uzun sürmesi yalnız ilk açılışta olur")
 		if await _bosta(t): break
 	sure += (Time.get_ticks_msec() - bas) / 1000.0; print_verbose("Derle: bitti")
-	if yavas and is_instance_valid(p): p.yaz("yükleniyor")
+	if yavas and is_instance_valid(p): p.yaz(eski)
 # İki sıra var. Düşük öncelikliler (özelleşen programlar) teker teker alınır: sıranın sonuna konan boş iş bitince öncekilerin hepsi
 # alınmış demektir. Sonra yüksek öncelikli n iş verilir: n işçinin hepsi aynı anda bunlardaysa süren başka iş de kalmamıştır
 static func _bosta(t: SceneTree) -> bool:
