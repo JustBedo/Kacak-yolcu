@@ -16,7 +16,7 @@ static func model(ad: String) -> String:
 	if not _model.has(ad): var m: String = MODEL.get(ad, ad); _model[ad] = m if FileAccess.file_exists("res://veri/s_%s.json" % m) else YEDEK.get(v.silah.get(ad, {}).get("tur", ""), "kurt")
 	return _model[ad]
 # başkalarının gördüğü duruş kümesi (varlik/k_tp_<küme>_*)
-const DURUS := {"tabanca": "tabanca", "bicak": "bicak", "c4": "c4", "el": "bicak"}
+const DURUS := {"tabanca": "tabanca", "bicak": "bicak", "c4": "c4", "coz": "c4", "el": "bicak"}
 static func durus(ad: String) -> String: return DURUS.get(v.silah.get(ad, {}).get("tur", ""), "tufek")
 static func bilgi(m: String) -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % m)) # parçaları, noktaları, tutuşu
 # uzaklığa göre hasar

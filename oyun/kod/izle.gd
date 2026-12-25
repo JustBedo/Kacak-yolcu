@@ -16,6 +16,7 @@ var _dolbos := false
 var durb := 0 # izlenenin dürbün basamağı
 var aci := 74.0 # dürbünsüz görüş açısı
 var _kur := false
+var _coz := false
 var _eld := 0
 func _init(d: Dunya) -> void: w = d; near = .03; far = 600; add_child(elde); elde.silah.add_child(alev); elde.visible = false
 var _olen: Oteki # düşen: izlemeye geçene kadar ona arkasından bakılır
@@ -25,7 +26,7 @@ func sec(o: Oteki) -> void:
 	if kim: kim.gizle(false)
 	kim = o; elde.visible = o != null; durb = 0; fov = aci
 	if o == null: return
-	o.gizle(true); elde.takim(o.b.tk); _yaw = o.yaw; _pitch = o.pitch; _goz = lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, o.cuk); _dol = o.dol; _kur = false; _silah()
+	o.gizle(true); elde.takim(o.b.tk); _yaw = o.yaw; _pitch = o.pitch; _goz = lerpf(Govde.GOZ_AYAK, Govde.GOZ_CUK, o.cuk); _dol = o.dol; _kur = false; _coz = false; _silah()
 func _silah() -> void:
 	if kim.sil == "": return
 	elde.sec(kim.sil); elde.oyna("dur", 0); _katman(elde); _eld = 0
@@ -45,7 +46,11 @@ func guncelle(dt: float) -> void:
 		global_position = _o.lerp(y, t); var q := Quaternion(Basis.from_euler(Vector3(_pitch, _yaw, 0))); var u := p - global_position
 		if u.length_squared() > .01 and absf(u.normalized().y) < .99: q = q.slerp(Quaternion(Basis.looking_at(u)), t)
 		global_basis = Basis(q); return
-	if elde.ad != Ayar.model(kim.sil): _silah()
+	if kim.coz != _coz:
+		_coz = kim.coz
+		if _coz: elde.cozme(kim.b.get("kit", false)); _katman(elde)
+		else: _silah()
+	if elde.ad != Ayar.model(kim.sil) and not _coz: _silah()
 	if kim.kur != _kur: _kur = kim.kur; elde.oyna("kur" if _kur else "dur", .1)
 	if kim.eld != _eld:
 		_eld = kim.eld

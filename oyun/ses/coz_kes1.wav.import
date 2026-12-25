@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://chbd2d86p64cg"
-path="res://.godot/imported/coz.wav-e21ed12bc64f01276962085f726e3e80.sample"
+uid="uid://bm4yh1srbvpk1"
+path="res://.godot/imported/coz_kes1.wav-ca43605a38d487547d8cebbffde79192.sample"
 
 [deps]
 
-source_file="res://ses/coz.wav"
-dest_files=["res://.godot/imported/coz.wav-e21ed12bc64f01276962085f726e3e80.sample"]
+source_file="res://ses/coz_kes1.wav"
+dest_files=["res://.godot/imported/coz_kes1.wav-ca43605a38d487547d8cebbffde79192.sample"]
 
 [params]
 

@@ -1,0 +1,37 @@
+﻿BASKIN
+Taşhan haritasında bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır.
+
+AÇMAK İÇİN
+1. İndirdiğin zip dosyasına sağ tıkla ve "Tümünü ayıkla" de. Oyunu zipin içinden çalıştırma.
+2. Açılan klasördeki Baskin.exe dosyasına çift tıkla. Baskin.pck aynı klasörde kalmalı, oyunun haritası ve sesleri onun içinde.
+3. Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı sana bedo gönderdiyse "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma.
+4. Güvenlik duvarı sorarsa özel ağlar için izin ver. Aynı evdeki ya da okuldaki arkadaşların odanı böyle görür.
+
+ARKADAŞLARLA OYNAMAK
+1. Bir kişi ODA KUR düğmesine basar. Ekranda beş harfli bir oda kodu çıkar.
+2. Ötekiler KODLA GİR düğmesine basıp kodu yazar. Aynı ağdaki odalar listede kendiliğinden görünür.
+3. Oda, kuran kişinin bilgisayarında çalışır. O çıkarsa oda kapanır.
+Hesap açmak gerekmez. Bazı okul ve telefon ağları oyuncuların birbirine bağlanmasına izin vermez. O zaman başka bir ağ dene ya da odayı başka biri kursun.
+
+TUŞLAR (AYARLAR ekranından değişir)
+W A S D        yürü
+Shift          sessiz yürü
+Ctrl           çömel
+Boşluk         zıpla
+Sol tık        ateş et, el bombasını uzağa at
+Sağ tık        dürbün, karambitle sert vuruş, el bombasını yakına bırak
+R              şarjör değiştir
+1 2 3 4        tüfek, tabanca, karambit, el bombaları
+Q              önceki silah
+B              satın al (tur başında, doğduğun yerde)
+E              bomba kur, bombayı çöz, yerdeki silahı al
+G              elindekini bırak
+Y              silahı incele
+V              basılı tutup konuş
+Enter, U       herkese yaz, takımına yaz
+Tab            puan tablosu
+Esc            ayarlar
+
+GEREKENLER
+Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 2 GB boş yer.
+Oyun ağır gelirse AYARLAR ekranından görüntü kalitesini düşür.

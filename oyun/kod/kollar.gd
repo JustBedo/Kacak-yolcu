@@ -13,6 +13,7 @@ class Kayit extends RefCounted:
 	var n := 0
 	var yer := PackedVector3Array() # silahın göz eksenindeki kayması (duruşa göre)
 	var don: Array[Quaternion] = []
+	var ham: Array[Transform3D] = [] # silahın göz eksenindeki yeri
 	var el := [[], []] # 0 sağ, 1 sol: el kemiğinin silahtaki yeri
 	var par := [[], []] # kare başına 15 parmak kemiği
 	var parca := {} # şarjör, sürgü ...: kare başına yer
@@ -37,7 +38,7 @@ static func _oku(model: String, klip: String) -> Kayit:
 	for t in a.get_track_count(): var u := String(a.track_get_path(t)); if u.begins_with("silah/") and a.track_get_type(t) == Animation.TYPE_POSITION_3D: adlar.append(u.trim_prefix("silah/"))
 	for x in adlar: k.parca[x] = []
 	for f in k.n:
-		var t := minf(f / HZ, a.length); var W := _iz(a, "silah", t, Transform3D()); var ters := W.affine_inverse(); k.yer.append(W.origin - d.origin); k.don.append((W.basis * d.basis.inverse()).get_rotation_quaternion())
+		var t := minf(f / HZ, a.length); var W := _iz(a, "silah", t, Transform3D()); var ters := W.affine_inverse(); k.ham.append(W); k.yer.append(W.origin - d.origin); k.don.append((W.basis * d.basis.inverse()).get_rotation_quaternion())
 		for q in 2:
 			var g := Transform3D()
 			for i: int in zincir[q]: g *= _iz(a, "Iskelet:" + s.get_bone_name(i), t, s.get_bone_rest(i))
@@ -56,6 +57,8 @@ var egim := 0.0 # yukarı bakış: silahın kayması bakışla birlikte döner
 var birak := 0.0 # 0-1: silah yere, ayakların önüne iner
 var _yere := false # bomba kuruluyor: hareketin sonunda yerde kalır
 var _pimli := false # el bombası
+var _cozme := false # bomba çözüyor: iki el yerdeki bombanın üstünde, hareket döner
+var cuk := 0.0
 var nisan # Karakter.Nisan: gövdenin dönüşü
 var _klip := ""
 var _sav := 0.0 # atış yayının ağırlığı
@@ -100,11 +103,13 @@ static func _dort(l: Array) -> Array[Quaternion]:
 func oyna(klip: String, hiz := 1.0) -> void:
 	var y := kayit(_model, klip)
 	if y == null: return
-	_k = y; _klip = klip; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _tut = klip in ["pim", "at", "altat"]; _sarjor = klip.begins_with("dol"); _eldeki = Vector3.ZERO; birak = 0; _tek = klip == "dolbas" or klip == "dolbir" and _tek
+	_k = y; _klip = klip; _t = 0; _hiz = hiz; _cik = false; _olay = y.olay.duplicate(); _yere = klip == "kur"; _tut = klip in ["pim", "at", "altat"]; _sarjor = klip.begins_with("dol"); _eldeki = Vector3.ZERO; birak = 0; _tek = klip == "dolbas" or klip == "dolbir" and _tek; _cozme = _model == "pense"
+	if _cozme: parca.govde.visible = klip != "elle"
 func yeter(bosdu: bool) -> void: # tek tek doldurma bitti: eldeki fişeği tak, tutuşa dön
 	if _tek: _tek = false; _son = "dolsonbos" if bosdu else "dolson"
 var _son := ""
 func kes() -> void: _cik = true; _olay = []
+func yerinde() -> bool: return _k != null and (_cozme or _yere) # ayaklar bombaya dönük kalır
 func atis() -> void:
 	_son = ""
 	if _k == null: _at = kayit(_model, "ates"); _att = 0
@@ -127,7 +132,9 @@ func _process_modification_with_delta(dt: float) -> void:
 	if _k:
 		_t += dt * _hiz
 		while _olay and _t >= float(_olay[0][0]): var o: String = _olay[0][1]; _olay.remove_at(0); olay.emit(o)
-		if _yere: birak = smoothstep(2.5, 3.1, _t) * _g; _t = minf(_t, _k.sure - .001)
+		if _cozme:
+			if _t >= _k.sure: _t = fmod(_t, _k.sure); _olay = _k.olay.duplicate()
+		elif _yere: birak = smoothstep(2.5, 3.1, _t) * _g; _t = minf(_t, _k.sure - .001)
 		elif _tut: _t = minf(_t, _k.sure - .001)
 		if _t >= _k.sure and (_tek or _son): var a := "dolbir" if _tek else _son; _son = ""; oyna(a)
 		if _t >= _k.sure or _cik and _g <= 0: _k = null; _g = 0; _parcalar(null, 0, 0, 0); silah.transform = _elde
@@ -137,7 +144,9 @@ func _process_modification_with_delta(dt: float) -> void:
 		if _solvar: var H := s.get_bone_global_pose(_b[0][3]) * _elde * _sol; _coz(s, 1, H)
 		if not _model in TUTUS: for q in 2: _parmakla(s, q, _parmak[q])
 		return
-	var u := clampf(_t * HZ, 0, _k.n - 1); var i := int(u); var j := mini(i + 1, _k.n - 1); var f := u - i; var W := s.get_bone_global_pose(_b[0][3]) * _elde; var E := Basis(Vector3.RIGHT, egim); var D := E * Basis(Quaternion.IDENTITY.slerp(_k.don[i].slerp(_k.don[j], f), _g)) * E.inverse()
+	var u := clampf(_t * HZ, 0, _k.n - 1); var i := int(u); var j := mini(i + 1, _k.n - 1); var f := u - i
+	if _cozme: _bombada(s, i, j, f); return
+	var W := s.get_bone_global_pose(_b[0][3]) * _elde; var E := Basis(Vector3.RIGHT, egim); var D := E * Basis(Quaternion.IDENTITY.slerp(_k.don[i].slerp(_k.don[j], f), _g)) * E.inverse()
 	W = Transform3D(D * W.basis, W.origin + E * _k.yer[i].lerp(_k.yer[j], f) * _g)
 	if _pimli: W = _savur(s, W, E)
 	if birak > 0: W = W.interpolate_with(Transform3D(Basis(), Vector3(0, .02, -.45)), birak)
@@ -160,6 +169,16 @@ func _process_modification_with_delta(dt: float) -> void:
 	_parcalar(_k, i, j, f)
 	for a in ["sarjor", "fisek"]:
 		if parca.has(a): parca[a].position += _eldeki; parca[a].visible = _eldeki.length_squared() < .012 # şarjörlüğe giren şarjör gözden kaybolur
+# bomba çözerken eller: birinci şahıs kaydı, eğilen başın önünde yere yakın bir yere taşınır
+const KESIM := Vector3(-.035, -.137, -.449) # kablonun kesildiği yer (göz ekseninde)
+func _bombada(s: Skeleton3D, i: int, j: int, f: float) -> void:
+	var c := smoothstep(0, 1, cuk); var B := Basis(Vector3.RIGHT, lerpf(-.70, -.90, c)); var Y := Transform3D(B, Vector3(0, .74, -.60).lerp(Vector3(0, .33, -.56), c) - B * KESIM); var W := Y * _k.ham[i].interpolate_with(_k.ham[j], f); var g := smoothstep(0, 1, _g)
+	for q in 2:
+		var E := (_k.el[q][i] as Transform3D).interpolate_with(_k.el[q][j], f); _coz(s, q, s.get_bone_global_pose(_b[q][3]).interpolate_with(W * E, g)); var l: Array[Quaternion] = []
+		for x in 15: l.append((_k.par[q][i][x] as Quaternion).slerp(_k.par[q][j][x], f))
+		_parmakla(s, q, l)
+		if q == 0: silah.transform = E.affine_inverse()
+	_parcalar(_k, i, j, f)
 # El bombası atışının gövdeye göre yayı: kol omzun arkasına kurulur, başın üstünden öne savrulur; alttan atışta kalçadan. Birinci şahıs kaydı eli ve parmakları verir
 const AT_AN := .165
 const ALT_AN := .235
@@ -182,7 +201,7 @@ func _uzat(s: Skeleton3D, E: Basis) -> void: # sol kol hedefe doğru uzanır, bi
 func _parcalar(k: Kayit, i: int, j: int, f: float) -> void:
 	for a in parca:
 		if a == "govde": continue
-		(parca[a] as Node3D).visible = not (a == "fisek" and _elde_fisek or a == "cakmak") or k != null and (_sarjor or a == "cakmak"); (parca[a] as Node3D).transform = (k.parca[a][i] as Transform3D).interpolate_with(k.parca[a][j], f) if k and k.parca.has(a) else Transform3D()
+		(parca[a] as Node3D).visible = (_klip != "elle" if a == "cene" else a.ends_with("0")) if _cozme else not (a == "fisek" and _elde_fisek or a == "cakmak") or k != null and (_sarjor or a == "cakmak"); (parca[a] as Node3D).transform = (k.parca[a][i] as Transform3D).interpolate_with(k.parca[a][j], f) if k and k.parca.has(a) else Transform3D()
 func _parmakla(s: Skeleton3D, q: int, l: Array) -> void:
 	for i in l.size(): s.set_bone_pose_rotation(_pk[q][i], l[i])
 # iki kemikli kol: el verilen yere gider, dirsek bulunduğu yana bükülür; burulma kemikleri yeniden dağıtılır. Dönen: elin vardığı yer

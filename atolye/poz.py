@@ -87,6 +87,12 @@ def dur(I, kip='dur', F=48, ust=None):
     else: P.bacak('l', np.tile(V(.145, -.275, zt), (F, 1)), 0., 4.); P.bacak('r', np.tile(V(-.165, .045, zt), (F, 1)), 0., -34.)
     if ust: ust(P)
     return P.bitir(), P
+def havada(I, F=48, ust=None):
+    """zıplarken ve düşerken: ön diz yukarı çekilmiş, arka ayak geride, uçları aşağı bakar"""
+    P = Poz(I, F); ev = np.arange(F) / F; s1, s2 = np.sin(2 * np.pi * ev), np.cos(2 * np.pi * ev); P.ev, P.kip, P.pb = ev, 'dur', 0 * ev; P.kok[:, 2] -= .02; P.kok[:, 1] -= .01; P.QL = don(0, 0, 0)[None].repeat(F, 0); P.yaw = -18.; P.pel = don(-20., 7., 0) @ np.eye(3)[None].repeat(F, 0); P.koy('pelvis', P.pel); zt = I.M[I.no['ball_l']][2, 3] + ZEMIN
+    P.bacak('l', V(.135, -.27, zt + .235) + np.stack([0 * ev, .012 * s1, .010 * s2], 1), 26., 4., kutup=V(.16, -1, .30)); P.bacak('r', V(-.150, .300, zt + .165) + np.stack([0 * ev, .010 * s2, .012 * s1], 1), 62., -16., kutup=V(-.18, -1, .05), parmak=8.)
+    if ust: ust(P)
+    return P.bitir(), P
 def silahKaba():
     """önizleme için kaba tüfek (kabza kökenli, -y ileri)"""
     def k(x0, x1, y0, y1, z0, z1): p = np.array([[x, y, z] for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], float); f = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]); return p, f

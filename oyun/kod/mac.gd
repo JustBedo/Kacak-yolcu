@@ -99,7 +99,11 @@ func cikar(id: int) -> void:
 		if faz == "don" and p.c4 and es: p.c4 = false; var q: Kisi = es.pick_random(); q.c4 = true; c4 = {"d": "tas", "tas": q.id}; env(q); haber.emit(q.id, {"t": "aldin", "s": "c4", "yer": true})
 		if faz != "don": dok(p)
 	if c4.get("kim", -1) == id and c4.d in ["kur", "coz"]: _c4_birak()
-	kisiler.erase(id); _kirli = true; denetle()
+	kisiler.erase(id); _kirli = true
+	if hepsi().size() < 2 and faz != "bitti": # tek kaldı: skor durur, arkadaşı beklenir
+		faz = "bekle"; son = 0; c4 = {"d": "yok"}
+		for q in hepsi(): q.canli = false
+	else: denetle()
 func hepsi(tk := "", canli = null) -> Array: return kisiler.values().filter(func(p): return (tk == "" or p.tk == tk) and (canli == null or p.canli == canli))
 func dusman(a: Kisi, b: Kisi) -> bool: return a != b and a.tk != b.tk
 # ---- tur akışı ----
@@ -119,6 +123,8 @@ func _soyle(x: String) -> void: haber.emit(0, {"t": "yazi", "x": x})
 func tur_basla() -> void:
 	if kadro: kadro.call()
 	if not dengele(): faz = "bekle"; son = 0; durum(); return
+	if faz == "bekle":
+		for p in hepsi(): bosalt(p); p.canli = false # ısınma silahları gider
 	tur += 1; var U := 3 if hedef > 4 else 2; var yari := ""
 	if tur == hedef and hedef > 1: yari = "devre"
 	elif uzatma and skor.A == skor.S and skor.A == hedef - 1 + uz * U: yari = "uzatma"
@@ -143,6 +149,10 @@ func _yari(t: String) -> void:
 		bosalt(p); p.para = 10000 if uz else int(P.bas); p.canli = false
 	if deg: skor = {"A": skor.S, "S": skor.A}
 	seri = {"A": 0, "S": 0}; haber.emit(0, {"t": "devre", "uz": uz, "yer": deg})
+func _isinma() -> void: # arkadaşını beklerken boş haritada gezilir, atış yapılır
+	var t := tum_silah; tum_silah = {"A": "kurt", "S": "pars"}
+	for p in hepsi("", false): dogur(p)
+	tum_silah = t
 var kazanma: int: # maçı bitiren tur sayısı (uzatmada artar)
 	get: return hedef + uz * (3 if hedef > 4 else 2) if uz else hedef
 func bosalt(p: Kisi) -> void: p.bir = null; p.iki = null; p.zirh = 0; p.kask = false; p.kit = false; p.el = {}; p.alis = []
@@ -331,7 +341,7 @@ func iade(p: Kisi, s: String) -> bool: # kullanılmamış eşya satın alma sür
 				p.set(y, yeni_silah("serce" if p.tk == "A" else "kumru") if y == "iki" else null)
 	p.alis.remove_at(i); para_ver(p, f); haber.emit(p.id, {"t": "iade", "s": s}); return true
 func birak(p: Kisi, s: String) -> void:
-	if not p.canli: return
+	if not p.canli or faz == "bekle": return
 	if s == "c4":
 		if p.c4 and c4.d != "kur": p.c4 = false; _c4_dusur(p, true); env(p)
 		return
@@ -417,6 +427,7 @@ func tik(_dt: float) -> void:
 		return
 	if faz == "bekle":
 		if hepsi().size() >= 2: tur_basla()
+		elif hepsi("", false): _isinma(); durum()
 		elif _kirli or n - _durum_t > 2: durum()
 		return
 	for p in hepsi("", true): # ayak sesleri (botlar duysun)

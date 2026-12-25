@@ -10,7 +10,8 @@ var _i2 := 0
 static var _b := {}
 # silah hareketindeki anın sesi: bıçak ve bombanınki kendi adıyla gelir, tabancayla tüfeğinki ayrıdır
 static func olay(silah: String, a: String) -> String:
-	if a.begins_with("k_") or a.begins_with("c4_") or a == "cek" and Ayar.silah(silah).tur != "el": return a
+	if a == "tel": return "" # kablonun rengi değişti
+	if a.begins_with("k_") or a.begins_with("c4_") or a.begins_with("coz_") or a == "cek" and Ayar.silah(silah).tur != "el": return a
 	return {"tabanca": "t_", "el": "e_"}.get(Ayar.silah(silah).tur, "s_") + a
 static func atis(s: Dictionary) -> String: return s.ses + "u" if al(s.ses + "u") else s.ses # başkasının atışı: yankısı bol, tek kanallı
 func _init(d: Dunya = null) -> void:

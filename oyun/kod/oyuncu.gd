@@ -79,7 +79,7 @@ func _katman(n: Node) -> void:
 	for c in n.get_children(): _katman(c)
 func _exit_tree() -> void: g.birak()
 func dog(p: Vector3, y: float) -> void:
-	g.y = p; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; yaw = y; pitch = 0; _y0 = p; _g0 = Govde.GOZ_AYAK; _g1 = _g0; _adim = Vector3.ZERO; pun = Vector2.ZERO; _pk = pun; vk = Vector2.ZERO; canli = true; durbun(0); _durb_geri = 0; _seri = 0
+	cozuyor = false; g.y = p; g.h = Vector3.ZERO; g.yer = true; g.cuk = 0; g.egik = false; yaw = y; pitch = 0; _y0 = p; _g0 = Govde.GOZ_AYAK; _g1 = _g0; _adim = Vector3.ZERO; pun = Vector2.ZERO; _pk = pun; vk = Vector2.ZERO; canli = true; durbun(0); _durb_geri = 0; _seri = 0
 static var _penceresiz := DisplayServer.get_name() == "headless" # denemelerde fare yakalanamaz
 static var _saat := 100.0 # oyun saati (saniye); kare süreleri birikir
 static func simdi() -> float: return _saat
@@ -94,10 +94,17 @@ func ver(a: String) -> void:
 	if s.yuva == 1: bir = e
 	else: iki = e
 func sec(a: String, zorla := false) -> void:
-	if a == sil and not zorla or not var_mi(a): return
+	if a == sil and not zorla or not var_mi(a) or cozuyor: return
 	if sil: onceki = sil
 	sil = a; el_d = 0; _el_cik = false; var n := simdi(); cek_bit = n + Ayar.silah(a).get("cek", .5); dol_bit = 0; pun *= .3; isi = 0; at_s = 0; _bic = {}; durbun(0); _durb_geri = 0; _seri = 0; elde.sec(a); _katman(elde); silah_degisti.emit(a)
 	if elde.bilgi.nokta.has("namlu"): var q: Array = elde.bilgi.nokta.namlu; alev.position = Vector3(q[0], q[1], q[2])
+var cozuyor := false
+func cozme(a: bool, kitli := false) -> void: # bomba çözülürken silahın yerinde yan keski ya da çıplak eller görünür
+	if a == cozuyor: return
+	if a: durbun(0); _durb_geri = 0; dol_bit = 0; el_d = 0; _el_cik = false; _seri = 0; cozuyor = true; elde.cozme(kitli); _katman(elde)
+	else:
+		cozuyor = false; var o := onceki
+		if canli and sil: sec(sil, true); onceki = o
 func elli() -> void: # 4: çantadaki el bombaları sırayla
 	var L: Array = Ayar.v.eller.filter(func(a): return el.get(a, 0) > 0)
 	if L: sec(L[(L.find(sil) + 1) % L.size()])
@@ -114,10 +121,10 @@ func durbun(b: int) -> void:
 	durb = b; elde.visible = canli and b == 0
 static func dikey(yatay: float) -> float: return rad_to_deg(2 * atan(tan(deg_to_rad(yatay) / 2) * .75)) # 4:3'teki yatay açı -> dikey
 func incele() -> void:
-	if durb == 0 and sil and dol_bit <= 0 and _bic.is_empty() and simdi() >= maxf(cek_bit, sonraki): elde.incele()
+	if durb == 0 and sil and not cozuyor and dol_bit <= 0 and _bic.is_empty() and simdi() >= maxf(cek_bit, sonraki): elde.incele()
 func doldur() -> void:
 	var e = mer(); var s := Ayar.silah(sil); var n := simdi()
-	if e == null or dol_bit > 0 or e.m >= s.sar or e.y <= 0 or n < cek_bit: return
+	if e == null or cozuyor or dol_bit > 0 or e.m >= s.sar or e.y <= 0 or n < cek_bit: return
 	durbun(0); _durb_geri = 0; _seri = 0; dol_bas = n; _dol_ok = false
 	if s.has("tekTek"): var k: int = s.sar - e.m; dol_bit = INF; elde.tek(k if yedek_bitmez else mini(k, e.y), e.m == 0); return
 	dol_bit = n + s.dol; elde.oyna("doldurbos" if e.m == 0 and elde.kit.has_animation("doldurbos") else "doldur", .08)

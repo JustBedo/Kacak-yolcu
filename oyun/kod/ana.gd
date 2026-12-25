@@ -11,7 +11,7 @@ var _t := 0.0
 var menu := Menu.new()
 var ses := Ses.new()
 func _ready() -> void:
-	Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Ayarlar.uygula(get_viewport()); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; set_anchors_preset(PRESET_FULL_RECT); theme = Menu.tema(_fo); add_child(ses)
+	Ayarlar.tavan = 120; Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Ayarlar.uygula(get_viewport()); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; set_anchors_preset(PRESET_FULL_RECT); theme = Menu.tema(_fo); add_child(ses)
 	_res.texture = load("res://doku/ana.jpg"); _res.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _res.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _res.set_anchors_preset(PRESET_FULL_RECT); add_child(_res)
 	var g := Gradient.new(); g.set_color(0, Color(.02, .025, .035, .90)); g.set_color(1, Color(.02, .025, .035, 0)); g.add_point(.45, Color(.02, .025, .035, .62)); var d := GradientTexture2D.new(); d.gradient = g; var k := TextureRect.new(); k.texture = d; k.anchor_bottom = 1; k.anchor_right = .62; k.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; add_child(k)
 	_sol.anchor_top = 0; _sol.anchor_bottom = 1; _sol.offset_left = 110; _sol.offset_top = 96; _sol.offset_bottom = -60; _sol.custom_minimum_size.x = 430; _sol.add_theme_constant_override("separation", 6); add_child(_sol)

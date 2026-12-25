@@ -14,6 +14,7 @@ void fragment() {
 	vec4 d = texture(renk, UV); float m = textureQueryLod(renk, UV).y; float k = d.a * (1. + max(0., m - 1.) * .22);
 	ALPHA = clamp((k - .5) / max(fwidth(k), .0001) + .5, 0., 1.); ALPHA_SCISSOR_THRESHOLD = .5;
 	vec3 c = d.rgb * mix(.90, 1.55, COLOR.b); c = mix(c, c * vec3(1.25, 1.02, .70), smoothstep(.75, 1., COLOR.b) * .5); c = mix(c, dot(c, vec3(.4, .5, .1)) * vec3(2.1, 1.35, .55), smoothstep(.06, .03, COLOR.b)); // düşmüş yaprak kahverengi
-	ALBEDO = c * mix(.55, 1., COLOR.r); NORMAL_MAP = texture(nor, UV).xyz; NORMAL_MAP_DEPTH = .8; ROUGHNESS = .58; SPECULAR = .28 * COLOR.r; BACKLIGHT = c * vec3(1.25, 1.35, .75) * .85 * COLOR.r; EMISSION = ALBEDO * cevre * mix(.6, 1., COLOR.r) * 1.7;
+	float ys = smoothstep(.0, .05, c.g - max(c.r, c.b)); c = mix(c, mix(vec3(dot(c, vec3(.25, .62, .13))), c, .66) * vec3(1.07, .97, .90), ys); // yeşiller tozlu, zeytine çalar
+	ALBEDO = c * mix(.55, 1., COLOR.r); NORMAL_MAP = texture(nor, UV).xyz; NORMAL_MAP_DEPTH = .8; ROUGHNESS = .58; SPECULAR = .28 * COLOR.r; BACKLIGHT = c * vec3(1.25, 1.35, .75) * mix(.85, .70, ys) * COLOR.r; EMISSION = ALBEDO * cevre * mix(.6, 1., COLOR.r) * 1.7;
 	if (!FRONT_FACING) NORMAL = -NORMAL; // taç normali iki yüzde de aynı kalsın
 }

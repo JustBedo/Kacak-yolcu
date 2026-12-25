@@ -18,6 +18,12 @@ func _ready() -> void:
 				vp.disable_3d = c[0] == "resim"
 				for i in 3: await get_tree().process_frame
 				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(a[1] + c[1] + ".png"); vp.disable_3d = true
+			"film": # film:<ad>:<kaç resim>:<kaç karede bir>
+				vp.disable_3d = false
+				for i in int(c[2]):
+					for j in int(c[3]): await get_tree().process_frame
+					await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png("%s%s%02d.png" % [a[1], c[1], i])
+				vp.disable_3d = true
 			"bomba":
 				for p in t.mac.hepsi(): p.c4 = false
 				ben.c4 = true; t.mac.c4 = {"d": "tas", "tas": ben.id}; t.mac.env(ben); t.mac.durum()

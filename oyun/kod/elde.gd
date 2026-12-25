@@ -4,7 +4,7 @@ extends Node3D
 # Bu düğüm kameranın çocuğudur; dar görüş açısı malzemede verilir, böylece dünya açısı değişse de silah bozulmaz
 signal olay(ad: String)
 const ACI := 54.0 # silahın görüş açısı (dikey)
-const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur", "dolbas", "dolbir", "dolson", "dolsonbos", "pim", "hazir", "at", "altat"]
+const KLIP := ["dur", "ates", "cek", "doldur", "doldurbos", "incele", "vur1", "vur2", "agir", "kur", "dolbas", "dolbir", "dolson", "dolsonbos", "pim", "hazir", "at", "altat", "elle", "cekelle"]
 const KESILEN := ["cek", "incele"] # yarıda kalırsa sesi de susar
 var isk: Skeleton3D
 var kol: MeshInstance3D
@@ -74,6 +74,14 @@ func sec(yeni: String) -> void:
 		if bilgi.nokta.has("fitil"): fitil = Alaz.new(bilgi.nokta, true); silah.add_child(fitil)
 	if fitil: fitil.sondur()
 	oyna("cek")
+# bomba çözerken: çantası olan yan keskiyle, olmayan eliyle
+func cozme(kitli: bool) -> void:
+	sec("pense"); _tel()
+	for a in ["govde", "cene"]: parca[a].visible = kitli
+	if not kitli: oyna("cekelle")
+func _tel() -> void: # her seferinde başka renk kablo
+	var r := randi() % 3
+	for i in 3: parca["tela%d" % i].visible = i == r; parca["telb%d" % i].visible = i == r
 func oyna(k: String, gecis := .06, hiz := 1.0) -> void:
 	if not kit.has_animation(k): return
 	if _hareket in KESILEN and oyn.is_playing(): olay.emit("k_sus")
@@ -85,6 +93,7 @@ func _bitti(k: StringName) -> void:
 	match String(k):
 		"dur", "kur", "hazir", "at", "altat": pass # kurulan bomba yerde, atan el havada kalır
 		"pim": oyna("hazir", .05)
+		"cekelle": oyna("elle", .05)
 		"dolbas", "dolbir":
 			if k == &"dolbir": _tek -= 1
 			oyna("dolbir" if _tek > 0 else "dolsonbos" if _bosdu else "dolson", 0)
@@ -121,10 +130,13 @@ func guncelle(dt: float, d: Dictionary) -> void:
 	# silahın kabzası çevresinde döndür
 	var m := Vector3(.10, -.13, -.24); var b := Basis.from_euler(r); transform = Transform3D(b, y + m - b * m)
 	if oyn.is_playing():
-		_t0 = oyn.current_animation_position
+		var t1 := oyn.current_animation_position
+		if t1 < _t0 - .3: _olaylar = kit.get_animation(_hareket).get_meta("olay", []).duplicate() # dönen hareket başa geldi
+		_t0 = t1
 		while _olaylar.size() and _t0 >= float(_olaylar[0][0]):
 			var o: String = _olaylar[0][1]; _olaylar.remove_at(0); olay.emit(o)
 			if yuz: yuz.olay(o)
+			if o == "tel": _tel()
 			if fitil:
 				if o == "cakmak": fitil.cakmak(true)
 				elif o == "yak": fitil.yak()

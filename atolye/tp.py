@@ -37,7 +37,9 @@ def tempo(kip, a):
 def klipler(I, T, sinif='tufek', cik=True):
     u = ust(T, sinif); L = {}
     for k, kip in (('dur', 'dur'), ('cokdur', 'cokdur')): G, P = dur(I, kip, 72, u); L[k] = (G, P, 24, True)
-    for kip in ('kos', 'yuru', 'cok'):
+    G, P = havada(I, 48, u); L['hava'] = (G, P, 24, True)
+    if os.environ.get('YALNIZ') == 'hava': L = dict(hava=L['hava'])
+    for kip in ('kos', 'yuru', 'cok') if len(L) > 1 else ():
         for a in range(0, 360, 45): F = 20; te = tempo(kip, a); G, P = adim(I, kip, HIZ[kip], a, F, u); L[f'{kip}_{a}'] = (G, P, F / te, True)
     if cik:
         for k, (G, P, fps, d) in L.items(): oyuna.klip(f'tp_{sinif}_{k}', G, fps, d)

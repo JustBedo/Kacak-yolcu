@@ -100,8 +100,8 @@ func _oda(k: float) -> void:
 	if oyn.ag == null: return
 	var kod: String = oyn.oda_kodu(); var faz: String = oyn.d.faz
 	if faz == "bekle":
-		var c := Vector2(size.x / 2, size.y * .36); kutu(c.x - 360 * k, c.y - 70 * k, 720 * k, 262 * k, Color(.03, .035, .045, .84)); kutu(c.x - 360 * k, c.y - 70 * k, 720 * k, 4 * k, Menu.TURUNCU); duz(f_kalin, c, "ARKADAŞINI BEKLİYORSUN", int(40 * k), YAZI, .5)
-		duz(f_kalin, c + Vector2(0, 110 * k), kod if kod else "Kod alınıyor", int((92 if kod else 40) * k), Menu.TURUNCU, .5); duz(f_orta, c + Vector2(0, 160 * k), "Ana menüde KODLA GİR'e basıp bu kodu yazsın", int(24 * k), Color(YAZI, .75), .5)
+		var c := Vector2(size.x / 2, 92 * k); kutu(c.x - 270 * k, c.y, 540 * k, 158 * k, Color(.03, .035, .045, .80)); kutu(c.x - 270 * k, c.y, 540 * k, 3 * k, Menu.TURUNCU); duz(f_kalin, c + Vector2(0, 36 * k), "ARKADAŞINI BEKLİYORSUN", int(27 * k), YAZI, .5)
+		duz(f_kalin, c + Vector2(0, 104 * k), kod if kod else "Kod alınıyor", int((68 if kod else 34) * k), Menu.TURUNCU, .5); duz(f_orta, c + Vector2(0, 139 * k), "Ana menüde KODLA GİR'e basıp bu kodu yazsın", int(20 * k), Color(YAZI, .75), .5)
 	var y := 330 * k # konuşanlar: radarın altında, sırayla
 	for no in oyn.sesli.konusanlar():
 		var q: Dictionary = oyn.satir.get(no, {}); if q.is_empty(): continue
@@ -217,12 +217,12 @@ func _iletiler(k: float) -> void:
 func _is(k: float) -> void:
 	var c: Dictionary = oyn.d.c4
 	if not c.d in ["kur", "coz"] or c.kim != (oyn.ben if oy.canli else oyn.izle.kim.id if oyn.izle.kim else -1): return
-	var x := size.x / 2; var y := size.y * .60; var g := 340 * k; var o := clampf((oyn.an() - c.bas) / c.sure, 0, 1); kutu(x - g / 2 - 14 * k, y - 40 * k, g + 28 * k, 66 * k, ZEMIN); duz(f_orta, Vector2(x - g / 2, y - 12 * k), "Bomba kuruluyor" if c.d == "kur" else "Bomba çözülüyor" + (" (kit)" if c.sure < 6 else ""), int(23 * k), YAZI); duz(f_orta, Vector2(x + g / 2, y - 12 * k), "%.1f" % (c.sure * (1 - o)), int(23 * k), Color(YAZI, .8), 1); kutu(x - g / 2, y, g, 10 * k, Color(1, 1, 1, .16)); kutu(x - g / 2, y, g * o, 10 * k, TK.A if c.d == "kur" else TK.S)
+	var x := size.x / 2; var y := size.y * .37; var g := 340 * k; var o := clampf((oyn.an() - c.bas) / c.sure, 0, 1); kutu(x - g / 2 - 14 * k, y - 40 * k, g + 28 * k, 66 * k, ZEMIN); duz(f_orta, Vector2(x - g / 2, y - 12 * k), "Bomba kuruluyor" if c.d == "kur" else "Bomba çözülüyor" + (" (kit)" if c.sure < 6 else ""), int(23 * k), YAZI); duz(f_orta, Vector2(x + g / 2, y - 12 * k), "%.1f" % (c.sure * (1 - o)), int(23 * k), Color(YAZI, .8), 1); kutu(x - g / 2, y, g, 10 * k, Color(1, 1, 1, .16)); kutu(x - g / 2, y, g * o, 10 * k, TK.A if c.d == "kur" else TK.S)
 # ---- puan tablosu ----
 func _tablo(k: float) -> void:
 	var d := oyn.d; var g := 1120 * k; var x := (size.x - g) / 2; var S := 38 * k; var L := {}
 	for t in ["A", "S"]: L[t] = d.kisi.filter(func(p): return p.tk == t); L[t].sort_custom(func(a, b): return a.puan > b.puan or a.puan == b.puan and a.k > b.k)
-	var u: float = (L.A.size() + L.S.size()) * S + 196 * k; var y := maxf(90 * k, (size.y - u) / 2); kutu(x, y, g, u, Color(.03, .035, .045, .90)); duz(f_kalin, Vector2(x + 28 * k, y + 46 * k), "TAŞHAN", int(34 * k), YAZI); duz(f_orta, Vector2(x + 150 * k, y + 45 * k), "Bomba, %d tur alan kazanır" % d.hedef, int(22 * k), Color(YAZI, .6)); duz(f_kalin, Vector2(x + g - 28 * k, y + 46 * k), "%d. TUR" % d.tur, int(30 * k), Color(YAZI, .85), 1); y += 66 * k; var biz := oyn.tk()
+	var u: float = (L.A.size() + L.S.size()) * S + 196 * k; var y := maxf(90 * k, (size.y - u) / 2); kutu(x, y, g, u, Color(.03, .035, .045, .90)); duz(f_kalin, Vector2(x + 28 * k, y + 46 * k), "TAŞHAN", int(34 * k), YAZI); duz(f_orta, Vector2(x + 150 * k, y + 45 * k), "Bomba, %d tur alan kazanır" % d.hedef, int(22 * k), Color(YAZI, .6)); duz(f_kalin, Vector2(x + g - 28 * k, y + 46 * k), ("Yeni maç %d sn sonra" % maxi(0, ceili(d.son - oyn.an()))) if d.faz == "bitti" else "%d. TUR" % d.tur, int(30 * k), Color(YAZI, .85), 1); y += 66 * k; var biz := oyn.tk()
 	for t in [biz, "S" if biz == "A" else "A"]:
 		kutu(x, y, g, 46 * k, Color(TK[t], .20)); kutu(x, y, 5 * k, 46 * k, TK[t]); duz(f_kalin, Vector2(x + 28 * k, y + 34 * k), str(int(d.skor[t])), int(38 * k), TK[t].lerp(Color.WHITE, .3)); duz(f_kalin, Vector2(x + 84 * k, y + 32 * k), buyuk(Ayar.v.takim[t]), int(28 * k), TK[t].lerp(Color.WHITE, .3))
 		var B := [["Puan", .955], ["Ölüm", .87], ["Asist", .785], ["Öldürme", .69], ["Silah", .52], ["Ping", .40]]

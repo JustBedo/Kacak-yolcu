@@ -25,6 +25,7 @@ var durb := 0 # dürbün basamağı
 var eld := 0 # el bombası: 1 pimi çekili, 2 uzağa, 3 alttan atıyor
 var kul := false
 var kur := false # bombayı kuruyor
+var coz := false # bombayı çözüyor
 var _kur := 0.0
 var _sirt := false
 var canli := false
@@ -67,8 +68,8 @@ func guncelle(an: float, dt: float) -> void:
 	while tam.size() > 2 and tam[1].t <= T: tam.pop_front()
 	var a := tam[0]; var c := tam[1] if tam.size() > 1 else a; var u := clampf((T - a.t) / (c.t - a.t), 0, 1.5) if c.t > a.t else 0.0; var v := minf(u, 1)
 	y = (a.y as Vector3).lerp(c.y, u); h = (a.h as Vector3).lerp(c.h, v); yaw = lerp_angle(a.yaw, c.yaw, v); pitch = lerpf(a.pitch, c.pitch, v); cuk = lerpf(a.cuk, c.cuk, v); yerde = c.yerde; kul = c.kul
-	var elde: String = "c4" if kur else c.sil; bos = c.get("bos", false); durb = c.get("durb", 0)
-	if elde != sil: var ilk := sil == ""; sil = elde; eld = 0; _silah(); if not ilk: k.kol.oyna("kur" if kur else "cek")
+	var elde: String = "c4" if kur else "pense" if coz else c.sil; bos = c.get("bos", false); durb = c.get("durb", 0)
+	if elde != sil: var ilk := sil == ""; sil = elde; eld = 0; _silah(); if not ilk: k.kol.oyna("kur" if kur else ("dur" if b.get("kit", false) else "elle") if coz else "cek")
 	if c.get("eld", 0) != eld:
 		eld = c.get("eld", 0)
 		if eld: k.kol.oyna(["pim", "at", "altat"][eld - 1])
@@ -76,10 +77,10 @@ func guncelle(an: float, dt: float) -> void:
 		dol = c.dol; var tek := Ayar.silah(sil).has("tekTek")
 		if dol: _dolbos = bos; k.kol.oyna("dolbas" if tek else "doldurbos" if bos and Kollar.kayit(k.model, "doldurbos") else "doldur")
 		elif tek: k.kol.yeter(_dolbos)
-	_kur = move_toward(_kur, 1.0 if kur else 0.0, dt / .3)
-	if _kur > 0: var z := smoothstep(0, 1, _kur); cuk = maxf(cuk, z); pitch = lerpf(pitch, -.70, z)
+	_kur = move_toward(_kur, 1.0 if kur or coz else 0.0, dt / .3)
+	if _kur > 0: var z := smoothstep(0, 1, _kur); cuk = maxf(cuk, z); pitch = lerpf(pitch, -.85 if coz else -.70, z)
 	_yy = lerpf(_yy, y.y, 1 - exp(-dt * 18)) if visible and absf(_yy - y.y) < 1.2 and yerde else y.y
-	k.position = Vector3(y.x, _yy, y.z); k.guncelle(dt, h, yaw, pitch, cuk); visible = true; var hz := Vector2(h.x, h.z).length()
+	k.position = Vector3(y.x, _yy, y.z); k.guncelle(dt, h, yaw, pitch, cuk); visible = true; var hz := Vector2(h.x, h.z).length(); k.hava = not yerde and (_hav > .05 or absf(h.y) > 1.2)
 	if yerde and hz > 3.4 and cuk < .5:
 		_yol += hz * dt
 		if _yol > 2.05: _yol = 0; adim.emit(self)
