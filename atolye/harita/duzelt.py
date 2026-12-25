@@ -144,6 +144,17 @@ def tepe(D, adet=8, uz=.33):
                 g, v = KA[q]; p = g['p'][v].astype(float); X = birim(p[2] - p[0]); Y = birim(p[6:].mean(0) - p[:3].mean(0)); Y = birim(Y - (Y @ X) * X); Z = np.cross(X, Y); a = a + don + r.uniform(-.25, .25); e = e + r.uniform(-.12, .12); z = np.array([np.cos(a) * np.cos(e), np.sin(e), np.sin(a) * np.cos(e)]); y = np.array([-np.cos(a) * np.sin(e), np.cos(e), -np.sin(a) * np.sin(e)]); f = r.uniform(-.9, .9); y = y * np.cos(f) + np.cross(z, y) * np.sin(f); x = np.cross(y, z); M = np.array([x, y, z]).T @ np.array([X, Y, Z]); m = p[4]
                 g['p'][v] = ((p - m) @ M.T + o + z * uz * r.uniform(.85, 1.15)).astype('f4'); g['n'][v] = birim(z + [0, .5, 0]).astype('f4'); g['tg'][v, :3] = (g['tg'][v, :3] @ M.T).astype('f4'); n += 1
     return n
+def kilimler(D, one=.069, ust=7.80, silme=6.96):
+    """avlu korkuluğundaki kilimler: taş silmenin önünden sarkar, silme kumaşın içinden geçmez. Üst kenar yerinde kalır, kumaş silmeye kadar açılır, sonra dik iner"""
+    n = 0
+    for (b, m), d in D.items():
+        if not m.startswith('kilim') or not b.startswith('e_han'): continue
+        for h in np.unique(d['h']):
+            i = np.flatnonzero(d['h'] == h); p = d['p'][i]; e = np.ptp(p, 0)
+            if e[1] < 1 or not 6 < p[:, 1].min() < 6.2: continue
+            y = 0 if e[0] < e[2] else 2; k = np.clip((ust - p[:, 1]) / (ust - silme), 0, 1); q = d['n'][i].astype(float); r = np.sign(q[:, y].sum()); q[:, 1] += r * (p[:, 1] > silme - .01) * one / (ust - silme)
+            d['p'][i, y] += (k * one).astype('f4'); d['n'][i] = birim(q).astype('f4'); n += 1
+    return n
 def cevir(D, ad):
     """içi dışına dönük kurulmuş parçalar (ters.json: pencere çerçeveleri, havuz panoları, çanak antenler): yüzü, normali ve teğeti döner, kiri yeniden hesaplanır"""
     from aktar import boya
@@ -156,7 +167,7 @@ def cevir(D, ad):
     for d, v, e in A.values(): d['c'][v, 0] = e['c'][:, 0]; d['c'][v, 3] = e['c'][:, 3]
     return len(A)
 def isle(D):
-    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'saksı tepesi', tepe(D), 'dikiş', dik(D))
+    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'saksı tepesi', tepe(D), 'dikiş', dik(D), 'kilim', kilimler(D))
 if __name__ == '__main__':
     for ad in ('han', 'sokak', 'esya'):
         h = Ham(ad)

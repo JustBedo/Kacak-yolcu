@@ -80,7 +80,7 @@ static func hazir(ad: String) -> Array: # hazır model (glTF) içindeki örgüle
 const PARCA := ["han", "sokak", "esya", "ufuk"] # ufuk: çatıların üstünden görünen şehir (atolye/harita/ufuk.py)
 # Haritayı yükleme ekranıyla parça parça kurar. Yansıma kutuları bir kez çekilir; bunun için hepsini gören bir kamera gerekir
 static func yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahibi çıkar): her beklemeden sonra bakılır
-	var t := s.get_tree(); var p := Perde.new("TAŞHAN"); s.add_child(p); await t.process_frame; await t.process_frame
+	var t := s.get_tree(); var p := Perde.new("TAŞHAN", "Bomba  ·  A ve B alanı", "res://doku/yukle_%d.jpg" % (randi() % 3)); s.add_child(p); await t.process_frame; await t.process_frame
 	if not sag(s): return null
 	var h := Harita.new([]); s.add_child(h); var z := Zerre.new(); z.add_to_group(&"zerre"); h.add_child(z)
 	if "ort" in s and s.ort: s.ort.huzme = true
@@ -125,7 +125,8 @@ func kur(a: String) -> Node3D:
 	var k: Node3D = load(y).instantiate()
 	for o in k.find_children("*", "MeshInstance3D", true, false):
 		for i in o.mesh.get_surface_count(): o.set_surface_override_material(i, malzeme(o.mesh.surface_get_name(i)))
-		if o.name.ends_with("_golge"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		if o.name.ends_with("_golge"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		elif not o.name.ends_with("_yaprak"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # gölgesini bölgenin tek parça gölge örgüsü düşürür
 		if o.name.ends_with("_yaprak"): o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if a == "ufuk": o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for q in k.get_meta(&"nesne", []):

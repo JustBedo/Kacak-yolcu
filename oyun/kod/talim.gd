@@ -78,7 +78,7 @@ func kutu(p: Vector3, b: Vector3, mal: Material, m: String, donme := 0.0) -> voi
 func esya(ad: String, p: Vector3, donme: float, b: Vector3, m: String) -> void:
 	var o: Node3D = load("res://model/%s/%s_2k.gltf" % [ad, ad]).instantiate(); var c := StaticBody3D.new(); c.set_meta(&"m", m); var s := CollisionShape3D.new(); var q := BoxShape3D.new(); q.size = b; s.shape = q; s.position.y = b.y / 2; c.add_child(s); c.add_child(o); c.position = p; c.rotation.y = donme; add_child(c)
 func _alan() -> void:
-	Sis.harita(izgara); var t := get_tree(); var p := Perde.new("TALİM ALANI"); add_child(p); await t.process_frame; await t.process_frame; p.dilim(0, .7); await Depo.yukle(t, p.oran); await Derle.basla(t)
+	Sis.harita(izgara); var t := get_tree(); var p := Perde.new("TALİM ALANI", "Hedefler, sonsuz mermi", "res://doku/ana.jpg"); add_child(p); await t.process_frame; await t.process_frame; p.dilim(0, .7); await Depo.yukle(t, p.oran); await Derle.basla(t)
 	if not is_inside_tree(): return
 	var yer := ph("cobblestone_floor_08", 2.0); var tas := ph("sandstone_blocks_05", 3.0); var tug := ph("white_sandstone_bricks_03", 2.0)
 	kutu(Vector3(0, -.25, 0), Vector3(30, .5, 36), yer, "tas")

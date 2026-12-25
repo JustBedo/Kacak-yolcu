@@ -4,7 +4,7 @@ extends Node
 func _ready() -> void: _oyna(get_tree(), OS.get_cmdline_user_args())
 static func _oyna(t: SceneTree, a: PackedStringArray) -> void:
 	var b := Time.get_ticks_msec(); var yaz := func(x: String): print("%6.1f sn  %s" % [(Time.get_ticks_msec() - b) / 1000.0, x])
-	t.change_scene_to_file.call_deferred("res://ana.tscn"); await t.process_frame; await t.process_frame
+	t.change_scene_to_file.call_deferred(OS.get_environment("ANA") if OS.has_environment("ANA") else "res://ana.tscn"); await t.process_frame; await t.process_frame
 	if "provasiz" in a: Isitma._biten.append(Vector3(41.5, 3.2, 19))
 	yaz.call("menü"); var bek := int(a[2]) if a.size() > 2 else 30
 	for i in bek: await t.process_frame
@@ -19,6 +19,7 @@ static func _oyna(t: SceneTree, a: PackedStringArray) -> void:
 	for i in 6:
 		await t.process_frame; var vr := t.root.get_viewport_rid(); var RS := RenderingServer
 		if "kare" in a: printerr("  kare %d: örgü %d yüzey %d ÇİZİM %d özel %d, görünen nesne %d çizim %d, gölge nesne %d çizim %d" % ([i] + [7, 8, 9, 10].map(func(k): return RS.get_rendering_info(k)) + [[0, 0], [0, 2], [1, 0], [1, 2]].map(func(q): return RS.viewport_get_render_info(vr, q[0], q[1]))))
+	if "bellek" in a: await _bellek(t)
 	yaz.call("oynanıyor, çizerken derlenen program yüklemede %d, oyunda %d" % [onc, say.call() - onc]); yaz.call("pencere kapatılıyor"); t.root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 static func _ayir(t: SceneTree, say: Callable) -> void: # her düğüm, haritada her malzeme sırayla görünür olur
 	var s := t.current_scene; var L := []; var H := {}
@@ -38,3 +39,9 @@ static func _ayir(t: SceneTree, say: Callable) -> void: # her düğüm, haritada
 		await t.process_frame; await RenderingServer.frame_post_draw; var f: Array = hep.call(); f = range(4).map(func(k): return f[k] - o[k])
 		printerr("  örgü %d yüzey %d ÇİZİM %d özel %d  %s (%d) %d ms" % (f + [c[0], c[1].size(), Time.get_ticks_msec() - b]))
 		for m in c[1]: m.visible = false
+static func _bellek(t: SceneTree) -> void: # her kalite basamağında ekran kartı belleği
+	var mb := func() -> Array: return [Performance.RENDER_VIDEO_MEM_USED, Performance.RENDER_TEXTURE_MEM_USED, Performance.RENDER_BUFFER_MEM_USED, Performance.MEMORY_STATIC].map(func(m): return Performance.get_monitor(m) / 1048576.0)
+	for k in 4:
+		Ayarlar.d.kalite = k; Ayarlar.uygula(t.root, t.current_scene.ort)
+		for i in 4: await t.process_frame
+		printerr("  %s: ekran kartı %.0f MB (doku %.0f, tampon %.0f), oyun %.0f MB" % ([Ayarlar.KALITE[k]] + mb.call()))

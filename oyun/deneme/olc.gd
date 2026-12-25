@@ -32,6 +32,7 @@ func _ready() -> void:
 		for q in S: q.sort()
 		var or_: float = S[0].reduce(func(x, y): return x + y) / L.size(); var N := L.size()
 		print("%-11s ortalama %.0f kare/sn, en yavaş %%1: %.0f kare/sn | kart orta %.2f ms, %%99 %.2f ms | işlemci orta %.2f ms, %%99 %.2f ms | en çok çizim çağrısı %d, üçgen %.1f M" % [Ayarlar.KALITE[k], 1000 / or_, 1000 / S[0][int(N * .99)], S[1][N / 2], S[1][int(N * .99)], S[2][N / 2], S[2][int(N * .99)], cc, uu / 1e6])
+		print("   bellek: ekran kartı %.0f MB (doku %.0f, tampon %.0f), oyun %.0f MB" % [Performance.RENDER_VIDEO_MEM_USED, Performance.RENDER_TEXTURE_MEM_USED, Performance.RENDER_BUFFER_MEM_USED, Performance.MEMORY_STATIC].map(func(m): return Performance.get_monitor(m) / 1048576.0))
 		if ad == "tashan": # en ağır bölgeler: 8 metrelik karelerde ekran kartı süresi
 			var B := {}
 			for q in L: var c := Vector2i(int(q[3].x / 8), int(q[3].z / 8)); if not B.has(c): B[c] = []; 

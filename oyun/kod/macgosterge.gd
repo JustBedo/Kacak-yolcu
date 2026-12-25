@@ -37,6 +37,16 @@ func yildiz(p: Dictionary, m: Dictionary) -> void: # turun yıldızı
 	_yil = {"ad": "SEN" if p.id == oyn.ben else p.ad, "tk": p.tk, "x": x, "bas": _z + .5, "son": _z + 5}
 func ac_perde() -> void: _perde = _z + .3 # sahneden oyuna dönüş: karanlıktan açılır
 func ipucu_ver(x: String, sure: float) -> void: _ip = {"x": x, "son": _z + sure}
+static var _yavas := false # uyarı oyun boyunca bir kez verilir
+var _ks := 0 # sayılan kare
+var _kz := 12.0 # sayımın başladığı an
+func _hiz_bak() -> void: # oyun ağır kalıyorsa ne yapılacağını söyler
+	if _yavas or _z < _kz: return
+	_ks += 1
+	if _z < _kz + 10: return
+	var h := _ks / (_z - _kz); _ks = 0; _kz = _z
+	if h > 42 or Ayarlar.d.kalite == 0 or Ayarlar.d.kare and Ayarlar.d.kare < 60 or not get_window().has_focus() or Sahne.denemede(): return
+	_yavas = true; ipucu_ver("Oyun yavaş çalışıyor. Esc'ye bas, Görüntü bölümünde kaliteyi bir basamak indir", 9)
 func sohbet(ad: String, x: String, r: Color) -> void:
 	_soz.append({"ad": ad, "x": x, "r": r, "son": _z + 9})
 	if _soz.size() > 6: _soz.pop_front()
@@ -57,7 +67,7 @@ func _process(dt: float) -> void:
 	if oy.canli: durbun_ciz(oy.durb, oy.sil, Vector2(oy.yaw, oy.pitch), oy.g.h, oy.g.cuk, oy.g.yer, oy.isi, dt)
 	elif z.kim: durbun_ciz(z.durb, z.kim.sil, Vector2(z.kim.yaw, z.kim.pitch), z.kim.h, z.kim.cuk, z.kim.yerde, 0.0, dt)
 	else: mercek.visible = false
-	_z += dt; _kiz = maxf(0, _kiz - dt * 1.1); isaret = maxf(0, isaret - dt * 4)
+	_z += dt; _hiz_bak(); _kiz = maxf(0, _kiz - dt * 1.1); isaret = maxf(0, isaret - dt * 4)
 	for h in _hasar: h.t += dt
 	_hasar = _hasar.filter(func(h): return h.t < 1.1); _olay = _olay.filter(func(o): return _z - o.t < 7); _soz = _soz.filter(func(s): return _z < s.son)
 	var c := float(oyn.env.get("can", 100)) if oy.canli else 100.0; var az := clampf((38 - c) / 38, 0, 1) * (.55 + .12 * sin(_z * 5)); (_ortu.material as ShaderMaterial).set_shader_parameter(&"guc", 0.0 if oyn.kursu and oyn.kursu.acik() else clampf(maxf(_kiz * .9, az), 0, 1)); _k = size.y / 1080.0; queue_redraw()
