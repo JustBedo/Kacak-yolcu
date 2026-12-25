@@ -40,13 +40,14 @@ func ipucu_ver(x: String, sure: float) -> void: _ip = {"x": x, "son": _z + sure}
 static var _yavas := false # uyarı oyun boyunca bir kez verilir
 var _ks := 0 # sayılan kare
 var _kz := 12.0 # sayımın başladığı an
-func _hiz_bak() -> void: # oyun ağır kalıyorsa ne yapılacağını söyler
+func _hiz_bak() -> void: # oyun ağır kalıyorsa önce çözünürlük oranı kendiliğinden iner, yetmezse ne yapılacağını söyler
 	if _yavas or _z < _kz: return
 	if Uyum.sonuc: ipucu_ver(Uyum.sonuc, 9); Uyum.sonuc = ""
 	_ks += 1
 	if _z < _kz + 10: return
-	var h := _ks / (_z - _kz); _ks = 0; _kz = _z
-	if h > (float(OS.get_environment("HIZ")) if OS.has_environment("HIZ") else 42.0) or Ayarlar.d.kalite == 0 or Ayarlar.d.kare and Ayarlar.d.kare < 60 or not get_window().has_focus() or Sahne.denemede() and not OS.has_environment("HIZ"): return
+	var h := _ks / (_z - _kz); _ks = 0; _kz = _z; var az := float(OS.get_environment("HIZ")) if OS.has_environment("HIZ") else 42.0
+	if h > az * 1.2 or Ayarlar.d.kare and Ayarlar.d.kare < 60 or not get_window().has_focus() or Sahne.denemede() and not OS.has_environment("HIZ"): return
+	if Uyum.indir(oyn.get_viewport(), oyn.ort) or h > az or Ayarlar.d.kalite == 0: return
 	_yavas = true; ipucu_ver("Oyun yavaş çalışıyor. Esc'ye bas, Görüntü bölümünde kaliteyi bir basamak indir", 9)
 func sohbet(ad: String, x: String, r: Color) -> void:
 	_soz.append({"ad": ad, "x": x, "r": r, "son": _z + 9})

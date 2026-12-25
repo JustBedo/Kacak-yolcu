@@ -43,6 +43,10 @@ Ana menüde SİLAHLARIM sayfasında her silaha bir desen seçilir. Desenin yeri 
 GÜNCELLEME
 Oyun açılınca GitHub'daki sayfasına yeni sürüm var mı diye bakar, başka bir şey göndermez. Varsa ana menüde "Güncelle" düğmesi çıkar ve yalnız değişen dosyalar iner. Güncellemeden sonra oyun açılmazsa oyunun klasöründeki yama1.pck dosyasını sil. Kurulum programıyla kurduysan klasörü açmak için masaüstündeki simgeye sağ tıkla ve "Dosya konumunu aç" de.
 
+SORUN OLURSA
+Oyun açılmıyor ya da kendiliğinden kapanıyorsa önce ekran kartının sürücüsünü güncelle. Düzelmezse Windows ve R tuşlarına birlikte bas, çıkan kutuya şunu yapıştır: %APPDATA%\Godot\app_userdata\Baskın\logs
+Açılan klasördeki godot.log dosyasını oyunu yapana gönder. İçinde oyunun hataları ve ekran kartının adı yazar.
+
 GEREKENLER
 Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 3 GB boş yer.
-Oyun ağır gelirse AYARLAR ekranından görüntü kalitesini düşür. Müziğin sesi aynı ekranda, Ses sekmesinde.
+Oyun ilk haritada ekran kartının hızını ölçüp görüntü kalitesini ona göre seçer. Beğenmezsen AYARLAR ekranında Görüntü sekmesinden değiştir, bir daha karışmaz. Müziğin sesi aynı ekranda, Ses sekmesinde.

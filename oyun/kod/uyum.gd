@@ -24,6 +24,12 @@ static func yap(s: Sahne, p: Perde) -> void:
 	if ms <= 0: return # bu kart süreyi bildirmiyor
 	d.olcum = RenderingServer.get_video_adapter_name(); Ayarlar._ok = [d.kalite, d.olcek]; Ayarlar.kaydet()
 	if [d.kalite, d.olcek] != ilk: sonuc = "Görüntü kalitesi bu bilgisayara göre %s yapıldı. Esc'ye basıp Görüntü bölümünden değiştirebilirsin" % Ayarlar.KALITE[d.kalite]
+static var _bakiyor := false
+static func indir(vp: Viewport, ort: Ortam) -> bool: # maçta kare sayısı düştü (ısınan dizüstü): ekran kartı yetişemiyorsa çözünürlük oranı bir basamak iner. Dönen: bir daha bakılsın mı
+	if Ayarlar.d.olcum == "elle" or Ayarlar.d.olcek < .65: return false
+	if not _bakiyor: _bakiyor = true; RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true); return true
+	if RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()) < 14: return false # yavaşlık ekran kartından değil
+	Ayarlar.d.olcek = snappedf(Ayarlar.d.olcek - .1, .05); Ayarlar._ok = [Ayarlar.d.kalite, Ayarlar.d.olcek]; Ayarlar.kaydet(); Ayarlar.uygula(vp, ort); print_verbose("Uyum: oran %.2f" % Ayarlar.d.olcek); return true
 static func _olc(s: Sahne) -> float: # en ağır görüntünün ortanca süresi (ms)
 	var t := s.get_tree(); var vp := s.get_viewport(); var no := vp.get_viewport_rid(); var uc := vp.disable_3d; var k := Camera3D.new(); k.fov = Ayarlar.dikey(Ayarlar.d.fov); k.far = 300; s.add_child(k); k.make_current(); vp.disable_3d = false; RenderingServer.viewport_set_measure_render_time(no, true); var en := 0.0
 	for i in BAKIS.size():
@@ -33,5 +39,5 @@ static func _olc(s: Sahne) -> float: # en ağır görüntünün ortanca süresi 
 			if not Harita.sag(s): return 0.0
 			if n >= bos: L.append(RenderingServer.viewport_get_measured_render_time_gpu(no))
 		L.sort(); en = maxf(en, L[L.size() / 2]); print_verbose("Uyum: bakış %d %.1f ms" % [i, L[L.size() / 2]])
-	RenderingServer.viewport_set_measure_render_time(no, false); vp.disable_3d = uc; k.queue_free()
+	RenderingServer.viewport_set_measure_render_time(no, false); _bakiyor = false; vp.disable_3d = uc; k.queue_free()
 	return en if not _sinama else _sinama[0] * [.38, .62, 1.0, 1.7][Ayarlar.d.kalite] * (SABIT + (1 - SABIT) * Ayarlar.d.olcek * Ayarlar.d.olcek)
