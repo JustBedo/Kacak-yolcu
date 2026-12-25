@@ -20,4 +20,4 @@ func _ready() -> void:
 		for i in (6 if n == 0 else 2): await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s%d.png" % [a[4], n]); n += 1; ap.play("k")
-	get_tree().quit()
+	Derle.cik(get_tree())

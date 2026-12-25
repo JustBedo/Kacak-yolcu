@@ -15,4 +15,4 @@ func _ready() -> void:
 			for gr in b.gruplar: var o := MeshInstance3D.new(); o.name = gr; o.mesh = load("res://varlik/s_%s_%s.res" % [ad, gr]); ic.add_child(o); Kaplama.ver(o, ad, Kaplama.kod(int(K[kk]), des, asi)); kut = o.mesh.get_aabb() if kut.size == Vector3.ZERO else kut.merge(o.mesh.get_aabb())
 			ic.position = -kut.get_center(); d.rotation = Vector3(deg_to_rad(aci * .6), deg_to_rad(90 + aci), 0) if aci >= 0 else Vector3(0, deg_to_rad(-90 + aci), 0); d.scale = Vector3.ONE * minf(1.0 / 1.0 * .84 / maxf(kut.size.z, .01), .36 / kut.size.y)
 	for i in 6: await get_tree().process_frame
-	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[0]); get_tree().quit()
+	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[0]); Derle.cik(get_tree())

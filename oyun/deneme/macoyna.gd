@@ -1,5 +1,5 @@
 # Maç sahnesini yazılı komutlarla oynatır ve resim çeker: -- deneme <resim öneki> "komut;komut;..."
-# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | hiz:<kat> | bas (hazırlığı bitir) | isa:<oyuncu>:<x>,<y>,<z>[:<rakip>] | msj:<oyuncu>:<sözlük> | botlar (durumları) | fare:<x>,<y> | yaz:<ifade>
+# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | bas (hazırlığı bitir) | isa:<oyuncu>:<x>,<y>,<z>[:<rakip>] | msj:<oyuncu>:<sözlük> | botlar (durumları) | fare:<x>,<y> | yaz:<ifade>
 extends Node3D
 var _boru := []
 func _ready() -> void:
@@ -41,6 +41,17 @@ func _ready() -> void:
 				var f := []; for k in 5: f.append(y[k] - (_boru[k] if _boru else 0))
 				_boru = y; print("boru %-14s örgü %3d yüzey %3d ÇİZİM %3d özel %3d 2B %3d" % [c[1], f[0], f[1], f[2], f[3], f[4]])
 			"3b": vp.disable_3d = c[1] == "0"
+			"kus": # kus:<sürü>:<uzaklık>: yerdeki güvercinlerin yanına geçer ve onlara bakar
+				var g := Guvercin.hepsi[int(c[1])]; var L := g.kus.filter(func(q): return q.yer >= 0); var or2: Vector3 = L.reduce(func(a2, q): return a2 + q.y, Vector3.ZERO) / L.size(); L.sort_custom(func(a2, b2): return a2.y.distance_to(or2) < b2.y.distance_to(or2))
+				var h2: Vector3 = L[0].y; var en := Vector3.ZERO; var u2 := float(c[2])
+				for i in 16: # görüşü açık yön
+					var d2 := Vector3(cos(i * TAU / 16), 0, sin(i * TAU / 16)) * u2
+					if g._no.has(g._goz(h2 + d2)) and t.w.gorur(h2 + Vector3(0, .5, 0), h2 + d2 + Vector3(0, 1.5, 0)): en = d2; if i > 3: break
+				o.g.y = h2 + en + Vector3(0, .05, 0); o.g.h = Vector3.ZERO; ben.y = o.g.y; o.yaw = atan2(en.x, en.z); o.pitch = -atan2(1.45, u2) * .86; print("güvercin ", h2, " göz ", o.g.y)
+			"gi": # gi:1 kişileri ve silahları eski ışığa (her yerde açık gökyüzü) alır, gi:2 geri verir: karşılaştırma resmi için
+				for m: GeometryInstance3D in t.find_children("*", "GeometryInstance3D", true, false):
+					if c[1] == "1" and m.gi_mode == GeometryInstance3D.GI_MODE_DYNAMIC: m.gi_mode = GeometryInstance3D.GI_MODE_STATIC; m.set_meta("gi", 1)
+					elif c[1] == "2" and m.has_meta("gi"): m.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; m.remove_meta("gi")
 			"kod": # kod:<tuş adı>: gerçek klavye olayı
 				for b in [true, false]: var k := InputEventKey.new(); k.keycode = OS.find_keycode_from_string(c[1]); k.physical_keycode = k.keycode; k.pressed = b; Input.parse_input_event(k); await get_tree().process_frame
 			"dugme": # dugme:<yazısı>: görünen düğmeye basar
@@ -48,7 +59,10 @@ func _ready() -> void:
 				await get_tree().process_frame
 			"kare": # kare:<sn>: karelerin süresi (ms): ortanca, yüzde 99, en uzun beş
 				var L := []; var t1 := Time.get_ticks_usec()
-				for i in int(float(c[1]) * 60): await get_tree().process_frame; var t2 := Time.get_ticks_usec(); L.append((t2 - t1) / 1000.0); t1 = t2
-				L.sort(); print("kare süresi ms: ortanca %.2f  yüzde 99 %.2f  en uzun %s" % [L[L.size() / 2], L[int(L.size() * .99)], str(L.slice(-5))])
+				var tepe := [0.0, ""]
+				for i in int(float(c[1]) * 60):
+					await get_tree().process_frame; var t2 := Time.get_ticks_usec(); var kd := (t2 - t1) / 1000.0; L.append(kd); t1 = t2
+					if kd > tepe[0]: tepe = [kd, "%d. kare, faz %s, an %.2f, kalan %.2f" % [i, t.d.faz, t.an(), float(t.d.get("son", 0)) - t.an()]]
+				L.sort(); print("kare süresi ms: ortanca %.2f  yüzde 99 %.2f  en uzun %s  (%s)" % [L[L.size() / 2], L[int(L.size() * .99)], str(L.slice(-5)), tepe[1]])
 			"yaz": var e := Expression.new(); c[1] = q.strip_edges().split(":", true, 1)[1]; e.parse(c[1], ["t", "o", "ben"]); print(c[1], " = ", e.execute([t, o, ben]))
-	print("bitti ", (Time.get_ticks_msec() - t0) / 1000.0, " sn, faz ", t.d.faz, " skor ", t.d.skor, " ben ", t.bk()); get_tree().quit()
+	print("bitti ", (Time.get_ticks_msec() - t0) / 1000.0, " sn, programlar %.1f sn, faz " % Derle.sure, t.d.faz, " skor ", t.d.skor, " ben ", t.bk()); Derle.cik(get_tree())

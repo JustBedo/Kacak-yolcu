@@ -14,11 +14,13 @@ var _lamba: ORMMaterial3D
 var _yazi := "?"
 var _yanip := 0.0 # yanıp sönen yazının süresi
 func _init(nokta: Dictionary, led: MeshInstance3D, el: bool) -> void:
-	var m := StandardMaterial3D.new(); _yaz("-------"); _t = ImageTexture.create_from_image(_r); m.albedo_color = Color(.02, .02, .02); m.roughness = .22; m.emission_enabled = true; m.emission_texture = _t; m.emission_energy_multiplier = 1.6
-	if el: _el(m)
+	_yaz("-------"); _t = ImageTexture.create_from_image(_r); var m := ekran(el); m.emission_texture = _t
 	var e := MeshInstance3D.new(); var k := QuadMesh.new(); k.size = Vector2(.0835, .0255); e.mesh = k; e.material_override = m; e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; e.rotation.x = EGIM - PI / 2; var p: Array = nokta.ekran; e.position = Vector3(p[0], p[1], p[2]) + e.basis.z * .0014; add_child(e); if el: e.extra_cull_margin = 2
 	_lamba = Malzeme.al("w_c4", el).duplicate(); _lamba.emission = Color(1, .05, .02); _lamba.emission_energy_multiplier = 7; led.set_surface_override_material(0, _lamba)
-func _el(m: BaseMaterial3D) -> void: m.use_fov_override = true; m.fov_override = Elde.ACI; m.use_z_clip_scale = true; m.z_clip_scale = .12
+static func ekran(el: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new(); m.albedo_color = Color(.02, .02, .02); m.roughness = .22; m.emission_enabled = true; m.emission_energy_multiplier = 1.6
+	if el: Malzeme.elde(m)
+	return m
 func yak(a: bool) -> void: _lamba.emission_enabled = a
 func yaz(s: String) -> void: _yanip = 0; _goster(s)
 func _goster(s: String) -> void: if s != _yazi: _yaz(s); _t.update(_r)

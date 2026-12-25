@@ -40,6 +40,7 @@ static func rastgele() -> Dictionary: # botların seçimi
 static func boyali(model: String, grup: String) -> bool: return bilgi(model).get("g", {}).has(grup)
 static func ver(o: MeshInstance3D, model: String, k: int, el := false) -> void:
 	if k <= 0 or not boyali(model, o.name): Malzeme.ver(o, el); return
+	o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	for i in o.mesh.get_surface_count(): o.set_surface_override_material(i, mal(model, k, el))
 static func mal(model: String, k: int, el: bool) -> ShaderMaterial: # aynı kaplamayı taşıyan silahlar malzemeyi paylaşır
 	var an := "%s|%d|%d" % [model, k, int(el)]

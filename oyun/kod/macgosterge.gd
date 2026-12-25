@@ -208,7 +208,7 @@ func _can(k: float) -> void:
 	resim(ikon("can"), x + 2 * k, y - 37 * k, 27 * k, r); duz(f_kalin, Vector2(x + 40 * k, y - 8 * k), str(can), int(50 * k), r); kutu(x + 110 * k, y - 22 * k, 62 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 110 * k, y - 22 * k, .62 * k * can, 6 * k, r)
 	resim(ikon("kask" if e.get("kask") else "zirh"), x + 190 * k, y - 38 * k, 29 * k, Color(YAZI, .95 if zirh else .35)); duz(f_kalin, Vector2(x + 228 * k, y - 8 * k), str(zirh), int(50 * k), Color(YAZI, 1.0 if zirh else .45)); kutu(x + 296 * k, y - 22 * k, 56 * k, 6 * k, Color(1, 1, 1, .16)); kutu(x + 296 * k, y - 22 * k, .56 * k * zirh, 6 * k, YAZI)
 	if e.get("kit"): resim(ikon("kit"), x + 372 * k, y - 42 * k, 32 * k, TK.S)
-	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): duz(f_kalin, Vector2(x - 6 * k, y - 72 * k), Magaza.para(int(e.get("para", 0))), int(32 * k), Color(.62, .87, .50))
+	if oyn.mac == null or oyn.mac.tum_silah.is_empty(): yazi(f_kalin, Vector2(x - 6 * k, y - 72 * k), Magaza.para(int(e.get("para", 0))), int(32 * k), Color(.66, .94, .52))
 func _silahlar(k: float) -> void:
 	var y := size.y - 30 * k; var sx := size.x - 32 * k; var e = oy.mer(); var s := Ayar.silah(oy.sil) if oy.sil else {}
 	if e:
@@ -221,9 +221,11 @@ func _silahlar(k: float) -> void:
 	for i in range(L.size() - 1, -1, -1):
 		var sec: bool = L[i][1] == oy.sil; var r := Color(YAZI, 1.0 if sec else .42); var t := silah_ikon(L[i][1]) if L[i][1] != "c4" else ikon("bomba"); var u := (34.0 if sec else 26.0) * k
 		if L[i][1] == "bicak": u *= .8
-		duz(f_orta, Vector2(sx - 2 * k, y - 2 * k), L[i][0], int(15 * k), Color(r, r.a * .8), 1)
-		if t: resim(t, sx - 22 * k, y - u, u, r if L[i][1] != "c4" else Color(TK.A, r.a), 1)
-		if sec: duz(f_orta, Vector2(sx - 30 * k - u * (t.get_width() / float(t.get_height()) if t else 0.0), y - 4 * k), Ayar.silah(L[i][1]).ad, int(19 * k), Color(YAZI, .85), 1)
+		yazi(f_orta, Vector2(sx - 2 * k, y - 2 * k), L[i][0], int(15 * k), Color(r, r.a * .8), 2)
+		if t:
+			for q in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, 1.5)]: resim(t, sx - 22 * k + q.x * k, y - u + q.y * k, u, Color(0, 0, 0, .34 * r.a), 1) # parlak zeminde de seçilsin
+			resim(t, sx - 22 * k, y - u, u, r if L[i][1] != "c4" else Color(TK.A, r.a), 1)
+		if sec: yazi(f_orta, Vector2(sx - 30 * k - u * (t.get_width() / float(t.get_height()) if t else 0.0), y - 4 * k), Ayar.silah(L[i][1]).ad, int(19 * k), Color(YAZI, .92), 2)
 		y -= u + 13 * k
 # ---- izleme ----
 func _izleme(k: float) -> void:

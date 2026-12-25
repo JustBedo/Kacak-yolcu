@@ -114,13 +114,32 @@ def lekesiz(Y, G, P, r=2, pay=.62):
                 m = np.median(b[:n])
                 if Y[j, i] < m * pay: Z[j, i] = 2
     return Z
+PAR = np.array([.2126, .7152, .0722], 'f4')
+def ac(l):
+    """gölgeyi açma çarpanı: göz gölgeye alışır, oyunda gölgede duran rakip de seçilmeli. Açık gölgedeki zeminde 1,25, duvarda 1,55, en karanlık köşede 2,1"""
+    return np.clip((.70 / (np.maximum(l, 0) + .015)) ** .33, 1, 2.1)
+@nb.njit(parallel=True, cache=True)
+def yonDuzle(Y, c):
+    """yön katmanları 4x4'lük öbeklerle sıkıştırılır: karanlık noktanın yönü görünmez ama öbeğin renklerini bozar, aydınlık komşularının yönüne çekilir"""
+    H, W, K = Y.shape
+    for b in nb.prange(H // 4):
+        for a in range(W // 4):
+            m = np.zeros(K, np.float32); s = 0.
+            for y in range(b * 4, b * 4 + 4):
+                for x in range(a * 4, a * 4 + 4):
+                    s += c[y, x]
+                    for k in range(K): m[k] += c[y, x] * Y[y, x, k]
+            for y in range(b * 4, b * 4 + 4):
+                for x in range(a * 4, a * 4 + 4):
+                    w = c[y, x] / (c[y, x] + .15 * s / 16) if s > 1e-6 else 0.
+                    for k in range(K): o = m[k] / s if s > 1e-6 else .5; Y[y, x, k] = o + (Y[y, x, k] - o) * w
 def yaprakIsik(sh):
     """kart başına ışığı köşe normaline göre çözer: varlik'a gidecek 'isik' dizisi"""
     D = yukle(); k = 0; C = {}
     for a in PARCA:
         for (b, m), d in D[a].items():
             if m != 'yaprak': continue
-            _, i = np.unique(d['h'], return_inverse=True); i = i.reshape(-1); s = sh[k:k + i.max() + 1][i]; k += i.max() + 1; x, y, z = birim(d['n']).T; c = [.886227, 1.023328, .858086, .247708, .429043]; f = np.stack([np.full(len(x), c[0]), c[1] * y, c[1] * z, c[1] * x, c[2] * x * y, c[2] * y * z, c[3] * (3 * z * z - 1), c[2] * x * z, c[4] * (x * x - y * y)], 1); C[a, b] = np.clip(np.einsum('vj,vjc->vc', f, s), 0, 4).astype('f4')
+            _, i = np.unique(d['h'], return_inverse=True); i = i.reshape(-1); s = sh[k:k + i.max() + 1][i]; k += i.max() + 1; x, y, z = birim(d['n']).T; c = [.886227, 1.023328, .858086, .247708, .429043]; f = np.stack([np.full(len(x), c[0]), c[1] * y, c[1] * z, c[1] * x, c[2] * x * y, c[2] * y * z, c[3] * (3 * z * z - 1), c[2] * x * z, c[4] * (x * x - y * y)], 1); C[a, b] = np.clip(np.einsum('vj,vjc->vc', f, s), 0, 4).astype('f4'); C[a, b] *= ac(C[a, b] @ PAR)[:, None]
     pickle.dump(C, open('/tmp/yaprak_isik.pkl', 'wb')); L = np.concatenate(list(C.values())); print('yaprak ışığı: kart', k, 'ortanca', np.round(np.median(L, 0), 3)); yaprakYaz(C)
 def yaprakYaz(C):
     for a in PARCA: np.concatenate([C[q] for q in sorted(C) if q[0] == a] or [np.zeros((0, 3), 'f4')]).tofile(OYUN + f'ham/yi_{a}.bin')
@@ -137,13 +156,14 @@ def topla(r=2, sp=.11):
     NN /= np.maximum(1e-6, np.linalg.norm(NN, axis=2, keepdims=True)); NN[np.abs(NN).sum(2) < .1] = [0, 1, 0]; print('yumuşatma %.0f sn' % (time.time() - t)); An = B[..., :3]; b = B[..., 3:].reshape(H, W, 3, 3); CP = .70710678; M = b.mean(2); al = (An - M) / (1 - CP); c0 = An - al; c0 = np.clip(c0, .40 * An, 1.6 * An + 1e-6); al = An - c0; PSI = np.array([[1, 0], [-.5, .8660254], [-.5, -.8660254]], 'f4'); be = (2 / 3 / CP) * np.einsum('hwkc,k->hwc', b, PSI[:, 0]); ga = (2 / 3 / CP) * np.einsum('hwkc,k->hwc', b, PSI[:, 1]); s_ = np.copysign(1., NN[..., 2]); a_ = -1 / (s_ + NN[..., 2]); c_ = NN[..., 0] * NN[..., 1] * a_; T = np.stack([1 + s_ * NN[..., 0] ** 2 * a_, s_ * c_, -s_ * NN[..., 0]], -1); Bt = np.stack([c_, s_ + NN[..., 1] ** 2 * a_, -NN[..., 1]], -1); L = [np.maximum(An * 0, c0)]
     te = np.sqrt((be ** 2 + ga ** 2).mean(2, keepdims=True)); lim = .46 * An.mean(2, keepdims=True) + 1e-5; k = lim * np.tanh(te / lim) / np.maximum(te, 1e-6); be = be * k; ga = ga * k
     for e in (1, 2, 0): c1 = al * NN[..., e:e + 1] + be * T[..., e:e + 1] + ga * Bt[..., e:e + 1]; L.append(np.clip(c1 / np.maximum(4 * c0, 1e-5) * .5 + .5, 0, 1)) # sıra: y, z, x
-    print('ortanca ışık', np.round(np.median(An[D == 1], 0), 3), 'c0/A', np.round(np.median((c0 / np.maximum(An, 1e-4))[D == 1]), 2)); K = [q.astype('f2') for q in L]; X, Y, Z = sonda_eksen(); nx, ny, nz = len(X), len(Y), len(Z); ns_ = nx * ny * nz; ps_ = F('ps', 'f4', (-1, 27)); pg_ = F('pg', 'f4', (-1,)); yaprakIsik(ps_[ns_:].reshape(-1, 9, 3)); ps = ps_[:ns_].reshape(nx, ny, nz, 27); pg = pg_[:ns_].reshape(nx, ny, nz); iyi = pg < .12; q = np.where(iyi[..., None], ps, 0.); w = iyi.astype('f4')
+    print('ortanca ışık', np.round(np.median(An[D == 1], 0), 3), 'c0/A', np.round(np.median((c0 / np.maximum(An, 1e-4))[D == 1]), 2)); Y1 = np.concatenate(L[1:], 2).astype('f4'); yonDuzle(Y1, np.ascontiguousarray((c0 @ PAR).astype('f4'))); L[0] = L[0] * ac(An @ PAR)[..., None]; L[1:] = [Y1[..., e:e + 3] for e in (0, 3, 6)]; K = [q.astype('f2') for q in L]; X, Y, Z = sonda_eksen(); nx, ny, nz = len(X), len(Y), len(Z); ns_ = nx * ny * nz; ps_ = F('ps', 'f4', (-1, 27)); pg_ = F('pg', 'f4', (-1,)); yaprakIsik(ps_[ns_:].reshape(-1, 9, 3)); ps = ps_[:ns_].reshape(nx, ny, nz, 27); pg = pg_[:ns_].reshape(nx, ny, nz); iyi = pg < .12; q = np.where(iyi[..., None], ps, 0.); w = iyi.astype('f4')
     for _ in range(12): # duvar içindeki sondalar komşularından dolar
         if w.min() > 0: break
         a = np.zeros_like(q); v = np.zeros_like(w)
         for dx, dy, dz, g in ((1, 0, 0, 1), (-1, 0, 0, 1), (0, 0, 1, 1), (0, 0, -1, 1), (1, 0, 1, .7), (1, 0, -1, .7), (-1, 0, 1, .7), (-1, 0, -1, .7), (0, 1, 0, .5), (0, -1, 0, .3)):
             f = lambda m: np.pad(m, [(1, 1)] * 3 + [(0, 0)] * (m.ndim - 3))[1 + dx:1 + dx + nx, 1 + dy:1 + dy + ny, 1 + dz:1 + dz + nz]; o = f((w > 0).astype('f4')) * g; a += f(q) * o[..., None]; v += o
         y_ = (w == 0) & (v > 0); q[y_] = a[y_] / v[y_][:, None]; w[y_] = 1
+    q *= ac(q.reshape(nx, ny, nz, 9, 3)[..., 0, :] * .886227 @ PAR)[..., None]
     print('duvar içi sonda %.0f%%' % (100 * (~iyi).mean())); PP = np.stack(np.meshgrid(X, Y, Z, indexing='ij'), -1).reshape(-1, 3); ix = lambda a, b, c: (a * ny + b) * nz + c; tet, dug = [], []
     def hucre(a, b, c):
         d = np.array([X[a + 1] - X[a], Y[b + 1] - Y[b], Z[c + 1] - Z[c]]); o = np.array([X[a], Y[b], Z[c]]); n0 = len(dug); t = len(tet)

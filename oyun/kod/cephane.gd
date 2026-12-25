@@ -69,10 +69,12 @@ func _surgu(p: Control, ad: String, en: int) -> HSlider:
 	var h := HBoxContainer.new(); h.custom_minimum_size.y = 40; h.add_theme_constant_override("separation", 12); var l := _yaz(ad, 23, Color(Menu.YAZI, .8)); l.custom_minimum_size.x = 112; h.add_child(l); var s := HSlider.new(); s.max_value = en; s.step = 1; s.size_flags_horizontal = SIZE_EXPAND_FILL; s.size_flags_vertical = SIZE_SHRINK_CENTER; s.custom_minimum_size.y = 30; h.add_child(s); var d := _yaz("0", 23, Menu.TURUNCU, _fk); d.custom_minimum_size.x = 34; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(d); p.add_child(h)
 	s.value_changed.connect(func(v): d.text = str(int(v)); if not _kay: _sec(-1, int(_des.value), int(_asi.value))); return s
 func _tikla() -> void: if ses: ses.cal("tikla", .4, 1.2)
+var _hazir := false
 func ac() -> void:
-	visible = true; _vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	visible = true; _vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _vp.disable_3d = not _hazir
 	for a in _sl: _yazi(a)
 	_silah(_s)
+	if not _hazir: await Derle.basla(get_tree()); await Derle.bekle(get_tree()); _hazir = true; _vp.disable_3d = false # ilk açılışta silah, programları bitince görünür
 func kapat() -> void:
 	if not visible: return
 	visible = false; _vp.render_target_update_mode = SubViewport.UPDATE_DISABLED; Ayarlar.kaydet(); kapandi.emit()

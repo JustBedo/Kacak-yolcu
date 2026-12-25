@@ -15,7 +15,7 @@ class Cerceve:
 def cephe(p0, p1, y=0): """(x,z) -> (x,z) duvar çizgisi; dışı p0'dan p1'e giderken sağ el (yukarı bakışta saat yönünün tersi) tarafı"""; a = np.array([p1[0] - p0[0], 0, p1[1] - p0[1]], float); return Cerceve([p0[0], y, p0[1]], a), float(np.hypot(a[0], a[2]))
 def yatay(o=(0, 0, 0)): """zemin çerçevesi: s doğu, h kuzey, d yukarı"""; return Cerceve(o, [1, 0, 0], [0, 0, -1])
 class Sahne:
-    def __init__(k, tohum=7): k.r = np.random.default_rng(tohum); k.yig = defaultdict(list); k.kati = []; k.nesne = []; k.isik = []; k.bolge = 'genel'; k.say = 0; k.ton = .5; k.yog = 1.; k.tek = None; k.oyuk = []; k.raf = []; k.cepheler = []; k.delik = []
+    def __init__(k, tohum=7): k.r = np.random.default_rng(tohum); k.yig = defaultdict(list); k.kati = []; k.nesne = []; k.isik = []; k.bolge = 'genel'; k.say = 0; k.ton = .5; k.yog = 1.; k.tek = None; k.oyuk = []; k.raf = []; k.cepheler = []; k.delik = []; k.kasa = []
     def ekle(k, mal, P, N, U, T, L, kir=0., iki=0., ton=None, hid=None, yog=None):
         """P,N köşe; U metre cinsinden doku yeri; L ışık haritası yeri (metre); hid: köşe başına parça sırası (yoksa hepsi tek parça)"""
         n = len(P)

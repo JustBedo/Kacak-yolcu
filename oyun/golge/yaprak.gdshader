@@ -12,6 +12,7 @@ void vertex() {
 }
 void fragment() {
 	vec4 d = texture(renk, UV); float m = textureQueryLod(renk, UV).y; float k = d.a * (1. + max(0., m - 1.) * .22);
+	if (!IN_SHADOW_PASS) k *= smoothstep(.10, .34, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), VIEW))); // yandan görünen kart çizgi çizgi durur: silinir, yerini öbür kartlar doldurur
 	ALPHA = clamp((k - .5) / max(fwidth(k), .0001) + .5, 0., 1.); ALPHA_SCISSOR_THRESHOLD = .5;
 	vec3 c = d.rgb * mix(.90, 1.55, COLOR.b); c = mix(c, c * vec3(1.25, 1.02, .70), smoothstep(.75, 1., COLOR.b) * .5); c = mix(c, dot(c, vec3(.4, .5, .1)) * vec3(2.1, 1.35, .55), smoothstep(.06, .03, COLOR.b)); // düşmüş yaprak kahverengi
 	float ys = smoothstep(.0, .05, c.g - max(c.r, c.b)); c = mix(c, mix(vec3(dot(c, vec3(.25, .62, .13))), c, .66) * vec3(1.07, .97, .90), ys); // yeşiller tozlu, zeytine çalar

@@ -46,7 +46,7 @@ func _indir() -> void:
 	_inen = 0; _ilerleme = Time.get_ticks_msec(); set_process(true); var y: String = _yama.yol(".iniyor"); var q := await _istek("yama%d.pck" % son.taban, 0, son.boy, y); set_process(false); _inen = -1
 	if q[0] == HTTPRequest.RESULT_SUCCESS and q[1] == 200 and FileAccess.get_sha256(y) == son.ozet and DirAccess.rename_absolute(y, _yama.yol(".yeni")) == OK: hazir = true; _goster("Güncelleme hazır", "Yeniden başlat", _yeniden)
 	else: DirAccess.remove_absolute(y); _goster("Güncelleme inemedi", "Yeniden dene", _indir)
-func _yeniden() -> void: OS.set_restart_on_exit(true, OS.get_cmdline_args()); get_tree().quit()
+func _yeniden() -> void: OS.set_restart_on_exit(true, OS.get_cmdline_args()); Derle.cik(get_tree())
 func _process(_dt: float) -> void:
 	if _h == null: return
 	var b := _h.get_downloaded_bytes(); var n := Time.get_ticks_msec()

@@ -15,8 +15,14 @@ var _saat := 0.0 # sahnenin saati: fizik adımlarıyla ilerler
 func an() -> float: return _saat + Engine.get_physics_interpolation_fraction() / Engine.physics_ticks_per_second
 func kam() -> Camera3D: return oy.kam
 static func denemede() -> bool: return OS.get_cmdline_user_args().has("deneme")
+# Yükleme sırasında 3B çizim kapalıdır (bkz. Derle). uc_boyut: sahne açılmadan önce açık mıydı (sınamalar kapatabilir)
+var uc_boyut := true
+func _exit_tree() -> void: get_viewport().disable_3d = not uc_boyut # yükleme bitmeden çıkılırsa
 func _ready() -> void:
+	uc_boyut = not get_viewport().disable_3d; get_viewport().disable_3d = true
 	Muzik.sus(1.2, "m_menu"); Ayarlar.tavan = 0; Ayarlar.yukle(); Girdi.kur(Ayarlar.d.tuslar); Engine.physics_ticks_per_second = 64; ort = Ortam.new(); add_child(ort); w = Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); ef = Efekt.new(w); add_child(ef); ses = Ses.new(w); add_child(ses); Sis.gunes = ort.gunes.global_basis.z.normalized(); bom = BombaGor.new(ef, ses, an); add_child(bom); await _alan()
+	if not is_inside_tree(): return # yüklenirken kapandı
+	get_viewport().disable_3d = not uc_boyut
 	var o := Oyuncu.new(w, ef); o.bom = bom; add_child(o); ses.dinleyen = o.kam; _sesler(o); _hazirla(o)
 	var c := CanvasLayer.new(); add_child(c); korl = Korluk.new(ses); c.add_child(korl); gos = _gosterge(o); c.add_child(gos); bom.gozum = _gozum; bom.kor.connect(korl.vur); bom.sars = _sars
 	o.firlatti.connect(_firlatti)
@@ -39,7 +45,7 @@ func _ses_cal(a: String, g: float) -> void:
 	if a == "k_sus": ses.sustur("k_don"); ses.sustur("k_cek")
 	else: ses.cal(a, g, 1.0, false) # atış seslerinin yankısı kendi içinde
 func _kesti(b: Dictionary) -> void: ses.cal("k_et" if b.kim != null else Bicak.SES[Dunya.MAL[b.m].ses], .8 if b.kim != null else .6)
-func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.duyar_d = Ayarlar.d.durbun; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps
+func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.duyar_d = Ayarlar.d.durbun; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps; get_tree().call_group(&"zerre", "set_visible", Ayarlar.d.kalite > 0)
 func _unhandled_input(ev: InputEvent) -> void:
 	if oy == null: return
 	if ev is InputEventKey and ev.pressed and not ev.echo:

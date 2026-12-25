@@ -1,6 +1,6 @@
 # Aktarılmış haritada yerinde düzeltme: köşeleri oynatır, sayılarını ve ışık haritasındaki yerlerini değiştirmez.
 # Yüzeylerin birleştiği yerlerdeki gök görünen kıl payı aralıkları kapatır, tabelaları dağıtır.  Sıra: aktar.py, duzelt.py, harita_al.gd
-import sys, json, pickle, numpy as np
+import os, sys, json, pickle, numpy as np
 from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components
@@ -93,6 +93,27 @@ def camlar(D):
             s = np.flatnonzero(no == i); q = p[s]; a = q @ birim(d['tg'][s[0], :3].astype(float) * [1, 0, 1]); y = q[:, 1]; w, h = np.ptp(a), np.ptp(y); r = np.random.default_rng(np.abs(np.round((q.min(0) + q.max(0)) * 5)).astype(int)).random(2)
             d['u'][s] = np.c_[(a - a.min()) / w, (y - y.min()) / h]; d['c'][s] = [w / 4, h / 4, *r]; n += 1
     return n
+TASLAR = ('tas', 'tas2', 'kesme', 'sivatas', 'moloz', 'mermer', 'bazalt', 'kaba', 'kucuk', 'tugla', 'siva', 'sivabeyaz', 'sivaduz', 'sivamavi', 'sivapembe', 'sivasari', 'harc')
+def dik(D, en=.036, duz=.0035):
+    """Karşılıklı duran iki açık kenarın arasından taşın içi, içinden de arkası görünür (kemer içi ile arka pah, sütun gövdesi ile başlık).
+    Yüzeyi kendi düzleminde karşı kenara kadar uzatır; köşe sayısı ve ışık haritasındaki yerler değişmez"""
+    A = [(k, d) for k, d in D.items() if k[1] in TASLAR]; say = np.cumsum([0] + [len(d['p']) for _, d in A]); P = np.concatenate([d['p'] for _, d in A]).astype(float); T = np.concatenate([d['t'] + o for (_, d), o in zip(A, say)]); N = np.concatenate([d['n'] for _, d in A]).astype(float)
+    _, w = np.unique(np.round(P / 2e-4).astype(np.int64), axis=0, return_inverse=True); w = w.reshape(-1); F = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); al = np.linalg.norm(F, axis=1); ok = al > 1e-9; T, F = T[ok], F[ok] / al[ok, None]; F *= np.sign((F * N[T].mean(1)).sum(1))[:, None]
+    k = np.concatenate([T[:, [0, 1, 2]], T[:, [1, 2, 0]], T[:, [2, 0, 1]]]); f = np.tile(np.arange(len(T)), 3); u = np.sort(w[k[:, :2]], 1); u = u[:, 0].astype(np.int64) * (w.max() + 1) + u[:, 1]; _, ix, c = np.unique(u, return_inverse=True, return_counts=True); s = c[ix.reshape(-1)] == 1; k, f = k[s], f[s]
+    a, b, n = P[k[:, 0]], P[k[:, 1]], F[f]; e = b - a; L = np.linalg.norm(e, axis=1); s = L > .02; k, f, a, b, n, e, L = (q[s] for q in (k, f, a, b, n, e, L)); e /= L[:, None]; o = np.cross(e, n); o *= -np.sign(((P[k[:, 2]] - a) * o).sum(1))[:, None]; m = (a + b) / 2
+    J = cKDTree(m).query_pairs(en, output_type='ndarray'); J = np.concatenate([J, J[:, ::-1]]); i, j = J.T; J = J[(L[j] > .4 * L[i]) & (L[j] < 2.5 * L[i]) & (np.abs((e[i] * e[j]).sum(1)) > .97)]; i, j = J.T
+    ters = (e[i] * e[j]).sum(1) < 0; aj, bj = np.where(ters[:, None], b[j], a[j]), np.where(ters[:, None], a[j], b[j]); da, db = aj - a[i], bj - b[i]; q = (np.maximum(np.abs((da * n[i]).sum(1)), np.abs((db * n[i]).sum(1))) < duz) & (np.minimum((da * o[i]).sum(1), (db * o[i]).sum(1)) > .003) & (np.maximum(np.linalg.norm(da, axis=1), np.linalg.norm(db, axis=1)) < en)
+    i, j, da, db = i[q], j[q], da[q], db[q]; u = np.linalg.norm(da, axis=1) + np.linalg.norm(db, axis=1); s = np.argsort(u); i, j, da, db = i[s], j[s], da[s], db[s]; _, s = np.unique(i, return_index=True); i, j, da, db = i[s], j[s], da[s], db[s]
+    hedef = {}; kapali = set(); X = P.copy(); by = {}
+    for v, x in enumerate(w): by.setdefault(x, []).append(v)
+    for i_, j_, p, q in zip(i, j, da, db):
+        if (j_, i_) in kapali: continue # karşılıklı iki yüzeyden biri uzar
+        kapali.add((i_, j_))
+        for v, d in ((k[i_, 0], p), (k[i_, 1], q)):
+            for z in by[w[v]]:
+                if N[z] @ n[i_] > .97: X[z] = P[v] + d; hedef[z] = 1
+    for (_, d), o0, o1 in zip(A, say[:-1], say[1:]): d['p'][:] = X[o0:o1].astype('f4')
+    return len(kapali), len(hedef)
 def kopukYaprak(D):
     """sarmaşıktan ayrı kalmış, duvarda asılı duran birkaç yaprak tek noktada toplanır (köşe sayısı değişmez, görünmez olur)"""
     L = [(k, d, i, d['p'][t].mean(0)) for k, d in D.items() if k[1] == 'yaprak' and not k[0].startswith('e_ot') for i, t in enumerate(d['t'])]
@@ -104,8 +125,19 @@ def kopukYaprak(D):
             for q in j: _, d, u, _ = L[q]; d['p'][d['t'][u]] = o.astype('f4')
             n += len(j)
     return n
+def cevir(D, ad):
+    """içi dışına dönük kurulmuş parçalar (ters.json: pencere çerçeveleri, havuz panoları, çanak antenler): yüzü, normali ve teğeti döner, kiri yeniden hesaplanır"""
+    from aktar import boya
+    A = {}
+    for a, b, m, h in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ters.json'))):
+        if a != ad: continue
+        d = D[b, m]; v = np.flatnonzero(d['h'] == h); f = np.flatnonzero(d['h'][d['t'][:, 0]] == h); d['t'][f] = d['t'][f][:, ::-1].copy(); d['n'][v] *= -1; d['tg'][v, 3] *= -1
+        k = np.full(len(d['p']), -1); k[v] = np.arange(len(v)); c = np.zeros((len(v), 4)); e = dict(p=d['p'][v], n=d['n'][v], t=k[d['t'][f]], c=c); A[b, m, h] = (d, v, e)
+    if A: boya({(q[0] + '#%d' % q[2], q[1]): e for q, (_, _, e) in A.items()}, ek=(D,))
+    for d, v, e in A.values(): d['c'][v, 0] = e['c'][:, 0]; d['c'][v, 3] = e['c'][:, 3]
+    return len(A)
 def isle(D):
-    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D))
+    print('geçit uçları', [uclar(D, *g) for g in GECIT], 'geçit dipleri', [dipler(D, *g) for g in GECIT], 'tabela', tabelalar(D), 'altlık', altlik(D), 'söve', karanlik(D), 'rampa', rampaDibi(D), 'cam', camlar(D), 'kopuk yaprak', kopukYaprak(D), 'dikiş', dik(D))
 if __name__ == '__main__':
     for ad in ('han', 'sokak', 'esya'):
         h = Ham(ad)
@@ -114,6 +146,6 @@ if __name__ == '__main__':
         for q in h.j['yuzey']: g = q['ad']; D[q['bolge'], q['mal']] = dict(p=h.al(g + '_p', 3), n=h.al(g + '_n', 3), u=h.al(g + '_u', 2), c=h.al(g + '_c', 4), tg=h.al(g + '_t', 4), t=h.al(g + '_f', 3)[:, ::-1])
         E = pickle.load(open(f'/tmp/D_{ad}.pkl', 'rb'))
         for k_, d in D.items(): d['h'] = E[k_]['h']; assert np.allclose(d['p'], E[k_]['p'], atol=1e-4)
-        print(ad, end=': '); isle(D); h.j['duzelt'] = 1; b = json.dumps(h.j, ensure_ascii=False).encode(); b += b' ' * (-len(b) % 4); h.bas = b'BSK1' + np.uint32(len(b)).tobytes() + b; h.yaz()
-        for k_, d in D.items(): E[k_]['p'] = d['p'].copy(); E[k_]['u'] = np.c_[d['u'][:, 0], -d['u'][:, 1]]
+        print(ad, end=': '); isle(D); print('   ters dönmüş parça', cevir(D, ad)); h.j['duzelt'] = 1; b = json.dumps(h.j, ensure_ascii=False).encode(); b += b' ' * (-len(b) % 4); h.bas = b'BSK1' + np.uint32(len(b)).tobytes() + b; h.yaz()
+        for k_, d in D.items(): E[k_]['p'] = d['p'].copy(); E[k_]['n'] = d['n'].copy(); E[k_]['t'] = d['t'].copy(); E[k_]['c'] = d['c'].copy(); E[k_]['u'] = np.c_[d['u'][:, 0], -d['u'][:, 1]]
         pickle.dump(E, open(f'/tmp/D_{ad}.pkl', 'wb'))

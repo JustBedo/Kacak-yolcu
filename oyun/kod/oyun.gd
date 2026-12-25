@@ -46,7 +46,7 @@ func _alan() -> void:
 	ag = Ag.su; if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
 	if konuk(): kurulum.merge(ag.kurulum, true)
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
-	Sis.harita("tashan"); harita = await Harita.yukle(self); Guvercin.kur(self, ses, _insanlar)
+	Sis.harita("tashan"); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar)
 func _insanlar() -> Array: # güvercinlerin çekindiği herkes
 	var L := []
 	if oy and oy.canli: L.append([ben, oy.g.y])
@@ -84,6 +84,7 @@ func _hazirla(o: Oyuncu) -> void:
 			for i in int(kurulum.kisi) - (1 if t == kurulum.taraf else 0): botlar.ekle(no, t); no += 1
 func _gosterge(o: Oyuncu) -> Gosterge: var q := MacGosterge.new(o, self); magaza = Magaza.new(q); q.add_child(magaza); telsiz = Telsiz.new(q); q.add_child(telsiz); return q
 func _exit_tree() -> void:
+	super()
 	if mac: mac.haber.disconnect(_haber)
 	if botlar: botlar.birak()
 	if ag: ag.kapat()

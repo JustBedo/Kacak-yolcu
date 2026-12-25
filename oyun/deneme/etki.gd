@@ -39,6 +39,6 @@ func _ready() -> void:
 				vp.disable_3d = false
 				for i in 2: await get_tree().process_frame
 				await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(a[1] + c[1] + ".png"); vp.disable_3d = true; print("resim %s %.1f sn" % [c[1], (Time.get_ticks_msec() - bas) / 1000.0])
-	print("bitti"); get_tree().quit()
+	print("bitti"); Derle.cik(get_tree())
 func _physics_process(dt: float) -> void: t += dt; if kural: kural.tik()
 func _process(dt: float) -> void: if bom: bom.guncelle(dt)

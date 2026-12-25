@@ -30,4 +30,4 @@ func _ready() -> void:
 		if res: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s%d.png" % [a[1], n]); n += 1; get_viewport().disable_3d = true
 		for k in T:
 			if InputMap.has_action(k): Input.action_release(k)
-	print("yer ", o.g.y, " hız ", o.g.h.length(), " mermi ", o.mer(), " hedef ", t.hed.map(func(h): return roundi(h.can))); get_tree().quit()
+	print("yer ", o.g.y, " hız ", o.g.h.length(), " mermi ", o.mer(), " hedef ", t.hed.map(func(h): return roundi(h.can))); Derle.cik(get_tree())

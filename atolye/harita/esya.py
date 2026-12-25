@@ -17,7 +17,7 @@ def sandik(S, x, z, y, b=1.4, h=None, don=0., mal='tahta', kap=None, capraz=True
         g = .13; kutular(S, 'demir', c, [[-w - .003, 0, -.0], [-w - .003, h - g, 0], [w - .035, 0, 0], [w - .035, h - g, 0], [-w, 0, 0], [w - g, 0, 0], [-w, h - .035, 0], [w - g, h - .035, 0]], [[-w + .035, g, .004], [-w + .035, h, .004], [w + .003, g, .004], [w + .003, h, .004], [-w + g, .035, .004], [w, .035, .004], [-w + g, h, .004], [w, h, .004]], .0015, ('arka',), yog=.3)
     c = Cerceve(o.nok([0, h, 0]), o.a, -o.n, o.b); tahtalar(S, kap, c, -W + .01, W - .01, -D + .01, D - .01, .012, .04, .17, .004, dik=False, ton=.08); kutular(S, 'ahsap', c, [[-W * .72 - .05, -D + .02, .01], [W * .72 - .05, -D + .02, .01]], [[-W * .72 + .05, D - .02, .036], [W * .72 + .05, D - .02, .036]], .005, ('arka',))
     if engel: S.engel(o, (-W, 0, -D), (W, h + .015, D), 'ahsap')
-    return o, h + .036
+    S.kasa.append([*np.round(o.nok([0, h / 2 + .002, 0]), 3).tolist(), float(don), round(W - .034, 3), round(h / 2 - .006, 3), round(D - .034, 3)]); return o, h + .036
 def cuval(S, x, z, y, r=.25, h=.52, ic='bah1', mal='cuval', engel=True):
     """ağzı kıvrık baharat çuvalı"""
     f = S.r.uniform(.94, 1.06); o = [x, y, z]; torna(S, mal, [(r * .86, 0), (r * 1.04, h * .12), (r * 1.10 * f, h * .42), (r * 1.02, h * .78), (r * .98, h * .90), (r * 1.08, h * .93), (r * 1.13, h * .97), (r * 1.08, h * 1.02), (r * .97, h * 1.0), (r * .93, h * .90)], o, 14, yog=.5); torna(S, ic, [(r * .95, h * .92), (r * .72, h * 1.02), (r * .42, h * 1.13), (r * .16, h * 1.20), (0, h * 1.215)], o, 14, yog=.5)

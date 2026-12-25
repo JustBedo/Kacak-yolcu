@@ -2,6 +2,7 @@ class_name Depo
 # Bellekte tutulan örgü, hareket, doku ve sesler. Yükleme ekranında hepsi birden okunur: silah değiştirirken ya da ilk bomba patlarken oyun diske takılmaz
 static var _d := {}
 static var hazir := false
+static var _suruyor := false
 static func al(y: String) -> Resource:
 	if not _d.has(y): _d[y] = load(y) if ResourceLoader.exists(y) else null
 	return _d[y]
@@ -24,17 +25,22 @@ static func liste() -> Array:
 	return L.filter(func(y): return not _d.has(y) and ResourceLoader.exists(y))
 # oran: 0-1 ilerleme. Diskten okuma ve kol hareketlerinin hazırlanması arka plandaki iş parçacıklarında yürür
 static func yukle(t: SceneTree, oran: Callable) -> void:
+	while _suruyor: await t.process_frame # yüklenirken çıkıp yeniden giren, ilk okumanın bitmesini bekler
 	if hazir: return
-	hazir = true; var L := liste(); var bek := L.duplicate()
+	_suruyor = true; var L := liste(); var bek := L.duplicate()
 	for y in L: ResourceLoader.load_threaded_request(y)
 	while bek:
 		bek = bek.filter(func(y):
 			if ResourceLoader.load_threaded_get_status(y) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return true
 			_d[y] = ResourceLoader.load_threaded_get(y); return false)
-		oran.call(.7 * (1 - float(bek.size()) / L.size())); await t.process_frame
+		if oran.is_valid(): oran.call(.7 * (1 - float(bek.size()) / L.size()))
+		await t.process_frame
 	var K := []
 	for m: String in modeller(): for k in Elde.KLIP: if _d.get("res://varlik/k_fp_%s_%s.res" % [m, k]): K.append([m, k])
 	var S := []; S.resize(K.size()); var g := WorkerThreadPool.add_group_task(func(i: int) -> void: S[i] = Kollar._oku(K[i][0], K[i][1]), K.size())
-	while not WorkerThreadPool.is_group_task_completed(g): oran.call(.7 + .3 * WorkerThreadPool.get_group_processed_element_count(g) / K.size()); await t.process_frame
+	while not WorkerThreadPool.is_group_task_completed(g):
+		if oran.is_valid(): oran.call(.7 + .3 * WorkerThreadPool.get_group_processed_element_count(g) / K.size())
+		await t.process_frame
 	WorkerThreadPool.wait_for_group_task_completion(g)
 	for i in K.size(): Kollar._kayit["%s_%s" % K[i]] = S[i]
+	hazir = true; _suruyor = false

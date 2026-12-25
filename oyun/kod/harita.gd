@@ -42,7 +42,7 @@ static func malzeme(ad: String) -> Material:
 		"su": var c := ShaderMaterial.new(); c.shader = load("res://golge/su.gdshader"); c.set_shader_parameter(&"benek", load("res://doku/benek.png")); s = c
 		_:
 			var q: Dictionary = _t.get(ad, _t.tas)
-			if q.get("tur") == "duz": var d := StandardMaterial3D.new(); d.albedo_color = Color(q.renk[0], q.renk[1], q.renk[2]).linear_to_srgb(); d.roughness = q.puruz; d.metallic = q.metal; _m[ad] = d; return d
+			if q.get("tur") == "duz": var d := StandardMaterial3D.new(); d.albedo_color = Color(q.renk[0], q.renk[1], q.renk[2]).linear_to_srgb(); d.roughness = q.puruz; d.metallic = q.metal; d.cull_mode = BaseMaterial3D.CULL_DISABLED if ad in ["bakir", "porselen", "camuzak"] else BaseMaterial3D.CULL_BACK; _m[ad] = d; return d
 			var c := ShaderMaterial.new()
 			if q.get("tur") == "yaprak": c.shader = load("res://golge/yaprak.gdshader"); c.set_shader_parameter(&"renk", load("res://doku/h_yaprak_renk.png")); c.set_shader_parameter(&"nor", load("res://doku/h_yaprak_nor.png")); _m[ad] = c; return c
 			c.set_shader_parameter(&"benek", load("res://doku/benek.png"))
@@ -56,7 +56,7 @@ static func malzeme(ad: String) -> Material:
 			for k in ["renk", "nor", "orm"]:
 				if q.doku[0] != "@": c.set_shader_parameter(k, _ph(q.doku, k))
 				elif ResourceLoader.exists("res://doku/h_%s_%s.png" % [q.doku.substr(1), k]): c.set_shader_parameter(k, load("res://doku/h_%s_%s.png" % [q.doku.substr(1), k]))
-			c.set_shader_parameter(&"boy", q.boy); c.set_shader_parameter(&"ton", Vector3(q.ton[0], q.ton[1], q.ton[2])); c.set_shader_parameter(&"doy", q.doy); c.set_shader_parameter(&"iri", q.get("iri", .12)); c.set_shader_parameter(&"metal", q.get("metal", 0.0)); s = c
+			c.set_shader_parameter(&"boy", q.boy); c.set_shader_parameter(&"ton", Vector3(q.ton[0], q.ton[1], q.ton[2])); c.set_shader_parameter(&"doy", q.doy); c.set_shader_parameter(&"iri", q.get("iri", .12)); c.set_shader_parameter(&"metal", q.get("metal", 0.0)); c.set_shader_parameter(&"ic", .45 if ad == "comlek" else .10); s = c
 	_m[ad] = s; return s
 static var _n := {}
 const TON := {"covered_car": Color(1.75, 1.62, 1.42)} # hazır modelde renk çarpanı
@@ -79,27 +79,50 @@ static func hazir(ad: String) -> Array: # hazır model (glTF) içindeki örgüle
 	return _n[ad]
 const PARCA := ["han", "sokak", "esya", "ufuk"] # ufuk: çatıların üstünden görünen şehir (atolye/harita/ufuk.py)
 # Haritayı yükleme ekranıyla parça parça kurar. Yansıma kutuları bir kez çekilir; bunun için hepsini gören bir kamera gerekir
-static func yukle(s: Node3D) -> Harita:
-	var t := s.get_tree(); var p := Perde.new("TAŞHAN"); s.add_child(p); await t.process_frame; await t.process_frame; var h := Harita.new([]); s.add_child(h)
-	await Depo.yukle(t, func(x): p.oran(.25 * x))
-	for i in PARCA.size(): h.ekle(PARCA[i]); p.oran(.25 + .30 * (i + 1) / PARCA.size()); await t.process_frame; await t.process_frame
-	h.isik(); p.oran(.6); await t.process_frame
+static func yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sahibi çıkar): her beklemeden sonra bakılır
+	var t := s.get_tree(); var p := Perde.new("TAŞHAN"); s.add_child(p); await t.process_frame; await t.process_frame
+	if not sag(s): return null
+	var h := Harita.new([]); s.add_child(h); var z := Zerre.new(); z.add_to_group(&"zerre"); h.add_child(z)
+	if "ort" in s and s.ort: s.ort.huzme = true
+	p.dilim(0, .25); await Depo.yukle(t, p.oran); await Derle.basla(t)
+	if not sag(s): return null
+	# parçalar 3B çizim kapalıyken kurulur, programları bitince eklenir (bkz. Derle)
+	p.dilim(.25, .4); var gor := s.get_viewport(); var kapali: bool = not s.uc_boyut if s is Sahne else gor.disable_3d; gor.disable_3d = true; var K: Array[Node3D] = []
+	for i in PARCA.size():
+		K.append(h.kur(PARCA[i])); p.oran((i + 1.0) / PARCA.size()); await t.process_frame
+		if not sag(s): _birak(K); return null
+	await Derle.bekle(t, p)
+	if not sag(s): _birak(K); return null
+	gor.disable_3d = kapali; p.dilim(.4, .6); print_verbose("Harita: parçalar ekleniyor")
+	for i in K.size():
+		h.add_child(K[i]); p.oran((i + 1.0) / K.size()); await t.process_frame; await t.process_frame
+		if not sag(s): _birak(K); return null
+	p.dilim(.6, 1); print_verbose("Harita: ışık"); h.isik(); await t.process_frame
+	if not sag(s): return null
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
-		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; s.add_child(k); k.make_current(); var vp := s.get_viewport(); vp.use_occlusion_culling = false; var e := vp.mesh_lod_threshold; vp.mesh_lod_threshold = 12
+		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12
 		for i in n:
 			await t.process_frame
-			if i % 6 == 0: p.oran(.6 + .4 * i / n)
-		vp.mesh_lod_threshold = e; vp.use_occlusion_culling = true; k.queue_free()
-	if s is Sahne: await Isitma.yap(s)
+			if not sag(s): break
+			if i % 6 == 0: p.oran(float(i) / n)
+		gor.mesh_lod_threshold = e; gor.use_occlusion_culling = true
+		if not sag(s): return null
+		k.queue_free()
+	if s is Sahne: await Isitma.yap(s, p)
+	if not sag(s): return null
 	p.queue_free(); return h
+static func sag(s) -> bool: return is_instance_valid(s) and s.is_inside_tree()
+static func _birak(K: Array[Node3D]) -> void: # sahneye giremeden kalan parçalar
+	for i in K.size(): if is_instance_valid(K[i]) and not K[i].is_inside_tree(): K[i].queue_free()
 var isiklar := [] # [yer, renk, güç, menzil]
 func _init(parcalar: Array) -> void:
 	for a in parcalar: ekle(a)
 	if parcalar: isik()
-func ekle(a: String) -> void:
+func ekle(a: String) -> void: add_child(kur(a))
+func kur(a: String) -> Node3D:
 	var y := "res://varlik/h_%s.scn" % a
-	if not ResourceLoader.exists(y): push_error("harita parçası yok: " + a); return
-	var k: Node3D = load(y).instantiate(); add_child(k)
+	if not ResourceLoader.exists(y): push_error("harita parçası yok: " + a); return Node3D.new()
+	var k: Node3D = load(y).instantiate()
 	for o in k.find_children("*", "MeshInstance3D", true, false):
 		for i in o.mesh.get_surface_count(): o.set_surface_override_material(i, malzeme(o.mesh.surface_get_name(i)))
 		if o.name.ends_with("_golge"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -109,6 +132,13 @@ func ekle(a: String) -> void:
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(q.don)).scaled(Vector3.ONE * float(q.olcek)), Vector3(q.yer[0], q.yer[1], q.yer[2]))
 		for m in hazir(q.ad): var o := MeshInstance3D.new(); o.mesh = m[0]; o.transform = t * m[1]; o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; o.visibility_range_end = 70.0; k.add_child(o)
 	for q in k.get_meta(&"isik", []): isiklar.append([Vector3(q.yer[0], q.yer[1], q.yer[2]), Color(q.renk[0], q.renk[1], q.renk[2]), q.guc, q.menzil])
+	if a == "esya": k.add_child(_kasalar())
+	return k
+# sandıkların içindeki karanlık kutular: tahtaların arasından güneşli zemin görünmesin (atolye/harita/kasaici.py)
+static func _kasalar() -> MultiMeshInstance3D:
+	var L: Array = JSON.parse_string(FileAccess.get_file_as_string("res://veri/kasa.json")); var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = BoxMesh.new(); m.mesh.size = Vector3.ONE * 2; m.instance_count = L.size()
+	for i in L.size(): var q: Array = L[i]; m.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(q[3])) * Basis.from_scale(Vector3(q[4], q[5], q[6])), Vector3(q[0], q[1], q[2])))
+	var o := MultiMeshInstance3D.new(); o.multimesh = m; o.material_override = malzeme("karanlik"); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return o
 func isik() -> void:
 	if ResourceLoader.exists("res://varlik/isik.res"): var g := LightmapGI.new(); g.name = "Isik"; g.light_data = load("res://varlik/isik.res"); add_child(g)
 # yansıma kutuları: [orta, boy, kapalı mı]

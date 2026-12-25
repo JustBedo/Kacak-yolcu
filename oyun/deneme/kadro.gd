@@ -10,4 +10,4 @@ func _ready() -> void:
 		await get_tree().process_frame
 	get_viewport().disable_3d = false
 	for f in 3: await get_tree().process_frame
-	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[2]); get_tree().quit()
+	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[2]); Derle.cik(get_tree())

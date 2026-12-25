@@ -24,6 +24,6 @@ func _ready() -> void:
 	get_viewport().disable_3d = false
 	for f in 3: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(a[2]); get_tree().quit()
+	get_viewport().get_texture().get_image().save_png(a[2]); Derle.cik(get_tree())
 func _adim(L: Array, yon: float, dt: float) -> void:
 	for l in L: var q: PackedStringArray = l[1]; l[0].guncelle(dt, Basis(Vector3.UP, yon) * Vector3(float(q[0]), 0, -float(q[1])), yon, float(q[3]), float(q[2]))

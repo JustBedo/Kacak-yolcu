@@ -1,13 +1,13 @@
 # Denetim: oyuncunun gidebildiği her yerden bakıp arkası boş yüzeyleri ve delikleri bulur
 #   python denetle.py [ışın] -> en çok görünen kusurların listesi, /tmp/gezinti.npy (gidilebilen zemin)
-import sys, pickle, numpy as np, trimesh, nesnekati
+import sys, os, pickle, numpy as np, trimesh, nesnekati
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 PARCA = ('han', 'sokak', 'esya')
 def yukle(atla=('golge', 'yaprak'), model=True):
     P, T, B, N = [], [], [], []; k = 0
     for a in PARCA:
-        for (b, m), d in pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')).items():
+        for (b, m), d in pickle.load(open(f"{os.environ.get('D_YOL', '/tmp')}/D_{a}.pkl", 'rb')).items():
             if m in atla: continue
             P.append(d['p']); T.append(d['t'] + k); k += len(d['p']); B += [(f'{a}/{b}', m)] * 1; N.append(np.full(len(d['t']), len(B) - 1))
         for q in pickle.load(open(f'/tmp/C_{a}.pkl', 'rb'))['nesne'] if model else ():

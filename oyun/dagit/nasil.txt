@@ -2,10 +2,11 @@
 Taşhan haritasında bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır.
 
 AÇMAK İÇİN
-1. İndirdiğin zip dosyasına sağ tıkla ve "Tümünü ayıkla" de. Oyunu zipin içinden çalıştırma.
-2. Açılan klasördeki Baskin.exe dosyasına çift tıkla. Baskin.pck aynı klasörde kalmalı, oyunun haritası ve sesleri onun içinde.
-3. Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı oyunu yapan arkadaşından aldıysan "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma.
-4. Güvenlik duvarı sorarsa özel ağlar için izin ver. Aynı evdeki ya da okuldaki arkadaşların odanı böyle görür.
+Kurulum programıyla (BaskinKur.exe): çift tıkla, İleri düğmesiyle ilerle. Yönetici parolası istemez. Oyun masaüstündeki Baskın simgesinden açılır, Windows ayarlarındaki uygulama listesinden kaldırılır.
+Zip dosyasıyla (Baskin.zip): sağ tıkla ve "Tümünü ayıkla" de, açılan klasördeki Baskin.exe dosyasına çift tıkla. Oyunu zipin içinden çalıştırma. Baskin.pck aynı klasörde kalmalı, oyunun haritası ve sesleri onun içinde.
+Oyun imzalı bir şirket programı olmadığı için Windows ilk açılışta uyarı gösterebilir. Dosyayı oyunu yapan arkadaşından aldıysan "Ek bilgi" yazısına, sonra "Yine de çalıştır" düğmesine bas. Başka bir yerden bulduysan açma.
+Güvenlik duvarı sorarsa özel ağlar için izin ver. Aynı evdeki ya da okuldaki arkadaşların odanı böyle görür.
+Haritanın ilk yüklenişi uzun sürebilir: oyun o sırada ekran kartını hazırlar. Sonraki açılışlar daha kısa sürer.
 
 ARKADAŞLARLA OYNAMAK
 1. Bir kişi ODA KUR düğmesine basar. Ekranda beş harfli bir oda kodu çıkar.
@@ -39,7 +40,7 @@ SİLAH KAPLAMALARI
 Ana menüde SİLAHLARIM sayfasında her silaha bir desen seçilir. Desenin yeri ve aşınması da ayarlanır. Hepsi baştan açıktır. Seçtiğin kaplamayı odadaki herkes görür, silahı yere bırakırsan alan kişide kalır.
 
 GÜNCELLEME
-Oyun açılınca GitHub'daki yayın sayfasına yeni sürüm var mı diye bakar, başka bir şey göndermez. Varsa ana menüde "Güncelle" düğmesi çıkar ve yalnız değişen dosyalar iner. Güncellemeden sonra oyun açılmazsa klasördeki yama1.pck dosyasını sil.
+Oyun açılınca GitHub'daki yayın sayfasına yeni sürüm var mı diye bakar, başka bir şey göndermez. Varsa ana menüde "Güncelle" düğmesi çıkar ve yalnız değişen dosyalar iner. Güncellemeden sonra oyun açılmazsa oyunun klasöründeki yama1.pck dosyasını sil. Kurulum programıyla kurduysan klasörü açmak için masaüstündeki simgeye sağ tıkla ve "Dosya konumunu aç" de.
 
 GEREKENLER
 Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 2 GB boş yer.

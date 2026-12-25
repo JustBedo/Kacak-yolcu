@@ -14,4 +14,4 @@ func _ready() -> void:
 	g.material_override = m; add_child(g); var yk := float(a[2]) if a.size() > 2 else 1.0
 	var kam := Camera3D.new(); add_child(kam); kam.fov = 30.0 / yk; var ac := deg_to_rad(float(a[1])) if a.size() > 1 else 0.0; kam.position = Vector3(sin(ac) * 2.6, .75, cos(ac) * 2.6); kam.look_at(Vector3(0, .32, 0) if yk < 1.5 else Vector3(-.3, .12, 0)); get_viewport().msaa_3d = Viewport.MSAA_4X
 	for i in 6: await get_tree().process_frame
-	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[0]); get_tree().quit()
+	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(a[0]); Derle.cik(get_tree())

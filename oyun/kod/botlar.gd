@@ -7,6 +7,7 @@ var l := {} # id -> Bot
 # A: hedef alan, tarz, git: alana giriliyor, en_gec: giriş için son an. S.al: alan -> {k: uyarı gücü, t: son haber}
 var tahta := {"A": {"hedef": "A", "tarz": "yavas", "git": true, "en_gec": 0.0}, "S": {"al": {}}}
 var _bak_t := 0.0
+var _hak := 0 # bu adımda kalan karar hakkı
 var alanlar := {} # bomba alanı -> kurulabilecek noktalar
 var takilan := {} # yol ağı denetimi: botların takıldığı yerler
 func _init(m: Mac, seviye := 2) -> void:
@@ -184,4 +185,9 @@ func tik(n: float, dt: float) -> void:
 			if uz < s.r: b.duy(s, uz, n)
 	if n > _bak_t: _bak_t = n + .4; _giris(n)
 	while _yanit and n >= _yanit[0].t: var q: Dictionary = _yanit.pop_front(); if q.b.p.canli: mac.soyle(q.b.p, q.k)
+	_hak = 2
 	for b: Bot in l.values(): b.tik(n, dt)
+# yol araması pahalı: tur başında hepsi aynı adımda karar verince oyun takılıyordu, adım başına en çok iki karar
+func sira() -> bool:
+	_hak -= 1
+	return _hak >= 0

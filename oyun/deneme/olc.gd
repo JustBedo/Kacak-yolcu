@@ -12,7 +12,7 @@ func _ready() -> void:
 	while t.oy == null: await get_tree().process_frame
 	var o := t.oy; o.set_process(false); o.set_physics_process(false); var vp := get_viewport(); RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true); DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0
 	for i in TUR.size() - 1: _u.append(_u[-1] + TUR[i].distance_to(TUR[i + 1]))
-	print("ekran kartı: ", RenderingServer.get_video_adapter_name(), " | çözünürlük: ", vp.get_visible_rect().size, " | pencere: ", DisplayServer.window_get_size(), " | yükleme %.1f sn" % ((Time.get_ticks_msec() - t0) / 1000.0), " | ekran kartı belleği %d MB" % (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576))
+	print("ekran kartı: ", RenderingServer.get_video_adapter_name(), " | çözünürlük: ", vp.get_visible_rect().size, " | pencere: ", DisplayServer.window_get_size(), " | yükleme %.1f sn, bunun %.1f sn'si ekran kartı programları" % [(Time.get_ticks_msec() - t0) / 1000.0, Derle.sure], " | ekran kartı belleği %d MB" % (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576))
 	for i in 90: await get_tree().process_frame
 	var sn := (float(a[3]) if a.size() > 3 else (20.0 if ad == "tashan" else 7.0)) * 1e6
 	for k in (Array(a[2].split(",")).map(func(x): return int(x)) if a.size() > 2 else range(4)):
@@ -38,4 +38,4 @@ func _ready() -> void:
 			for q in L: B[Vector2i(int(q[3].x / 8), int(q[3].z / 8))].append(maxf(q[1], q[2]))
 			var K := B.keys().map(func(c): B[c].sort(); return [B[c][B[c].size() / 2], c]); K.sort_custom(func(x, y): return x[0] > y[0]); print("   en ağır yerler: ", ", ".join(K.slice(0, 5).map(func(q): return "(%d,%d) %.2f ms" % [q[1].x * 8 + 4, q[1].y * 8 + 4, q[0]])))
 		await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_jpg("%s/olc_%d.jpg" % [kl, k], .9)
-	print("bitti"); get_tree().quit()
+	print("bitti"); Derle.cik(get_tree())

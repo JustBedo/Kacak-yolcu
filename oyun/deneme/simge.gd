@@ -11,4 +11,4 @@ func _ready() -> void:
 	for f in 60: k.guncelle(1 / 60.0, Vector3.ZERO, yaw, eg, 0.0); await get_tree().process_frame
 	vp.disable_3d = false
 	for f in 12: await get_tree().process_frame
-	await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(a[1]); print("resim ", Time.get_ticks_msec() / 1000); get_tree().quit()
+	await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_png(a[1]); print("resim ", Time.get_ticks_msec() / 1000); Derle.cik(get_tree())

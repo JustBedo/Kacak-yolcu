@@ -20,4 +20,4 @@ func _ready() -> void:
 		vp.scaling_3d_scale = 1.0
 		for f in 3: await get_tree().process_frame
 		await RenderingServer.frame_post_draw; vp.get_texture().get_image().save_jpg("%s_%d.jpg" % [a[1], no], .95); print("resim ", no, " ", Time.get_ticks_msec() / 1000); no += 1
-	get_tree().quit()
+	Derle.cik(get_tree())
