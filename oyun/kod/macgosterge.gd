@@ -13,6 +13,7 @@ var _olay := [] # {m, t}
 var _ileti := {} # {a, b, son, bas, r}
 var _ip := {} # {x, son}
 var _hasar := [] # {yon, t, h}
+var _yil := {} # turun yıldızı: {ad, tk, x, bas, son}
 var _soz := [] # {ad, x, r, son}
 var _kiz := 0.0
 var _z := 0.0
@@ -29,6 +30,10 @@ func silah_ikon(a: String) -> Texture2D:
 	return _ikon[k]
 # ---- dışarıdan gelenler ----
 func mesaj(a: String, b: String, sure: float, r := YAZI) -> void: _ileti = {"a": a, "b": b, "bas": _z, "son": _z + sure, "r": r}
+func yildiz(p: Dictionary, m: Dictionary) -> void: # turun yıldızı
+	var x: String = {"cozuldu": "Bombayı çözdü", "patladi": "Bombayı kurdu"}.get(m.neden, "")
+	if m.neden == "patladi" and m.enk > 1 or x == "": x = "%d öldürme" % m.enk if m.enk else "En çok puan"
+	_yil = {"ad": "SEN" if p.id == oyn.ben else p.ad, "tk": p.tk, "x": x, "bas": _z + .5, "son": _z + 5}
 func ipucu_ver(x: String, sure: float) -> void: _ip = {"x": x, "son": _z + sure}
 func sohbet(ad: String, x: String, r: Color) -> void:
 	_soz.append({"ad": ad, "x": x, "r": r, "son": _z + 9})
@@ -62,6 +67,8 @@ func _draw() -> void:
 	if oy.canli: _can(k); _silahlar(k)
 	elif not biten: _izleme(k)
 	if not oyn.magaza.visible: _iletiler(k)
+	if _yil and _z > _yil.bas and _z < _yil.son and not oyn.magaza.visible: _yildizi(k)
+	if oyn.dokum and not biten and (not oy.canli or d.faz == "son") and not Input.is_action_pressed("skor"): _dokum(k)
 	_is(k); _sohbet(k); _oda(k)
 	if fps_goster: yazi(f_orta, Vector2(size.x - 14 * k, size.y - 10 * k), "%d kare/sn" % Engine.get_frames_per_second(), int(17 * k), Color(YAZI, .55), 2)
 	if Input.is_action_pressed("skor") and oy.girdi or biten: _tablo(k)
@@ -127,13 +134,16 @@ func _dostlar(k: float) -> void:
 			if not yazilan.any(func(z): return z.intersects(kt)): yazilan.append(kt); yazi(f_orta, p - Vector2(0, b * 1.15 + 7 * k), o.b.ad, int(18 * k), Color(r, al), 1)
 # ---- takımın işaretleri: iğnenin ucu işaretlenen yerdedir, ekran dışındaysa kenarda okla gösterilir ----
 func _isaretler(k: float) -> void:
-	var K := oyn.kam(); var n := oyn.an(); var c := size / 2
+	var K := oyn.kam(); var n := oyn.an(); var c := size / 2; var kenar: Array[Vector2] = []
 	for i in oyn.isaretler.keys():
 		var q: Dictionary = oyn.isaretler[i]; var p: Dictionary = oyn.satir.get(i, {})
 		if n > q.son or p.is_empty(): oyn.isaretler.erase(i); continue
 		var yas: float = maxf(0, n - q.bas); var al := clampf((q.son - n) * 1.6, 0, 1); var r: Color = KIRMIZI if q.k else RENK[mini(p.renk, RENK.size() - 1)]; var yr := K.global_transform.affine_inverse() * (q.y as Vector3)
 		var v := K.unproject_position(q.y) - c if yr.z < -.05 else Vector2(yr.x, -yr.y).normalized() * size.length(); var s := size / 2 - Vector2(120, 150) * k; var tas := maxf(absf(v.x) / s.x, absf(v.y) / s.y)
-		if tas > 1: v /= tas
+		if tas > 1: # kenardaki işaretler üst üste binmez
+			var yatay := absf(v.x) / s.x > absf(v.y) / s.y; v /= tas
+			while kenar.any(func(z): return z.distance_to(v) < 62 * k): v += Vector2(0, 64 * k) if yatay else Vector2(96 * k, 0)
+			kenar.append(v)
 		var b := 17 * k * (1 + .9 * exp(-yas * 9)); var e := c + v; var m := e if tas > 1 else e - Vector2(0, b * 1.75)
 		if tas <= 1 and m.distance_to(c) < 80 * k and oy.canli and yas > 1: al *= .40
 		var on := v.normalized() if tas > 1 else Vector2(0, 1); var yan := Vector2(-on.y, on.x); var P := PackedVector2Array([m + on * b * 1.72, m + on * b * .72 + yan * b * .66, m + on * b * .72 - yan * b * .66])
@@ -233,6 +243,27 @@ func _iletiler(k: float) -> void:
 			_: if oyn.yakin: ip = "E: %s" % Ayar.silah(oyn.yakin.s).ad
 	if ip == "" and oyn.d.faz == "don" and not oyn.magaza.visible and Magaza.acik(oyn): ip = "B: Satın al"
 	if ip: var g := en(f_orta, ip, int(25 * k)) + 44 * k; kutu(x - g / 2, size.y * .735, g, 42 * k, ZEMIN); duz(f_orta, Vector2(x, size.y * .735 + 29 * k), ip, int(25 * k), YAZI, .5)
+# turu kazandıran oyuncunun kartı, büyük yazının altında
+func _yildizi(k: float) -> void:
+	var a := clampf(minf((_yil.son - _z) * 2, (_z - _yil.bas) * 4), 0, 1); var g := maxf(420 * k, en(f_kalin, _yil.ad, int(34 * k)) + en(f_orta, _yil.x, int(23 * k)) + 150 * k); var u := 68 * k; var x := size.x / 2 - g / 2 + (1 - a) * 30 * k; var y := size.y * .215 + 72 * k; var r: Color = TK[_yil.tk]
+	kutu(x, y, g, u, Color(.03, .035, .045, .86 * a)); kutu(x, y, 5 * k, u, Color(r, a)); var c := Vector2(x + 42 * k, y + u / 2); var P := PackedVector2Array(); var d: float = (_z - _yil.bas) * .5
+	for i in 10: P.append(c + Vector2.from_angle(TAU * i / 10 - PI / 2 + .25 * sin(d * 3) * exp(-d * 2)) * (22.0 if i % 2 == 0 else 9.4) * k)
+	draw_colored_polygon(P, Color(1, .80, .28, a)); duz(f_orta, Vector2(x + 78 * k, y + 24 * k), "TURUN YILDIZI", int(17 * k), Color(1, .80, .28, .9 * a)); duz(f_kalin, Vector2(x + 78 * k, y + 56 * k), _yil.ad, int(34 * k), Color(r.lerp(Color.WHITE, .45), a)); duz(f_orta, Vector2(x + g - 20 * k, y + 54 * k), _yil.x, int(23 * k), Color(YAZI, .85 * a), 1)
+# ölünce ve tur sonunda: kime ne kadar vurdun, kimden ne yedin
+func _dokum(k: float) -> void:
+	var L: Array = oyn.dokum.keys().filter(func(i): return oyn.satir.has(i)); L.sort_custom(func(a, b): return oyn.dokum[a][0] + oyn.dokum[a][2] > oyn.dokum[b][0] + oyn.dokum[b][2]); L = L.slice(0, 5)
+	if L.is_empty(): return
+	var g := 400 * k; var S := 34 * k; var x := size.x - 20 * k - g; var y := size.y * .40; kutu(x, y, g, 40 * k + L.size() * S + 6 * k, Color(.03, .035, .045, .74)); kutu(x, y, g, 3 * k, Menu.TURUNCU); duz(f_kalin, Vector2(x + 16 * k, y + 29 * k), "HASAR", int(22 * k), YAZI)
+	for q in [["Verdiğin", .66], ["Aldığın", .88]]: duz(f_orta, Vector2(x + g * q[1], y + 28 * k), q[0], int(18 * k), Color(YAZI, .6), .5)
+	y += 40 * k
+	for i in L:
+		var p: Dictionary = oyn.satir[i]; var q: Array = oyn.dokum[i]; var ol: bool = not p.canli; duz(f_orta, Vector2(x + 16 * k, y + 24 * k), p.ad, int(21 * k), Color((TK[p.tk] as Color).lerp(Color.WHITE, .3), .55 if ol else 1.0))
+		if ol: resim(ikon("olu"), x + 24 * k + en(f_orta, p.ad, int(21 * k)), y + 8 * k, 17 * k, Color(YAZI, .5))
+		for j in 2:
+			var v: Array = [q[j * 2], q[j * 2 + 1]]; var m := Vector2(x + g * [.66, .88][j], y + 24 * k)
+			if v[1] == 0: duz(f_orta, m, "0", int(21 * k), Color(YAZI, .3), .5)
+			else: duz(f_kalin, m, "%d" % roundi(v[0]), int(23 * k), YAZI if j == 0 else Color(1, .55, .45), .5); duz(f_orta, m + Vector2(17 * k, 0), "x%d" % v[1], int(16 * k), Color(YAZI, .5))
+		y += S
 # bomba kurma ve çözme çubuğu: yapan ya da onu izleyen görür
 func _is(k: float) -> void:
 	var c: Dictionary = oyn.d.c4

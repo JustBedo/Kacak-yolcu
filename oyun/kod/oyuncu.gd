@@ -20,6 +20,7 @@ var ef: Efekt
 var bom: BombaGor
 var yaw := 0.0
 var pitch := 0.0
+var bakmaz := false # telsiz tekeri açık: fare onundur
 var duyar_d := 1.0 # dürbünle bakarken çarpan
 var duyarlik := 1.6 # CS2 ile aynı ölçü: derece = nokta * duyarlık * 0,022
 var fov := 73.74 # dikey (16:9'da yatay 106)
@@ -144,7 +145,7 @@ func _doldu() -> void:
 	if e and dol_bit > 0 and not _dol_ok: e.m = int(Ayar.silah(sil).sar); e.y -= 0 if yedek_bitmez else 1; _dol_ok = true
 # ---- bakış ----
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseMotion and girdi and canli and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if ev is InputEventMouseMotion and girdi and canli and not bakmaz and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var d: Vector2 = ev.screen_relative * duyarlik * .022 * D2 * (float(Ayar.silah(sil).durbun[durb - 1]) / 90 * duyar_d if durb else 1.0); yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -1.55, 1.55); _d += d
 	elif girdi and canli and not dukkan and ev.is_pressed() and not ev.is_echo():
 		if ev.is_action("doldur"): doldur()

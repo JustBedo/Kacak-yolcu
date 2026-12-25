@@ -115,7 +115,7 @@ func _nisan_ici() -> void:
 	for q in [["nokta", "Orta nokta"], ["t", "Üst çizgi yok"], ["cerceve", "Koyu kenar"], ["oynar", "Koşarken açılır"]]: var b := dugme(q[1], func(): n[q[0]] = not n[q[0]]; _uy(), 164.0); b.custom_minimum_size.y = 44; b.add_theme_font_size_override("font_size", 21); b.toggle_mode = true; b.button_pressed = n[q[0]]; c.add_child(b)
 	_k.add_child(c); _sutun(470); var o := Nisangah.Ornek.new(); o.custom_minimum_size = Vector2(470, 330); _k.add_child(o); _not("Örnek gerçek boyundadır. Hazır biçimlerden birini seçip üstünde oynayabilirsin.")
 # ---- tuşlar: basınca yeni tuş beklenir ----
-const TUSLAR := {"ileri": "İleri", "geri": "Geri", "sol": "Sola", "sag": "Sağa", "zipla": "Zıpla", "comel": "Çömel", "yuru": "Sessiz yürü", "doldur": "Doldur", "kullan": "Kullan, al", "birak": "Yere bırak", "onceki": "Son silah", "incele": "Silahı incele", "magaza": "Satın al", "skor": "Puanlar", "isaret": "İşaretle", "konus": "Konuş", "yaz": "Yaz", "takimyaz": "Takımına yaz"}
+const TUSLAR := {"ileri": "İleri", "geri": "Geri", "sol": "Sola", "sag": "Sağa", "zipla": "Zıpla", "comel": "Çömel", "yuru": "Sessiz yürü", "doldur": "Doldur", "kullan": "Kullan, al", "birak": "Yere bırak", "onceki": "Son silah", "incele": "Silahı incele", "magaza": "Satın al", "skor": "Puanlar", "isaret": "İşaretle", "telsiz": "Telsiz", "konus": "Konuş", "yaz": "Yaz", "takimyaz": "Takımına yaz"}
 var _bekle := "" # yeni tuşu beklenen iş
 var _tus_k: GridContainer
 func _tus_ciz() -> void:

@@ -10,6 +10,8 @@ var _n := 0
 func _ready() -> void:
 	process_priority = 100
 	var a := OS.get_cmdline_user_args(); var kapi := int(a[1]); Ayarlar.yukle(); var ag := Ag.kur(get_tree()); process_priority = 100; Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3)
+	if OS.has_environment("KIM"): Ag.kim = OS.get_environment("KIM"); Ayarlar.d.kur = OS.get_environment("KIM") + "kurulum"
+	else: Ayarlar.d.kur = "%08x" % (OS.get_process_id() * 7919) # aynı makinede birkaç oyuncu denenir
 	if OS.has_environment("IZ"): iz = FileAccess.open(OS.get_environment("IZ"), FileAccess.WRITE)
 	if OS.has_environment("KOD"): # oda koduyla: tanıştırma sunucusu üzerinden
 		ag.kapat(); var bu := Bulus.kur(get_tree()); bu.durum.connect(func(x): yaz("  ", x)); bu.olmadi.connect(func(x): yaz("OLMADI ", x); get_tree().quit()); var yol := OS.get_environment("KOD"); var k := Oyun.kurulum
@@ -76,7 +78,7 @@ func _ready() -> void:
 			"tk": t.gonder({"t": "tk", "tk": c[1]})
 			"bas": if t.mac: t.mac.son = 0.0
 			"say": say()
-			"yaz": var e := Expression.new(); e.parse(c[1], ["t", "o"]); yaz(c[1], " = ", e.execute([t, o]))
+			"yaz": var e := Expression.new(); c[1] = q.strip_edges().split(":", true, 1)[1]; e.parse(c[1], ["t", "o"]); yaz(c[1], " = ", e.execute([t, o]))
 			"cik": get_tree().quit(); return
 	say(); get_tree().quit()
 func yan(p: Oteki, uz: float) -> void:

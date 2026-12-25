@@ -77,6 +77,9 @@ var yeni_tur: Callable
 var isaret: Callable # bir oyuncu yer ya da rakip işaretledi (botlar için)
 var kadro: Callable # tur kurulmadan önce: odaya giren, çıkan, takım değiştiren
 var yeniden := false # maç bitince yenisi başlar
+var telsizci: Callable # bir oyuncu telsizden hazır söz söyledi (botlar için)
+var no := 0 # kaçıncı maç
+var takas := 0 # bu maçta takımların yer değiştirme sayısı
 var _sayac := 1
 var _kirli := true
 var _durum_t := 0.0
@@ -110,7 +113,7 @@ func hepsi(tk := "", canli = null) -> Array: return kisiler.values().filter(func
 func dusman(a: Kisi, b: Kisi) -> bool: return a != b and a.tk != b.tk
 # ---- tur akışı ----
 func basla() -> void:
-	skor = {"A": 0, "S": 0}; seri = {"A": 0, "S": 0}; tur = 0; uz = 0; gecmis = []
+	skor = {"A": 0, "S": 0}; seri = {"A": 0, "S": 0}; tur = 0; uz = 0; gecmis = []; no += 1; takas = 0
 	for p in hepsi(): p.k = 0; p.a = 0; p.d = 0; p.puan = 0; p.para = int(P.bas); bosalt(p); p.canli = false
 	tur_basla()
 func dengele() -> bool:
@@ -149,7 +152,7 @@ func _yari(t: String) -> void:
 	for p in hepsi():
 		if deg: p.tk = "S" if p.tk == "A" else "A"
 		bosalt(p); p.para = 10000 if uz else int(P.bas); p.canli = false
-	if deg: skor = {"A": skor.S, "S": skor.A}
+	if deg: skor = {"A": skor.S, "S": skor.A}; takas += 1
 	seri = {"A": 0, "S": 0}; haber.emit(0, {"t": "devre", "uz": uz, "yer": deg})
 func _isinma() -> void: # arkadaşını beklerken boş haritada gezilir, atış yapılır
 	var t := tum_silah; tum_silah = {"A": "kurt", "S": "pars"}
@@ -193,7 +196,7 @@ func tur_bitir(kaz: String, neden: String) -> void:
 	if neden == "cozuldu": en = kisiler.get(c4.get("kim", 0), en)
 	elif neden == "patladi": en = kisiler.get(kuran, en)
 	if en: en.puan += 2
-	faz = "son"; son = simdi.call() + SUR.son; gecmis.append([kaz, neden]); haber.emit(0, {"t": "son", "kaz": kaz, "neden": neden, "en": en.id if en else 0, "sk": skor.duplicate()})
+	faz = "son"; son = simdi.call() + SUR.son; gecmis.append([kaz, neden]); haber.emit(0, {"t": "son", "kaz": kaz, "neden": neden, "en": en.id if en else 0, "enk": en.tur_k if en else 0, "sk": skor.duplicate()})
 	for p in hepsi(): p.tur_k = 0
 	durum()
 func para_ver(p: Kisi, n: int) -> void: p.para = clampi(p.para + n, 0, int(P.azami)); env(p)
@@ -236,6 +239,7 @@ func mesaj(id: int, m: Dictionary) -> void:
 		"al": al(p, m.id)
 		"el": firlat(p, m)
 		"isa": isaretle(p, m)
+		"tls": telsiz(p, m.k)
 		"dus": if p.canli and m.h > 0: hasar(p, p, minf(200, m.h), "", 1, {"dus": true})
 # m: y işaretlenen yer, k nişandaki rakip (0 yok). Yalnız kendi takımı görür; görünmeyen rakip işaretlenemez
 func isaretle(p: Kisi, m: Dictionary) -> void:
@@ -249,6 +253,14 @@ func isaretle(p: Kisi, m: Dictionary) -> void:
 		for s in yer.values(): var u: float = (s.p as Vector3).distance_to(y); if u < eu: eu = u; q.s = s.s; q.y = s.p + Vector3(0, .1, 0); q.no = s.id
 	for a: Kisi in hepsi(p.tk): if not a.bot: haber.emit(a.id, q)
 	if isaret.is_valid(): isaret.call(p, q)
+# telsizden hazır söz (Telsiz.SOZ sırası): yalnız kendi takımı duyar
+func telsiz(p: Kisi, k: int) -> void:
+	var n: float = simdi.call(); p.isler = p.isler.filter(func(t): return n - t < 6)
+	if k < 0 or k >= Telsiz.SECMELI or p.isler.size() >= 4 or faz == "bitti": return
+	p.isler.append(n); soyle(p, k)
+	if telsizci.is_valid(): telsizci.call(p, k)
+func soyle(p: Kisi, k: int) -> void:
+	for a: Kisi in hepsi(p.tk): if not a.bot: haber.emit(a.id, {"t": "tls", "i": p.id, "k": k})
 # m: s silah, o göz, iz, vur [[id, bölge, uzaklık, güç, adet]]
 func atis(p: Kisi, m: Dictionary) -> void:
 	var s: Dictionary = Ayar.v.silah.get(m.s, {})
@@ -355,13 +367,13 @@ func iade(p: Kisi, s: String) -> bool: # kullanılmamış eşya satın alma sür
 				if e == null or e.s != s or e.kul or e.m < E.sar: return false
 				p.set(y, yeni_silah("serce" if p.tk == "A" else "kumru") if y == "iki" else null)
 	p.alis.remove_at(i); para_ver(p, f); haber.emit(p.id, {"t": "iade", "s": s}); return true
-func birak(p: Kisi, s: String) -> void:
+func birak(p: Kisi, s: String, hiz := 4.2) -> void:
 	if not p.canli or faz == "bekle": return
 	if s == "c4":
 		if p.c4 and c4.d != "kur": p.c4 = false; _c4_dusur(p, true); env(p)
 		return
 	var y := "bir" if p.bir and p.bir.s == s else "iki" if p.iki and p.iki.s == s else ""
-	if y: var e = p.get(y); p.set(y, null); p.alis = p.alis.filter(func(a): return a[0] != s); yere_koy(e.s, e.m, e.y, p, 4.2, p.yaw, .9); env(p)
+	if y: var e = p.get(y); p.set(y, null); p.alis = p.alis.filter(func(a): return a[0] != s); yere_koy(e.s, e.m, e.y, p, hiz, p.yaw, .9); env(p)
 func al(p: Kisi, id: int) -> void:
 	var d = yer.get(id)
 	if d and p.canli and p.y.distance_to(d.p) < 2.6: _alver(p, d)

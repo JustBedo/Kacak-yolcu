@@ -143,9 +143,17 @@ func _karar(n: float) -> void:
 		var q: Vector3 = Harita.ORTA[0 if p.tk == "A" else 1]
 		if p.c4 or mac.faz != "oyun" or p.can < 60 or n - (mac.son - Ayar.v.sure.tur) > 14 or uzak(q) < 1.2 and randf() < .06: yokla = false; hazir = false
 		else: hazir = true; bakis = Harita.ORTA[1 if p.tk == "A" else 0]; git(q, "yokla"); return
-	if emir: # insanın işaretiyle gelen istek
-		if n > emir.t or mac.faz == "kurulu" and emir.faz != "kurulu" or p.c4: emir = {}
+	if emir: # insanın işaretiyle ya da telsizle gelen istek
+		var izl: Mac.Kisi = mac.kisiler.get(emir.get("kim", 0))
+		if n > emir.t or mac.faz == "kurulu" and emir.faz != "kurulu" or p.c4 and izl == null: emir = {}
+		elif izl: # "beni izleyin"
+			var al := Harita.alan(p.y)
+			if not izl.canli: emir = {}
+			elif p.c4 and al and al == Harita.alan(izl.y): u.tahta.A.hedef = al; emir = {} # alana gelindi: bombayı kurar
+			elif uzak(izl.y) < emir.ara and w.gorur(p.goz(), izl.goz()): dur(); bakis = izl.y + Vector3(-sin(izl.yaw), 0, -cos(izl.yaw)) * 12; return
+			else: bakis = Vector3.INF; git(izl.y, "izle%d" % int(n / .8)); return
 		elif emir.no >= 0 and (not mac.yer.has(emir.no) or uzak(emir.y) < 1.6): mac.mesaj(p.id, {"t": "al", "id": emir.no}); emir = {}
+		elif emir.has("ara") and uzak(emir.y) < emir.ara and w.gorur(p.goz(), emir.y + Vector3(0, 1.5, 0)): dur(); bakis = emir.bak; return # üst üste durmazlar
 		else:
 			git(emir.y, "emir"); bakis = emir.bak
 			if yol_p.is_empty() and uzak(emir.y) > 4: emir = {}; bakis = Vector3.INF

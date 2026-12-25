@@ -10,7 +10,7 @@ var _bak_t := 0.0
 var alanlar := {} # bomba alanı -> kurulabilecek noktalar
 var takilan := {} # yol ağı denetimi: botların takıldığı yerler
 func _init(m: Mac, seviye := 2) -> void:
-	mac = m; zor = Bot.ZOR[clampi(seviye, 1, 4)]; mac.yeni_tur = yeni_tur; mac.isaret = isaret; var Y := mac.yol
+	mac = m; zor = Bot.ZOR[clampi(seviye, 1, 4)]; mac.yeni_tur = yeni_tur; mac.isaret = isaret; mac.telsizci = telsiz; var Y := mac.yol
 	for a in Harita.HEDEF: alanlar[a] = []
 	for i in Y.nokta.size():
 		var a := Harita.alan(Y.nokta[i])
@@ -27,7 +27,7 @@ func cikar(id: int) -> void:
 	mac.cikar(id)
 func birak() -> void:
 	for id in l.keys(): cikar(id)
-	mac.yeni_tur = Callable(); mac.isaret = Callable(); mac = null
+	mac.yeni_tur = Callable(); mac.isaret = Callable(); mac.telsizci = Callable(); mac = null
 func _ad() -> String: # önce istenen adlar, sonra ötekiler; aynı ad iki kez verilmez
 	var L: Array = Ayar.v.botad; var n := int(Ayar.v.botad_ilk); var var_ := mac.hepsi().map(func(q): return q.ad); var bos := func(a): return not var_.has("BOT " + a)
 	var s := L.slice(0, n).filter(bos); if s.is_empty(): s = L.slice(n).filter(bos)
@@ -41,8 +41,50 @@ func isaret(p: Mac.Kisi, q: Dictionary) -> void:
 	L = L.filter(func(b): return not b.p.c4 and not b.kul and (not q.has("no") or not iyi(b.p.bir))); L.sort_custom(func(a, b): return a.uzak(q.y) < b.uzak(q.y))
 	var on := Vector3(q.y.x - p.y.x, 0, q.y.z - p.y.z).normalized()
 	for b: Bot in L.slice(0, 1 if q.s else 2): b.emir = {"y": q.y, "t": (mac.son if mac.faz == "don" else n) + 12, "faz": mac.faz, "bak": q.y + on * 9, "no": q.get("no", -1)}
+# telsizden gelen istek: alan değiştirme, izleme, tutma, yardım, silah verme. Biri "Tamam" der
+var _yanit := [] # söylenecekler: {b, t, k}
+func telsiz(p: Mac.Kisi, k: int) -> void:
+	var n: float = mac.simdi.call(); var L := l.values().filter(func(b): return b.p.canli and b.p.tk == p.tk)
+	if p.bot or L.is_empty() or not mac.faz in ["don", "oyun", "kurulu"]: return
+	L.sort_custom(func(a, b): return a.uzak(p.y) < b.uzak(p.y)); var bas: float = mac.son if mac.faz == "don" else n; var uyan: Bot = L[0]; var soz := 6
+	if k < 2:
+		if mac.faz == "kurulu": return
+		_yonel("A" if k == 0 else "B", p.tk, L, n)
+	elif k < 5:
+		if not p.canli: return
+		var Q := L.filter(func(b): return not b.kul and (k == 2 or not b.p.c4)); var yan := Vector3(-sin(p.yaw), 0, -cos(p.yaw)) * 9
+		if Q.is_empty(): return
+		uyan = Q[0]
+		for i in mini([4, 2, 3][k - 2], Q.size()): Q[i].yokla = false; Q[i].kar_t = 0; Q[i].emir = {"y": p.y, "t": bas + [30, 35, 14][k - 2], "faz": mac.faz, "bak": p.y + yan, "no": -1, "kim": p.id if k == 2 else 0, "ara": 2.4 + i * .8}
+	elif k == 5:
+		if not p.canli or iyi(p.bir) or n > mac.satin_son: return
+		uyan = _silah_ver(p, L); soz = 9
+		if uyan == null: uyan = L[0]; soz = 8
+	else: return
+	_yanit.append({"b": uyan, "t": n + randf_range(.5, 1.1), "k": soz})
+func _yonel(a: String, tk: String, L: Array, n: float) -> void: # takım öteki alana döner
+	if tk == "S":
+		for i in (L.size() - 1 if L.size() > 2 else L.size()): var b: Bot = L[i]; b.gorev = a; b.tut_no = -1; b.kaydi = n + 25; b.emir = {}; b.kar_t = 0
+		return
+	var A: Dictionary = tahta.A; var R: Array = Harita.ROTA[a]; var ortak := randi() % R.size(); A.hedef = a
+	if mac.faz == "oyun": A.git = false; A.en_gec = n - (mac.son - Ayar.v.sure.tur) + randf_range(11, 17)
+	for b: Bot in L:
+		var ro: Array = R[ortak]; var eu := INF; b.emir = {}; b.yokla = false; b.hazir = false; b.yer = {}; b.kur_yer = Vector3.INF; b.rota_no = ortak; b.rota_i = 0; b.kar_t = 0
+		if mac.faz != "don":
+			for i in ro.size():
+				if b.uzak(ro[i]) < eu: eu = b.uzak(ro[i]); b.rota_i = i
+func _silah_ver(p: Mac.Kisi, L: Array) -> Bot: # parası en çok olan bot tüfek alıp önüne bırakır
+	var t := tufek(p.tk); var f := fiyat(t); var V := L.filter(func(b): return mac.satabilir(b.p) and b.p.para >= f)
+	if V.is_empty(): return null
+	V.sort_custom(func(a, b): return a.p.para > b.p.para); var b: Bot = V[0]; b.yaw = b.yon(p.y); b.p.yaw = b.yaw; var eski: Array = mac.yer.keys(); var h := clampf((Bot.uzak_y(p.y, b.p.y) - .9) * .8, .6, 7) # ayağının dibine düşsün
+	if iyi(b.p.bir): mac.birak(b.p, b.p.bir.s, h); mac.sat(b.p, t)
+	else:
+		mac.sat(b.p, t); mac.birak(b.p, t, h)
+		if b.p.para >= f: mac.sat(b.p, t)
+	for i in mac.yer: if not eski.has(i) and iyi(mac.yer[i]): mac.haber.emit(p.id, {"t": "isa", "i": b.p.id, "y": mac.yer[i].p + Vector3(0, .1, 0), "k": 0, "s": mac.yer[i].s})
+	return b
 func yeni_tur() -> void:
-	alim = {}; _eller.clear()
+	alim = {}; _eller.clear(); _yanit.clear()
 	var h: Array = Harita.HEDEF.keys(); var r := randf(); var tarz := "hizli" if r < .28 else "bol" if r < .60 else "yavas"; tahta = {"A": {"hedef": h.pick_random(), "tarz": tarz, "git": tarz == "hizli", "en_gec": randf_range(15, 27) if tarz == "bol" else randf_range(20, 40), "say": 0}, "S": {"al": {}}}
 	var s := mac.hepsi("S").filter(func(p): return p.bot); var kay := int(mac.tur / 2.0)
 	for i in s.size(): var b: Bot = s[i].zeka; b.gorev = h[(i + kay) % h.size()] if i < h.size() * 2 else "O"; if s.size() >= 3 and i == 2 and randf() < .6: b.gorev = "O"
@@ -141,4 +183,5 @@ func tik(n: float, dt: float) -> void:
 			var uz := Vector2(s.y.x - b.p.y.x, s.y.z - b.p.y.z).length()
 			if uz < s.r: b.duy(s, uz, n)
 	if n > _bak_t: _bak_t = n + .4; _giris(n)
+	while _yanit and n >= _yanit[0].t: var q: Dictionary = _yanit.pop_front(); if q.b.p.canli: mac.soyle(q.b.p, q.k)
 	for b: Bot in l.values(): b.tik(n, dt)

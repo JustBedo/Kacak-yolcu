@@ -14,6 +14,7 @@ const AZAMI := 9 # en çok konuk
 const KANAL := 3
 const EN_BUYUK := 12000 # konuktan gelebilecek en büyük mesaj (bayt)
 static var su: Ag # süren oda; sahne değişse de yaşar
+static var kim := "%08x%08x" % [randi(), randi()] # bu açılışın rastgele numarası: kopup dönen konuk odadaki yerini bununla bulur
 var e := ENetConnection.new()
 var acik := false
 var sahip := false
@@ -21,7 +22,7 @@ var no := 0 # benim numaram
 var ad := ""
 var kurulum := {}
 var saat: Callable # sahibinin maç saati
-var es := {} # no -> {p: ENetPacketPeer, ad, hazir, tk, say, sn}
+var es := {} # no -> {p: ENetPacketPeer, ad, hazir, tk, say, sn, kim, kur, gel}
 var _bek := 0.0 # konukta: yanıt için kalan süre
 func _init() -> void: process_priority = -100; process_mode = Node.PROCESS_MODE_ALWAYS
 static func kur(agac: SceneTree) -> Ag: # öncekini kapatır, yenisini köke takar
@@ -93,8 +94,8 @@ func _baglandi(p: ENetPacketPeer, surum: int) -> void:
 		var k := 2
 		while es.has(k): k += 1
 		if k > AZAMI + 1: p.send(0, paketle({"t": "yok", "neden": "Oda dolu"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
-		es[k] = {"p": p, "ad": "", "hazir": false, "tk": "?", "say": 0, "sn": 0}; return
-	_bek = 6; es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad})
+		es[k] = {"p": p, "ad": "", "hazir": false, "tk": "?", "say": 0, "sn": 0, "kim": "", "kur": "", "gel": 0}; return
+	_bek = 6; es[SAHIP] = {"p": p, "ad": "", "hazir": true}; yolla(SAHIP, {"t": "gir", "ad": ad, "kim": kim, "kur": Ayarlar.d.get("kur", "")})
 func _koptu(p: ENetPacketPeer, veri: int) -> void:
 	var k := _no(p)
 	if k == 0:
@@ -111,7 +112,7 @@ func _paket(p: ENetPacketPeer, kanal: int, b: PackedByteArray) -> void:
 	if sahip: # bir konuk saniyede en çok bu kadar paket yollayabilir
 		var q: Dictionary = es[k]; var s := Time.get_ticks_msec() / 1000
 		if q.sn != s: q.sn = s; q.say = 0
-		q.say += 1
+		q.say += 1; q.gel = Time.get_ticks_msec()
 		if q.say > 400 or b.size() > EN_BUYUK: return
 	if kanal and not es[k].hazir: return
 	if kanal == 1: konumlar.emit(k, b)
@@ -119,6 +120,12 @@ func _paket(p: ENetPacketPeer, kanal: int, b: PackedByteArray) -> void:
 	else:
 		var m: Variant = coz(b, 60000 if sahip else 400000)
 		if m is Dictionary and m.get("t") is String: _mesaj(k, m)
+func _eskisi(k: int) -> void: # aynı konuk yeniden bağlandıysa kopan eski bağlantısı beklenmeden kapanır
+	for j in es.keys():
+		var ayni: bool = es[j].kim != "" and es[j].kim == es[k].kim or es[j].kur != "" and es[j].kur == es[k].kur and Time.get_ticks_msec() - es[j].gel > 1500 # oyunu kapanıp açıldıysa: eskisi susmuş olmalı
+		if j == k or not ayni: continue
+		var q: Dictionary = es[j]; es.erase(j); q.p.reset()
+		if q.hazir: ayrildi.emit(j, "")
 func _mesaj(k: int, m: Dictionary) -> void:
 	if not sahip:
 		match m.t:
@@ -129,9 +136,11 @@ func _mesaj(k: int, m: Dictionary) -> void:
 	match m.t:
 		"gir":
 			if es[k].ad: return
-			es[k].ad = Ayarlar.ad_duzelt(m.get("ad", "")); yolla(k, {"t": "hos", "no": k, "ad": ad, "kurulum": kurulum, "saat": saat.call() if saat.is_valid() else 0.0})
+			es[k].ad = Ayarlar.ad_duzelt(m.get("ad", ""))
+			for a in ["kim", "kur"]: var x: Variant = m.get(a); es[k][a] = x.left(16) if x is String else ""
+			_eskisi(k); yolla(k, {"t": "hos", "no": k, "ad": ad, "kurulum": kurulum, "saat": saat.call() if saat.is_valid() else 0.0})
 		"hazir":
-			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); katildi.emit(k, {"ad": es[k].ad, "tk": tk if tk is String and tk in ["A", "S"] else "?"})
+			if es[k].ad and not es[k].hazir: es[k].hazir = true; var tk: Variant = m.get("tk"); katildi.emit(k, {"ad": es[k].ad, "kim": es[k].kim, "kur": es[k].kur, "tk": tk if tk is String and tk in ["A", "S"] else "?"})
 		_:
 			var t := Denet.konuktan(m)
 			if t and es[k].hazir: geldi.emit(k, t)

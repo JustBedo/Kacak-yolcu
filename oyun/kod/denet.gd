@@ -1,7 +1,7 @@
 class_name Denet
 # Konuktan gelen mesajların denetimi: yalnız bilinen türler, beklenen türde ve sınırda değerler geçer; gerisi atılır, fazladan anahtarlar silinir
 const BEK := {"at": {"s": TYPE_STRING, "o": TYPE_VECTOR3, "iz": TYPE_PACKED_BYTE_ARRAY, "vur": TYPE_ARRAY}, "bic": {"agir": TYPE_BOOL, "h": TYPE_INT}, "sat": {"s": TYPE_STRING}, "iade": {"s": TYPE_STRING}, "brk": {"s": TYPE_STRING},
-	"al": {"id": TYPE_INT}, "el": {"tip": TYPE_STRING, "o": TYPE_VECTOR3, "v": TYPE_VECTOR3}, "dus": {"h": TYPE_FLOAT}, "isa": {"y": TYPE_VECTOR3, "k": TYPE_INT}, "soh": {"x": TYPE_STRING, "tk": TYPE_BOOL}, "tk": {"tk": TYPE_STRING}}
+	"al": {"id": TYPE_INT}, "el": {"tip": TYPE_STRING, "o": TYPE_VECTOR3, "v": TYPE_VECTOR3}, "dus": {"h": TYPE_FLOAT}, "isa": {"y": TYPE_VECTOR3, "k": TYPE_INT}, "tls": {"k": TYPE_INT}, "soh": {"x": TYPE_STRING, "tk": TYPE_BOOL}, "tk": {"tk": TYPE_STRING}}
 static func konuktan(m: Dictionary) -> Dictionary:
 	var B: Variant = BEK.get(m.get("t"))
 	if B == null: return {}

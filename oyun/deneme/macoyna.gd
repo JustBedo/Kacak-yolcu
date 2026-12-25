@@ -1,5 +1,5 @@
 # Maç sahnesini yazılı komutlarla oynatır ve resim çeker: -- deneme <resim öneki> "komut;komut;..."
-# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | hiz:<kat> | bas (hazırlığı bitir) | isa:<oyuncu>:<x>,<y>,<z>[:<rakip>] | yaz:<ifade>
+# bekle:<sn> | tus:<ad>:<0/1> | bak:<yaw>:<pitch> | yer:<x>,<y>,<z> | resim:<ad> (yalnız göstergeler) | resim3:<ad> (3B de) | bomba (bana ver) | can:<n> | oldur | hiz:<kat> | bas (hazırlığı bitir) | isa:<oyuncu>:<x>,<y>,<z>[:<rakip>] | msj:<oyuncu>:<sözlük> | botlar (durumları) | fare:<x>,<y> | yaz:<ifade>
 extends Node3D
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); Oyun.kurulum.merge(JSON.parse_string(OS.get_environment("KURULUM")) if OS.has_environment("KURULUM") else {}, true); seed(int(OS.get_environment("TOHUM")) if OS.has_environment("TOHUM") else 3); var vp := get_viewport(); vp.disable_3d = true; var t: Oyun = load("res://oyun.tscn").instantiate(); add_child(t)
@@ -31,5 +31,8 @@ func _ready() -> void:
 			"oldur": t.mac.hasar(ben, t.mac.hepsi("S" if ben.tk == "A" else "A", true)[0], 400, "kurt", 0, {})
 			"bas": t.mac.son = 0.0
 			"isa": var y := c[2].split_floats(","); t.mac.mesaj(int(c[1]), {"t": "isa", "y": Vector3(y[0], y[1], y[2]), "k": int(c[3]) if c.size() > 3 else 0}) # isa:<oyuncu>:<yer>:<rakip>
-			"yaz": var e := Expression.new(); e.parse(c[1], ["t", "o", "ben"]); print(c[1], " = ", e.execute([t, o, ben]))
+			"msj": t.mac.mesaj(int(c[1]), str_to_var(q.strip_edges().split(":", true, 2)[2])) # msj:<oyuncu>:<sözlük>
+			"botlar": for b in t.botlar.l.values(): print("  ", b.p.ad, " ", b.p.tk, " ", b.p.y.snapped(Vector3.ONE * .1), " uzak ", snappedf(b.uzak(ben.y), .1), " iş ", b.hedef.get("neden", "-"), " görev ", b.gorev, " para ", b.p.para, " bir ", b.p.bir.s if b.p.bir else "-", " c4 ", b.p.c4)
+			"fare": var e := InputEventMouseMotion.new(); var y := c[1].split_floats(","); e.screen_relative = Vector2(y[0], y[1]); e.relative = e.screen_relative; Input.parse_input_event(e); await get_tree().process_frame
+			"yaz": var e := Expression.new(); c[1] = q.strip_edges().split(":", true, 1)[1]; e.parse(c[1], ["t", "o", "ben"]); print(c[1], " = ", e.execute([t, o, ben]))
 	print("bitti ", (Time.get_ticks_msec() - t0) / 1000.0, " sn, faz ", t.d.faz, " skor ", t.d.skor, " ben ", t.bk()); get_tree().quit()

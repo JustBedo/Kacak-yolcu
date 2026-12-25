@@ -27,6 +27,7 @@ B              satın al (tur başında, doğduğun yerde)
 E              bomba kur, bombayı çöz, yerdeki silahı al
 G              elindekini bırak
 Orta tık       baktığın yeri takımına işaretle, botlar da oraya gider
+X              basılı tut: takımına telsizden hazır sözler (botlar da uyar)
 Y              silahı incele
 V              basılı tutup konuş
 Enter, U       herkese yaz, takımına yaz

@@ -9,6 +9,8 @@ var kisi := 5 # takım başına
 var bos := false # boş yerler botla dolmaz
 var _pt := 0.0
 var _soz := {} # no -> son sohbet anları
+var kimler := {} # no -> [açılış numarası, kurulum numarası]
+var giden: Array[Dictionary] = [] # kopan oyuncuların kaldığı yer: aynı maçta dönen oradan sürdürür
 func _init(a: Ag, m: Mac, b: Botlar, n: int) -> void: ag = a; mac = m; bot = b; kisi = n; mac.kadro = tur_oncesi; mac.yeniden = true
 func insan(tk: String) -> int: return mac.hepsi(tk).filter(func(p): return not p.bot).size()
 func bot_no() -> int:
@@ -19,8 +21,15 @@ func dolu() -> bool: return insan("A") + insan("S") >= kisi * 2
 func bot_ekle(tk: String) -> void: bot.ekle(bot_no(), tk)
 func _cikacak(tk: String) -> Mac.Kisi: # yerini insana bırakacak bot: önce ölü olan
 	var L := mac.hepsi(tk).filter(func(p): return p.bot); L.sort_custom(func(a, b): return not a.canli and b.canli or a.canli == b.canli and a.puan < b.puan); return L[0] if L else null
+func _donen(b: Dictionary) -> Dictionary: # numarası ya da adı tutan kayıt
+	giden = giden.filter(func(e): return e.mac == mac.no); var K: Array = [b.get("kim", ""), b.get("kur", "")]
+	for olcu in 3: # önce açılış, sonra kurulum numarası, en son ad
+		for e in giden:
+			if e.kim[olcu] == K[olcu] and K[olcu] != "" if olcu < 2 else e.ad == b.ad and b.ad != "Oyuncu": giden.erase(e); return e
+	return {}
 func katil(no: int, b: Dictionary) -> void:
-	var a := insan("A"); var s := insan("S"); var t: String = b.tk
+	var a := insan("A"); var s := insan("S"); var t: String = b.tk; var es := _donen(b)
+	if es: t = es.tk if mac.takas % 2 == es.takas % 2 else "S" if es.tk == "A" else "A"
 	if t == "?": t = "A" if a < s else "S" if s < a else ["A", "S"].pick_random()
 	if insan(t) >= kisi: t = "S" if t == "A" else "A"
 	if insan(t) >= kisi: ag.at(no, "Oda dolu"); return
@@ -28,11 +37,18 @@ func katil(no: int, b: Dictionary) -> void:
 	while mac.hepsi().any(func(p): return p.ad == ad): ad = "%s (%d)" % [str(b.ad).left(12), k]; k += 1
 	var para := 0; var cik := _cikacak(t) if mac.hepsi(t).size() >= kisi else null
 	if cik: para = cik.para; if mac.faz in ["bekle", "don", "bitti"] or not cik.canli: bot.cikar(cik.id) # çatışan bot tur sonuna kadar kalır
-	var p := mac.ekle(no, ad, t); p.para = maxi(p.para, para); mac.env(p); mac._soyle("%s odaya girdi, %s" % [ad, "saldırıyor" if t == "A" else "savunuyor"]); mac.durum()
+	var p := mac.ekle(no, ad, t); p.para = maxi(p.para, para)
+	if es:
+		p.k = es.k; p.a = es.a; p.d = es.d; p.puan = es.puan
+		if mac.takas == es.takas: p.para = es.para
+	mac.env(p); mac._soyle("%s %s, %s" % [ad, "geri döndü" if es else "odaya girdi", "saldırıyor" if t == "A" else "savunuyor"]); mac.durum()
 	for m in mac.bomb.suren(): ag.yolla(no, m)
+	kimler[no] = [b.get("kim", ""), b.get("kur", "")]
 func ayril(no: int) -> void:
 	var p: Mac.Kisi = mac.kisiler.get(no); _soz.erase(no)
-	if p: mac._soyle(p.ad + " odadan çıktı"); mac.cikar(no); mac.durum()
+	if p == null: return
+	if mac.tur > 0 and mac.faz != "bitti": giden.append({"kim": kimler.get(no, ["", ""]), "mac": mac.no, "takas": mac.takas, "ad": p.ad, "tk": p.tk, "k": p.k, "a": p.a, "d": p.d, "puan": p.puan, "para": p.para})
+	kimler.erase(no); mac._soyle(p.ad + " odadan çıktı"); mac.cikar(no); mac.durum()
 func takim(no: int, tk: String) -> void: # sonraki turda geçer
 	var p: Mac.Kisi = mac.kisiler.get(no)
 	if p == null: return
