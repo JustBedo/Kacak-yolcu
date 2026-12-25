@@ -64,5 +64,7 @@ func _ready() -> void:
 					await get_tree().process_frame; var t2 := Time.get_ticks_usec(); var kd := (t2 - t1) / 1000.0; L.append(kd); t1 = t2
 					if kd > tepe[0]: tepe = [kd, "%d. kare, faz %s, an %.2f, kalan %.2f" % [i, t.d.faz, t.an(), float(t.d.get("son", 0)) - t.an()]]
 				L.sort(); print("kare süresi ms: ortanca %.2f  yüzde 99 %.2f  en uzun %s  (%s)" % [L[L.size() / 2], L[int(L.size() * .99)], str(L.slice(-5)), tepe[1]])
+			"adim": # adim:<sn>: botların bacakları sıçrıyor mu, ayakları kayıyor mu
+				var ao: RefCounted = load("res://deneme/%s.gd" % (c[2] if c.size() > 2 else "adimolc")).new(t); await get_tree().create_timer(float(c[1])).timeout; if ao.has_method("yaz"): ao.call("yaz")
 			"yaz": var e := Expression.new(); c[1] = q.strip_edges().split(":", true, 1)[1]; e.parse(c[1], ["t", "o", "ben"]); print(c[1], " = ", e.execute([t, o, ben]))
 	print("bitti ", (Time.get_ticks_msec() - t0) / 1000.0, " sn, programlar %.1f sn, faz " % Derle.sure, t.d.faz, " skor ", t.d.skor, " ben ", t.bk()); Derle.cik(get_tree())

@@ -2,6 +2,8 @@ class_name Bulus
 extends Node
 # Arkadaşların birbirini bulması. Oda sahibi bir kod alır; konuk kodu yazınca iki taraf adreslerini küçük bir tanıştırma sunucusu üzerinden birbirine verir,
 # sonra oyun doğrudan iki bilgisayar arasında sürer: sunucudan oyun verisi geçmez. Aynı ağdakiler kodsuz da görünür, "adres:kapı" yazılarak da girilebilir.
+# Tanıştırma ntfy.sh ile: herkese açık bir ileti panosu. Oda sahibi koddan türeyen bir konuyu dinler, konuk oraya kendi adreslerini yazar, yanıtı kendine ait rastgele bir konudan alır.
+# Bir giriş için toplam iki kısa ileti gider; içleri koddan türeyen anahtarla şifrelidir ve sunucuda saklanmaz. Kota (kişi başı günde 250 ileti) aşılmasın diye yanıtlar sayılıdır.
 signal durum(x: String) # kullanıcıya gösterilecek kısa bilgi
 signal olmadi(x: String) # konuk: girilemedi. Sahip: oda açılamadı
 signal girildi # konuk: oda kabul etti
@@ -10,19 +12,27 @@ const HARF := "ABCDEFGHJKLMNPRSTUVYZ23456789" # karışan harfler ve rakamlar yo
 const KAPI := 47300
 const LAN := 47299
 const STUN := ["stun.l.google.com:19302", "stun.cloudflare.com:3478"]
+const SUNUCU := "https://ntfy.sh"
 const DELIK := [0x0F, 0xFE, 0, 0] # ENet'in tanımayıp attığı küçük paket: yönlendiricide yol açar
 static var su: Bulus
 var ag: Ag
 var kod := ""
-var hazir := false # sahip: kod sunucuda kayıtlı
+var hazir := false # sahip: kod sunucuda dinleniyor
 var yazi := "" # sahip: son bilgi
 var modem := false # UPnP ile kapı açılsın mı
 var odalar := {} # aynı ağdakiler: "ip:kapı" -> {ad, kod, var, en, t}
-var _ben := "" # tanıştırma sunucusundaki adım
-var _jeton := ""
+var _konu := "" # odanın konusu
+var _kutu := "" # benim dinlediğim konu: sahipte odanınki, konukta rastgele
+var _sifre := PackedByteArray()
+var _imza := PackedByteArray()
 var _ws: WebSocketPeer
 var _acik := false
-var _nabiz := 0.0
+var _nabiz := 0.0 # sunucudan son ses geleli
+var _soru := 0 # konuk: kaç kez sordu
+var _soru_t := 0.0
+var _gitti := false # konuk: sorusu sunucuya ulaştı
+var _yanit := {} # sahip: isteğin numarası -> kaç kez yanıtlandı
+var _hak := 20.0 # sahip: kalan yanıt hakkı, yavaş yavaş dolar
 var _tekrar := 0.0
 var _bekle := 3.0
 var _adres: Array = [] # benim adreslerim [[ip, kapı]]
@@ -34,8 +44,6 @@ var _lan: PacketPeerUDP
 var _ara: PacketPeerUDP
 var _ara_t := 0.0
 var _an := 0.0
-var _istek := 0 # son saniyelerdeki istek sayısı
-var _hedef := ""
 var _up: Thread
 var _up_ip := ""
 var _kapi := 0
@@ -43,7 +51,7 @@ func _init() -> void: process_priority = -90; process_mode = Node.PROCESS_MODE_A
 static func kur(agac: SceneTree) -> Bulus:
 	if su and is_instance_valid(su): su.kapat()
 	su = Bulus.new(); su.name = "Bulus"; agac.root.add_child.call_deferred(su); return su
-static func sunucu() -> String: return OS.get_environment("BASKIN_SUNUCU") if OS.has_environment("BASKIN_SUNUCU") else "wss://0.peerjs.com/peerjs"
+static func sunucu() -> String: return OS.get_environment("BASKIN_SUNUCU") if OS.has_environment("BASKIN_SUNUCU") else SUNUCU
 static func denemede() -> bool: return OS.has_environment("BASKIN_SUNUCU")
 static func kod_uret() -> String: return "".join(Array(Crypto.new().generate_random_bytes(5)).map(func(b): return HARF[b % HARF.length()]))
 static func kod_duzelt(x: String) -> String: # "abc 2d" -> "ABC2D"; geçersizse boş
@@ -120,7 +128,7 @@ func sahip_ol(adim: String, kurulum: Dictionary) -> void:
 	_adres = _yerel(_kapi); if dis and not dis in _adres: _adres.append(dis)
 	_lan = PacketPeerUDP.new(); if _lan.bind(LAN): _lan = null
 	if modem: _up = Thread.new(); _up.start(_up_ac.bind(_kapi))
-	kod = kod_uret(); _ben = "baskin-" + kod; _jeton = _rast(); _baglan(); acildi.emit()
+	kod = kod_uret(); _anahtar(kod); _kutu = _konu; _baglan(); acildi.emit()
 func _up_ac(kapi: int) -> void: # modemden geçici olarak kapı ister (kullanıcı isterse)
 	var u := UPNP.new(); if u.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and u.get_gateway() and u.get_gateway().is_valid_gateway():
 		if u.add_port_mapping(kapi, kapi, "Baskin", "UDP", 7200) == UPNP.UPNP_RESULT_SUCCESS: _up_ip = u.query_external_address()
@@ -146,7 +154,7 @@ func konuk_ol(adim: String, x: String) -> void: # x: oda kodu ya da adres[:kapı
 	_u = PacketPeerUDP.new(); if _u.bind(0): olmadi.emit("Bağlantı kurulamadı"); return
 	_kapi = _u.get_local_port(); var dis: Array = await _disari(_u)
 	_adres = _yerel(_kapi); if dis and not dis in _adres: _adres.append(dis)
-	_not = Crypto.new().generate_random_bytes(6); _hedef = "baskin-" + k; _ben = "baskin-k-" + _rast(); _jeton = _rast(); _baglan()
+	_not = Crypto.new().generate_random_bytes(6); _anahtar(k); _kutu = KONU + Crypto.new().generate_random_bytes(12).hex_encode(); _baglan()
 func _sonraki() -> void: # sıradaki adresi oyun bağlantısıyla dener
 	if ag == null or ag.no: return
 	if _sira.is_empty(): olmadi.emit("Odaya ulaşılamadı. Ağ bu bağlantıya izin vermiyor olabilir"); return
@@ -160,37 +168,68 @@ func _dinle_tik(dt: float) -> void: # iki taraf birbirine küçük paketler yoll
 	_u.close(); _u = null; _del.clear(); _sira = ([bul] if bul else []) + _aday.filter(func(a): return a != bul and not _ic(a[0])); _sonraki()
 static func _ic(ip: String) -> bool: # iç ağ adresi: dışarıdan denenmez
 	var a := ip.split("."); return ip.begins_with("10.") or ip.begins_with("192.168.") or ip.begins_with("127.") or a.size() == 4 and a[0] == "172" and int(a[1]) in range(16, 32) or a.size() == 4 and a[0] == "100" and int(a[1]) in range(64, 128)
-# ---- tanıştırma sunucusu (PeerJS) ----
-static func _rast() -> String: return Crypto.new().generate_random_bytes(8).hex_encode()
+# ---- tanıştırma sunucusu ----
+const KONU := "bsk"
+func _anahtar(k: String) -> void: # koddan konunun adı, şifre ve imza anahtarı çıkar: kodu bilmeyen ne odayı bulur ne iletiyi okur
+	var c := Crypto.new(); var a := ("baskin" + k).to_utf8_buffer(); var tuz := "baskin-oda".to_utf8_buffer()
+	for i in 3000: a = c.hmac_digest(HashingContext.HASH_SHA256, tuz, a)
+	_konu = KONU + c.hmac_digest(HashingContext.HASH_SHA256, a, "konu".to_utf8_buffer()).hex_encode().left(24); _sifre = c.hmac_digest(HashingContext.HASH_SHA256, a, "sifre".to_utf8_buffer()); _imza = c.hmac_digest(HashingContext.HASH_SHA256, a, "imza".to_utf8_buffer())
+func _kilitle(d: Dictionary) -> String:
+	var c := Crypto.new(); var b := JSON.stringify(d).to_utf8_buffer(); var n := 16 - b.size() % 16
+	for i in n: b.append(n)
+	var iv := c.generate_random_bytes(16); var s := AESContext.new(); s.start(AESContext.MODE_CBC_ENCRYPT, _sifre, iv); b = iv + s.update(b); s.finish()
+	return Marshalls.raw_to_base64(b + c.hmac_digest(HashingContext.HASH_SHA256, _imza, b).slice(0, 16))
+func _coz_ileti(x: String) -> Dictionary: # imzası tutmayan ileti yok sayılır
+	if x.length() < 64 or x.length() > 3000: return {}
+	var b := Marshalls.base64_to_raw(x); var c := Crypto.new(); if b.size() < 48 or b.size() % 16: return {}
+	var g := b.slice(0, -16); if not c.constant_time_compare(c.hmac_digest(HashingContext.HASH_SHA256, _imza, g).slice(0, 16), b.slice(-16)): return {}
+	var s := AESContext.new(); s.start(AESContext.MODE_CBC_DECRYPT, _sifre, g.slice(0, 16)); var m := s.update(g.slice(16)); s.finish()
+	var n := m[-1]; if n < 1 or n > 16 or n > m.size(): return {}
+	var v: Variant = JSON.parse_string(m.slice(0, -n).get_string_from_utf8()); return v if v is Dictionary else {}
 func _baglan() -> void:
-	_acik = false; _ws = WebSocketPeer.new(); _tekrar = 0; _nabiz = 0
-	if _ws.connect_to_url("%s?key=peerjs&id=%s&token=%s&version=1.5.4" % [sunucu(), _ben, _jeton]): _ws = null; _koptu()
+	_acik = false; _ws = WebSocketPeer.new(); _ws.heartbeat_interval = 25; _tekrar = 0; _nabiz = 0
+	if _ws.connect_to_url("%s/%s/ws" % [sunucu().replace("http", "ws"), _kutu]): _ws = null; _koptu()
 func _koptu() -> void:
-	hazir = false
+	hazir = false; _acik = false
 	if ag and ag.sahip: _tekrar = _bekle; _bekle = minf(60, _bekle * 2); bildir("Kod sunucusuna ulaşılamıyor. Aynı ağdakiler yine de girebilir")
-	elif _u and _aday.is_empty(): olmadi.emit("Kod sunucusuna ulaşılamadı")
-func _yolla(tur: String, kime: String, yuk: Dictionary) -> void: if _ws and _acik: _ws.send_text(JSON.stringify({"type": tur, "dst": kime, "payload": yuk}))
+	elif _u and _aday.is_empty():
+		if _soru and _soru < 4: _tekrar = 1; _soru += 1 # yanıt beklerken koptu: yeniden dinle, yeniden sor
+		else: olmadi.emit("Kod sunucusuna ulaşılamadı. İnternetini kontrol et")
+func _yolla(konu: String, d: Dictionary) -> void:
+	var h := HTTPRequest.new(); h.timeout = 8; h.body_size_limit = 1 << 16; add_child(h)
+	h.request_completed.connect(func(r: int, no: int, _b, _g): _gonderildi(r, no); h.queue_free())
+	if h.request("%s/%s" % [sunucu(), konu], ["Cache: no", "Firebase: no", "Content-Type: text/plain"], HTTPClient.METHOD_POST, _kilitle(d)): h.queue_free(); _gonderildi(HTTPRequest.RESULT_CANT_CONNECT, 0)
+func _gonderildi(r: int, no: int) -> void:
+	if r == HTTPRequest.RESULT_SUCCESS and no == 200: _gitti = true
+	elif no == 429 and _u and _aday.is_empty(): olmadi.emit("Kod sunucusu bu ağdan çok istek aldı. Biraz sonra yine dene")
+	elif r == HTTPRequest.RESULT_SUCCESS: push_warning("Kod sunucusu: %d" % no)
+func _sor() -> void: # konuk: odanın sahibine kendi adreslerini bildirir
+	_soru_t = _an; _yolla(_konu, {"t": "gel", "s": Ag.SURUM, "k": _adres, "n": _not.hex_encode(), "y": _kutu})
+func _soru_tik() -> void: # yanıt gelmezse iki kez daha sorar
+	if _u == null or _aday or _soru == 0: return
+	if _acik and _an - _soru_t > [4.0, 4.0, 5.0][mini(_soru, 3) - 1]:
+		if _soru >= 3: olmadi.emit("Bu kodla açık oda bulunamadı" if _gitti else "Kod sunucusuna ulaşılamadı. İnternetini kontrol et"); return
+		_soru += 1; bildir("Yanıt bekleniyor, kodu bir daha kontrol et"); _sor()
 func _mesaj(m: Dictionary) -> void:
-	match m.get("type"):
-		"OPEN":
-			_acik = true; _bekle = 3.0
-			if _hedef: bildir("Oda aranıyor"); _yolla("OFFER", _hedef, {"b": "baskin", "s": Ag.SURUM, "k": _adres, "n": _not.hex_encode()})
-			else: hazir = true; ag.kurulum.kod = kod; bildir("Oda kodu: " + kod)
-		"ID-TAKEN": if ag.sahip and not hazir: _ws.close(); kod = kod_uret(); _ben = "baskin-" + kod; _baglan()
-		"OFFER":
-			var q: Variant = m.get("payload"); var src: Variant = m.get("src"); if _hedef or not q is Dictionary or not src is String or q.get("b") != "baskin": return
-			if q.get("s") != Ag.SURUM: _yolla("ANSWER", src, {"e": "surum"}); return
-			_istek += 1; if _istek > 12: return
-			var A := _adres.duplicate(); if _up_ip and uygun(_up_ip) and not [_up_ip, _kapi] in A: A.append([_up_ip, _kapi])
-			_yolla("ANSWER", src, {"k": A}); var n: Variant = q.get("n"); if n is String and n.length() == 12 and n.is_valid_hex_number(): _del_ekle(adres_oku(q.get("k")), n.hex_decode())
-		"ANSWER":
-			var q: Variant = m.get("payload"); if _hedef == "" or m.get("src") != _hedef or not q is Dictionary: return
-			if q.has("e"): olmadi.emit("Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"); return
-			if _u == null or _aday: return
-			_aday = adres_oku(q.get("k")); bildir("Oda bulundu, bağlanılıyor"); _del_ekle(_aday, PackedByteArray()); _dinle = 8
-			if _aday.is_empty(): olmadi.emit("Odaya ulaşılamadı")
-		"EXPIRE": if _u and _aday.is_empty(): olmadi.emit("Bu kodla açık oda yok")
-		"ERROR", "INVALID-KEY": _ws.close()
+	_nabiz = 0
+	if m.get("event") == "open":
+		_acik = true; _bekle = 3.0
+		if ag.sahip: hazir = true; ag.kurulum.kod = kod; bildir("Oda kodu: " + kod)
+		else: _soru = maxi(_soru, 1); bildir("Oda aranıyor"); _sor()
+	if m.get("event") != "message" or not m.get("message") is String: return
+	var q := _coz_ileti(m["message"])
+	if ag.sahip and q.get("t") == "gel":
+		var n: Variant = q.get("n"); var y: Variant = q.get("y"); if not n is String or n.length() != 12 or not n.is_valid_hex_number() or not y is String or not y.begins_with(KONU) or y.length() != 27 or not y.substr(3).is_valid_hex_number(): return
+		if _hak < 1 or _yanit.get(n, 0) >= 3 or _yanit.size() > 400: return
+		_hak -= 1; _yanit[n] = _yanit.get(n, 0) + 1
+		if q.get("s") != Ag.SURUM: _yolla(y, {"t": "surum", "n": n}); return
+		var A := _adres.duplicate(); if _up_ip and uygun(_up_ip) and not [_up_ip, _kapi] in A: A.append([_up_ip, _kapi])
+		_yolla(y, {"t": "al", "k": A, "n": n}); _del_ekle(adres_oku(q.get("k")), n.hex_decode())
+	elif not ag.sahip and _u and _aday.is_empty() and q.get("n") == _not.hex_encode():
+		if q.get("t") == "surum": olmadi.emit("Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"); return
+		if q.get("t") != "al": return
+		_aday = adres_oku(q.get("k")); bildir("Oda bulundu, bağlanılıyor"); _del_ekle(_aday, PackedByteArray()); _dinle = 8
+		if _aday.is_empty(): olmadi.emit("Odaya ulaşılamadı")
 func _del_ekle(L: Array, n: PackedByteArray) -> void: for a in L: _del.append({"ip": a[0], "kapi": a[1], "son": _an + 8, "b": PackedByteArray(DELIK) + n}); while _del.size() > 40: _del.pop_front()
 # ---- aynı ağ ----
 func ara() -> void: # menüde: aynı ağdaki odaları yoklar
@@ -198,7 +237,7 @@ func ara() -> void: # menüde: aynı ağdaki odaları yoklar
 	_ara_t = 0
 func ara_dur() -> void: if _ara: _ara.close(); _ara = null; odalar.clear()
 func _process(dt: float) -> void:
-	_an += dt; _istek = 0 if fmod(_an, 10) < dt else _istek
+	_an += dt; _hak = minf(20, _hak + dt / 60); _soru_tik()
 	if _ws:
 		_ws.poll(); var s := _ws.get_ready_state()
 		while _ws and _ws.get_available_packet_count() > 0:
@@ -208,8 +247,7 @@ func _process(dt: float) -> void:
 		if s == WebSocketPeer.STATE_CLOSED: _ws = null; _koptu()
 		else:
 			_nabiz += dt
-			if _acik and _nabiz > 5: _nabiz = 0; _ws.send_text("{\"type\":\"HEARTBEAT\"}")
-			elif not _acik and _nabiz > 9: _ws.close(); _ws = null; _koptu()
+			if _nabiz > (150 if _acik else 9): _ws.close(); _ws = null; _koptu() # açık bağlantıda sunucu dakikada bir ses verir
 	elif _tekrar > 0: _tekrar -= dt; if _tekrar <= 0: _baglan()
 	_lan_tik(dt); if ag == null or not is_instance_valid(ag): return
 	if not ag.sahip and ag.no: girildi.emit(); kapat(); return # tanıştırma bitti

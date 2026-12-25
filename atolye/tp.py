@@ -32,8 +32,8 @@ def ust(T, tur='tufek'):
         P.erisim = (np.abs(a).max(), np.abs(b).max())
     return f
 def tempo(kip, a):
-    """yöne göre adım süresi ve basış oranı: geri ve yana daha kısa, sık adım"""
-    y = abs((a + 180) % 360 - 180) / 180; tab = dict(kos=((0, .60, .30), (.5, .50, .33), (.75, .47, .34), (1, .48, .34)), yuru=((0, .70, .44), (.5, .60, .46), (.75, .56, .46), (1, .57, .46)), cok=((0, .82, .55), (.5, .74, .56), (1, .74, .56)))[kip]; t = np.array(tab); KIP[kip]['T'] = float(np.interp(y, t[:, 0], t[:, 1])); KIP[kip]['b'] = float(np.interp(y, t[:, 0], t[:, 2])); KIP[kip]['al'] = dict(kos=.075, yuru=.055, cok=.34)[kip]; return KIP[kip]['T']
+    """yöne göre adım süresi, basış oranı ve öne basış payı: geri ve yana daha kısa, sık adım"""
+    y = abs((a + 180) % 360 - 180) / 180; tab = dict(kos=((0, .60, .30, .35), (.5, .50, .33, .37), (.75, .45, .34, .47), (1, .45, .34, .48)), yuru=((0, .70, .44, .44), (.5, .60, .46, .44), (.75, .54, .46, .50), (1, .54, .46, .51)), cok=((0, .82, .55, .46), (.5, .74, .56, .46), (.75, .70, .56, .50), (1, .70, .56, .50)))[kip]; t = np.array(tab); KIP[kip]['T'] = float(np.interp(y, t[:, 0], t[:, 1])); KIP[kip]['b'] = float(np.interp(y, t[:, 0], t[:, 2])); KIP[kip]['on'] = float(np.interp(y, t[:, 0], t[:, 3])); KIP[kip]['al'] = dict(kos=.082, yuru=.055, cok=.34)[kip]; return KIP[kip]['T']
 def klipler(I, T, sinif='tufek', cik=True):
     u = ust(T, sinif); L = {}
     for k, kip in (('dur', 'dur'), ('cokdur', 'cokdur')): G, P = dur(I, kip, 72, u); L[k] = (G, P, 24, True)

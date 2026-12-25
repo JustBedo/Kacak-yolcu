@@ -8,7 +8,6 @@ const YONLER := 8
 var isk: Skeleton3D
 var gov := MeshInstance3D.new()
 var agac := AnimationTree.new()
-var oyn := AnimationPlayer.new()
 var el := BoneAttachment3D.new()
 var silah := Node3D.new()
 var parca := {} # silahın parçaları
@@ -23,7 +22,10 @@ var hava := false # ayağı yerden kesildi
 var ucus := 0.0
 var _ayak := INF # ayakların baktığı yön
 var _doner := false
-var _adimla := 0.0
+var ayaklar := Ayaklar.new()
+var _yon := 0.0 # adımların yönü (gövdenin altına göre, sağa +)
+var _geri := false # geri koşu düzeni
+var _yuru := 0.0 # yürüyüşün ağırlığı
 
 # Nişan eğimi, geri tepme ve vurulma: omurgaya kemik üstünden biner
 class Nisan extends SkeletonModifier3D:
@@ -49,10 +51,9 @@ class Nisan extends SkeletonModifier3D:
 func _init() -> void:
 	kol.nisan = nisan; isk = (Depo.al("res://varlik/iskelet.scn") as PackedScene).instantiate(); isk.name = "Iskelet"; add_child(isk)
 	gov.skin = Depo.al("res://varlik/deri.res"); isk.add_child(gov); gov.skeleton = NodePath("..")
-	el.bone_name = "hand_r"; isk.add_child(nisan); isk.add_child(kol); isk.add_child(el); el.add_child(silah)
-	add_child(oyn); add_child(agac); agac.anim_player = NodePath("../" + String(oyn.name)) if oyn.name else NodePath()
-func _ready() -> void:
-	agac.anim_player = agac.get_path_to(oyn); agac.active = true
+	el.bone_name = "hand_r"; isk.add_child(ayaklar); isk.add_child(nisan); isk.add_child(kol); isk.add_child(el); el.add_child(silah)
+	add_child(agac)
+func _ready() -> void: agac.active = true
 # Takımdakiler birbirinin kopyası durmaz: her birinin başında ayrı ek (kafa kemiğine bağlı), giysisinde hafif ton farkı var.
 # no: takım içindeki oyuncu rengi, o yüzden aynı takımda iki kişi aynı eki takmaz
 const EK := {"A": ["", "kasket", "bere", "kenarli", "kulaklik"], "S": ["", "gece", "cene", "ortu", "kamera"]}
@@ -100,8 +101,9 @@ func _sinif(s: String) -> void:
 		var l := AnimationLibrary.new()
 		for k in _adlar(): l.add_animation(k, Depo.al("res://varlik/k_tp_%s_%s.res" % [s, k]))
 		_kume[s] = l; _agac[s] = _kur()
-	if oyn.has_animation_library(""): oyn.remove_animation_library("")
-	oyn.add_animation_library("", _kume[s]); agac.tree_root = _agac[s]
+	# klipler ağacın kendisine takılır: AnimationPlayer üzerinden bir kare geç gelirlerdi, ortak karışım alanı o karede bütün klipleri sıfır uzunlukta sanıp adımları donduruyordu
+	if agac.has_animation_library(""): agac.remove_animation_library("")
+	agac.add_animation_library("", _kume[s]); agac.tree_root = _agac[s]
 static func _adlar() -> Array:
 	var l := ["dur", "cokdur", "hava"]
 	for k in ["yuru", "kos", "cok"]:
@@ -132,19 +134,25 @@ func guncelle(dt: float, h: Vector3, yaw: float, egim: float, cuk_: float) -> vo
 		if _doner: _ayak = rotate_toward(_ayak, yaw, dt * 4.2)
 	f = angle_difference(_ayak, yaw)
 	if absf(f) > 1.25: _ayak = yaw - signf(f) * 1.25
-	_adimla = move_toward(_adimla, 1.0 if _doner else 0.0, dt / .12)
 	rotation.y = _ayak; nisan.burul = angle_difference(_ayak, yaw); var y := Basis(Vector3.UP, -_ayak) * h; hizi = hizi.lerp(Vector2(y.x, -y.z), 1 - exp(-dt * 14)); cuk = cuk_; nisan.egim = egim; kol.egim = egim; kol.cuk = cuk
-	var v := hizi.length(); var d := hizi / v if v > .01 else Vector2(0, 1)
+	var v := hizi.length()
+	if v > .3: _yonver(atan2(hizi.x, hizi.y), dt)
+	var a := (signf(_yon) * maxf(absf(_yon), GERI)) if _geri else clampf(_yon, -PI / 2, PI / 2); ayaklar.kalan = angle_difference(a, _yon); ayaklar.duruyor = v < .3 and not hava and _yuru < .3 and kol.rahat <= 0
+	var d := Vector2(sin(a), cos(a)); _yuru = move_toward(_yuru, smoothstep(.15, 1.3, v), dt / .15)
 	agac["parameters/adim/blend_position"] = d * clampf(v, YURU * 1.001, KOS); agac["parameters/cokadim/blend_position"] = d * COK
 	agac["parameters/hiz/scale"] = clampf(v / clampf(v, YURU, KOS), .35, 1.25); agac["parameters/cokhiz/scale"] = clampf(v / COK, .4, 1.6)
-	var w := maxf(smoothstep(.15, 1.3, v), _adimla * .55)
-	if _adimla > 0 and v < .5: agac["parameters/hiz/scale"] = .95; agac["parameters/cokhiz/scale"] = .95
-	agac["parameters/ayakta/blend_amount"] = w; agac["parameters/cokuk/blend_amount"] = w; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
+	agac["parameters/ayakta/blend_amount"] = _yuru; agac["parameters/cokuk/blend_amount"] = _yuru; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
 	ucus = move_toward(ucus, 1.0 if hava else 0.0, dt / (.14 if hava else .10)); agac["parameters/ucus/blend_amount"] = smoothstep(0, 1, ucus)
+# İleri ve geri koşunun ayak düzeni ayrıdır, ikisi karıştırılmaz: arada kalan yönlerde biri seçilir, bacaklar kalan açı kadar döner. Yön birden değişince poz yumuşatılır
+const GERI := PI * .75
+func _yonver(a: float, dt: float) -> void:
+	var g := absf(a) > (1.80 if _geri else 2.05)
+	if g != _geri or absf(angle_difference(_yon, a)) > .9: _yon = a; _geri = g; ayaklar.basla()
+	else: _yon = wrapf(rotate_toward(_yon, a, dt * 10), -PI, PI)
 func dondur() -> void: # ölünce: hareket durur, omurganın o anki eğimi pozda kalır
 	agac.active = false
-	if nisan.active: nisan.active = false; kol.active = false; nisan._process_modification_with_delta(0); kol._process_modification_with_delta(0)
-func canlan() -> void: _ayak = INF; isk.reset_bone_poses(); agac.active = true; nisan.active = true; kol.active = true
+	if nisan.active: nisan.active = false; kol.active = false; ayaklar.active = false; ayaklar._process_modification_with_delta(0); nisan._process_modification_with_delta(0); kol._process_modification_with_delta(0)
+func canlan() -> void: _ayak = INF; isk.reset_bone_poses(); agac.active = true; ayaklar.active = true; ayaklar.sifirla(); _yuru = 0; nisan.active = true; kol.active = true
 func ates(el := false) -> void: # el: atıştan sonra sürgüyü ya da pompayı elle çeker
 	nisan.tep.it(Vector3(1.1, 0, 0))
 	if el: kol.oyna("ates")
