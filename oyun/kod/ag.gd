@@ -90,7 +90,7 @@ func _no(p: ENetPacketPeer) -> int:
 func _baglandi(p: ENetPacketPeer, surum: int) -> void:
 	p.set_timeout(32, 5000, 12000)
 	if sahip:
-		if surum != SURUM: p.send(0, paketle({"t": "yok", "neden": "Oyun sürümleri farklı"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
+		if surum != SURUM: p.send(0, paketle({"t": "yok", "neden": "Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return
 		var k := 2
 		while es.has(k): k += 1
 		if k > AZAMI + 1: p.send(0, paketle({"t": "yok", "neden": "Oda dolu"}), ENetPacketPeer.FLAG_RELIABLE); p.peer_disconnect_later(2); return

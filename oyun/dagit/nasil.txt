@@ -34,6 +34,9 @@ Enter, U       herkese yaz, takımına yaz
 Tab            puan tablosu
 Esc            ayarlar
 
+GÜNCELLEME
+Oyun açılınca GitHub'daki yayın sayfasına yeni sürüm var mı diye bakar, başka bir şey göndermez. Varsa ana menüde "Güncelle" düğmesi çıkar ve yalnız değişen dosyalar iner. Güncellemeden sonra oyun açılmazsa klasördeki yama1.pck dosyasını sil.
+
 GEREKENLER
 Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 2 GB boş yer.
 Oyun ağır gelirse AYARLAR ekranından görüntü kalitesini düşür.

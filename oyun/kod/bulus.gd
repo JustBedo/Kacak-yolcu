@@ -185,7 +185,7 @@ func _mesaj(m: Dictionary) -> void:
 			_yolla("ANSWER", src, {"k": A}); var n: Variant = q.get("n"); if n is String and n.length() == 12 and n.is_valid_hex_number(): _del_ekle(adres_oku(q.get("k")), n.hex_decode())
 		"ANSWER":
 			var q: Variant = m.get("payload"); if _hedef == "" or m.get("src") != _hedef or not q is Dictionary: return
-			if q.has("e"): olmadi.emit("Oyun sürümleri farklı. İkiniz de son sürümü indirin"); return
+			if q.has("e"): olmadi.emit("Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, ana menüde Güncelle düğmesi çıkar"); return
 			if _u == null or _aday: return
 			_aday = adres_oku(q.get("k")); bildir("Oda bulundu, bağlanılıyor"); _del_ekle(_aday, PackedByteArray()); _dinle = 5
 			if _aday.is_empty(): olmadi.emit("Odaya ulaşılamadı")
