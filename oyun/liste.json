@@ -116,8 +116,8 @@
 663
 ],
 "dagit/nasil.txt": [
-"49bff102def1bc2cf7f0368f5fe73fcbb16d7ccbb2369167947e56280ea622e9",
-3492
+"e114ab3049141c5b81a377c369099f81bbd395719f6197a1253f9432f8cf4722",
+3721
 ],
 "dagit/sayfa/.gdignore": [
 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -128,8 +128,8 @@
 121013
 ],
 "dagit/sayfa/index.html": [
-"467539ef5f3a968a930fd0b17d57c8f6634ad5e2ba3f503c81cf17604c894ac8",
-5968
+"3f4269d54da00ebb20d386e90a21e5ec1d7467e76dc67e066243501faabffd45",
+6193
 ],
 "dagit/sayfa/kalin.ttf": [
 "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65",
@@ -171,9 +171,17 @@
 "398d48ad739966bc31318ebbec71e7d490988d0767dd052dcb551103069ee313",
 1933
 ],
+"deneme/adimolc.gd.uid": [
+"c378f019b43b3b8349db4908e649ebd68d9e4c47101b74b341cd0e19def88539",
+19
+],
 "deneme/adimses.gd": [
 "59cb39d595e916f5e5fdf92627b74a671e3cbf4fe696889a66970600e336da76",
 1285
+],
+"deneme/adimses.gd.uid": [
+"2e02f689e69d9b12bb9254394e071aa634fc9629d7deaedf2dbbabecfddc75d2",
+19
 ],
 "deneme/afis.gd": [
 "881c8b78a36cbbd883cd4c4eb2d0549bbf9c8b10b8d86abc911d90a87de2fc30",
@@ -202,6 +210,10 @@
 "deneme/ayakhiz.gd": [
 "8480c208e8b2cb7bbd68b5b7e6b5c7558e7cf6cd9247a8088aef0e2e20444ca7",
 1276
+],
+"deneme/ayakhiz.gd.uid": [
+"699d3a4a94f2e6fd5b11914f8d7b68f31db4b935086583bd3b5267cc3b5b7e7a",
+20
 ],
 "deneme/ayakhiz.tscn": [
 "46fa3e91d5bb4fb68f13a2c999ad57e518b4c13f4e00629709be7a951ccf98b2",
@@ -391,6 +403,10 @@
 "34fea063ecf893421732e8b8ea17fe39db3fddcf0a50f2cbff7b533bc965bfaa",
 3519
 ],
+"deneme/kod.gd.uid": [
+"c4bf75503cb25c5c1711047e3c011380bf18b7bf90bbe2a68e816816ef6cc703",
+20
+],
 "deneme/kod.tscn": [
 "db83a4c16cea0b82c0f0637456a93e01fe3ed62c5464e3883b6717e47889ae4b",
 154
@@ -503,6 +519,10 @@
 "65e79037b35ab3abe31fd3ede3090dd67a924222cbc635b82eabe709f44400ed",
 1270
 ],
+"deneme/salinim.gd.uid": [
+"7ba68917c6d63757307e0a2bb493c4f27af41f843e12bdbee6c22df99a710366",
+20
+],
 "deneme/salinim.tscn": [
 "a9073996e13cd8cce5297284e5dc817ec1344e1ae260a2fefea46effc08ef7e1",
 156
@@ -522,6 +542,10 @@
 "deneme/takip.gd": [
 "3c2cf24436835a0ce2535a31f0a3e53e36af48c7f85bf3f19338d104b4ca8840",
 2214
+],
+"deneme/takip.gd.uid": [
+"5304c435ac37db1677681f35b0f1d6b6330757926cb465afd7793d1a2f3f1e4c",
+20
 ],
 "deneme/tepme.gd": [
 "6e90441cf850c763544c5390554b70a586558b19d93ca37cc155b7a300dbfadd",
@@ -587,13 +611,21 @@
 "d6f46db0ce7f4fe7f7d381a1749afb72c12240119aef2745ece6ca2f32ffc771",
 6486
 ],
+"deneme/yurufilm.gd.uid": [
+"306f0d7b8718271074305fcea3e9e44dc91370e2aac9ff6d15177326f931d7cb",
+19
+],
 "deneme/yurufilm.tscn": [
 "c22ef1a25ddddbb4eaf1187013856bc81a07b625dd776f7cdf9076ad87315d1b",
 159
 ],
 "deneme/yurugecis.gd": [
-"baa102a670e3dfb68eefe57fa8f2b6737cf231b130299ef467ea1a41282b4143",
-3075
+"9e5507f6ef44d69cf2b231b6a6005a79d6dd96afe13a75944d19457c2deb7d2a",
+4251
+],
+"deneme/yurugecis.gd.uid": [
+"28087ee9c8a341babb504521687c401a3f9b05bfa3ca601b93df7393c89c7c86",
+20
 ],
 "deneme/yurugecis.tscn": [
 "891780c242d170825c83f47df78b61e3299c107297cefa923a78031d331366aa",
@@ -3316,7 +3348,7 @@
 20
 ],
 "kod/karakter.gd": [
-"3a73fccee602fe1b76c580a6345113703e8c58b4b8f74d7425e1d45333e84016",
+"8c09700686f82ef88873a7004b8b3807d10d3783976a722e1bd078ce47b11eea",
 11876
 ],
 "kod/karakter.gd.uid": [

@@ -30,4 +30,13 @@ func _ready() -> void:
 	await dene("ileri -> geri", y.call(0), y.call(180)); await dene("geri -> ileri", y.call(180), y.call(0)); await dene("sağ -> sol", y.call(90), y.call(270), .25); await dene("sol -> sağ", y.call(270), y.call(90), .25)
 	await dene("sağ -> geri sağ", y.call(90), y.call(135)); await dene("geri sağ -> sağ", y.call(135), y.call(90)); await dene("ileri sağ -> geri sol", y.call(45), y.call(225)); await dene("ileri -> sağ", y.call(0), y.call(90))
 	await dene("dur -> koş", Vector3.ZERO, y.call(0)); await dene("koş -> dur", y.call(0), Vector3.ZERO, .3); await dene("yan -> dur", y.call(90), Vector3.ZERO, .3); await dene("koşarken 180° dön", y.call(0), y.call(180), .3, 0, PI)
+	for q in [["serce", "tüfek -> tabanca"], ["bicak", "tabanca -> bıçak"], ["kurt", "bıçak -> tüfek"], ["c4", "tüfek -> bomba"], ["kurt", "bomba -> tüfek"]]: # koşarken silah değişince adım yarıda kesilmemeli
+		for d in [0.0, 137.0, 90.0]:
+			var ilk := k.ad; _son = {}; await yuru("önce", 47, func(_u): return y.call(d)); enb = 0; enba = 0; yer = ""; k.sec(q[0]); await yuru("sonra", 50, func(_u): return y.call(d))
+			print("%-34s ayak %5.1f cm/kare  baldır %5.1f°/kare  %s%s" % ["%s, %d°" % [q[1], int(d)], enb * 100, enba, yer, "   <<<" if enb > .13 else ""])
+			if d < 100 and d > 80: break
+			k.sec(ilk); await yuru("ara", 20, func(_u): return y.call(d))
+	for d in [0.0, 137.0, -1.0]: # zıplayış ve iniş; -1: yerinde
+		var h: Vector3 = y.call(d) if d >= 0 else Vector3.ZERO; _son = {}; await yuru("önce", 50, func(_u): return h); enb = 0; enba = 0; yer = ""; k.hava = true; await yuru("havada", 40, func(_u): return h); var e1 := enb; enb = 0; k.hava = false; await yuru("indi", 45, func(_u): return h)
+		print("%-34s ayak kalkışta %5.1f, inişte %5.1f cm/kare  baldır %5.1f°/kare  %s" % ["zıpla %d°" % int(d), e1 * 100, enb * 100, enba, yer])
 	await dene("yerinde 90° dön", Vector3.ZERO, Vector3.ZERO, .3, 0, PI / 2); await dene("yerinde 180° dön", Vector3.ZERO, Vector3.ZERO, .5, 0, PI * .99); get_tree().quit()

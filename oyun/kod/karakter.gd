@@ -145,7 +145,7 @@ func guncelle(dt: float, h: Vector3, yaw: float, egim: float, cuk_: float) -> vo
 	agac["parameters/hiz/scale"] = clampf(v / clampf(v, YURU, KOS), .35, 1.25); agac["parameters/cokhiz/scale"] = clampf(v / COK, .4, 1.6)
 	agac["parameters/ayakta/blend_amount"] = _yuru; agac["parameters/cokuk/blend_amount"] = _yuru; agac["parameters/boy/blend_amount"] = smoothstep(0, 1, cuk)
 	var al := "parameters/cokadim/" if cuk > .5 else "parameters/adim/"; var e: float = agac[al + "current_position"] / maxf(agac[al + "current_length"], .01); basti = _yuru > .5 and int(e * 2) != int(evre * 2); evre = e
-	ucus = move_toward(ucus, 1.0 if hava else 0.0, dt / (.14 if hava else .10)); agac["parameters/ucus/blend_amount"] = smoothstep(0, 1, ucus)
+	ucus = move_toward(ucus, 1.0 if hava else 0.0, dt / (.21 if hava else .10)); agac["parameters/ucus/blend_amount"] = smoothstep(0, 1, ucus)
 # İleri ve geri koşunun ayak düzeni ayrıdır, ikisi karıştırılmaz: arada kalan yönlerde biri seçilir, bacaklar kalan açı kadar döner. Yön birden değişince poz yumuşatılır
 const GERI := PI * .75
 func _yonver(a: float, dt: float) -> void:

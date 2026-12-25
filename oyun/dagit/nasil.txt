@@ -12,6 +12,7 @@ ARKADAŞLARLA OYNAMAK
 1. Bir kişi ODA KUR düğmesine basar. Ekranda beş harfli bir oda kodu çıkar.
 2. Ötekiler KODLA GİR düğmesine basıp kodu yazar. Aynı ağdaki odalar listede kendiliğinden görünür.
 3. Oda, kuran kişinin bilgisayarında çalışır. O çıkarsa oda kapanır.
+Oda kodu, bilgisayarları ntfy.sh adlı ücretsiz ileti hizmetiyle buluşturur. Oraya yalnız kodla şifrelenmiş ağ adresleri gider. Aynı odadaki bilgisayarlar birbirinin ağ (IP) adresini görür, kodu tanıdıklarına ver.
 Hesap açmak gerekmez. Bazı okul ve telefon ağları oyuncuların birbirine bağlanmasına izin vermez. O zaman başka bir ağ dene ya da odayı başka biri kursun.
 
 TUŞLAR (AYARLAR ekranından değişir)
