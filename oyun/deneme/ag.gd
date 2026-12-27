@@ -43,6 +43,7 @@ func _ready() -> void:
 		match c[0]:
 			"bekle": await get_tree().create_timer(float(c[1])).timeout
 			"tus": bas_(c[1], c[2] == "1"); await get_tree().process_frame
+			"maymun": var mm: Node = load("res://deneme/maymun.gd").new(); mm.t = t; add_child(mm); await mm.oyna(float(c[1])) # maymun:<sn>: rastgele oynar
 			"bak": o.yaw = deg_to_rad(float(c[1])); o.pitch = deg_to_rad(float(c[2]))
 			"yer": var y := c[1].split_floats(","); o.g.y = Vector3(y[0], y[1], y[2]); o.g.h = Vector3.ZERO
 			"yan": yan(t.ot[int(c[1])], float(c[2]))

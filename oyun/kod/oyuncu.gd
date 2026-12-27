@@ -179,8 +179,7 @@ func _physics_process(dt: float) -> void:
 	_fz0 = _fz
 	if g.yer and v > .25:
 		_fz += dt * 3.33 * sqrt(v / 5.46) # tüfekle koşarken adım .30 sn: ötekilerin gördüğü bacaklarla aynı
-		if int(_fz) != int(_fz0) and v > 3.4 and not g.egik: adim.emit(altindaki(), .3)
-func altindaki() -> String: return Dunya.malzeme(w.isin(g.y + Vector3(0, .3, 0), g.y - Vector3(0, .4, 0)))
+		if int(_fz) != int(_fz0) and v > 3.4 and not g.egik: adim.emit(w.zemin(g.y), .3)
 func _process(dt: float) -> void:
 	_saat += dt; var n := simdi(); var a := Engine.get_physics_interpolation_fraction(); _adim *= exp(-dt * 13)
 	if canli:

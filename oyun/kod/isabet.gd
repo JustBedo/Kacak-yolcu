@@ -38,7 +38,7 @@ static func mermi(w: Dunya, hedef: Array, o: Vector3, d: Vector3, s: Dictionary)
 			if r and (en.is_empty() or r[0] < en[0]): en = r; kim = h.id
 		if en: vur.append([kim, en[1], yol + en[0], carp]); iz.append({"p": p + d * en[0], "n": -d, "m": "", "k": 1, "b": en[1]}); break
 		if q.is_empty(): iz.append({"p": p + d * u, "n": -d, "m": "", "k": 0}); break
-		var m := Dunya.malzeme(q); iz.append({"p": q.position, "n": q.normal, "m": m, "k": 0}); var mt: float = guc * Dunya.MAL[m].del * .7; var th := w.kalinlik(q, d, mt)
+		var m := Dunya.malzeme(q); iz.append({"p": q.position, "n": q.normal, "m": m, "k": 0}); var mt: float = guc * Dunya.mal(m).del * .7; var th := w.kalinlik(q, d, mt)
 		if th > mt: break
 		carp *= .72 - .5 * th / mt; guc *= .55
 		if carp < .15: break

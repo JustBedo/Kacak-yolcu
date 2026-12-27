@@ -58,7 +58,8 @@ func klip(b: Dictionary, ad: String, isk: Dictionary) -> void:
 		if oyn or y:
 			var p := a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(p, NodePath("Iskelet:" + isk.ad[k])); a.track_set_interpolation_loop_wrap(p, b.dongu)
 			for i in (n if oyn else 1): a.position_track_insert_key(p, i / fps, yer[i * N + k])
-	for e in b.ek:
+	for e: String in b.ek:
+		if ad.begins_with("k_fp_") and e.begins_with("silah/") and not e.trim_prefix("silah/") in Ayar.bilgi(ad.trim_prefix("k_fp_").rsplit("_", true, 1)[0]).gruplar: continue # Kirpi'nin şarjörü yok
 		var y := v3(b, "e_" + e + "_yer"); var d := f32(b, "e_" + e + "_don"); var t := a.add_track(Animation.TYPE_ROTATION_3D); var p := a.add_track(Animation.TYPE_POSITION_3D); a.track_set_path(t, NodePath(e)); a.track_set_path(p, NodePath(e))
 		for i in n: a.rotation_track_insert_key(t, i / fps, Quaternion(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]).normalized()); a.position_track_insert_key(p, i / fps, y[i])
 	a.set_meta("olay", b.get("olay", []))

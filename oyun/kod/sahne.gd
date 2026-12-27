@@ -39,12 +39,12 @@ func _alan() -> void: pass # harita ya da alan kurulur
 func _hazirla(_o: Oyuncu) -> void: pass # oyuncu doğar, silahını alır
 func _gosterge(o: Oyuncu) -> Gosterge: return Gosterge.new(o)
 func _sesler(o: Oyuncu) -> void:
-	o.ses.connect(_ses_cal); o.kesti.connect(_kesti); o.adim.connect(func(m, g): ses.cal("a_" + Dunya.MAL[m].ses, g)); o.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
+	o.ses.connect(_ses_cal); o.kesti.connect(_kesti); o.adim.connect(func(m, g): ses.cal("a_" + Dunya.mal(m).ses, g)); o.indi.connect(func(h): ses.cal("inis", minf(.7, h * .06)))
 	ef.kovan_sesi = func(p, _m): ses.cal3("sek", p, .10, 1.5, 12, 2.4)
 func _ses_cal(a: String, g: float) -> void:
 	if a == "k_sus": ses.sustur("k_don"); ses.sustur("k_cek")
 	else: ses.cal(a, g, 1.0, false) # atış seslerinin yankısı kendi içinde
-func _kesti(b: Dictionary) -> void: ses.cal("k_et" if b.kim != null else Bicak.SES[Dunya.MAL[b.m].ses], .8 if b.kim != null else .6)
+func _kesti(b: Dictionary) -> void: ses.cal("k_et" if b.kim != null else Bicak.SES[Dunya.mal(b.m).ses], .8 if b.kim != null else .6)
 func _ayar() -> void: Ayarlar.uygula(get_viewport(), ort); oy.duyarlik = Ayarlar.d.duyarlik; oy.duyar_d = Ayarlar.d.durbun; oy.fov = Ayarlar.dikey(Ayarlar.d.fov); gos.fps_goster = Ayarlar.d.fps; get_tree().call_group(&"zerre", "set_visible", Ayarlar.d.kalite > 0)
 func _unhandled_input(ev: InputEvent) -> void:
 	if oy == null: return

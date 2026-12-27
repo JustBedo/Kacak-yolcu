@@ -266,8 +266,8 @@ func _firlatti(b: Dictionary) -> void: gonder({"t": "el", "tip": b.tip, "o": b.o
 func _kesti(b: Dictionary) -> void: super(b); gonder({"t": "bic", "agir": b.agir, "h": b.kim if b.kim != null else 0})
 func _carpma_sesi(L: Array) -> void:
 	for iz in L:
-		if iz and iz[0].m and randf() < 1.4 / L.size(): ses.cal3("c_" + Dunya.MAL[iz[0].m].ses, iz[0].p, .5, 3, 45)
-func _ot_adim(o: Oteki) -> void: ses.cal3("a_" + Dunya.MAL[Dunya.malzeme(w.isin(o.y + Vector3(0, .3, 0), o.y - Vector3(0, .4, 0)))].ses if w.isin(o.y + Vector3(0, .3, 0), o.y - Vector3(0, .4, 0)) else "a_tas", o.y + Vector3(0, .1, 0), .95, 3.2, 26)
+		if iz and iz[0].m and randf() < 1.4 / L.size(): ses.cal3("c_" + Dunya.mal(iz[0].m).ses, iz[0].p, .5, 3, 45)
+func _ot_adim(o: Oteki) -> void: ses.cal3("a_" + Dunya.mal(w.zemin(o.y)).ses, o.y + Vector3(0, .1, 0), .95, 3.2, 26)
 func _ot_kovan(o: Oteki) -> void: # başkasının silahından düşen kovan (uzakta görünmez)
 	if o.gizli or not o.k.bilgi or not o.k.bilgi.nokta.has("kovan") or kam().global_position.distance_to(o.y) > 22: return
 	var b := Basis(Vector3.UP, o.yaw); ef.kovan(o.k.nokta("kovan"), b.x * randf_range(1.8, 2.6) + b.y * randf_range(1.0, 1.8) + b.z * randf_range(0, .5) + o.h, 1.0, Efekt.DUNYA_K, Ayar.silah(o.sil).tur == "pompali")

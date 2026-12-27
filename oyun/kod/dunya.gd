@@ -26,6 +26,13 @@ func isin(a: Vector3, b: Vector3) -> Dictionary: _q.from = a; _q.to = b; return 
 func gorur(a: Vector3, b: Vector3) -> bool: return isin(a, b).is_empty()
 func dolu(p: Vector3) -> bool: _n.position = p; return not uzay.intersect_point(_n, 1).is_empty()
 static func malzeme(o: Dictionary) -> String: return o.collider.get_meta(&"m", "tas") if o else ""
+static func mal(m: String) -> Dictionary: return MAL.get(m, MAL.tas) # ışın bir yere çarpmadıysa malzeme boştur
+# ayağın altındaki malzeme: gövdenin ortası boşluktaysa (basamağın, sandığın kenarı) köşelerinin altına da bakılır
+func zemin(y: Vector3) -> String:
+	for k in [Vector3.ZERO, Vector3(.33, 0, .33), Vector3(-.33, 0, -.33), Vector3(.33, 0, -.33), Vector3(-.33, 0, .33)]:
+		var o := isin(y + k + Vector3(0, .3, 0), y + k - Vector3(0, .4, 0))
+		if o: return malzeme(o)
+	return "tas"
 # o: çarpma sonucu, d: merminin yönü. En çok azami metre bakılır; aşıyorsa INF
 func kalinlik(o: Dictionary, d: Vector3, azami: float) -> float:
 	var p: Vector3 = o.position; var u := .03

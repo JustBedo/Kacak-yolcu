@@ -127,7 +127,7 @@ func namlu_dumani(p: Vector3, d: Vector3, sessiz := false) -> void:
 	for i in (1 if sessiz else 2): at("duman", p + d * .05, d * randf_range(.8, 2.0) + Vector3(0, .3, 0) + _rv(.15), Color(.62, .60, .58, .20 if sessiz else .30), randf_range(.05, .09), randf_range(.5, .9))
 # ---- patlama ---- (boy 1: el bombası, 2,4: C4)
 func patlama(p: Vector3, boy := 1.0) -> void:
-	var o := w.isin(p + Vector3(0, .3, 0), p - Vector3(0, 2.4, 0)); var z: Vector3 = o.position if o else p; var m := Dunya.malzeme(o); var c: Color = Dunya.MAL[m].toz; var kk := sqrt(boy)
+	var o := w.isin(p + Vector3(0, .3, 0), p - Vector3(0, 2.4, 0)); var z: Vector3 = o.position if o else p; var m := Dunya.malzeme(o); var c: Color = Dunya.mal(m).toz; var kk := sqrt(boy)
 	isik(p + Vector3(0, .9 * kk, 0), 34 * boy, .11, Color(1, .90, .74), 17 * boy); isik(p + Vector3(0, 1.1 * boy, 0), 11 * boy, .95, Color(1, .46, .16), 11 * boy)
 	for i in int(9 + 15 * boy): # ateş topu
 		var d := _rv(1).normalized(); d.y = absf(d.y) * .9 + .08; at("ates", p + d * randf_range(.1, .5) * boy, d * randf_range(2.5, 10.5) * kk, Color(randf_range(.86, 1.0), randf_range(1.5, 2.6), randf_range(.05, .11), .95), randf_range(.40, .92) * boy, randf_range(.28, .72) * (.2 + .8 * boy) * kk)

@@ -46,7 +46,7 @@ func _hedefler() -> Array: return hed.filter(func(h): return h.can > 0 and h.tk 
 func _atti(b: Dictionary) -> void:
 	var s := Ayar.silah(b.s)
 	for iz in b.iz:
-		if iz and iz[0].m: ses.cal3("c_" + Dunya.MAL[iz[0].m].ses, iz[0].p, .5, 3, 45)
+		if iz and iz[0].m: ses.cal3("c_" + Dunya.mal(iz[0].m).ses, iz[0].p, .5, 3, 45)
 	for v in b.vur:
 		var h: Dictionary = hed[v[0] - 1]
 		if h.can <= 0: continue
