@@ -49,4 +49,4 @@ Açılan klasördeki godot.log dosyasını oyunu yapana gönder. İçinde oyunun
 
 GEREKENLER
 Windows 10 ya da 11 (64 bit), Vulkan destekli ekran kartı, 8 GB bellek, 3 GB boş yer.
-Oyun ilk haritada ekran kartının hızını ölçüp görüntü kalitesini ona göre seçer. Beğenmezsen AYARLAR ekranında Görüntü sekmesinden değiştir, bir daha karışmaz. Müziğin sesi aynı ekranda, Ses sekmesinde.
+Oyun bilerek ayrıntılı yapıldı ve ekran kartını zorlar. Sende yavaş çalışırsa görüntü kalitesini AYARLAR ekranında Görüntü sekmesinden kendin düşürebilirsin. Müziğin sesi aynı ekranda, Ses sekmesinde.
