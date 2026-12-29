@@ -12,6 +12,7 @@ var _ikon := {}
 var _olay := [] # {m, t}
 var _ileti := {} # {a, b, son, bas, r}
 var _ip := {} # {x, son}
+var _oldu := 0.0 # öldüğüm an: hasar tablosu 8 sn durur, sonra izlerken görüşü kapatmaz
 var _hasar := [] # {yon, t, h}
 var _yil := {} # turun yıldızı: {ad, tk, x, bas, son}
 var _soz := [] # {ad, x, r, son}
@@ -67,7 +68,9 @@ func _process(dt: float) -> void:
 	if oy.canli: durbun_ciz(oy.durb, oy.sil, Vector2(oy.yaw, oy.pitch), oy.g.h, oy.g.cuk, oy.g.yer, oy.isi, dt)
 	elif z.kim: durbun_ciz(z.durb, z.kim.sil, Vector2(z.kim.yaw, z.kim.pitch), z.kim.h, z.kim.cuk, z.kim.yerde, 0.0, dt)
 	else: mercek.visible = false
-	_z += dt; _hiz_bak(); _kiz = maxf(0, _kiz - dt * 1.1); isaret = maxf(0, isaret - dt * 4)
+	_z += dt
+	if oy.canli: _oldu = _z
+	_hiz_bak(); _kiz = maxf(0, _kiz - dt * 1.1); isaret = maxf(0, isaret - dt * 4)
 	for h in _hasar: h.t += dt
 	_hasar = _hasar.filter(func(h): return h.t < 1.1); _olay = _olay.filter(func(o): return _z - o.t < 7); _soz = _soz.filter(func(s): return _z < s.son)
 	var c := float(oyn.env.get("can", 100)) if oy.canli else 100.0; var az := clampf((38 - c) / 38, 0, 1) * (.55 + .12 * sin(_z * 5)); (_ortu.material as ShaderMaterial).set_shader_parameter(&"guc", 0.0 if oyn.kursu and oyn.kursu.acik() else clampf(maxf(_kiz * .9, az), 0, 1)); _k = size.y / 1080.0; queue_redraw()
@@ -86,7 +89,7 @@ func _draw() -> void:
 	elif not biten: _izleme(k)
 	if not oyn.magaza.visible: _iletiler(k)
 	if _yil and _z > _yil.bas and _z < _yil.son and not oyn.magaza.visible: _yildizi(k)
-	if oyn.dokum and not biten and (not oy.canli or d.faz == "son") and not Input.is_action_pressed("skor"): _dokum(k)
+	if oyn.dokum and not biten and (not oy.canli and _z < _oldu + 8 or d.faz == "son") and not Input.is_action_pressed("skor"): _dokum(k)
 	_is(k); _sohbet(k); _oda(k)
 	if fps_goster: yazi(f_orta, Vector2(size.x - 14 * k, size.y - 10 * k), "%d kare/sn" % Engine.get_frames_per_second(), int(17 * k), Color(YAZI, .55), 2)
 	if Input.is_action_pressed("skor") and oy.girdi or biten and oyn.kursu == null: _tablo(k)
@@ -141,7 +144,7 @@ func _dostlar(k: float) -> void:
 	if oyn.d.faz == "bitti": return
 	var L := []; var yazilan: Array[Rect2] = []
 	for o: Oteki in oyn.dostlar():
-		if o.canli and o.visible and oyn.izle.kim != o and not K.is_position_behind(o.bas): L.append([K.unproject_position(o.bas), o])
+		if o.canli and o.visible and oyn.izle.kim != o and not K.is_position_behind(o.bas): L.append([K.unproject_position(o.bas - Vector3(0, .13 * clampf(1 - (K.global_position.distance_to(o.y) - 1.5) / 5, 0, 1), 0)), o]) # yakındakinin adı başına yaklaşır
 	L.sort_custom(func(a, b): return a[0].distance_squared_to(c) < b[0].distance_squared_to(c))
 	for q in L:
 		var o: Oteki = q[1]; var p: Vector2 = q[0]; var u := K.global_position.distance_to(o.y); var r: Color = RENK[mini(o.b.renk, RENK.size() - 1)]
