@@ -1,8 +1,10 @@
 # Hız ölçümü: kamera sahnede dolaşır, her kalite için kare süreleri ve en yavaş yerler yazılır.
 # [SAHNE=tashan] godot --path oyun res://deneme/olc.tscn -- deneme <sonuç klasörü> [kalite,kalite] [saniye]
 extends Node3D
-const TUR := [Vector3(31.7, 0, 58.3), Vector3(38.4, 0, 58), Vector3(38.4, 0, 38.6), Vector3(38.4, 1.8, 32), Vector3(38.4, 1.8, 24), Vector3(46.6, 1.8, 24.6), Vector3(51, 1.8, 24.6), Vector3(56.6, 3.6, 24.6), Vector3(58, 3.6, 17.6), Vector3(53.2, 2.6, 17.4), Vector3(51.6, 1.8, 13.4), Vector3(60, 1.8, 5.4), Vector3(69, 1.8, 9), Vector3(67.8, 1.8, 20), Vector3(67.8, 1.8, 40), Vector3(67.8, 0, 50), Vector3(67.8, 0, 60.6),
+const TASHAN := [Vector3(31.7, 0, 58.3), Vector3(38.4, 0, 58), Vector3(38.4, 0, 38.6), Vector3(38.4, 1.8, 32), Vector3(38.4, 1.8, 24), Vector3(46.6, 1.8, 24.6), Vector3(51, 1.8, 24.6), Vector3(56.6, 3.6, 24.6), Vector3(58, 3.6, 17.6), Vector3(53.2, 2.6, 17.4), Vector3(51.6, 1.8, 13.4), Vector3(60, 1.8, 5.4), Vector3(69, 1.8, 9), Vector3(67.8, 1.8, 20), Vector3(67.8, 1.8, 40), Vector3(67.8, 0, 50), Vector3(67.8, 0, 60.6),
 	Vector3(50, 0, 61.4), Vector3(28, 0, 60), Vector3(9, 0, 61.4), Vector3(9, 0, 50), Vector3(9, 0, 42.6), Vector3(16.2, 0, 42), Vector3(16.2, 0, 36), Vector3(16.2, 1.8, 30.6), Vector3(16.2, 1.8, 24), Vector3(12.4, 1.8, 17.6), Vector3(16.2, 1.8, 11.6), Vector3(23.6, 1.8, 13), Vector3(24, 1.8, 19.2), Vector3(33.6, 1.8, 19.2), Vector3(37.8, 1.8, 14), Vector3(37.8, 1.8, 7), Vector3(30.6, 1.8, 6.4)]
+const KAMPUS := [Vector3(17, 0, 69), Vector3(8, 0, 66), Vector3(8, 0, 47), Vector3(8, 0, 40.6), Vector3(14.4, 0, 36.5), Vector3(14.4, 2.1, 27), Vector3(10, 2.1, 22), Vector3(21, 2.1, 8), Vector3(27, 2.1, 8), Vector3(42, 2.1, 8), Vector3(42, 2.1, 17), Vector3(36, 2.1, 22), Vector3(36, 2.1, 38), Vector3(40, 2.1, 39), Vector3(40, 0, 47), Vector3(42, 0, 58), Vector3(44, 0, 68), Vector3(69, 0, 66), Vector3(70, 0, 47), Vector3(70, 2.1, 38), Vector3(70, 2.1, 22), Vector3(63, 2.1, 19.5), Vector3(55, 2.1, 19.5), Vector3(48, 2.1, 20), Vector3(48, 2.1, 9), Vector3(57, 2.1, 8), Vector3(66, 2.1, 8)]
+var TUR: Array = KAMPUS if OS.get_environment("HARITA") == "kampus" else TASHAN
 var _u := [0.0]
 func _yer(u: float) -> Vector3: # tur üzerinde u metre
 	for i in TUR.size() - 1: if u <= _u[i + 1]: return TUR[i].lerp(TUR[i + 1], (u - _u[i]) / (_u[i + 1] - _u[i]))
