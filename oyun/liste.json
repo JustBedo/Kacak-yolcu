@@ -8292,7 +8292,7 @@
 6208
 ],
 "varlik/h_kesya.scn": [
-"ddafba125b351561127803ad77cba067b0650bb976e8ebe59c1efd0196cbb974",
+"e017d7da4c620da835b9450b1b56c0ff8d193528d90b4c73caee6dc59beb00fa",
 172345
 ],
 "varlik/h_kesya_e_amfi_0502.res": [
@@ -8312,8 +8312,8 @@
 30201
 ],
 "varlik/h_kesya_e_bati_0104_yaprak.res": [
-"3ee9ae3ad64b47d74134ea83e9fbc030a454d894817f88196fb021716b2abeb6",
-115931
+"b324e0f8698eec46532d0f777d074e3376e50aa2b39ffac9996fd2a3d74f5820",
+115897
 ],
 "varlik/h_kesya_e_bati_0105.res": [
 "c5f37eea0ece997854debebc8c056d273fdb1640f588777b026efcfb0f7d07af",
@@ -8332,8 +8332,8 @@
 30030
 ],
 "varlik/h_kesya_e_camlik_0603_yaprak.res": [
-"7c8d9b021a45c96cdb70d0cf348618f9169449e2b4775f8909f6bdb85c9ff1d1",
-203721
+"ba8845926434f710f7339596b2a22af6ed2ae429aa8f49eb6016d171ad79b759",
+203675
 ],
 "varlik/h_kesya_e_camlik_0604.res": [
 "ea166746dbe9650cd0ebead8a1ed74ba61477e349832ad1919d60e53ce70d940",
@@ -8344,8 +8344,8 @@
 16474
 ],
 "varlik/h_kesya_e_camlik_0604_yaprak.res": [
-"055e765564aefb9970c1c48bea0c9d2fe360584fedec0b6d6b35b54a972123f8",
-207607
+"16e37949af061b33c9547e90450302862c71a0027643bdbde01f68cfb4b87cf5",
+207608
 ],
 "varlik/h_kesya_e_camlik_0605.res": [
 "48465867a22b416a077f6984a6a4fbd2397e4b00703ece292002e0bad136276e",
@@ -8356,8 +8356,8 @@
 31332
 ],
 "varlik/h_kesya_e_camlik_0605_yaprak.res": [
-"5bcdbef9fa80851b987fdf2753c3b1e6df706095678051b1cd6629ccc39bc70d",
-183824
+"760322b0ad684242a6d5c1444cd125cc1d95a75f14e37bff2686fae1a7a1c312",
+183830
 ],
 "varlik/h_kesya_e_camlik_0703.res": [
 "7cd02f844179c64595ae6cb7c419bef7faad392f1548eadda1c6e7aa00ec7460",
@@ -8368,8 +8368,8 @@
 5083
 ],
 "varlik/h_kesya_e_camlik_0703_yaprak.res": [
-"8361122de5722c6df400f1209ef2481280d600535b42b9d39db3d19b10e3456f",
-199576
+"3278af376149ce3f3f085c53bbcd83d55c0fa6af7133508e29f6e98d836908f0",
+199606
 ],
 "varlik/h_kesya_e_camlik_0704.res": [
 "634ffe4d69a0ea154247f918c6fc80839fdcb4f7747e54a6801cc4b9da94d13f",
@@ -8380,12 +8380,12 @@
 6925
 ],
 "varlik/h_kesya_e_camlik_0704_yaprak.res": [
-"f764c10a51aac8b81eea86986ce762c19fc0ef46e0aa7d074284a989ef4a9680",
-207799
+"06113c21e6691d6850d46e1a3e51f0f67b40e8667e38f514e6f7476493cb4641",
+207848
 ],
 "varlik/h_kesya_e_camlik_0705_yaprak.res": [
-"13e9255036b7e98fe785b7d272b546bc79611600d94423791037c1524e13dcc6",
-37400
+"18d3425b895408280a6f9339b711f01caef94294f93dd8c5eed8200a785f7a0b",
+37388
 ],
 "varlik/h_kesya_e_giris_0105.res": [
 "95238c235ef61f17c5e9fa2701ea960625eb33eac0f41a0613c3642d92c0a776",
@@ -8412,8 +8412,8 @@
 1375
 ],
 "varlik/h_kesya_e_giris_0205_yaprak.res": [
-"4fe4e21e4f17ab0d68fe20076d5b877ca17ee778f4ce184e0dfe255b6a2a0d89",
-27919
+"b14690de68e2d4cfe9eb347bfbf931bc1e66181c639c5ea3d9f7a3d6182fc590",
+27920
 ],
 "varlik/h_kesya_e_giris_0206.res": [
 "f4b72f51cd94b66ed38f0415c9eec91d4e73bd10fd94264465afda48588021b0",
@@ -8424,8 +8424,8 @@
 16782
 ],
 "varlik/h_kesya_e_giris_0206_yaprak.res": [
-"117c222a2fdd56cfa033c7248b7bb31e97ca6ecc3958972bdd25dcc4fbe14e9a",
-97493
+"8123b17ffdf345722a8f7b3a5102f82fa6d5f43e822c2886c1992685dd3bb8be",
+97482
 ],
 "varlik/h_kesya_e_giris_0305.res": [
 "0ada7469db28c0475f46fe8704eb45941468463b191cc2017e0ef8aa1c5b94f0",
@@ -8436,8 +8436,8 @@
 13557
 ],
 "varlik/h_kesya_e_giris_0305_yaprak.res": [
-"d351645ef260757897d802eba556e40f5d413092374a08f447181aa0d00e6e95",
-37977
+"7f72cae4a61ad1f6c9bbe23a35929a61ee68c7786be6fdb44d40f3ff44c240ca",
+37971
 ],
 "varlik/h_kesya_e_giris_0306.res": [
 "4fe8f7be42296884405f6d638688595b7ffc58ae13be01c35d7eac6ab44ac041",
@@ -8448,8 +8448,8 @@
 18605
 ],
 "varlik/h_kesya_e_giris_0306_yaprak.res": [
-"6f014edef4ca025bed243f85c0f9951697a444531d307ee07be2a255b2d45ad3",
-86591
+"982f9de585d69bd8219e8bec46229287ba086d78c270946b8147fc6032d6d945",
+86600
 ],
 "varlik/h_kesya_e_giris_0406.res": [
 "4e51f243437924b0381d69e1a81455d7732ad8695bc77241754efb36e01a0442",
@@ -8476,8 +8476,8 @@
 8360
 ],
 "varlik/h_kesya_e_giris_0605_yaprak.res": [
-"3fe656dc798f8273632278abaaa7ef3fa479ecc0ad2c41be138f64b9f173c6fb",
-27518
+"bc5175c15c87dd3f629a367a580297ef7bbe312332c54d2f187a8bdd4e675eeb",
+27517
 ],
 "varlik/h_kesya_e_giris_0606.res": [
 "12975b5cba492fbfb7d66df3f96bece7a9f0c76296df7f23164d35f4cd0ec15f",
@@ -8488,8 +8488,8 @@
 27951
 ],
 "varlik/h_kesya_e_giris_0606_yaprak.res": [
-"cd91f42f6f2a0f18585a3f722e23f6c52e2f364981dafa078ff4cf6abecdc3b4",
-95400
+"2e1448f6654bc82f16c94a0fb787e8f9d32aca01af7bdc32a498d00360efb39d",
+95402
 ],
 "varlik/h_kesya_e_hangar_0101.res": [
 "4c5c1aa2ecec514bb383507db55c3515df2c489a8294f02bda5db1f468efeeb3",
@@ -8548,8 +8548,8 @@
 10010
 ],
 "varlik/h_kesya_e_meydan_0302_yaprak.res": [
-"7c3b7c1021842ddb4f991d8810283167c9bc643cb2d5c53f9e045acc05e59ce2",
-3495
+"ff9c6c49859c0d18fdbbbfb4ebd3c97d6828f6bca51310a46c932eb9bacf795c",
+3494
 ],
 "varlik/h_kesya_e_meydan_0303.res": [
 "d3dd8260190b137c7bf6ffcfa7a80bce32368c4a883b025b22e8bff35037d07a",
@@ -8560,8 +8560,8 @@
 20868
 ],
 "varlik/h_kesya_e_meydan_0303_yaprak.res": [
-"558d06b66111441987186b57ec8490c92b7680047c9227cd356c71cdb66885b7",
-106532
+"d6a6e4a68a3db87989ca54d77f4dc87634178379a1cb64d8d5bb7bfa6c289457",
+106533
 ],
 "varlik/h_kesya_e_meydan_0304.res": [
 "55f4684444004594c52e194ee51666ff24e8e3224a82022bafcf7480124007ad",
@@ -8580,8 +8580,8 @@
 3095
 ],
 "varlik/h_kesya_e_meydan_0402_yaprak.res": [
-"299ac7cfa7edfd8089da91d83dc1fda00287edd676772b2bf63679640f0b95f8",
-20752
+"95b26382ba9ef411df03ae6739ae53b8fdeede96c4c128e3075f557ea513f3d6",
+20734
 ],
 "varlik/h_kesya_e_meydan_0403.res": [
 "ea82539f27f2c2da1cd369c937888e476301379894b6a2e43427a900669759be",
@@ -8592,8 +8592,8 @@
 33653
 ],
 "varlik/h_kesya_e_meydan_0403_yaprak.res": [
-"9d5debfcb4495419375fb809d5c21d10654dafbeef5817f29958b5f469f1e8cc",
-104637
+"63593349b8b92395bf0da48a69434900a3d2164e948428d405f7069f52f19198",
+104655
 ],
 "varlik/h_kesya_e_muhendislik_0103.res": [
 "827e95b754b4f79b4d31d2008c8f2a3410b61557662a62e82036a85002def95d",
@@ -8628,15 +8628,15 @@
 40835
 ],
 "varlik/h_kesya_e_orta_0403_yaprak.res": [
-"4bf68d762681c64381206c1acb54be0e74044546703c20444a0e9ded432db329",
-2520
+"38d5b82e4cde7522cad781d8b4630827839653c6a31f75880d00f1a3773cb6b0",
+2522
 ],
 "varlik/h_kesya_e_orta_0404_yaprak.res": [
-"248b5e624aacc98cc2a326f9662a6f7c43bd82320c9cbe27eabbba05158a642f",
-3267
+"7479a2d5eaee806e9af5fe33f9cc2671d983bd422c5d66c639a2602ba491f1a1",
+3268
 ],
 "varlik/h_kesya_e_orta_0405_yaprak.res": [
-"e983973e813e41a028bab33514a7f39ea87e6a21c19ab41f3eb53c46034732cc",
+"596cce094add96587dd2079afb3cfed6d1737e504f507e8f18d0c5a592141656",
 2510
 ],
 "varlik/h_kesya_e_orta_0503.res": [
@@ -8648,8 +8648,8 @@
 15255
 ],
 "varlik/h_kesya_e_orta_0503_yaprak.res": [
-"bc86d28f24713b05a2a2cfeae6660da0f0cf11ac06daa93e86e48ae74cbc33f6",
-438944
+"aa60952ce1e6a436f9b1413591c7a61e5f97d0f901e8da5d7477f41b37fce057",
+439001
 ],
 "varlik/h_kesya_e_orta_0504.res": [
 "72bf708554f3673defc48325aa21b5687523325e76c77becef3822548e979b07",
@@ -8660,8 +8660,8 @@
 10019
 ],
 "varlik/h_kesya_e_orta_0504_yaprak.res": [
-"32b3dfc57e365d681a4c9dd24a53e00e33fd0eb167d0a0c3eafda2d798c22d9f",
-362441
+"330e8a264e0548ed9a92401c8fa96999b2085341d0ba13ec75e0ae985062005b",
+362521
 ],
 "varlik/h_kesya_e_orta_0505.res": [
 "807a706eb0a7556f44ea7fe2d68b2a9b0475b2a6d729df66a1eaa3696dc11241",
@@ -8672,19 +8672,19 @@
 9571
 ],
 "varlik/h_kesya_e_orta_0505_yaprak.res": [
-"30f75d65df3afa12b54b5a8f412f6156d8216fdd37070fed2c9437d74dad319f",
-411644
+"c90815dfa8d042c358cf0ce5a652b76c605b67590aeadc1bb5fa626c28582c74",
+411660
 ],
 "varlik/h_kesya_e_orta_0603_yaprak.res": [
-"bd4b06c5121446052b139cde76ad35022529d0915a3d21d723c32ef8b6ae5849",
-1619
+"56a2b01349cfbea78024c562db50081414696241d1d48e0e6ca3791d05f35b9e",
+1618
 ],
 "varlik/h_kesya_e_orta_0604_yaprak.res": [
-"0c5e5648b350d03f94bf5582399f42dae9b8305144ac244ee1c3f257e29f4130",
-3426
+"9469625b2dfa94d44fc67a2d161bdf7b667b982cbd1be864e81ffb0be057f87c",
+3427
 ],
 "varlik/h_kesya_e_orta_0605_yaprak.res": [
-"a2301a0b76de790fea9e0018ff7796983c34271e70e158250ce89421c7b93e2a",
+"1948f6a020baa2b9595549c37db31785b8650176078b42b4ca765a3c1e64c2ea",
 2479
 ],
 "varlik/h_kesya_e_savunma_0301.res": [
@@ -8696,8 +8696,8 @@
 24646
 ],
 "varlik/h_kesya_e_savunma_0301_yaprak.res": [
-"35901d211b20a8960de3424eadc92dbd0c27c92ac524f360f02e34f83d69f40e",
-127501
+"f66783ec88fa60515944b9fc66bb547550e41185b52d4fc69d98ed4ed906c817",
+127545
 ],
 "varlik/h_kesya_e_savunma_0401.res": [
 "c002122e50851c7ce42ed38cc3051ba20e0d6726a2c7d4fbeb36f5a930fd1f30",
@@ -8708,8 +8708,8 @@
 11335
 ],
 "varlik/h_kesya_e_savunma_0401_yaprak.res": [
-"8b604e98139ae18b42cc9b944f3ee4d875bd18f3eb984fd89f4a2d72f467c237",
-127102
+"f073aa5969b5deba44cbbc5d3c775f1964e9b6ddf6f5acc9fa3d6f5bb887f911",
+127101
 ],
 "varlik/h_kesya_e_savunma_0501.res": [
 "24a962c8743ca6862b80d5e0beb9994c1e63fb60a7e9fa521b36ee15528b142d",
@@ -8728,7 +8728,7 @@
 23901
 ],
 "varlik/h_kesya_e_teras_0501_yaprak.res": [
-"40bbc5e4baf9c165348cb3348b07d6c1b576552dd1e6db0576410df26f291e15",
+"c7ce69388d66707c51b04a671b8ad68cfccd4e54caf0c8ad7453030278e96799",
 2988
 ],
 "varlik/h_kesya_e_teras_0502.res": [
@@ -8740,8 +8740,8 @@
 15821
 ],
 "varlik/h_kesya_e_teras_0502_yaprak.res": [
-"62d86282fca567c576588c334c06ada37a0908294ae5d478aaabcd098995c4e8",
-125223
+"993ac81f4d5f57067d05b7248e5365a458bb20aca2f03af6f020b9d627fa81a5",
+125168
 ],
 "varlik/h_kesya_e_teras_0601.res": [
 "0b065758b7d62d162d1b5aa805cb4fc1ac22337271ce3b5de6bc681da19d816c",
@@ -8752,7 +8752,7 @@
 34151
 ],
 "varlik/h_kesya_e_teras_0601_yaprak.res": [
-"63bf723aba8679ce264a5735a443d130fba181f5de26291672fecabe9009d5c4",
+"7a3336caba66c825072e6b5b3f9b9e68cbd90af424d611fe7d8a5a631c189268",
 27071
 ],
 "varlik/h_kesya_e_teras_0602.res": [
@@ -8764,8 +8764,8 @@
 15224
 ],
 "varlik/h_kesya_e_teras_0602_yaprak.res": [
-"f48dd1e1974d67431f1ee664526955ace6647eec4c6c2d847d8f07fe633c8aa0",
-70321
+"65e93113952af2a38dc8c8332e75c4a69f1eec43a3971bdaaf454ef2f44c70ed",
+70322
 ],
 "varlik/h_kesya_e_teras_0702.res": [
 "77b248c715256a316d9fb402f29fdfb2f9be8c95e68b5eab385ead5a208f9a85",
@@ -8776,8 +8776,8 @@
 1837
 ],
 "varlik/h_kesya_e_teras_0702_yaprak.res": [
-"f2d0764e8c3cee03752c4db59516bc6f683199409692c9e92b5303b00f6fa93e",
-48001
+"1d63bb42c7f97cb57a0f99632b7bb3b9c33d093a730031e98e253980fbb8b27a",
+48008
 ],
 "varlik/h_kesya_e_toren_0304.res": [
 "b8eacc59687680a8572c56ca0034b9c2c564c49466d3f1f33de9b1bd24840557",
@@ -8788,8 +8788,8 @@
 21593
 ],
 "varlik/h_kesya_e_toren_0304_yaprak.res": [
-"c585af8dc778a32a28af135b364c9ce7fcd00ad787eb0e1665c93551c8b5c66f",
-114593
+"38f60a20451611fab1a6a9873b83a13b8328a06db6747593148326f4c40f1742",
+114561
 ],
 "varlik/h_kesya_e_toren_0305.res": [
 "1ddcfabce1bcadeab04ad95c237531ad1e1ee0dcad1c32bd907d2aed2fdae6e4",
@@ -8800,8 +8800,8 @@
 27531
 ],
 "varlik/h_kesya_e_toren_0305_yaprak.res": [
-"ae410811aec67dacec924340a5084fef7af0b8d4f489bfe26d93f478a02458ee",
-115087
+"1adc5ffc93a56b4e634bbb4efb2d6ac0d1c6cd2ecd5a35fdab61174c007d78e9",
+115046
 ],
 "varlik/h_kesya_e_toren_0404.res": [
 "08cf3c2e02bbe63c6b55bb0bb65d5bf1c57a407aa0c694a21fbaa324b595a31e",
@@ -8812,8 +8812,8 @@
 16148
 ],
 "varlik/h_kesya_e_toren_0404_yaprak.res": [
-"81353197c25ec3e610bfdc57decedd5d30f5e7ebc394d5031f39638f04f3f3c1",
-113762
+"e5ec62c6b23a76e4df6aed0bb1215d17611301a1bc928f75b05daefdb8fdc403",
+113758
 ],
 "varlik/h_kesya_e_toren_0405.res": [
 "5de0310e1df1c9ac9591198b6e6e262e9fe3291118676a7ad84e92921fbe3d5b",
@@ -8824,8 +8824,8 @@
 24991
 ],
 "varlik/h_kesya_e_toren_0405_yaprak.res": [
-"66aa92a9a8d4a7d6042e4992a79323ddfbcc44fd6d3c0cb89b23580cb8ec881d",
-114482
+"3020933390bc5328f5163dcf05f0cfcd39823696762a67a9363fa337b73f494e",
+114460
 ],
 "varlik/h_kufuk.scn": [
 "1020c0cf8635ab78c7e3327d21a88969e1e3b90407d0d586e591560aca0605dc",
@@ -8860,7 +8860,7 @@
 90057
 ],
 "varlik/h_kyapi.scn": [
-"784cf8a5127e1ae7561819f26ccf80eb8ff67dfe0a6c5094ba36acdefcc271a4",
+"9985907b97087c88ac024f0fa16aae70e041adcba512996c7de3d4a8b294d4ff",
 109109
 ],
 "varlik/h_kyapi_amfi_0402.res": [
@@ -11096,12 +11096,12 @@
 28573884
 ],
 "varlik/isik_doku_kampus.res": [
-"3263909eabdf3dbadd9be0685e16ed3a4924e0c9339b5e1734967532c8a731fd",
-23091764
+"5e2fcabdc5aaeb0d09d772bbb24fbf98148b09cf806d5355dca2840c82540cfd",
+23028692
 ],
 "varlik/isik_kampus.res": [
-"487c3e25a37a989726ee496416b5e360e6f02524caec2c0ffe287bef3e43436b",
-3329948
+"6b0c133fe6997146e3d29a9db1591e5f7ec5a9fc9541fb94fe9d72678de4a8e0",
+3332883
 ],
 "varlik/iskelet.scn": [
 "029c3d11ae2af3c59c9d32a4eb59662519f7b40e5b4ab34c8affe45b7e3cc385",
