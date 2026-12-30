@@ -315,7 +315,7 @@ func _is(k: float) -> void:
 func _tablo(k: float) -> void:
 	var d := oyn.d; var g := 1120 * k; var x := (size.x - g) / 2; var S := 38 * k; var L := {}
 	for t in ["A", "S"]: L[t] = d.kisi.filter(func(p): return p.tk == t); L[t].sort_custom(func(a, b): return a.puan > b.puan or a.puan == b.puan and a.k > b.k)
-	var u: float = (L.A.size() + L.S.size()) * S + 196 * k; var y := maxf(90 * k, (size.y - u) / 2); kutu(x, y, g, u, Color(.03, .035, .045, .90)); duz(f_kalin, Vector2(x + 28 * k, y + 46 * k), "TAŞHAN", int(34 * k), YAZI); duz(f_orta, Vector2(x + 150 * k, y + 45 * k), "Bomba, %d tur alan kazanır" % d.hedef, int(22 * k), Color(YAZI, .6)); duz(f_kalin, Vector2(x + g - 28 * k, y + 46 * k), ("Yeni maç %d sn sonra" % maxi(0, ceili(d.son - oyn.an()))) if d.faz == "bitti" else "%d. TUR" % d.tur, int(30 * k), Color(YAZI, .85), 1); y += 66 * k; var biz := oyn.tk()
+	var u: float = (L.A.size() + L.S.size()) * S + 196 * k; var y := maxf(90 * k, (size.y - u) / 2); kutu(x, y, g, u, Color(.03, .035, .045, .90)); duz(f_kalin, Vector2(x + 28 * k, y + 46 * k), Haritalar.HEPSI[Harita.ad].buyuk, int(34 * k), YAZI); duz(f_orta, Vector2(x + 150 * k, y + 45 * k), "Bomba, %d tur alan kazanır" % d.hedef, int(22 * k), Color(YAZI, .6)); duz(f_kalin, Vector2(x + g - 28 * k, y + 46 * k), ("Yeni maç %d sn sonra" % maxi(0, ceili(d.son - oyn.an()))) if d.faz == "bitti" else "%d. TUR" % d.tur, int(30 * k), Color(YAZI, .85), 1); y += 66 * k; var biz := oyn.tk()
 	for t in [biz, "S" if biz == "A" else "A"]:
 		kutu(x, y, g, 46 * k, Color(TK[t], .20)); kutu(x, y, 5 * k, 46 * k, TK[t]); duz(f_kalin, Vector2(x + 28 * k, y + 34 * k), str(int(d.skor[t])), int(38 * k), TK[t].lerp(Color.WHITE, .3)); duz(f_kalin, Vector2(x + 84 * k, y + 32 * k), buyuk(Ayar.v.takim[t]), int(28 * k), TK[t].lerp(Color.WHITE, .3))
 		var B := [["Puan", .955], ["Ölüm", .87], ["Asist", .785], ["Öldürme", .69], ["Silah", .52], ["Ping", .40]]
@@ -335,8 +335,8 @@ class Radar extends Control:
 	const EN := 250.0 # 1080 satırda kenar
 	const GOR := 42.0 # radarın gösterdiği genişlik (m)
 	var g: MacGosterge
-	var t: Texture2D = load("res://doku/radar.png")
-	var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://veri/radar.json"))
+	var t: Texture2D = load(Harita.dosya("res://doku/radar.png"))
+	var b: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Harita.dosya("res://veri/radar.json")))
 	func _init(q: MacGosterge) -> void: g = q; clip_contents = true; mouse_filter = MOUSE_FILTER_IGNORE
 	func _process(_dt: float) -> void: var k := g._k; position = Vector2(20, 20) * k; size = Vector2(EN, EN) * k; visible = g.oyn.d.get("faz", "bitti") != "bitti" and not (g.oyn.kursu and g.oyn.kursu.acik()); queue_redraw()
 	func _draw() -> void:

@@ -45,7 +45,7 @@ static func gurultu(p: Vector3, r: float) -> void: # silah, patlama: bütün sü
 	for g in hepsi: g.urk(p, r)
 static func kur(s: Node3D, sesi: Ses, kim: Callable) -> Array[Guvercin]:
 	var L: Array[Guvercin] = []
-	for q in JSON.parse_string(FileAccess.get_file_as_string("res://veri/kuslar.json")): var g := Guvercin.new(q, sesi); g.kisiler = kim; s.add_child(g); L.append(g)
+	for q in JSON.parse_string(FileAccess.get_file_as_string(Harita.dosya("res://veri/kuslar.json"))): var g := Guvercin.new(q, sesi); g.kisiler = kim; s.add_child(g); L.append(g)
 	return L
 func _init(q: Dictionary, sesi: Ses) -> void:
 	ses = sesi; name = "Guvercin_" + str(q.ad); var kut := AABB()

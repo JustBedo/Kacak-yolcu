@@ -46,7 +46,7 @@ func _alan() -> void:
 	ag = Ag.su; if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
 	if konuk(): kurulum.merge(ag.kurulum, true)
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
-	Sis.harita("tashan"); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar)
+	Harita.sec(kurulum.get("harita", "tashan")); Sis.harita(Harita.ad); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar)
 func _insanlar() -> Array: # güvercinlerin çekindiği herkes
 	var L := []
 	if oy and oy.canli: L.append([ben, oy.g.y])
@@ -77,7 +77,7 @@ func _hazirla(o: Oyuncu) -> void:
 	if ag: sesli = Sesli.new(); add_child(sesli); sesli.ben = ag.no; sesli.paket.connect(_soyle); ag.konusma.connect(_duy)
 	if ag: ag.geldi.connect(_agdan); ag.konumlar.connect(_konumdan); ag.ayrildi.connect(_ayrildi)
 	if konuk(): ben = ag.no; ag.yolla(Ag.SAHIP, {"t": "hazir", "tk": kurulum.taraf}); return
-	var y: Yol = load("res://varlik/h_yol.res"); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf, false, Ayarlar.d.kap); var no := Oda.BOT; mac.yeniden = true
+	var y: Yol = load(Harita.dosya("res://varlik/h_yol.res")); y.kur(); mac = Mac.new(w, y, func(): return _saat); mac.haber.connect(_haber); mac.hedef = kurulum.hedef; botlar = Botlar.new(mac, kurulum.zorluk); mac.ekle(ben, kurulum.ad, kurulum.taraf, false, Ayarlar.d.kap); var no := Oda.BOT; mac.yeniden = true
 	if ag: oda = Oda.new(ag, mac, botlar, int(kurulum.kisi)); oda.bos = not kurulum.get("bot", true); ag.katildi.connect(oda.katil); ag.saat = func(): return _saat
 	if ag == null or not oda.bos:
 		for t in ["A", "S"]:
