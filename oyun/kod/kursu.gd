@@ -59,8 +59,14 @@ func guncelle(dt: float) -> void:
 	_kamera(gecen - bas)
 	for i in kisi.size(): var d: Array = _y.dur[i]; kisi[i].guncelle(dt, Vector3.ZERO, deg_to_rad(_y.bak + d[2]) + sin(gecen * .7 + i * 1.9) * .014, -.04 + sin(gecen * 1.3 + i * 2.3) * .012, d[3])
 func kapat() -> void:
-	for o in _gizli: if is_instance_valid(o): o.sakli = false
 	if oyn and kam.current: oyn.oy.elde.visible = oyn.oy.canli and oyn.oy.durb == 0; oyn.goz_kam().make_current()
+	hide()
+	while is_inside_tree() and not _gizli.is_empty(): # oynayanlar ekran daha karanlıkken ikişer ikişer görünür: hepsi aynı karede açılınca oyun takılıyordu
+		for i in mini(2, _gizli.size()): var o: Variant = _gizli.pop_back(); if is_instance_valid(o): o.sakli = false
+		await get_tree().process_frame
+	while is_inside_tree() and not kisi.is_empty(): # beş karakter aynı karede silinince oyun takılıyordu: sırayla silinir
+		await get_tree().create_timer(.12).timeout
+		if not kisi.is_empty(): (kisi.pop_back() as Node).queue_free()
 	queue_free()
 # ---- hakem tarafı: maç sonunda kim neyle anılır ----
 # önce seyrek başarılar; [alan, en az, başlık, yazı]

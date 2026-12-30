@@ -36,7 +36,7 @@ func yildiz(p: Dictionary, m: Dictionary) -> void: # turun yıldızı
 	var x: String = {"cozuldu": "Bombayı çözdü", "patladi": "Bombayı kurdu"}.get(m.neden, "")
 	if m.neden == "patladi" and m.enk > 1 or x == "": x = "%d öldürme" % m.enk if m.enk else "En çok puan"
 	_yil = {"ad": "SEN" if p.id == oyn.ben else p.ad, "tk": p.tk, "x": x, "bas": _z + .5, "son": _z + 5}
-func ac_perde() -> void: _perde = _z + .3 # sahneden oyuna dönüş: karanlıktan açılır
+func ac_perde() -> void: _perde = _z + .4 # sahneden oyuna dönüş: karanlıktan açılır
 func ipucu_ver(x: String, sure: float) -> void: _ip = {"x": x, "son": _z + sure}
 static var _yavas := false # uyarı oyun boyunca bir kez verilir
 var _ks := 0 # sayılan kare
