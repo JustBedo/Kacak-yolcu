@@ -145,12 +145,24 @@ def blokK(S, p, h):
     if u: golge(S, p, h - u - .1, h, 1.05)
     for q in parca(p.buffer(-.05, join_style=2)): duzlem(S, 'catiduz', yatay([0, h + .02, 0]), affinity.scale(q, 1, -1, origin=(0, 0)), 0, 2.5, yog=.06); [S.kati.append(('siva', np.concatenate([np.c_[v[:, 0], np.full(len(v), y), v[:, 1]] for y in (h - .3, h)]))) for v in disbukey(q)]
 def arkalar(S, p, h):
-    """oyundan görünmeyen dış yüzler de duvarlı olsun: kuşbakışında dam boşlukta durmasın"""
-    U = unary_union(AC).buffer(.6, join_style=2); ic = unary_union([box(*k[:4]) for k in KAT_] + AC).buffer(.05, join_style=2).buffer(-.6, join_style=2)
+    """oyundan yalnız uzaktan görünen yüzler: komşu blok alçaksa onun damından yukarısı, komşu yoksa yerden yukarısı duvarlı olur"""
+    U = unary_union(AC).buffer(.02, join_style=2)
+    def komsu(q): # dışarıdaki noktanın yüksekliği; None: orada zaten cephe var
+        if HANGAR.buffer(.3, join_style=2).contains(q): return Y + 8.75
+        if U.contains(q): return None
+        return next((k[4] for k in KAT_ if box(*k[:4]).contains(q)), -.5)
     for q in [shapely.geometry.polygon.orient(a, 1.) for a in parca(p)]:
-        e = np.asarray(q.exterior.coords)
-        for a, b in zip(e[:-1], e[1:]):
-            if np.hypot(*(b - a)) > 1.5 and not U.contains(Point((a + b) / 2)) and not ic.contains(Point((a + b) / 2)): c, L = cephe(tuple(b), tuple(a), -.5); duzlem(S, 'panel', c, box(0, 0, L, h + .5), 0, 4., yog=.1); n = max(1, int(L / 1.4)); [duzlem(S, 'camfak', c, box(L * (i + .5) / n - .34, 4.6, L * (i + .5) / n + .34, h - 1.6), .012, 9., yog=.05) for i in range(n)]
+        e = np.asarray(q.exterior.coords); E_ = [(e[:-1], e[1:])] + [(np.asarray(r.coords)[:-1], np.asarray(r.coords)[1:]) for r in q.interiors]
+        for A, B_ in E_:
+            for a, b in zip(A, B_):
+                l = np.hypot(*(b - a)); d = (b - a) / max(l, 1e-9); dis = np.array([d[1], -d[0]]); n = max(1, int(np.ceil(l / .5))); H_ = [komsu(Point(a + d * l * (i + .5) / n + dis * .1)) for i in range(n)]; i = 0
+                while i < n:
+                    k = i
+                    while k < n and H_[k] == H_[i]: k += 1
+                    if H_[i] is not None and H_[i] < h - .05 and (k - i) * l / n > .4:
+                        y0 = H_[i]; c, L = cephe(tuple(a + d * l * k / n), tuple(a + d * l * i / n), y0); duzlem(S, 'panel', c, box(0, 0, L, h - y0), 0, 4., yog=.1); m = max(1, int(L / 1.4))
+                        if h - y0 > 9: [duzlem(S, 'camfak', c, box(L * (t + .5) / m - .34, 4.6, L * (t + .5) / m + .34, h - y0 - 2.1), .012, 9., yog=.05) for t in range(m)]
+                    i = k
 def esikler(S):
     """kapı ve geçitlerde duvar kalınlığı kadar kalan yerin zemini"""
     S.bolge = 'gecit'
