@@ -41,7 +41,7 @@ def modern(S, p0, p1, y0, H=12.6, alt='cam', gecit=(), kapi_=(), tip='panel', ka
     W.bitir(); kutu(S, 'aluminyum', c, 0, L, kat - .06, kat + .06, -.02, .10, .008, ('arka',))
     if ust: # geri çekik cam kat
         t = c.kay(0, U, 0); kutu(S, 'beton', t, 0, L, -.06, .10, -.9, .06, .01, ('arka',)); camli(S, t, -.85 * uc[0], L + .85 * uc[1], .1, H - U, -.85, 1.7); [kutu(S, 'beton', t, x - .09, x + .09, .1, H - U, -.40, -.22, .008, (), yog=.4) for x in X[1:-1]]
-    e0, e1 = 0, sacak if uc[1] < 0 else 0; kutu(S, 'beyaz', c, -e0, L + e1, H, H + .26, -1.2, sacak, .02, ('arka',)); a_ = Cerceve(c.nok([0, H - .005, 0]), c.a, c.n, -c.b); a_ = Cerceve(c.nok([L + e1, H - .005, 0]), -c.a, c.n) ; duzlem(S, 'lambri', a_, box(0, -1.1, L + e1 + e0, sacak - .06), 0, 1.5)
+    e0, e1 = 0, sacak if uc[1] < 0 else 0; kutu(S, 'beyaz', c, -e0, L + e1, H, H + .26, -1.2, sacak, .02, ('arka',)); a_ = Cerceve(c.nok([-e0, H - .005, 0]), c.a, c.n); duzlem(S, 'lambri', a_, box(0, -1.1, L + e1 + e0, sacak - .06), 0, 1.5)
     if tabela_: harfler(S, c, L / 2, kat + .35, tabela_)
     S.cepheler.append((tuple(p0), tuple(p1), y0 + H)); return D
 def harfler(S, c, s, h, no, w=3.6, hh=.9): kutu(S, 'antrasit', c, s - w / 2 - .06, s + w / 2 + .06, h - .06, h + hh + .06, .10, .17, .01, ('arka',)); panoYuz(S, c, s, h, w, hh, no, .175)

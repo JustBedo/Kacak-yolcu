@@ -2,6 +2,7 @@
 # godot --headless --path . res://deneme/delik.tscn
 extends Node3D
 func _ready() -> void:
+	if OS.has_environment("HARITA"): Harita.sec(OS.get_environment("HARITA"))
 	add_child(Harita.new(Harita.PARCA))
 	for i in 4: await get_tree().physics_frame
 	var y: Yol = load(Harita.dosya("res://varlik/h_yol.res"))
@@ -13,7 +14,7 @@ func _ready() -> void:
 				q.collision_mask = Dunya.KATI if k == "mermi" else 3; q.from = s + Vector3(0, .9, 0); q.to = s - Vector3(0, .9, 0)
 				if u.intersect_ray(q).is_empty(): kac[k] += 1; var a := Vector2i(roundi(s.x), roundi(s.z)); L[k][a] = L[k].get(a, 0) + 1
 	print("nokta %d, ışın %d" % [y.nokta.size(), n])
-	for k in kac: print("%s: %d boşa giden ışın, yerler (metre): %s" % [k, kac[k], str(L[k]).left(1500)])
+	for k in kac: print("%s: %d boşa giden ışın, yerler (metre): %s" % [k, kac[k], str(L[k]).left(6000)])
 	q.collision_mask = Dunya.KATI; var g := 0
 	for p in y.nokta: # boşa gidenlerin çevresi: zemin nerede
 		if g > 14: break

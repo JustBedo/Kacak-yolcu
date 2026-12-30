@@ -30,7 +30,7 @@ def havuzK(S, x0, z0, x1, z1, y):
     prizma(S, 'beyaz', Cerceve(m + [0, 2.35, 0], [1, 0, 0]), yildiz(8, .62, .44), .14, -.14, .02, arka=True); prizma(S, 'turuncu', Cerceve(m + [0, 2.35, 0], [1, 0, 0]), yildiz(8, .38, .27), .17, -.17, .02, arka=True); S.engel(Cerceve(m, [1, 0, 0]), (-.45, .56, -.45), (.45, 3.0, .45), 'metal')
 def teras(S):
     """A alanı: kütüphane terası"""
-    S.bolge = 'teras'; ust_(S, (60, 3), (75, 3), kapi_=(11.5,), tabela_=8); modern(S, (66, 27), (60, 27), Y, HA, alt='pencere', uc=(-1, 1)); modern(S, (60, 27), (60, 3), Y, HA, gecit=[(7.5, 2.6, 2.7), (19, 4, 3.2)], tabela_=7)
+    S.bolge = 'teras'; ust_(S, (60, 3), (75, 3), kapi_=(11.5,), tabela_=8); modern(S, (66, 27), (60, 27), Y, HA, alt='pencere', uc=(-1, 1), ust=False); modern(S, (60, 27), (60, 3), Y, HA, gecit=[(7.5, 2.6, 2.7), (19, 4, 3.2)], tabela_=7)
     zeminK(S, 60, 3, 81, 27, Y, 'karo'); bantlar(S, [(61.4, 7.4, 73.6, 7.7, 'cizgi'), (61.4, 18.8, 73.6, 19.1, 'cizgi'), (61.4, 7.7, 61.7, 18.8, 'cizgi'), (73.3, 7.7, 73.6, 18.8, 'cizgi'), (60, 19.4, 81, 23.2, 'zeminmavi'), (60, 23.7, 81, 26.6, 'zeminsari'), (daire(78, 24.4, 2.3), 'cizgi')], Y); kutuphane(S); cit(S, (81, 22), (81, 27), Y, 2.4)
     [halkaBahce(S, x, z, Y, r) for x, z, r in ((63.2, 23.2, 1.6), (78, 24.4, 1.5))]
 def kutuphane(S, x=75., z0=3., z1=22., h=8.):
@@ -38,7 +38,7 @@ def kutuphane(S, x=75., z0=3., z1=22., h=8.):
     y = Y; c, L = cephe((x, z0), (x, z1), y); D = Duvar(S, (x, z0), (x, z1), y, y + h, 'panel', .4, kafes_=1.5); D.ac(box(.5, .12, L - .5, h - .5), .28, 'panel', 'camfak', gecit=False); D.bitir(); camli(S, c, .5, L - .5, .12, h - .5, -.26, 1.5, (2.7, 5.2), cam=None); q, M = cephe((x, z1), (x + 12, z1), y); E = Duvar(S, (x, z1), (x + 12, z1), y, y + h, 'panel', .4, kafes_=1.5); E.ac(box(.6, .12, 5.6, h - .5), .28, 'panel', 'camfak', gecit=False); E.bitir(); camli(S, q, .6, 5.6, .12, h - .5, -.26, 1.25, (2.7, 5.2), cam=None)
     for s in (7.5, 11.5): kutu(S, 'lambri', c, s - 1.3, s - 1.16, 0, 2.7, -.2, .12, .01, ('arka',)); kutu(S, 'lambri', c, s + 1.16, s + 1.3, 0, 2.7, -.2, .12, .01, ('arka',)); kutu(S, 'lambri', c, s - 1.3, s + 1.3, 2.7, 2.86, -.2, .5, .01, ('arka',))
     P = [(-.1, 0), (-2.6, -3.4), (3.5, -2.3), (9.5, -3.9), (15.5, -2.3), (22.2, -3.6), (L + 1.6, 12), (-.1, 12)]; P = np.array([(s, d) for s, d in P]); t = Cerceve(c.nok([0, h, 0]), c.a, -c.n, c.b); t = Cerceve(c.nok([0, h, 0]), c.a, c.n, np.cross(c.a, c.n)); pol = [(s, -d) for s, d in P]; sg = 1 if t.n @ YUK > 0 else -1; P2 = np.array([(max(s, -.0) if s < 0 and d_ > -0 else s, d_) for s, d_ in pol]); P2[1] = (0.0, 2.6)
-    prizma(S, 'beyaz', t, P2, .30 * sg, 0, .02, arka=True); duzlem(S, 'lambri', Cerceve(c.nok([0, h - .012, 0]), -c.a, c.n), affinity.scale(Polygon(P2).buffer(-.06), -1, 1, origin=(0, 0)), 0, 1.5)
+    prizma(S, 'beyaz', t, P2, .30 * sg, 0, .02, arka=True); duzlem(S, 'lambri', Cerceve(c.nok([0, h - .012, 0]), c.a, c.n), Polygon(P2).buffer(-.06), 0, 1.5)
     for s in (2.6, 6.4, 12.6, 16.4): boru(S, 'beyaz', c.nok([(s, 0, 1.55), (s, h, 1.55)]), .11, 14); torna(S, 'antrasit', [(.17, 0), (.17, .04), (.12, .06)], c.nok([s, 0, 1.55]), 16, yog=.3); S.donel(c.nok([s, 0, 1.55]), [(.12, 0), (.12, h)], 'metal', 8)
     harfler(S, c, 9.5, h - 1.75, 3, 5.2, 1.3); S.cepheler += [((x, z0), (x, z1), y + h), ((x, z1), (x + 12, z1), y + h)]
 # ---- hangar (B) ----
@@ -101,7 +101,7 @@ def camlik(S):
     S.bolge = 'camlik'; modern(S, (66, 28.5), (66, 27), Y, HA, alt='duz', uc=(-1, -1), pen=False); modern(S, (51, 28.5), (66, 28.5), Y, HA, alt='pencere', uc=(-1, -1), tabela_=4); zeminK(S, 66, 44.9, 74.5, 60, 0, 'karo2'); zeminK(S, 66, 27, 74.5, 40, Y, 'karo2'); basamak(S, (66, 45.04), (74.5, 45.04), 0); tirabzan(S, (70.2, Y, 40), (70.2, 0, 45.04)); bantlar(S, [(67.0, 45.1, 70.0, 60, 'zeminmavi'), (70.5, 45.1, 72.4, 60, 'zeminsari')], 0); bantlar(S, [(67.0, 27, 70.0, 40, 'zeminmavi'), (70.5, 27, 72.4, 40, 'zeminsari')], Y)
     # istinat duvarı ve çimli yamaç
     for (a, b, y) in ((27, 40, Y), (45.04, 60, 0)): c, L = cephe((74.5, a), (74.5, b), y); D = Duvar(S, (74.5, a), (74.5, b), y - .1, y + .62, 'betonkaba', .3, kafes_=1.2); D.bitir(); kutu(S, 'beyaz', c, 0, L, .62, .72, -.34, .04, .015, ('arka',)); S.engel(c, (0, .6, -.3), (L, .72, .03))
-    c, L = cephe((74.5, 40), (74.5, 45.04), 0); D = Duvar(S, (74.5, 40), (74.5, 45.04), 0, Y + .62, 'betonkaba', .3, kafes_=1.2); D.bitir(); kutu(S, 'beyaz', c, 0, L, Y + .62, Y + .72, -.34, .04, .015, ('arka',)); D = Duvar(S, (74.5, 60), (80, 60), 0, 2.2, 'betonkaba', .3, kafes_=1.2); D.bitir(); harpusta(S, (74.5, 60), (80, 60), 2.2, .34); c, L = cephe((81, 27), (74.5, 27), Y); D = Duvar(S, (81, 27), (74.5, 27), Y - .1, Y + 1.0, 'betonkaba', .3, kafes_=1.2); D.bitir(); kutu(S, 'beyaz', c, 0, L, 1.0, 1.1, -.34, .04, .015, ('arka',))
+    c, L = cephe((74.5, 40), (74.5, 45.04), 0); D = Duvar(S, (74.5, 40), (74.5, 45.04), 0, Y + .62, 'betonkaba', .3, kafes_=1.2); D.bitir(); kutu(S, 'beyaz', c, 0, L, Y + .62, Y + .72, -.34, .04, .015, ('arka',)); D = Duvar(S, (74.5, 60), (80, 60), 0, 2.2, 'betonkaba', .3, kafes_=1.2, arka=True); D.bitir(); harpusta(S, (74.5, 60), (80, 60), 2.2, .34); c, L = cephe((81, 27), (74.5, 27), Y); D = Duvar(S, (81, 27), (74.5, 27), Y - .1, Y + 1.0, 'betonkaba', .3, kafes_=1.2); D.bitir(); kutu(S, 'beyaz', c, 0, L, 1.0, 1.1, -.34, .04, .015, ('arka',))
     x = np.linspace(74.75, 81.4, 9); z = np.linspace(26.9, 59.8, 34); X, Z = np.meshgrid(x, z, indexing='ij'); t = np.clip((Z - 40) / 5.04, 0, 1); b = Y + .62 - (Y) * t; r = S.r.normal(0, .035, X.shape); r[0] = 0; y = b + (X - 74.8) / 6.6 * (1.5 + .3 * np.sin(Z * .35)) + r; P = np.stack([X, y, Z], -1); n0 = np.cross(P[1, 0] - P[0, 0], P[0, 1] - P[0, 0]); kafes(S, 'cim', P, U=np.stack([X, Z], -1) * 1., ters=bool(n0[1] > 0)); S.yamac = (x, z, y)
     for i in range(0, 8): 
         for j in range(0, 33, 3): q = P[[i, i + 1, i, i + 1], [j, j, min(j + 3, 33), min(j + 3, 33)]]; S.kati.append(('toprak', np.concatenate([q, q - [0, 1., 0]])))
@@ -146,20 +146,24 @@ def blokK(S, p, h):
     for q in parca(p.buffer(-.05, join_style=2)): duzlem(S, 'catiduz', yatay([0, h + .02, 0]), affinity.scale(q, 1, -1, origin=(0, 0)), 0, 2.5, yog=.06); [S.kati.append(('siva', np.concatenate([np.c_[v[:, 0], np.full(len(v), y), v[:, 1]] for y in (h - .3, h)]))) for v in disbukey(q)]
 def arkalar(S, p, h):
     """oyundan görünmeyen dış yüzler de duvarlı olsun: kuşbakışında dam boşlukta durmasın"""
-    U = unary_union(AC).buffer(.6, join_style=2)
+    U = unary_union(AC).buffer(.6, join_style=2); ic = unary_union([box(*k[:4]) for k in KAT_] + AC).buffer(.05, join_style=2).buffer(-.6, join_style=2)
     for q in [shapely.geometry.polygon.orient(a, 1.) for a in parca(p)]:
         e = np.asarray(q.exterior.coords)
         for a, b in zip(e[:-1], e[1:]):
-            if np.hypot(*(b - a)) > 1.5 and not U.contains(Point((a + b) / 2)): c, L = cephe(tuple(b), tuple(a), -.5); duzlem(S, 'panel', c, box(0, 0, L, h + .5), 0, 4., yog=.1); n = max(1, int(L / 1.4)); [duzlem(S, 'camfak', c, box(L * (i + .5) / n - .34, 4.6, L * (i + .5) / n + .34, h - 1.6), .012, 9., yog=.05) for i in range(n)]
+            if np.hypot(*(b - a)) > 1.5 and not U.contains(Point((a + b) / 2)) and not ic.contains(Point((a + b) / 2)): c, L = cephe(tuple(b), tuple(a), -.5); duzlem(S, 'panel', c, box(0, 0, L, h + .5), 0, 4., yog=.1); n = max(1, int(L / 1.4)); [duzlem(S, 'camfak', c, box(L * (i + .5) / n - .34, 4.6, L * (i + .5) / n + .34, h - 1.6), .012, 9., yog=.05) for i in range(n)]
+def esikler(S):
+    """kapı ve geçitlerde duvar kalınlığı kadar kalan yerin zemini"""
+    S.bolge = 'gecit'
+    for x0, x1, z0, z1, y in ((54, 54.5, 6, 10, Y), (59.5, 60, 6, 10, Y), (28.5, 29, 6, 10, Y), (26, 26.25, 6, 10, Y), (26, 26.25, 19, 23, Y), (32.5, 33, 19, 23, Y), (38, 46, 13, 13.5, Y), (38, 46, 15.5, 16, Y), (12, 17, 26, 26.25, Y), (12, 17, 27.75, 28, Y), (51, 51.75, 18.2, 20.8, Y), (59.25, 60, 18.2, 20.8, Y), (32.25, 33, 34.9, 38.1, Y), (20, 20.25, 35, 38, 0)): esik(S, x0, x1, z0, z1, y)
 def govdeler(S):
     S.bolge = 'dam'; U = unary_union(AC + [HANGAR.buffer(.3, join_style=2)]); P = unary_union([p for p, _ in IC]); dolu = Polygon()
     for x0, z0, x1, z1, h in KAT_:
         q = box(x0, z0, x1, z1).difference(U).difference(dolu); dolu = dolu.union(q); [blokK(S, a, h) for a in parca(q.difference(P.buffer(.45, join_style=2)))]; arkalar(S, q, h)
         for p, y in IC:
-            g = q.intersection(p.buffer(.45, join_style=2)); [golge(S, a, y + .02, h - .02, 0) for a in parca(g.difference(U.buffer(.42, join_style=2)))]; [duzlem(S, 'catiduz', yatay([0, h + .02, 0]), affinity.scale(a, 1, -1, origin=(0, 0)), 0, 2.5, yog=.06) for a in parca(g)]
+            g = q.intersection(p.buffer(.45, join_style=2)); u = 2.75 if h in (14.7, Y + HA) else 0; [golge(S, a, y + .02, h - .02 - u, 0) for a in parca(g.difference(U.buffer(.42, join_style=2)))]; u and [golge(S, a, h - .12 - u, h - .02, 0) for a in parca(g.difference(U.buffer(1.05, join_style=2)))]; [duzlem(S, 'catiduz', yatay([0, h + .02, 0]), affinity.scale(a, 1, -1, origin=(0, 0)), 0, 2.5, yog=.06) for a in parca(g)]
     for p, y in IC: duzlem(S, 'golge', Cerceve([0, y + .03, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]), p.buffer(.3, join_style=2).difference(U.buffer(.1, join_style=2)), 0, 0, yog=.02)
     duzlem(S, 'catiduz', yatay([0, Y + 8.75, 0]), affinity.scale(HANGAR.buffer(.3, join_style=2).difference(unary_union([box(4.5, z, 24.5, z + 1.7) for z in (6.2, 13.6, 21.0)])), 1, -1, origin=(0, 0)), 0, 2.5, yog=.06)
-PARCA = dict(kyapi=[savunma, koprualti, meydan, teras, hangar, muhendislik, laboratuvar, amfi, toren, orta, bati, camlik, giris, govdeler])
+PARCA = dict(kyapi=[savunma, koprualti, meydan, teras, hangar, muhendislik, laboratuvar, amfi, toren, orta, bati, camlik, giris, esikler, govdeler])
 def ek(ad): return [pickle.load(open('/tmp/D_kyapi.pkl', 'rb'))] if ad == 'kesya' else []
 if __name__ == '__main__':
     from aktar import *

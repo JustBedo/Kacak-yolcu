@@ -3,7 +3,7 @@
 import sys, os, pickle, numpy as np, trimesh, nesnekati
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
-PARCA = ('han', 'sokak', 'esya')
+KAMPUS = os.environ.get('HARITA') == 'kampus'; PARCA = ('kyapi', 'kesya') if KAMPUS else ('han', 'sokak', 'esya')
 def yukle(atla=('golge', 'yaprak'), model=True):
     P, T, B, N = [], [], [], []; k = 0
     for a in PARCA:
@@ -36,6 +36,7 @@ def gezin(W, bas, a=.4, basamak=.52, inis=3.2):
 if __name__ == '__main__':
     W = Dunya(); n = int(sys.argv[1]) if len(sys.argv) > 1 else 1500; Y = 1.8
     B = [(x * 1.2, 0., z * 1.2) for x, z in ((26.4, 48.6), (24.9, 50), (23.1, 51.2), (25.2, 52.7), (37.4, 48.6), (39.6, 49), (38.2, 50.9), (40.4, 51.3))] + [(x * 1.2, Y, z * 1.2) for x, z in ((27, 4), (29.5, 3.6), (32, 4), (34.5, 3.6), (28.2, 6.6), (30.8, 6.8), (33.4, 6.6), (25.6, 6.2))]
+    if KAMPUS: Y = 2.1; B = [(17, 0., 70), (26.6, 0., 70.4), (31, Y, 6.6), (50.6, Y, 4.6)]
     Z = gezin(W, B); np.save('/tmp/gezinti.npy', Z); print('gidilebilen hücre', len(Z), 'alan %.0f m²' % (len(Z) * .16), 'sınır', Z.min(0).round(1), Z.max(0).round(1), 'yükseklikler', np.unique(np.round(Z[:, 1], 1)))
     from malzemeler import MAL; kumas = np.array([MAL.get(m, {}).get('tur') == 'kumas' for _, m in W.ad])[W.no]; r = np.random.default_rng(1); s = r.permutation(len(Z))[:5000]; K = []
     for goz in (1.65, 2.5):
