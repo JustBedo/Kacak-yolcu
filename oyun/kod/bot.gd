@@ -227,7 +227,7 @@ func _savun(n: float) -> void:
 		if k != gorev and al[k].k - kend > KAY and n - al[k].t < 5 and n > kaydi and randf() < .35: gorev = k; tut_no = -1; kaydi = n + 9; break
 	var T: Array = Harita.TUT[gorev]
 	if tut_no < 0 or n > tut_t:
-		var dolu := u.l.values().filter(func(b: Bot): return b != self and b.gorev == gorev and b.p.canli and b.p.tk == "S").map(func(b: Bot): return b.tut_no); var bos := range(T.size()).filter(func(i): return not dolu.has(i)); tut_no = bos.pick_random() if bos else randi() % T.size(); tut_t = n + randf_range(14, 30)
+		var dolu := u.l.values().filter(func(b: Bot): return b != self and b.gorev == gorev and b.p.canli and b.p.tk == "S").map(func(b: Bot): return b.tut_no); var bos := range(T.size()).filter(func(i): return not dolu.has(i)); tut_no = bos.pick_random() if bos else randi() % T.size(); tut_t = n + randf_range(38, 70)
 	var q: Array = T[tut_no]; bakis = q[1]
 	if vardi and uzak(q[0]) < 2: el.tut(n, q[1], maxf(kend, 9.0 if n > erken else 0.0)); erken = INF if n > erken else erken
 	yavas = uzak(q[0]) < 5 and mac.son - n < 80 and randf() < .5; git(q[0], "tut%s%d" % [gorev, tut_no])

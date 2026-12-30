@@ -29,15 +29,15 @@ def modern(S, p0, p1, y0, H=12.6, alt='cam', gecit=(), kapi_=(), tip='panel', ka
     D.bitir(); kutu(S, 'antrasit', c, 0, L, 0, .12, 0, .015, .003, ('arka', 'alt'), yog=.3) if not gecit and not kapi_ else None
     for x in X[1:-1]:
         if not any(u - .2 < x < v + .2 for u, v in dolu): kutu(S, 'beton', c, x - .22, x + .22, 0, kat - .02, 0, .20, .02, ('arka', 'alt')); S.engel(c, (x - .22, 0, 0), (x + .22, kat, .20))
-    U = H - 2.5 if ust else H; W = Duvar(S, p0, p1, y0 + kat, y0 + U, tip, .5, kafes_=1.4, engel=False); k = W.c; S.engel(k, (0, 0, -.5), (L, U - kat, 0)); kh = (U - kat) / max(1, round((U - kat) / 3.4)); m = max(1, int(L // 1.25)); lo, hi = [], []
+    U = H - 2.5 if ust else H; W = Duvar(S, p0, p1, y0 + kat, y0 + U, tip, .5, kafes_=1.4, engel=False); k = W.c; S.engel(k, (0, 0, -.5), (L, U - kat, 0)); kh = (U - kat) / max(1, round((U - kat) / 3.4)); m = max(1, int(round(L / 1.2))); lo, hi = [], []
     if pen:
         for j in range(int(round((U - kat) / kh))):
-            for i in range(m):
-                x = L * (i + .5) / m
-                if (i + j * 2) % 7 == 3: continue # dolu göz: tekdüzelik kırılır
-                q = box(x - .24, j * kh + .42, x + .24, (j + 1) * kh - .38); W.ac(q, .20, tip, 'camfak'); lo.append([x + .24, j * kh + .42, -.02]); hi.append([x + .30, (j + 1) * kh - .38, .16])
-        kutular(S, sus, k, lo, hi, .006, ('arka',), yog=.3)
-    kutular(S, 'antrasit', k, [[0, q - .006, -.004] for q in np.arange(1, round((U - kat) / kh)) * kh] or [[0, .001, -.004]], [[L, q + .006, .0015] for q in np.arange(1, round((U - kat) / kh)) * kh] or [[L, .002, .0015]], 0, ('arka',), yog=.1)
+            if j: continue
+            for i in range(m): # iki katı kesintisiz geçen dar dik pencereler
+                x = L * (i + .5) / m; e = min(.31, L / m * .26); t = U - kat - .42; W.ac(box(x - e, .42, x + e, t), .20, tip, 'camfak'); r_ = np.arange(1, round((U - kat) / kh)) * kh
+                for v in r_: lo.append([x - e, v - .16, -.195]); hi.append([x + e, v + .16, -.17])
+                lo += [[x - e, .42, -.195], [x + e - .035, .42, -.195]]; hi += [[x - e + .035, t, -.14], [x + e, t, -.14]]
+        kutular(S, 'antrasit', k, lo, hi, .003, ('arka',), yog=.3)
     W.bitir(); kutu(S, 'aluminyum', c, 0, L, kat - .06, kat + .06, -.02, .10, .008, ('arka',))
     if ust: # geri çekik cam kat
         t = c.kay(0, U, 0); kutu(S, 'beton', t, 0, L, -.06, .10, -.9, .06, .01, ('arka',)); camli(S, t, -.85 * uc[0], L + .85 * uc[1], .1, H - U, -.85, 1.7); [kutu(S, 'beton', t, x - .09, x + .09, .1, H - U, -.40, -.22, .008, (), yog=.4) for x in X[1:-1]]
@@ -114,7 +114,8 @@ def servi(S, x, z, y, h=5., tohum=1):
     """koyu, sivri iğne yapraklı: üst üste taç yuvarlakları"""
     n = 6; agac(S, x, z, y, tuple((0.0, .9 + (h - 1.2) * i / n, 0.0, (1.15 - i * .16) * h / 5, .62 * h / 5) for i in range(n)), .5, .085, .2, tohum, .42, 900); S.donel([x, y, z], [(.12, 0), (.1, 2.5)], 'm:ahsap', 8); S.engel(Cerceve([x, y, z], [1, 0, 0]), (-.3, 0, -.3), (.3, 2.5, .3), 'y:ahsap')
 def bantlar(S, L, y): # boyalı zemin şeritleri: [(x0, z0, x1, z1, malzeme)]
-    for i, (x0, z0, x1, z1, m) in enumerate(L): duzlem(S, m, yatay([0, y + .005 + .0015 * i, 0]), box(x0, -z1, x1, -z0), 0, 1.6)
+    for i, (*k, m) in enumerate(L): p = box(*k) if len(k) == 4 else k[0]; duzlem(S, m, yatay([0, y + .005 + .0015 * i, 0]), affinity.scale(p, 1, -1, origin=(0, 0)), 0, 1.6)
+def daire(x, z, r, r0=0.): p = Polygon(cember(48, r)); p = p.difference(Polygon(cember(48, r0))) if r0 else p; return affinity.translate(p, x, z)
 def ucak(S, x, z, y, don=0.):
     """alçak kanatlı iki kişilik eğitim uçağı: gövde, kanat, kuyruk, kabin camı, pervane, iniş takımı (kendi çizimimiz)"""
     c = yer(x, y, z, don); f = np.linspace(0, 2 * np.pi, 25); V = lambda s, h, d: c.nok(np.stack([s, h, d], -1))
@@ -150,28 +151,41 @@ def yaprakBicim(x, y, r, don):
     """badem biçimli delik"""
     t = np.linspace(-1, 1, 9); q = np.r_[np.c_[t, .42 * (1 - t ** 2)], np.c_[t[::-1], -.42 * (1 - t[::-1] ** 2)][1:-1]] * r; a, b = np.cos(don), np.sin(don); return Polygon(q @ np.array([[a, b], [-b, a]]) + [x, y])
 def cikma(S, mal, c, a, b, h0, h1, d): kutu(S, mal, c, a, b, h0, h1, -.02, d, 0, ('on', 'arka')); S.engel(c, (a, h0, -.02), (b, h1, d))
+def genisPen(S, D, a, b, y0, y1, mal, w=1.42, h=1.0, kh=2.42):
+    """yatık pencereler: sütun sütun, aralarında boydan boya dik kaburga"""
+    c = D.c; n = max(1, int(round((b - a) / 1.82))); g = (b - a) / n; w = min(w, g - .34); m = max(1, int((y1 - y0) / kh)); kh = (y1 - y0) / m
+    for i in range(n):
+        x = a + g * (i + .5)
+        for j in range(m):
+            q = box(x - w / 2, y0 + j * kh + (kh - h) * .55, x + w / 2, y0 + j * kh + (kh - h) * .55 + h); D.ac(q, .18, mal, 'camfak'); X0, Y0, X1, Y1_ = q.bounds; kutular(S, 'antrasit', c, [[X0, Y0, -.17], [X0, Y1_ - .05, -.17], [X0, Y0 + .05, -.17], [X1 - .05, Y0 + .05, -.17], [x + w * .18, Y0 + .05, -.17]], [[X1, Y0 + .05, -.12], [X1, Y1_, -.12], [X0 + .05, Y1_ - .05, -.12], [X1, Y1_ - .05, -.12], [x + w * .18 + .05, Y1_ - .05, -.12]], .004, ('arka',), yog=.3)
+    kutular(S, mal, c, [[a + g * i - .09, y0, 0] for i in range(n + 1)], [[a + g * i + .09, y1, .14] for i in range(n + 1)], .008, ('arka',), yog=.4)
 def eski(S, p0, p1, y0, H=17.4, kapi=True):
-    """yamaçtaki beyaz blok: küçük kare pencereler, yaprak delikli turuncu pano, yıldızlı petrol orta gövde ve kademeli beyaz taçkapı, kiremit rengi çerçeveli cam bölüm"""
-    D = Duvar(S, p0, p1, y0, y0 + H, 'beyaz', .5, kafes_=1.6); c, L = D.c, D.L; kh = 2.75; z0 = 3.7; nk = int((H - z0 - .5) / kh); u = L / 25; oran = dict(a=(0, 4.2), t=(4.2, 7.6), b=(7.6, 9.8), m=(9.8, 15.8), e=(15.8, 18.4), k=(18.4, 24.0), f=(24.0, 25)); O = {k: (a * u, b * u) for k, (a, b) in oran.items()}
-    for ad in 'abe': # kare pencereler
-        a, b = O[ad]; n = max(1, int((b - a) / 1.35))
-        for i in range(n):
-            x = a + (b - a) * (i + .5) / n
-            for j in range(nk): q = box(x - .44, z0 + j * kh + .75, x + .44, z0 + j * kh + 1.75); D.ac(q, .16, 'beyaz', 'camfak'); X0, Y0, X1, Y1_ = q.bounds; kutular(S, 'antrasit', c, [[X0, Y0, -.15], [x - .025, Y0, -.15]], [[X1, Y0 + .05, -.11], [x + .025, Y1_, -.11]], .004, ('arka',), yog=.3)
-        D.ac(box(a + .25, .25, b - .15, 3.1), .24, 'beyaz', 'camfak'); camli(S, c, a + .25, b - .15, .25, 3.1, -.22, 1.2, (2.4,))
-    a, b = O['t']; P = Duvar(S, c.nok([a, 0, .22])[[0, 2]], c.nok([b, 0, .22])[[0, 2]], y0, y0 + H - .3, 'turuncupano', .2, kafes_=1.4); r = np.random.default_rng(5); w = b - a
-    for i in range(7): P.ac(yaprakBicim(w * (.32 if i % 2 else .66) + r.uniform(-.2, .2), 2.6 + (H - 5.2) * i / 6.2, .72 * r.uniform(.85, 1.15), r.uniform(.5, 1.2) * (1 if i % 3 else -1)), .15, 'turuncupano', 'camfak')
-    P.bitir(); cikma(S, 'turuncupano', c, a, b, 0, H - .3, .22)
-    a, b = O['m']; m = (a + b) / 2; W = b - a; hp = 7.6; P = Duvar(S, c.nok([a, 0, .5])[[0, 2]], c.nok([b, 0, .5])[[0, 2]], y0, y0 + H + .7, 'petrol', .3, kafes_=1.5)
-    P.ac(box(W / 2 - 1.5, 0, W / 2 + 1.5, hp - 1.2), .28, 'beyaz', 'camfak', gecit=False); g = P.c; camli(S, g, W / 2 - 1.5, W / 2 + 1.5, .05, hp - 1.2, -.25, 1.0, (2.5, 4.4)); [kutular(S, 'beyaz', g, [[W / 2 - 1.5 - .3 * (i + 1), 0, 0], [W / 2 + 1.5 + .3 * i, 0, 0], [W / 2 - 1.5 - .3 * (i + 1), hp - 1.2 + .3 * i, 0]], [[W / 2 - 1.5 - .3 * i, hp - 1.2 + .3 * i, .16 * (i + 1)], [W / 2 + 1.5 + .3 * (i + 1), hp - 1.2 + .3 * i, .16 * (i + 1)], [W / 2 + 1.5 + .3 * (i + 1), hp - .9 + .3 * i, .16 * (i + 1)]], .015, ('arka',)) for i in range(3)]; [S.engel(g, (W / 2 + e * 1.95 - .45, 0, 0), (W / 2 + e * 1.95 + .45, hp, .45)) for e in (-1, 1)]
-    P.bitir(); cikma(S, 'petrol', c, a, b, 0, H + .7, .5); yildizSus(S, g, W / 2, H - 2.3, min(1.9, W * .32), .03, 'beyaz')
-    for e in (-1, 1): kutular(S, 'camfak', g, [[W / 2 + e * (W / 2 - .55) - .2, z0 + j * kh + .5, -.01] for j in range(nk)], [[W / 2 + e * (W / 2 - .55) + .2, z0 + j * kh + 2.1, .012] for j in range(nk)], .002, ('arka',), yog=.4)
-    a, b = O['k']; f = .55; D.ac(box(a + f, .9, b - f, H - 1.2), .2, 'beyaz', 'camfak', gecit=False); camli(S, c, a + f, b - f, .9, H - 1.2, -.18, 1.25, tuple(np.arange(z0, H - 1.6, kh)), cam=None); kutular(S, 'kiremitboya', c, [[a, 0, 0], [b - f, 0, 0], [a + f, H - 1.2, 0], [a + f, 0, 0]], [[a + f, H - .55, .42], [b, H - .55, .42], [b - f, H - .55, .42], [b - f, .9, .42]], .015, ('arka',)); S.engel(c, (a, 0, 0), (b, .9, .42)); [S.engel(c, (q, 0, 0), (q + f, H - .55, .42)) for q in (a, b - f)]
-    D.bitir(); kutu(S, 'beyaz', c, -.12, L + .12, H, H + .45, -.6, .14, .02, ('arka',)); S.cepheler.append((tuple(p0), tuple(p1), y0 + H)); return D
+    """yamaçtaki beyaz blok: yatık pencereli beyaz duvar, kalın kiremit çerçeveli geniş yaprak delikli pano, beyaz sütunlu ve kademeli taçkapılı petrol orta bölüm, öne çıkan kiremit rengi kanat"""
+    D = Duvar(S, p0, p1, y0, y0 + H, 'panel', .5, kafes_=1.6); c, L = D.c, D.L; z0 = 3.7; u = L / 25; O = {k: (a * u, b * u) for k, (a, b) in dict(a=(.15, 3.5), t=(3.7, 10.3), m=(10.6, 16.6), e=(16.8, 19.8), k=(20.0, 25)).items()}; kg = lambda a, b, d: (c.nok([a, 0, d])[[0, 2]], c.nok([b, 0, d])[[0, 2]])
+    for ad in 'ae':
+        a, b = O[ad]; genisPen(S, D, a, b, z0, H - .5, 'panel'); D.ac(box(a + .2, .25, b - .2, 3.1), .24, 'panel', 'camfak'); camli(S, c, a + .2, b - .2, .25, 3.1, -.22, 1.2, (2.4,))
+    # pano: geniş şeftali alan, irili ufaklı yaprak delikler, çepeçevre kalın çerçeve, üstünde camlı çekme kat
+    a, b = O['t']; w = b - a; ht = H - 2.4; f = .55; P = Duvar(S, *kg(a, b, .25), y0, y0 + ht, 'turuncupano', .23, kafes_=1.4); r = np.random.default_rng(11); B_ = []
+    for R_ in [1.18, 1.1, 1.0, .95, .9, .82, .78, .7, .66, .6, .55, .5, .5]:
+        for _ in range(400):
+            q = yaprakBicim(r.uniform(f + .3, w - f - .3), r.uniform(1.4, ht - f - .3), R_, r.uniform(0, np.pi))
+            if box(f + .22, 1.1, w - f - .22, ht - f - .22).contains(q) and all(q.distance(o_) > .34 for o_ in B_): B_.append(q); P.ac(q, .18, 'turuncupano', 'camfak'); break
+    P.bitir(); cikma(S, 'kiremitboya', c, a, b, 0, ht, .25); kutular(S, 'kiremitboya', P.c, [[0, 0, 0], [w - f, 0, 0], [f, ht - f, 0], [f, 0, 0]], [[f, ht, .22], [w, ht, .22], [w - f, ht, .22], [w - f, .8, .22]], .015, ('arka',)); [S.engel(P.c, (q, 0, 0), (q + f, ht, .22)) for q in (0, w - f)]; S.engel(P.c, (f, 0, 0), (w - f, .8, .22))
+    D.ac(box(a + .1, ht + .1, b - .1, H - .25), .4, 'panel', 'camfak', gecit=False); camli(S, c, a + .1, b - .1, ht + .1, H - .25, -.36, 1.1)
+    # orta bölüm
+    a, b = O['m']; W = b - a; m = W / 2; hp = (H + .7) * .56; kw = 1.15; kh_ = hp - 2.0; P = Duvar(S, *kg(a, b, .5), y0, y0 + H + .7, 'petrol', .3, kafes_=1.5); g = P.c
+    P.ac(box(m - kw, 0, m + kw, 3.0), .28, 'beyaz', 'camfak', gecit=False); camli(S, g, m - kw, m + kw, .05, 3.0, -.25, 1.15, (2.4,)); n = 5; ka = (m - .5 - kw) / n
+    lo, hi = [], []
+    for i in range(n): d = .15 * (i + 1); x = kw + ka * i; t = kh_ + (hp - kh_) * i / n; t2 = kh_ + (hp - kh_) * (i + 1) / n; lo += [[m - x - ka, 0, 0], [m + x, 0, 0], [m - x - ka, t, 0]]; hi += [[m - x, t, d], [m + x + ka, t, d], [m + x + ka, t2, d]]
+    kutular(S, 'beyaz', g, lo, hi, .012, ('arka',)); [S.engel(g, (m + e * (kw + m - .5) / 2 - (m - .5 - kw) / 2, 0, 0), (m + e * (kw + m - .5) / 2 + (m - .5 - kw) / 2, hp, .75)) for e in (-1, 1)]; kutular(S, 'beyaz', g, [[0, 0, 0], [W - .5, 0, 0]], [[.5, H + 1.0, .82], [W, H + 1.0, .82]], .02, ('arka',)); [S.engel(g, (q, 0, 0), (q + .5, H, .82)) for q in (0, W - .5)]
+    P.bitir(); cikma(S, 'beyaz', c, a, b, 0, H + .7, .5); kutu(S, 'beyaz', g, 0, W, H + .7, H + 1.0, -.6, .3, .02, ()); yildizSus(S, g, m, hp + (H + .7 - hp) * .52, min(2.2, W * .36), .05, 'beyaz')
+    # kanat
+    a, b = O['k']; w = b - a; d = .8; P = Duvar(S, *kg(a, b, d), y0, y0 + H - .9, 'kiremitboya', .4, kafes_=1.5); kc = w * .30; genisPen(S, P, .25, w - kc - .2, z0, H - 1.6, 'kiremitboya'); P.ac(box(w - kc, .8, w - .22, H - 1.7), .22, 'kiremitboya', 'camfak'); camli(S, P.c, w - kc, w - .22, .8, H - 1.7, -.20, .9, tuple(np.arange(z0, H - 2, 2.42))); P.ac(box(.3, .25, w - kc - .25, 3.1), .24, 'kiremitboya', 'camfak'); camli(S, P.c, .3, w - kc - .25, .25, 3.1, -.22, 1.2, (2.4,)); P.bitir(); cikma(S, 'kiremitboya', c, a, b, 0, H - .9, d); kutu(S, 'beyaz', c, a - .1, b, H - .9, H - .6, -.1, d + .12, .02, ('arka',))
+    D.bitir(); kutu(S, 'beyaz', c, -.12, L + .12, H, H + .45, -.6, .16, .02, ('arka',)); S.cepheler.append((tuple(p0), tuple(p1), y0 + H)); return D
 def kareCephe(S, p0, p1, y0, H=17.4, gecit=()):
     """aynı bloğun yan yüzü: beyaz duvar, kare pencereler, camlı zemin kat"""
-    D = Duvar(S, p0, p1, y0, y0 + H, 'beyaz', .5, kafes_=1.6); c, L = D.c, D.L; n = max(1, int(L / 2.0)); kh = 2.75; z0 = 3.7
-    for i in range(n):
+    D = Duvar(S, p0, p1, y0, y0 + H, 'panel', .5, kafes_=1.6); c, L = D.c, D.L; z0 = 3.7; genisPen(S, D, .3, L - .3, z0, H - .5, 'panel')
+    for i in range(0):
         x = L * (i + .5) / n
         for j in range(int((H - z0 - .5) / kh)): D.ac(box(x - .44, z0 + j * kh + .75, x + .44, z0 + j * kh + 1.75), .16, 'beyaz', 'camfak'); kutular(S, 'antrasit', c, [[x - .44, z0 + j * kh + .75, -.15], [x - .025, z0 + j * kh + .75, -.15]], [[x + .44, z0 + j * kh + .80, -.11], [x + .025, z0 + j * kh + 1.75, -.11]], .004, ('arka',), yog=.3)
     m = max(1, int(L / 3.4)); [(D.ac(box(L * i / m + .2, .25, L * (i + 1) / m - .2, 3.1), .24, 'beyaz', 'camfak'), camli(S, c, L * i / m + .2, L * (i + 1) / m - .2, .25, 3.1, -.22, 1.3, (2.4,))) for i in range(m)]
@@ -181,5 +195,12 @@ def cimTepe(S, x, z, y, uv=1.):
     X, Z = np.meshgrid(x, z, indexing='ij'); P = np.stack([X, y, Z], -1); n0 = np.cross(P[1, 0] - P[0, 0], P[0, 1] - P[0, 0]); kafes(S, 'cim', P, U=np.stack([X, Z], -1) * uv, ters=bool(n0[1] > 0)); n, m = len(x) - 1, len(z) - 1
     for i in range(n):
         for j in range(0, m, 2): q = P[[i, i + 1, i, i + 1], [j, j, min(j + 2, m), min(j + 2, m)]]; S.kati.append(('toprak', np.concatenate([q, q - [0, 1., 0]])))
-def capraz(S, x0, z0, x1, z1, w, y, mal='cizgi'): # çapraz geçen açık renk yol
-    a = np.array([x1 - x0, z1 - z0], float); n = np.array([-a[1], a[0]]) / np.linalg.norm(a) * w / 2; q = np.array([[x0, z0] + n, [x1, z1] + n, [x1, z1] - n, [x0, z0] - n]); return Polygon(q), mal
+def cimYol(S, x, z, y, L, gen=1.5, mal='patika'):
+    """çimenin üstünden çapraz geçen açık renk yollar; L: [((x0,z0),(x1,z1))]"""
+    from scipy.interpolate import RegularGridInterpolator as RG
+    f = RG((x, z), y, bounds_error=False, fill_value=None)
+    for (a, b) in L:
+        a, b = np.array(a, float), np.array(b, float); d = b - a; l = np.hypot(*d); d /= l; n = np.array([-d[1], d[0]]); t = np.linspace(0, l, int(l / .4) + 2); e = np.linspace(-gen / 2, gen / 2, 6); Q = a + t[:, None, None] * d + e[None, :, None] * n; h = f(Q.reshape(-1, 2)).reshape(len(t), 6); h = np.maximum(h, h.max(1, keepdims=True) - .10) + .06; P = np.stack([Q[..., 0], h, Q[..., 1]], -1); n0 = np.cross(P[1, 0] - P[0, 0], P[0, 1] - P[0, 0]); kafes(S, mal, P, U=np.stack(np.broadcast_arrays(t[:, None], e[None]), -1), ters=bool(n0[1] > 0))
+def buyukHalka(S, o, r, h=.5, dip=1.6, mal='cim2'):
+    """çimin içindeki geniş beyaz halka tarh"""
+    o = np.array(o, float); torna(S, 'beyaz', [(r, -dip), (r, h - .03), (r - .03, h), (r - .37, h), (r - .40, h - .03), (r - .40, h - .22)], o, 64); duzlem(S, 'cim', yatay(o + [0, h - .16, 0]), Polygon(cember(48, r - .38)), 0, .6); S.donel(o, [(r, -dip), (r, h)], 'tas', 24)

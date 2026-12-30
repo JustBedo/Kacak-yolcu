@@ -48,7 +48,7 @@ static func alan_orta(a: String) -> Vector3: var c: Vector2 = (HEDEF[a][0] as Re
 static var _m := {}
 static var _t: Dictionary = {}
 static func _ph(ad: String, ek: String) -> Texture2D:
-	var y := "res://doku/ph_%s_%s.jpg" % [ad, ek]; return load(y) if ResourceLoader.exists(y) else null
+	var y := "res://doku/%s%s_%s.jpg" % ["" if ad.begins_with("oz_") else "ph_", ad, ek]; return load(y) if ResourceLoader.exists(y) else null
 static func malzeme(ad: String) -> Material:
 	if _m.has(ad): return _m[ad]
 	if _t.is_empty(): _t = JSON.parse_string(FileAccess.get_file_as_string("res://veri/h_malzeme.json"))
@@ -76,7 +76,7 @@ static func malzeme(ad: String) -> Material:
 			for k in ["renk", "nor", "orm"]:
 				if q.doku[0] != "@": c.set_shader_parameter(k, _ph(q.doku, k))
 				elif ResourceLoader.exists("res://doku/h_%s_%s.png" % [q.doku.substr(1), k]): c.set_shader_parameter(k, load("res://doku/h_%s_%s.png" % [q.doku.substr(1), k]))
-			c.set_shader_parameter(&"boy", q.boy); c.set_shader_parameter(&"ton", Vector3(q.ton[0], q.ton[1], q.ton[2])); c.set_shader_parameter(&"doy", q.doy); c.set_shader_parameter(&"iri", q.get("iri", .12)); c.set_shader_parameter(&"metal", q.get("metal", 0.0)); c.set_shader_parameter(&"ic", .45 if ad == "comlek" else .10); s = c
+			c.set_shader_parameter(&"boy", q.boy); c.set_shader_parameter(&"ton", Vector3(q.ton[0], q.ton[1], q.ton[2])); c.set_shader_parameter(&"doy", q.doy); c.set_shader_parameter(&"iri", q.get("iri", .12)); c.set_shader_parameter(&"metal", q.get("metal", 0.0)); c.set_shader_parameter(&"kirguc", q.get("kir", 1.0)); c.set_shader_parameter(&"ic", .45 if ad == "comlek" else .10); s = c
 	_m[ad] = s; return s
 static var _n := {}
 const TON := {"covered_car": Color(1.75, 1.62, 1.42)} # hazır modelde renk çarpanı

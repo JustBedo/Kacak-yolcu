@@ -45,6 +45,29 @@ func _ready() -> void:
 				for j in N: if sure[K][j] < en and (w.gorur(q + Vector3(0, 1.63, 0), y.nokta[j] + Vector3(0, 1.62, 0)) or w.gorur(q + Vector3(0, 1.63, 0), y.nokta[j] + Vector3(0, 1.0, 0))): en = sure[K][j]
 				L.append("%.1f %.1f %.1f" % [q.x, q.z, en / (215 * Ayar.U)])
 			print("ADAY ", t, " ", ";".join(L))
+	if OS.get_cmdline_user_args().has("tut"): # savunma yerleri: girişi gören ama başka yerlerden az görünen noktalar
+		var gi: Array = str_to_var(OS.get_environment("GIRIS")) # [alan, girişin ortası]
+		for g in gi:
+			var r: Rect2 = Harita.HEDEF[g[0]][0].grow(5.5); var L := []; var gn := []; var dis := []
+			for i in N:
+				var q := y.nokta[i]
+				if q.distance_to(g[1]) < 2.2: gn.append(q)
+				elif i % 7 == 0 and not r.grow(-3).has_point(Vector2(q.x, q.z)) and sure.A[i] < sure.S[i] + 60: dis.append(q)
+			for i in range(0, N, 3):
+				var q := y.nokta[i]; var uz: float = q.distance_to(g[1])
+				if y.uzak[i] > 2 or not r.has_point(Vector2(q.x, q.z)) or absf(q.y - 2.1) > .3 or uz < 7 or uz > 26: continue
+				var e := q + Vector3(0, 1.62, 0); var a := 0
+				for k in range(0, gn.size(), 4): if w.gorur(e, gn[k] + Vector3(0, 1.3, 0)): a += 1
+				var oran := a / ceilf(gn.size() / 4.0)
+				if oran < .3: continue
+				var b := 0
+				for k in dis: if w.gorur(e, k + Vector3(0, 1.62, 0)): b += 1
+				L.append([oran * 1.0 - b * 6.0 / dis.size() + (.25 if y.uzak[i] <= 1 else 0.0), q, oran, b * 100.0 / dis.size(), uz])
+			L.sort_custom(func(a, b): return a[0] > b[0]); var sec := []
+			for q in L:
+				if sec.all(func(t): return t[1].distance_to(q[1]) > 3.0): sec.append(q)
+				if sec.size() == 7: break
+			print("GİRİŞ ", g); for q in sec: print("   (%.1f, U, %.1f) girişi görme %.2f, açık alan %%%.1f, uzaklık %.0f, puan %.2f" % [q[1].x, q[1].z, q[2], q[3], q[4], q[0]])
 	var u := {}
 	for a in Harita.HEDEF: var i := y.yakin(Harita.alan_orta(a), 8); u[a] = [sure.A[i] / (215 * Ayar.U), sure.S[i] / (215 * Ayar.U)]
 	print("alanlara koşu (saldıran, savunan sn): ", u); get_tree().quit()
