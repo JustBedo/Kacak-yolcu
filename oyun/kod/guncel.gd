@@ -1,7 +1,7 @@
 class_name Guncel
 extends PanelContainer
 # Ana menünün altındaki "yeni sürüm var" satırı. baskin/yeni klasöründeki surum.json'a bakar, küçük yamayı indirip sağlamasını denetler; yama sonraki açılışta yerine konur (yama.gd)
-const NO := 1 # her yayında artar
+const NO := 2 # her yayında artar
 const _yama := preload("res://kod/yama.gd")
 const YAYIN := "https://github.com/JustBedo/Kacak-yolcu/releases/" # oyunun tamamının indiği sayfa
 const YAMA := "https://justbedo.github.io/Kacak-yolcu/baskin/yeni/" # küçük güncellemeler: depodaki baskin/yeni klasörü (main dalı)
