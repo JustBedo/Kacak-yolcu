@@ -8,7 +8,7 @@ signal ulasilamadi # konukta: denenen adresten yanıt gelmedi
 signal geldi(no: int, m: Dictionary)
 signal konumlar(no: int, b: PackedByteArray)
 signal konusma(no: int, b: PackedByteArray)
-const SURUM := 1 # farklı sürümler birbirine bağlanmaz
+const SURUM := 2 # farklı sürümler birbirine bağlanmaz
 const SAHIP := 1
 const AZAMI := 9 # en çok konuk
 const KANAL := 3

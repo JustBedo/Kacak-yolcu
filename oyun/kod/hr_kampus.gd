@@ -1,0 +1,22 @@
+class_name HrKampus
+extends RefCounted
+# Kampüs'ün oyun noktaları (metre; x doğu, z güney). Üst kot 2.1
+const U := 2.1
+const DOGUS := {"A": [Vector3(17, 0, 70), Vector3(18.6, 0, 68.6), Vector3(26.6, 0, 70.4), Vector3(26.4, 0, 67.8), Vector3(20.4, 0, 70.6), Vector3(12.6, 0, 71), Vector3(14.6, 0, 69), Vector3(24.4, 0, 68.8)],
+	"S": [Vector3(31, U, 6.6), Vector3(32.4, U, 8.6), Vector3(30.8, U, 9.8), Vector3(35.4, U, 8.6), Vector3(49.4, U, 8.2), Vector3(51.4, U, 9.4), Vector3(52.6, U, 7), Vector3(50.6, U, 4.6)]}
+const DOGUS_BAK := {"A": Vector3(42, 0, 58), "S": Vector3(42, U, 16)}
+const HEDEF := {"A": [Rect2(61.6, 7.6, 11.8, 11.3), 1.9, 5.6], "B": [Rect2(8, 7.8, 12, 11.4), 1.9, 5.6]}
+const ALIM := {"A": Rect2(10, 66.8, 64, 7.2), "S": Rect2(29, 2, 25, 11)}
+const YER := [["Kampüs girişi", Rect2(4, 60, 76, 14)], ["Batı yolu", Rect2(4, 44, 8, 16)], ["Mühendislik", Rect2(3, 28, 17, 16)], ["Laboratuvar", Rect2(20, 34, 13, 5)], ["Uçak hangarı", Rect2(3, 3, 23, 25)], ["B yan kapı", Rect2(26, 19, 7, 4)], ["B geçit", Rect2(26, 6, 3, 4)], ["Öğrenci merkezi", Rect2(29, 2, 25, 11)], ["Köprü altı", Rect2(38, 13, 8, 3)], ["Meydan", Rect2(33, 16, 18, 24)], ["Tören yolu", Rect2(33, 40, 18, 20)], ["Amfi", Rect2(51, 17, 9, 11.5)], ["A geçit", Rect2(54, 6, 6, 4)], ["Kütüphane terası", Rect2(60, 3, 21, 24)], ["Seyir terası", Rect2(66, 27, 9, 13)], ["Çamlık yolu", Rect2(66, 40, 9, 20)]]
+const ROTA := {"A": [[Vector3(70, 0, 58), Vector3(70.4, 0, 47.4), Vector3(70, U, 34), Vector3(68, U, 18)], [Vector3(46, 0, 52), Vector3(47.6, U, 37), Vector3(49, U, 26.6), Vector3(49.4, U, 19.5), Vector3(55.4, U, 19.5), Vector3(66, U, 13)], [Vector3(46, 0, 52), Vector3(47.6, U, 37), Vector3(42, U, 17.6), Vector3(48, U, 8), Vector3(57, U, 8), Vector3(66, U, 13)]],
+	"B": [[Vector3(8, 0, 57.6), Vector3(8.6, 0, 47), Vector3(8, 0, 40.6), Vector3(14.4, 0, 35), Vector3(14.4, U, 24)], [Vector3(38, 0, 52), Vector3(36, U, 37), Vector3(29.4, 0.7, 36.5), Vector3(18.2, 0, 36.5), Vector3(14.4, 0, 35), Vector3(14.4, U, 24)], [Vector3(38, 0, 52), Vector3(36.8, U, 36.6), Vector3(35.4, U, 21), Vector3(29, U, 21), Vector3(20.6, U, 20.4)]]}
+const TOPLAN := {"A": [1, 3, 3], "B": [2, 3, 2]}
+const ORTA := [Vector3(44.6, 0, 50), Vector3(36.6, U, 24)]
+const TUT := {"A": [[Vector3(62, U, 5), Vector3(70, U, 26)], [Vector3(73.9, U, 11.6), Vector3(69, U, 28)], [Vector3(61.4, U, 14.4), Vector3(69, U, 28)], [Vector3(72.6, U, 17), Vector3(61, U, 19.5)], [Vector3(69.6, U, 5.4), Vector3(61, U, 19.5)]],
+	"B": [[Vector3(5.4, U, 21.4), Vector3(14.5, U, 27)], [Vector3(22.6, U, 15.4), Vector3(14.5, U, 27)], [Vector3(6, U, 6), Vector3(26, U, 21)], [Vector3(20.6, U, 6.6), Vector3(14.5, U, 26)], [Vector3(23.6, U, 24.4), Vector3(14.5, U, 27)]],
+	"O": [[Vector3(35.4, U, 18), Vector3(42, U, 38)], [Vector3(49.4, U, 22.6), Vector3(40, U, 40)], [Vector3(47, U, 10), Vector3(42, U, 36)]]}
+const PARCA := ["kyapi", "kesya", "kufuk"]
+const ISARET := [["b", Vector3(10.7, 1.95, 44), Vector3.BACK, -1], ["b", Vector3(18.6, 1.95, 28), Vector3.BACK, -1], ["b", Vector3(28.6, 3.75, 19), Vector3.BACK, -1], ["a", Vector3(57, 3.75, 6), Vector3.BACK, 1], ["b", Vector3(27.4, 3.75, 6), Vector3.BACK, -1], ["b", Vector3(23.2, 4.3, 3), Vector3.BACK, 0], ["b", Vector3(3, 4.3, 22.4), Vector3.RIGHT, 0], ["b", Vector3(22.6, 1.95, 39), Vector3.FORWARD, 1]]
+const YANSIMA := [[Vector3(14.5, 6.4, 14.5), Vector3(23.2, 8.8, 23.2), true], [Vector3(11.5, 2.6, 35.6), Vector3(17.2, 5.6, 15.4), true], [Vector3(26.4, 2.6, 36.5), Vector3(12, 5.6, 5.2), true], [Vector3(29.4, 3.7, 21), Vector3(6.4, 3.4, 4.2), true], [Vector3(27.4, 3.7, 8), Vector3(2.6, 3.4, 4.2), true], [Vector3(55.5, 4.5, 22.8), Vector3(7.7, 5.2, 10.7), true], [Vector3(57, 3.7, 8), Vector3(5.4, 3.4, 4.2), true], [Vector3(42, 3.8, 14.5), Vector3(8.4, 3.6, 2.4), true],
+	[Vector3(41.5, 7, 7.4), Vector3(25.4, 11, 11.4), false], [Vector3(42, 7, 28), Vector3(18.4, 11, 24.4), false], [Vector3(42, 5, 50), Vector3(18.4, 11, 20.4), false], [Vector3(70.5, 7, 15), Vector3(21.4, 11, 24.4), false], [Vector3(73.5, 7, 33.5), Vector3(15.4, 11, 13.4), false], [Vector3(73.5, 5, 50), Vector3(15.4, 11, 20.4), false], [Vector3(8, 5, 52), Vector3(8.4, 11, 16.4), false], [Vector3(21, 5, 67), Vector3(34.4, 11, 14.4), false], [Vector3(59, 5, 67), Vector3(42.4, 11, 14.4), false]]
+static func veri() -> Dictionary: return {"DOGUS": DOGUS, "DOGUS_BAK": DOGUS_BAK, "HEDEF": HEDEF, "ALIM": ALIM, "YER": YER, "ROTA": ROTA, "TOPLAN": TOPLAN, "ORTA": ORTA, "TUT": TUT, "PARCA": PARCA, "ISARET": ISARET, "YANSIMA": YANSIMA}

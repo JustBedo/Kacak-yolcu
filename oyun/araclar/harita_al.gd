@@ -15,7 +15,7 @@ func _init() -> void:
 		if FileAccess.file_exists(yy): yi = FileAccess.get_file_as_bytes(yy).to_float32_array()
 		for y in b.yuzey:
 			var g: String = y.ad
-			if ad != "ufuk" and y.mal not in SAYDAM: _golge_kat(gol, y.bolge, v3(b, g + "_p"), i32(b, g + "_f"))
+			if not ad.ends_with("ufuk") and y.mal not in SAYDAM: _golge_kat(gol, y.bolge, v3(b, g + "_p"), i32(b, g + "_f"))
 			if y.mal == "golge": var ofs := perdeV.size(); perdeV.append_array(v3(b, g + "_p")); for i in i32(b, g + "_f"): perdeI.append(i + ofs)
 			if y.mal == "golge": continue
 			if not bolge.has(y.bolge): bolge[y.bolge] = ImporterMesh.new()

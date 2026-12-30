@@ -39,12 +39,13 @@ func _haber(_kime: int, q: Dictionary) -> void:
 			S.tur += 1; say("neden", q.neden); say("kaz", q.kaz); S.sure += saat - bas
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args(); var hedef := int(a[0]) if a.size() > 0 else 20; var n := int(a[1]) if a.size() > 1 else 5; var z := int(a[2]) if a.size() > 2 else 2; seed(int(a[3]) if a.size() > 3 else 7)
-	for q in ["han", "sokak", "esya"]:
+	if OS.has_environment("HARITA"): Harita.sec(OS.get_environment("HARITA"))
+	for q in Harita.PARCA.filter(func(x): return not x.ends_with("ufuk")):
 		var k: Node = load("res://varlik/h_%s.scn" % q).instantiate(); add_child(k)
 		for o in k.find_children("*", "VisualInstance3D", true, false): o.queue_free()
 	for i in 3: await get_tree().physics_frame
-	var w := Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); var y: Yol = load("res://varlik/h_yol.res"); var t0 := Time.get_ticks_msec(); y.kur(); print("yol ağı %d nokta, kurulum %d ms" % [y.nokta.size(), Time.get_ticks_msec() - t0])
-	Sis.harita("tashan"); var m := Mac.new(w, y, func(): return saat); m.tum_silah = {"A": "kurt", "S": "pars"} if OS.get_environment("HEPSI") == "1" else {}; m.hedef = 999; var b := Botlar.new(m, z); M = m; B = b
+	var w := Dunya.new(get_world_3d().direct_space_state, get_world_3d().space); var y: Yol = load(Harita.dosya("res://varlik/h_yol.res")); var t0 := Time.get_ticks_msec(); y.kur(); print("yol ağı %d nokta, kurulum %d ms" % [y.nokta.size(), Time.get_ticks_msec() - t0])
+	Sis.harita(Harita.ad); var m := Mac.new(w, y, func(): return saat); m.tum_silah = {"A": "kurt", "S": "pars"} if OS.get_environment("HEPSI") == "1" else {}; m.hedef = 999; var b := Botlar.new(m, z); M = m; B = b
 	m.haber.connect(_haber)
 	for i in n * 2: b.ekle(i + 1, "A" if i % 2 == 0 else "S")
 	if OS.has_environment("TUTK"): Bot.tut_k = float(OS.get_environment("TUTK"))

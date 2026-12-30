@@ -58,6 +58,7 @@ static func malzeme(ad: String) -> Material:
 		"golge": var c := StandardMaterial3D.new(); c.cull_mode = BaseMaterial3D.CULL_DISABLED; s = c # yalnız gölge düşürür, iki yüzlü
 		"karanlik": var c := StandardMaterial3D.new(); c.albedo_color = Color(.012, .011, .010); c.roughness = 1.0; c.metallic_specular = 0.0; s = c
 		"fenercam": var c := StandardMaterial3D.new(); c.albedo_color = Color(.9, .62, .34); c.emission_enabled = true; c.emission = Color(1, .60, .26); c.emission_energy_multiplier = 2.2; c.roughness = .25; s = c
+		"ledisik": var c := StandardMaterial3D.new(); c.albedo_color = Color(1, .98, .94); c.emission_enabled = true; c.emission = Color(1, .95, .86); c.emission_energy_multiplier = 3.0; s = c
 		"su": var c := ShaderMaterial.new(); c.shader = load("res://golge/su.gdshader"); c.set_shader_parameter(&"benek", load("res://doku/benek.png")); s = c
 		_:
 			var q: Dictionary = _t.get(ad, _t.tas)
@@ -120,7 +121,7 @@ static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sah
 	p.dilim(.6, 1); p.yaz("ışık ve yansımalar yerleşiyor"); print_verbose("Harita: ışık"); h.isik(); h.isaret(); await t.process_frame
 	if not sag(s): return null
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
-		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; k.cull_mask = YANSIMA_K; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12 # kamera kutuları görür, haritayı çizmez: her karede yalnız bir kutunun bir yüzü çizilir
+		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34) if ad == "tashan" else Vector3(42, 105, 37); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; k.cull_mask = YANSIMA_K; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12 # kamera kutuları görür, haritayı çizmez: her karede yalnız bir kutunun bir yüzü çizilir
 		for i in n:
 			await t.process_frame
 			if not sag(s): break
@@ -128,7 +129,7 @@ static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sah
 		gor.mesh_lod_threshold = e; gor.use_occlusion_culling = true
 		if not sag(s): return null
 		k.queue_free()
-	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p)
+	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p, Vector3(41.5, 3.2, 19) if ad == "tashan" else Vector3(49.6, 3.9, 21.6))
 	if not sag(s): return null
 	p.queue_free(); return h
 static func sag(s) -> bool: return is_instance_valid(s) and s.is_inside_tree()
@@ -148,12 +149,12 @@ func kur(a: String) -> Node3D:
 		if o.name.ends_with("_golge"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		elif not o.name.ends_with("_yaprak"): o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # gölgesini bölgenin tek parça gölge örgüsü düşürür
 		if o.name.ends_with("_yaprak"): o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
-		if a == "ufuk": o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if a.ends_with("ufuk"): o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for q in k.get_meta(&"nesne", []):
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(q.don)).scaled(Vector3.ONE * float(q.olcek)), Vector3(q.yer[0], q.yer[1], q.yer[2]))
 		for m in hazir(q.ad): var o := MeshInstance3D.new(); o.mesh = m[0]; o.transform = t * m[1]; o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; o.visibility_range_end = 70.0; k.add_child(o)
 	for q in k.get_meta(&"isik", []): isiklar.append([Vector3(q.yer[0], q.yer[1], q.yer[2]), Color(q.renk[0], q.renk[1], q.renk[2]), q.guc, q.menzil])
-	if a == "esya": k.add_child(_kasalar())
+	if a.ends_with("esya"): k.add_child(_kasalar())
 	return k
 # sandıkların içindeki karanlık kutular: tahtaların arasından güneşli zemin görünmesin (atolye/harita/kasaici.py)
 static func _kasalar() -> MultiMeshInstance3D:

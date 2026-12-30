@@ -2,11 +2,12 @@
 # godot --headless --path oyun res://deneme/dogus.tscn
 extends Node3D
 func _ready() -> void:
-	for q in ["han", "sokak", "esya"]:
+	if OS.has_environment("HARITA"): Harita.sec(OS.get_environment("HARITA"))
+	for q in Harita.PARCA.filter(func(x): return not x.ends_with("ufuk")):
 		var k: Node = load("res://varlik/h_%s.scn" % q).instantiate(); add_child(k)
 		for o in k.find_children("*", "VisualInstance3D", true, false): o.queue_free()
 	for i in 3: await get_tree().physics_frame
-	var w := Dunya.new(get_world_3d().direct_space_state); var y: Yol = load("res://varlik/h_yol.res"); y.kur(); var N := y.nokta.size(); var kom := []; kom.resize(N)
+	var w := Dunya.new(get_world_3d().direct_space_state); var y: Yol = load(Harita.dosya("res://varlik/h_yol.res")); y.kur(); var N := y.nokta.size(); var kom := []; kom.resize(N)
 	for i in N: kom[i] = []
 	for j in range(0, y.bag.size(), 3): kom[y.bag[j]].append(y.bag[j + 1]); if y.bag[j + 2] == 0: kom[y.bag[j + 1]].append(y.bag[j])
 	var sure := {}

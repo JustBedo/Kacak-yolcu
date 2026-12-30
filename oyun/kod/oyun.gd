@@ -2,7 +2,7 @@ class_name Oyun
 extends Sahne
 # Bomba maçı. Hakem ve botlar oda sahibinde çalışır; her oyuncu kendi gövdesini yürütür, ötekileri gelen durumlardan çizer
 static var son_ileti := "" # ana menüde gösterilir: oda kapandı, bağlantı koptu ...
-static var kurulum := {"zorluk": 2, "kisi": 5, "taraf": "A", "ad": "Sen", "hedef": 8}
+static var kurulum := {"zorluk": 2, "kisi": 5, "taraf": "A", "ad": "Sen", "hedef": 8, "harita": "tashan"}
 const NEDEN := {"oldu": "Rakip takım düştü", "sure": "Süre doldu", "patladi": "Bomba patladı", "cozuldu": "Bomba çözüldü"}
 const SON_GOR := 5.0 # radarda son görülen yerin kaldığı süre
 var harita: Harita
@@ -46,7 +46,8 @@ func _alan() -> void:
 	ag = Ag.su; if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
 	if konuk(): kurulum.merge(ag.kurulum, true)
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
-	Harita.sec(kurulum.get("harita", "tashan")); Sis.harita(Harita.ad); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar)
+	if denemede() and OS.has_environment("HARITA"): kurulum.harita = OS.get_environment("HARITA")
+	Harita.sec(str(kurulum.get("harita", "tashan"))); Sis.harita(Harita.ad); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar)
 func _insanlar() -> Array: # güvercinlerin çekindiği herkes
 	var L := []
 	if oy and oy.canli: L.append([ben, oy.g.y])

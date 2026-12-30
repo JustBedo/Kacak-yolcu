@@ -4,7 +4,7 @@ extends Node3D
 func _ready() -> void:
 	add_child(Harita.new(Harita.PARCA))
 	for i in 4: await get_tree().physics_frame
-	var y: Yol = load("res://varlik/h_yol.res")
+	var y: Yol = load(Harita.dosya("res://varlik/h_yol.res"))
 	var u := get_world_3d().direct_space_state; var q := PhysicsRayQueryParameters3D.new(); var r := RandomNumberGenerator.new(); r.seed = 5; var kac := {"mermi": 0, "govde": 0}; var L := {"mermi": {}, "govde": {}}; var n := 0
 	for p in y.nokta:
 		for i in 6:

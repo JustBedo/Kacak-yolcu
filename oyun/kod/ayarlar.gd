@@ -1,7 +1,7 @@
 class_name Ayarlar
 # Kullanıcı ayarları: dosyada saklanır, değişince hemen uygulanır
 const YOL := "user://ayarlar.json"
-const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "muzik": .7, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kap": {}, "kur": "", "kod": "", "mac": {"zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
+const VARS := {"duyarlik": 1.6, "durbun": 1.0, "parlak": 1.0, "nis": {}, "ses": .8, "ortam": 1.0, "muzik": .7, "konusma": 1.0, "mik": "Default", "fov": 106.0, "kalite": 2, "olcek": 1.0, "vsync": false, "kare": 0, "tam": false, "fps": true, "tuslar": {}, "ad": "Oyuncu", "kap": {}, "kur": "", "kod": "", "mac": {"harita": "tashan", "zorluk": 2, "kisi": 5, "taraf": "?", "hedef": 8, "bot": true, "modem": false}}
 const KALITE := ["Düşük", "Orta", "Yüksek", "Çok yüksek"]
 # msaa, ssaa, gölge haritası, gölge yumuşaklığı, gölge uzaklığı, köşe gölgesi, sıçrayan ışık, ayrıntı eşiği, havadaki ışık huzmeleri
 const K := [[0, 1, 2048, 1, 45, 0, false, 2.0, false], [1, 2, 4096, 2, 60, 1, false, 1.0, false], [2, 2, 4096, 3, 80, 2, false, 1.0, true], [3, 2, 8192, 4, 110, 3, true, .7, true]]

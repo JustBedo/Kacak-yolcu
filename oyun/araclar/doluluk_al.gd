@@ -7,11 +7,12 @@ func _initialize() -> void:
 	quit()
 func _al(ad: String) -> void:
 	var k := Node3D.new(); root.add_child(k); var o: Vector3; var n: Vector3i
-	if ad == "tashan":
-		for q in ["han", "sokak", "esya"]:
+	if Haritalar.HEPSI.has(ad):
+		Harita.sec(ad)
+		for q in Harita.PARCA.filter(func(s): return not s.ends_with("ufuk")):
 			var p: Node = load("res://varlik/h_%s.scn" % q).instantiate(); k.add_child(p)
 			for g in p.find_children("*", "VisualInstance3D", true, false): g.queue_free()
-		o = Vector3(0, -.5, 0); n = Vector3i(304, 48, 288)
+		o = Vector3(0, -.5, 0); n = Vector3i(304, 48, 288) if ad == "tashan" else Vector3i(340, 60, 304)
 	else: var t := Talim.new(); k.add_child(t); o = Vector3(-15, -.5, -18); n = Vector3i(120, 28, 144)
 	for i in 6: await physics_frame
 	var w := Dunya.new(k.get_world_3d().direct_space_state, k.get_world_3d().space); var b := PackedByteArray(); b.resize(n.x * n.y * n.z); var t0 := Time.get_ticks_msec(); var say := 0

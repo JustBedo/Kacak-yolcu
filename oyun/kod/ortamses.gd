@@ -1,6 +1,10 @@
 class_name OrtamSes
 extends Node3D
 # Taşhan'ın kendi sesleri. Dönenler yerinde durur; kuş, çekiç, damla, tente seyrek ve rastgele yerlerden gelir. Silah patlayınca kuşlar bir süre susar
+const KAMPUS_DON := [["o_su", Vector3(42, 3.0, 29), .46, 3.4, 26.0], ["o_yaprak", Vector3(58, 6.4, 36), .32, 5.0, 24.0], ["o_yaprak", Vector3(57, 5, 53), .30, 5.0, 24.0], ["o_yaprak", Vector3(78, 6, 34), .30, 4.5, 22.0], ["o_yaprak", Vector3(78, 5, 50), .30, 4.5, 22.0], ["o_yaprak", Vector3(36.3, 4, 52), .22, 3.5, 15.0], ["o_yaprak", Vector3(63, 5.6, 23), .22, 3.5, 15.0], ["o_klima", Vector3(24, 9, 4), .30, 3.0, 16.0], ["o_klima", Vector3(26, 4, 35), .22, 1.6, 9.0], ["o_radyo", Vector3(4.6, 3.6, 12), .26, 2.0, 15.0]]
+const KAMPUS_ARA := [["o_serce", 1.6, 6.0, .34, 6.0, 48.0, true, [Vector3(58.6, 7, 37.8), Vector3(54, 7, 31.6), Vector3(62.4, 6, 47), Vector3(77, 7, 30), Vector3(79, 6, 49), Vector3(35.2, 5.6, 27.5), Vector3(48.8, 5.6, 33.5), Vector3(63, 5.6, 23), Vector3(36, 4, 49)]], ["o_kumru", 13.0, 34.0, .36, 9.0, 75.0, true, [Vector3(42, 7, 14), Vector3(33, 15, 30), Vector3(75, 10.4, 10), Vector3(20, 17.6, 60)]], ["o_ebabil", 16.0, 45.0, .34, 18.0, 120.0, true, []]]
+var don: Array = DON if Harita.ad == "tashan" else KAMPUS_DON
+var ara: Array = ARA if Harita.ad == "tashan" else KAMPUS_ARA
 const DON := [ # ad, yer, ses, birim (tam duyulduğu uzaklık), azami uzaklık
 	["o_su", Vector3(16.2, 3.0, 17.6), .52, 3.2, 27.0], ["o_radyo", Vector3(52.7, 3.1, 4.1), .30, 1.9, 15.0],
 	["o_yaprak", Vector3(62.0, 7.4, 9.0), .46, 5.5, 26.0], ["o_yaprak", Vector3(71.4, 7.0, 44.0), .30, 4.0, 18.0], ["o_yaprak", Vector3(64.0, 5.5, 44.0), .24, 3.5, 15.0], ["o_yaprak", Vector3(13.6, 6.0, 33.0), .30, 4.0, 18.0], ["o_yaprak", Vector3(35.0, 6.0, 36.0), .24, 3.5, 15.0], ["o_yaprak", Vector3(56.0, 6.0, 15.2), .26, 3.5, 15.0],
@@ -26,9 +30,9 @@ func _init(s: Ses) -> void:
 	ses = s; w = s.w; var i := AudioServer.get_bus_index("Ortam")
 	if i < 0: AudioServer.add_bus(); i = AudioServer.bus_count - 1; AudioServer.set_bus_name(i, "Ortam"); AudioServer.set_bus_send(i, "Dunya")
 	for q in 5: var p := AudioStreamPlayer3D.new(); p.bus = "Ortam"; p.max_db = 3; add_child(p); _p.append(p)
-	for a in ARA: _son.append(randf_range(0, a[2] * .6))
+	for a in ara: _son.append(randf_range(0, a[2] * .6))
 func _ready() -> void:
-	for q in DON: var p := ses.dongu(q[0], q[1], q[3], q[4]); if p: p.bus = "Ortam"; p.attenuation_filter_cutoff_hz = 9000; _d.append([p, q[2]])
+	for q in don: var p := ses.dongu(q[0], q[1], q[3], q[4]); if p: p.bus = "Ortam"; p.attenuation_filter_cutoff_hz = 9000; _d.append([p, q[2]])
 	var h := Ses.al("o_hava")
 	if h is AudioStreamWAV: h = h.duplicate(); h.loop_mode = AudioStreamWAV.LOOP_FORWARD; h.loop_end = int(h.get_length() * h.mix_rate); var p := AudioStreamPlayer.new(); p.bus = "Ortam"; p.stream = h; p.volume_db = -60; add_child(p); p.play(randf() * h.get_length()); _d.append([p, .25])
 func urk(uzak: float) -> void: if uzak < 90: _sus = maxf(_sus, _t + randf_range(6, 11)) # silah ya da patlama
@@ -39,9 +43,9 @@ func _process(dt: float) -> void:
 		for q in _d: q[0].volume_db = linear_to_db(maxf(.001, q[1] * _bas))
 	if ses.dinleyen == null: return
 	var k := ses.dinleyen.global_position
-	for i in ARA.size():
+	for i in ara.size():
 		if _t < _son[i]: continue
-		var a: Array = ARA[i]; _son[i] = _t + randf_range(a[1], a[2])
+		var a: Array = ara[i]; _son[i] = _t + randf_range(a[1], a[2])
 		if a[6] and _t < _sus: _son[i] = _sus + randf_range(0, a[2] * .5); continue
 		var y: Vector3
 		if a[7]:

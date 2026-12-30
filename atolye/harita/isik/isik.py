@@ -6,7 +6,7 @@ BU = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [BU + '/..', BU 
 import aktar
 from oyuna import yaz, OYUN
 from malzemeler import MAL, ort
-PARCA = ('han', 'sokak', 'esya'); G = '/tmp/isik/'; DON = 71.8; GUNES = 3.4; EN = 4096; GOK = 2.0; SOL = .35 # gök ışığı çarpanı (gölgeler kararmasın), sekmede renk solması
+HARITA = os.environ.get('HARITA', 'tashan'); EK = '' if HARITA == 'tashan' else '_' + HARITA; PARCA = ('han', 'sokak', 'esya') if not EK else ('kyapi', 'kesya'); G = f'/tmp/isik{EK}/'; DON = 71.8; GUNES = 3.4; EN = 4096; GOK = 2.0; SOL = .35 # gök ışığı çarpanı (gölgeler kararmasın), sekmede renk solması
 class Kap: pass
 def yukle(): return {a: pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')) for a in PARCA}
 def yerlestir(yog=14.):
@@ -30,10 +30,10 @@ def yerlestir(yog=14.):
     for a, key, q, lo, hi, yy in R: d = D[a][key]; m = len(lo); c = cev[k:k + m][q]; g = (d['l'] - lo[q]) * (yy * yog / buyuk[k:k + m])[q][:, None]; g = np.where(c[:, None], g[:, ::-1], g); d['px'] = (X[k:k + m][q] + 1.5 + g).astype('f4'); d['u2'] = (d['px'] / [EN, BO]).astype('f4'); k += m
     for a in PARCA:
         C = pickle.load(open(f'/tmp/C_{a}.pkl', 'rb')); S = Kap(); S.kati, S.nesne, S.isik = C['kati'], C['nesne'], C['isik']; aktar.kutula(S, D[a], a)
-    pickle.dump((EN, BO, {a: {k: d.get('px') for k, d in D[a].items()} for a in PARCA}), open('/tmp/yer.pkl', 'wb')); print(f'sayfa {EN}x{BO}, {len(w)} parça, doluluk {(w[:, 0] * w[:, 1]).sum() / EN / BO:.2f}, {time.time() - t0:.0f} sn')
-FENER = dict(fener=(1.0, .62, .30, 2.6)) # renk ve güç (1 m ötede)
+    pickle.dump((EN, BO, {a: {k: d.get('px') for k, d in D[a].items()} for a in PARCA}), open(f'/tmp/yer{EK}.pkl', 'wb')); print(f'sayfa {EN}x{BO}, {len(w)} parça, doluluk {(w[:, 0] * w[:, 1]).sum() / EN / BO:.2f}, {time.time() - t0:.0f} sn')
+FENER = dict(fener=(1.0, .62, .30, 2.6), led=(1.0, .93, .82, 3.4)) # renk ve güç (1 m ötede)
 def pisir(ara=48, son=192, sekme=3):
-    t0 = time.time(); os.makedirs(G, exist_ok=True); W, H, PX = pickle.load(open('/tmp/yer.pkl', 'rb')); D = yukle(); A = {k: [] for k in ('p', 'n', 'uv2', 'uv', 'renk', 't', 'mi', 'es')}; ML = []; k = f = 0
+    t0 = time.time(); os.makedirs(G, exist_ok=True); W, H, PX = pickle.load(open(f'/tmp/yer{EK}.pkl', 'rb')); D = yukle(); A = {k: [] for k in ('p', 'n', 'uv2', 'uv', 'renk', 't', 'mi', 'es')}; ML = []; k = f = 0
     for a in PARCA:
         for (b, m), d in D[a].items():
             q = MAL.get(m, {}); tur = 1 if m == 'yaprak' else 2 if m == 'golge' else 3 if m == 'harc' else 0; al = dict(cam=(.03, .035, .04), karanlik=(.01, .01, .01), su=(.04, .07, .07), fenercam=(.5, .4, .3)).get(m); al = ort(m) if al is None else al; al = np.asarray(al, float); al = al + (al @ [.2126, .7152, .0722] - al) * SOL
@@ -42,7 +42,7 @@ def pisir(ara=48, son=192, sekme=3):
             if q.get('tur') == 'kumas': # iki yüzlü kumaşta karşı yüzün üçgeni
                 c = np.round(d['p'][d['t']].mean(1) * 500).astype(int); nn = np.cross(d['p'][d['t'][:, 1]] - d['p'][d['t'][:, 0]], d['p'][d['t'][:, 2]] - d['p'][d['t'][:, 0]]); o = np.lexsort(c.T); es = (c[o[1:]] == c[o[:-1]]).all(1) & ((nn[o[1:]] * nn[o[:-1]]).sum(1) < 0); x, y = o[:-1][es], o[1:][es]; e[x] = y + f; e[y] = x + f
             A['es'].append(e); k += n; f += t
-    I = [q for a in PARCA for q in pickle.load(open(f'/tmp/C_{a}.pkl', 'rb'))['isik']]; r, g, b_, gu = FENER['fener']; F = np.array([[*q['yer'], *(np.array([r, g, b_]) * gu * q['guc']), q['menzil'] * 1.5, 0] for q in I], 'f4').reshape(-1, 8)
+    I = [q for a in PARCA for q in pickle.load(open(f'/tmp/C_{a}.pkl', 'rb'))['isik']]; F = np.array([[*q['yer'], *(np.array(FENER.get(q.get('tip'), FENER['fener'])[:3]) * FENER.get(q.get('tip'), FENER['fener'])[3] * q['guc']), q['menzil'] * 1.5, 0] for q in I], 'f4').reshape(-1, 8)
     for a, dt in dict(p='f4', n='f4', uv2='f4', uv='f4', renk='f4', t='i4', mi='i4', es='i4').items(): np.concatenate(A[a]).astype(dt).tofile(G + a + '.bin')
     M = np.zeros(len(ML), dtype=[('a', 'f4', 3), ('g', 'f4'), ('t', 'i4'), ('b', 'f4', 3)]); M['a'] = [q[:3] for q in ML]; M['g'] = [q[3] for q in ML]; M['t'] = [q[4] for q in ML]; M.tofile(G + 'malz.bin'); F.tofile(G + 'fener.bin')
     gk = cv2.imread(OYUN + 'doku/gok.hdr', -1)[..., ::-1]; gk = cv2.resize(gk, (1024, 512), interpolation=cv2.INTER_AREA); f = np.radians(DON); kay = int(round(DON / 360 * 1024)); gk = np.roll(gk, -kay, 1) * GOK; gk.astype('f4').tofile(G + 'gok.bin') # dünya yönü -> doku: dönüş yatay kaymadır
@@ -57,7 +57,9 @@ def kartlar(D):
         for (b, m), d in D[a].items():
             if m == 'yaprak': _, i = np.unique(d['h'], return_inverse=True); i = i.reshape(-1); n = np.bincount(i); K.append(np.stack([np.bincount(i, d['p'][:, e]) / n for e in range(3)], 1))
     return np.concatenate(K).astype('f4')
-def sonda_eksen(): return np.arange(2., 74.1, 1.5), np.array([.25, 1.1, 2.1, 3.2, 4.6, 6.5, 9., 13.]), np.arange(.8, 68.1, 1.5)
+def sonda_eksen():
+    if EK: return np.arange(3., 82., 1.5), np.array([.25, 1.1, 2.3, 3.4, 5., 7., 10., 15.]), np.arange(2., 75., 1.5)
+    return np.arange(2., 74.1, 1.5), np.array([.25, 1.1, 2.1, 3.2, 4.6, 6.5, 9., 13.]), np.arange(.8, 68.1, 1.5)
 import numba as nb
 @nb.njit(parallel=True, fastmath=True, cache=True)
 def yumusat(A, P, N, G, r, sp):
@@ -146,7 +148,7 @@ def yaprakYaz(C):
 def birim(v): return v / np.maximum(1e-9, np.linalg.norm(v, axis=1, keepdims=True))
 def topla(r=2, sp=.11):
     """yumuşatır, yönlü katsayılara çevirir, sondaları ağaca dizer"""
-    t0 = time.time(); W, H, _ = pickle.load(open('/tmp/yer.pkl', 'rb')); F = lambda a, dt, s: np.fromfile(G + a + '.out', dt).reshape(s); i = F('idx', 'i4', (-1,)); y, x = i // W, i % W; sh = F('sh', 'f4', (-1, 12)); gc = F('gecerli', 'u1', (-1,)); A = np.zeros((H, W, 12), 'f4'); P = np.zeros((H, W, 3), 'f4'); N = np.zeros((H, W, 3), 'f4'); D = np.zeros((H, W), 'u1'); A[y, x] = sh; P[y, x] = F('lp', 'f4', (-1, 3)); N[y, x] = F('ln', 'f4', (-1, 3)); D[y, x] = np.where(gc, 1, 2); print('geçersiz %.1f%%' % (100 * (gc == 0).mean())); t = time.time(); D0 = D; D = lekesiz(A[..., :3].mean(2), D, P); D = lekesiz(A[..., :3].mean(2), D, P); print('leke %.1f%%' % (100 * ((D == 2) & (D0 == 1)).sum() / len(gc)))
+    t0 = time.time(); W, H, _ = pickle.load(open(f'/tmp/yer{EK}.pkl', 'rb')); F = lambda a, dt, s: np.fromfile(G + a + '.out', dt).reshape(s); i = F('idx', 'i4', (-1,)); y, x = i // W, i % W; sh = F('sh', 'f4', (-1, 12)); gc = F('gecerli', 'u1', (-1,)); A = np.zeros((H, W, 12), 'f4'); P = np.zeros((H, W, 3), 'f4'); N = np.zeros((H, W, 3), 'f4'); D = np.zeros((H, W), 'u1'); A[y, x] = sh; P[y, x] = F('lp', 'f4', (-1, 3)); N[y, x] = F('ln', 'f4', (-1, 3)); D[y, x] = np.where(gc, 1, 2); print('geçersiz %.1f%%' % (100 * (gc == 0).mean())); t = time.time(); D0 = D; D = lekesiz(A[..., :3].mean(2), D, P); D = lekesiz(A[..., :3].mean(2), D, P); print('leke %.1f%%' % (100 * ((D == 2) & (D0 == 1)).sum() / len(gc)))
     B = yumusat(A, P, N, D, r, sp); C = yumusat(np.where(D[..., None] == 1, B, 0), P, N, D, 4, .30); bos = (B[..., 0] < 0) | (D == 2); B[bos] = C[bos]; kay = np.argwhere((D > 0) & (B[..., 0] < 0)); iyi_ = np.argwhere((D == 1) & (B[..., 0] >= 0))[::3]; print('uzaktan dolan %d' % len(kay))
     if len(kay): from scipy.spatial import cKDTree; f = lambda q: np.c_[P[q[:, 0], q[:, 1]], N[q[:, 0], q[:, 1]] * .25]; dd_, j = cKDTree(f(iyi_)).query(f(kay), k=4, workers=-1, distance_upper_bound=1.5); ok = np.isfinite(dd_); v = np.where(ok, 1 / (dd_ + .03), 0); j = np.where(ok, j, 0); s_ = B[iyi_[j][..., 0], iyi_[j][..., 1]]; B[kay[:, 0], kay[:, 1]] = (s_ * v[..., None]).sum(1) / np.maximum(v.sum(1), 1e-6)[:, None] * .75
     B[B[..., 0] < 0] = 0; dolu = (D > 0).astype('u1')
@@ -177,8 +179,8 @@ def topla(r=2, sp=.11):
         s = (a1 - a0, b1 - b0, c1_ - c0_)
         if max(s) == 1: return hucre(a0, b0, c0_)
         e = int(np.argmax(s)); i = len(dug); dug.append(None); m = [(a0 + a1) // 2, (b0 + b1) // 2, (c0_ + c1_) // 2][e]; n = [0., 0., 0.]; n[e] = 1.; r = [[a0, a1], [b0, b1], [c0_, c1_]]; u = [q[:] for q in r]; u[e][0] = m; v = [q[:] for q in r]; v[e][1] = m; us = bol(*u[0], *u[1], *u[2]); al_ = bol(*v[0], *v[1], *v[2]); dug[i] = (*n, float([X, Y, Z][e][m]), us, al_); return i
-    bol(0, nx - 1, 0, ny - 1, 0, nz - 1); dd = np.zeros((len(dug), 6), 'i4'); dd[:, :4] = np.array([q[:4] for q in dug], 'f4').view('i4'); dd[:, 4:] = [q[4:] for q in dug]; SH = np.ones((nx * ny * nz, 9, 4), 'f4'); SH[..., :3] = q.reshape(-1, 9, 3); yaz('isik', dict(tur='isik', en=W, boy=H, sinir=[float(X[0]), float(Y[0]), float(Z[0]), float(X[-1] - X[0]), float(Y[-1] - Y[0]), float(Z[-1] - Z[0])]), dict(nokta=PP.astype('f4'), sh=SH.reshape(-1, 4), tet=np.array(tet, 'i4'), dugum=dd))
-    np.stack(K).tofile(OYUN + 'ham/isik_doku.bin'); g = np.clip(np.where(An < .0031308, An * 12.92, 1.055 * np.maximum(An * .8, 1e-6) ** (1 / 2.4) - .055), 0, 1); cv2.imwrite('/tmp/isik.jpg', (g[..., ::-1] * 255).astype('u1')); print('toplam %.0f sn' % (time.time() - t0))
+    bol(0, nx - 1, 0, ny - 1, 0, nz - 1); dd = np.zeros((len(dug), 6), 'i4'); dd[:, :4] = np.array([q[:4] for q in dug], 'f4').view('i4'); dd[:, 4:] = [q[4:] for q in dug]; SH = np.ones((nx * ny * nz, 9, 4), 'f4'); SH[..., :3] = q.reshape(-1, 9, 3); yaz('isik' + EK, dict(tur='isik', en=W, boy=H, sinir=[float(X[0]), float(Y[0]), float(Z[0]), float(X[-1] - X[0]), float(Y[-1] - Y[0]), float(Z[-1] - Z[0])]), dict(nokta=PP.astype('f4'), sh=SH.reshape(-1, 4), tet=np.array(tet, 'i4'), dugum=dd))
+    np.stack(K).tofile(OYUN + f'ham/isik_doku{EK}.bin'); g = np.clip(np.where(An < .0031308, An * 12.92, 1.055 * np.maximum(An * .8, 1e-6) ** (1 / 2.4) - .055), 0, 1); cv2.imwrite('/tmp/isik.jpg', (g[..., ::-1] * 255).astype('u1')); print('toplam %.0f sn' % (time.time() - t0))
 if __name__ == '__main__':
     if sys.argv[1] == 'yerlestir': yerlestir(*[float(q) for q in sys.argv[2:]])
     elif sys.argv[1] == 'pisir': pisir(*[int(q) for q in sys.argv[2:]])

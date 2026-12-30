@@ -31,7 +31,8 @@ func git(p: Vector3, k: Vector2i) -> Array:
 func _initialize() -> void: _kos()
 func _kos() -> void:
 	var t0 := Time.get_ticks_msec()
-	for a in ["han", "sokak", "esya"]:
+	for a in OS.get_cmdline_user_args(): Harita.sec(a)
+	for a in Harita.PARCA.filter(func(q): return not q.ends_with("ufuk")):
 		var k: Node = load("res://varlik/h_%s.scn" % a).instantiate(); root.add_child(k)
 		for o in k.find_children("*", "VisualInstance3D", true, false): o.queue_free()
 	for i in 3: await physics_frame
@@ -62,7 +63,7 @@ func _kos() -> void:
 		var j: int = s[n]; n += 1
 		if uz[j] >= 5: continue
 		for m in kom.get(j, []): if uz[m] > uz[j] + 1: uz[m] = uz[j] + 1; s.append(m)
-	var o := Yol.new(); o.nokta = P; o.bag = bag; o.uzak = uz; ResourceSaver.save(o, "res://varlik/h_yol.res", ResourceSaver.FLAG_COMPRESS)
+	var o := Yol.new(); o.nokta = P; o.bag = bag; o.uzak = uz; ResourceSaver.save(o, Harita.dosya("res://varlik/h_yol.res"), ResourceSaver.FLAG_COMPRESS)
 	var e := AABB(P[0], Vector3.ZERO)
 	for p in P: e = e.expand(p)
 	print("yol ağı: %d nokta, %d bağ (%d atlama), kenar %d, sınır %s, %.1f sn" % [P.size(), bag.size() / 3, range(0, bag.size(), 3).filter(func(j): return bag[j + 2] == 1).size(), uz.count(0), e, (Time.get_ticks_msec() - t0) / 1000.0]); g.birak(); quit()
