@@ -206,7 +206,7 @@ def boru(S, mal, yol, r, n=8, kapali=False, uv=None, uc=True, **q):
     if uc and not kapali:
         for i, sg in ((0, -1), (K - 1, 1)): o = i * (n + 1); A = P[o:o + n]; TT = np.array([[0, k, k + 1] for k in range(1, n - 1)]); y = np.cross(A[1] - A[0], A[2] - A[0]); S.ekle(mal, A, np.tile(t[i] * sg, (n, 1)), (N[o:o + n] @ np.c_[x, y / max(1e-12, np.linalg.norm(y))]) * r[i], TT if y @ t[i] * sg > 0 else TT[:, ::-1], np.c_[np.cos(F[:n]), np.sin(F[:n])] * r[i], **q)
 # ---- serbest yüzey (kafes) ----
-def kafes(S, mal, P, U=None, L=None, ters=False, cift=False, **q):
+def kafes(S, mal, P, U=None, L=None, ters=False, cift=False, kalin=0., **q):
     """(a,b,3) nokta kafesinden yumuşak yüzey"""
     P = np.asarray(P, float); A, B = P.shape[:2]; du = np.gradient(P, axis=1); dv = np.gradient(P, axis=0); N = birim(np.cross(du, dv)); lu = np.concatenate([np.zeros((A, 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)], 1); lv = np.concatenate([np.zeros((1, B)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), 0)], 0); X = np.stack([lu, lv], -1).reshape(-1, 2); i, j = np.meshgrid(np.arange(A - 1), np.arange(B - 1), indexing='ij'); a = (i * B + j).ravel(); T = np.concatenate([np.c_[a, a + 1, a + B + 1], np.c_[a, a + B + 1, a + B]]); U = X if U is None else np.asarray(U, float).reshape(-1, 2); L = X if L is None else L.reshape(-1, 2)
-    for s in ((1, -1) if cift else ((-1,) if ters else (1,))): S.ekle(mal, P.reshape(-1, 3), N.reshape(-1, 3) * s, U, T if s > 0 else T[:, ::-1], L, **q)
+    for s in ((1, -1) if cift else ((-1,) if ters else (1,))): S.ekle(mal, (P - N * kalin if s < 0 else P).reshape(-1, 3), N.reshape(-1, 3) * s, U, T if s > 0 else T[:, ::-1], L, **q)

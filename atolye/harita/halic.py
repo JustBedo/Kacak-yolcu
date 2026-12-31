@@ -7,7 +7,7 @@ YOL = (48., 34., Y, 14) # basamaklı yokuş: alt z, üst z, yükseklik, basamak 
 def yb(z): return yokusBoy(z, *YOL)
 def balat(S):
     """Balat yokuşu: iki yanda boyalı evler, ucunda Galata Kulesi"""
-    S.bolge = 'balat'; A = 65.; B = 73.
+    S.bolge = 'balat'; A = 65.; B = 73.; S.oyuk.append(box(50, 59.5, 65.3, 61)); S.oyuk.append(box(72.7, 59.5, 80, 61))
     bati = [ # güneyden kuzeye: en, renk, ek
         (5.4, 'blhardal', dict(kapi_=1.35, cum=(3.5, 2.5, .8, 1, 2), kapir='kapi', yay=.0)), (4.7, 'blturkuaz', dict(kapi_=3.45, cum=(2.35, 2.2, .75, 1, 1), kapir='blbordoa', yay=.2, tac='kilit')), (5.6, 'blkrem', dict(kapi_=1.35, kapir='yesil', n=3, sacak='silme')), (4.9, 'blbordo', dict(kapi_=3.6, cum=(2.45, 2.3, .8, 1, 2), kapir='kapi')),
         (5.2, 'blnane', dict(kapi_=1.3, kapir='kapi', yay=.18, tac='kilit', n=3, kh=(3.45, 3.1))), (5.0, 'blpembe', dict(kapi_=3.7, cum=(2.5, 2.4, .8, 1, 2), kapir='yesil')), (5.4, 'blgok', dict(kapi_=1.35, kapir='blbordoa', n=3, sacak='silme'))]
@@ -46,14 +46,21 @@ def meydan(S):
     from esya import lambaDirek, bank
     for x, z in ((59.2, 18.9), (61.6, 5.6), (72.2, 21.6)): lambaDirek(S, x, z, Y)
     bank(S, 63.4, 21.2, Y, 180); saksiBitki(S, 64.4, 23.4, Y, .3, .5, 'begonvil', .8); saksiBitki(S, 58.3, 23.4, Y, .3, .5, 'sarmasik', .7)
+    for p, q, u in (((47.75, 9.7), (47.75, 18.3), Y + 10.4), ((47.95, 3.), (47.95, 6.1), Y + 10.2)): D = Duvar(S, (p[0], p[1]), (q[0], q[1]), 6.4, u, 'blgri' if p[1] > 5 else 'kesme', .2, engel=False); D.bitir()
 def govdeler(S):
     """kapalı yerlerin üstü: gölge kabuğu ve çatılar"""
     S.bolge = 'dam'
-    for (x0, z0, x1, z1), a, b in (((33.6, 13.5, 42.0, 42.8), Y + 5.6, Y + 8.7), ((3.2, 5.2, 24.8, 26.8), Y + 9.4, Y + 9.8), ((12.6, 26.3, 16.9, 34.7), Y + 3.9, 9.), ((5.4, 34.5, 27.4, 50.3), 4.9, 9.6), ((27.2, 42.6, 33.7, 46.2), 3.75, 9.), ((24.4, 20.9, 33.8, 24.6), Y + 3.7, 9.), ((24.3, 6., 27.2, 9.6), Y + 3.75, 8.6), ((47.3, 6., 50.6, 9.6), Y + 3.75, 8.6), ((35.9, 12.3, 40.1, 13.7), Y + 4.45, 9.2)):
+    for (x0, z0, x1, z1), a, b in (((33.6, 13.6, 42.0, 42.8), Y + 7.85, Y + 8.7), ((3.2, 5.2, 24.8, 26.8), Y + 9.4, Y + 9.8), ((12.6, 26.3, 16.9, 34.7), Y + 3.9, 9.), ((5.4, 34.5, 27.4, 50.1), 4.9, 7.4), ((27.2, 42.6, 33.7, 46.2), 3.75, 9.), ((24.4, 20.9, 33.8, 24.6), Y + 3.7, 9.), ((24.3, 6., 27.2, 9.6), Y + 3.75, 7.6), ((47.3, 6., 50.6, 9.6), Y + 3.75, 7.6), ((35.9, 12.3, 40.1, 13.5), Y + 4.45, 7.6)):
         p = box(x0, z0, x1, z1)
         if x0 == 33.6: p = p.difference(unary_union([box(37.1, 14. + i * 3.5 + .8, 38.9, 14. + i * 3.5 + 2.7) for i in (0, 2, 4, 6)]))
         golge(S, p, a, b, 0)
+        if x0 == 33.6: [golge(S, box(u, 13.7, v, 42.6), Y + 5.2, Y + 7.9, 0) for u, v in ((33.7, 34.3), (41.7, 42.))]
         for q in parca(p): duzlem(S, 'golge', Cerceve([0, a, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]), q, 0, 0, yog=.02); duzlem(S, 'cati', yatay([0, b + .02, 0]), affinity.scale(q, 1, -1, origin=(0, 0)), 0, 2.5, yog=.06)
+    # avludan görünen dış yüzler: çarşının alnı, bedestenin doğu duvarı ve dokuz kurşun kubbesi
+    from ufuk import kubbe; T = dict(yuk=.42, boy=(.6, 1.1), pah=.007)
+    for p, q, u in (((42.05, 13.55), (33.55, 13.55), Y + 8.75), ((33.55, 13.55), (33.55, 16.), Y + 8.75), ((42.05, 16.), (42.05, 13.55), Y + 8.75), ((24.85, 26.8), (24.85, 5.15), Y + 9.9), ((24.85, 5.15), (3.2, 5.15), Y + 9.9)): D = Duvar(S, p, q, 7.5, u, 'kesme', .3, tas=T, engel=False); D.bitir(); harpusta(S, p, q, u, .5)
+    for i in range(3):
+        for j in range(3): kubbe(S, [4 + (i + .5) * 20 / 3, Y + 9.85, 6 + (j + .5) * 20 / 3], 2.6, 'kursun', 32, .45, 8, 16, .06, .7, dip=.04)
 def P_(ad):
     import halic_dis as d, halic_esya as e
     return dict(hyapi=[balat, meydan], hic=[carsi, bedesten, sarnic, yanKapi], hdis=[d.avlu, d.baglar, d.cesmeSok, d.kapiMeydan, d.bati, d.rihtim, govdeler], hesya=e.HEPSI)[ad]

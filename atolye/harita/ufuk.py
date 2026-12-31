@@ -25,10 +25,10 @@ def acik(S, c, s, h, w, hh, kemer=True, soz=.14, mal='tas', ic='camuzak'):
     """söveli karanlık pencere"""
     p = kemerli(s, h, w, hh) if kemer else box(s - w / 2, h, s + w / 2, h + hh); duzlem(S, mal, c, p.buffer(soz, join_style=2), .035, 0, kir=.1); duzlem(S, ic, c, p, .06, 0)
 def alem(S, o, b=1.): torna(S, 'altin', [(.05 * b, 0), (.05 * b, .3 * b), (.20 * b, .45 * b), (.24 * b, .6 * b), (.16 * b, .78 * b), (.05 * b, .85 * b), (.13 * b, 1.02 * b), (.14 * b, 1.1 * b), (.04 * b, 1.25 * b), (.03 * b, 1.5 * b), (0, 1.9 * b)], o, 10)
-def kubbe(S, o, r, mal='kursun', n=40, kasnak=0., pen=0, dilim=0, sivri=.10, al=1.):
+def kubbe(S, o, r, mal='kursun', n=40, kasnak=0., pen=0, dilim=0, sivri=.10, al=1., dip=.5):
     o = np.asarray(o, float)
     if kasnak:
-        torna(S, 'kesme', [(r * 1.05, -.5), (r * 1.05, kasnak * .84)], o, n, kir=.1); torna(S, 'tas', [(r * 1.05, kasnak * .84), (r * 1.13, kasnak * .90), (r * 1.13, kasnak), (r * .98, kasnak + .05)], o, n)
+        torna(S, 'kesme', [(r * 1.05, -dip), (r * 1.05, kasnak * .84)], o, n, kir=.1); torna(S, 'tas', [(r * 1.05, kasnak * .84), (r * 1.13, kasnak * .90), (r * 1.13, kasnak), (r * .98, kasnak + .05)], o, n)
         for i in range(pen): f = (i + .5) * 2 * np.pi / pen; y = np.array([np.sin(f), 0, np.cos(f)]); acik(S, Cerceve(o + y * r * 1.05, np.cross(YUK, y), YUK), 0, kasnak * .16, r * 2.1 / pen * 1.15, kasnak * .60, soz=.10); f += np.pi / pen; y = np.array([np.sin(f), 0, np.cos(f)]); k = Cerceve(o + y * r * 1.05, np.cross(YUK, y), YUK); kutu(S, 'tas', k, -.22, .22, 0, kasnak * .82, -.1, .28, .02, ('arka', 'alt'))
     f = np.linspace(0, np.pi / 2, 13); torna(S, mal, np.c_[r * np.cos(f), kasnak + r * (1 + sivri) * np.sin(f)], o, n)
     for i in range(dilim): g = i * 2 * np.pi / dilim; q = f[:-1]; boru(S, mal, o + np.c_[np.cos(g) * r * 1.004 * np.cos(q), kasnak + r * (1 + sivri) * np.sin(q) * 1.004, np.sin(g) * r * 1.004 * np.cos(q)], .045 + r * .004, 5, uc=False)

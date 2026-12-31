@@ -90,7 +90,8 @@ def evIst(S, p0, p1, y0, renk, kh=(3.45, 3.05, 2.95), kapi_=None, h0=0., cum=Non
     if bant: [silme(S, [p0, p1], y0 + T[i] - .02, 'ince', trim) for i in range(1, len(kh)) if not (cum and cum[3] <= i < cum[3] + cum[4])] or None
     if kose_: [kutu(S, trim, c, a, a + .26, t, H - .5, -.02, .035, .012, ('arka',)) for a in (0, L - .26)]
     for i in (0, 1):
-        if tepe[i] is not None and tepe[i] < y0 + H - .05: yanDuvar(S, D, i, tepe[i] - .15, y0 + H, der)
+        tp = y0 + H - 5. if tepe[i] is None else tepe[i] # komşusu bilinmeyen uçta da üst yan yüz çizilir: arkası boş görünmesin
+        if tp < y0 + H - .05: yanDuvar(S, D, i, tp - .15, y0 + H, der)
     dam2(S, D, H, der, trim=trim, tip=sacak); q = [c.nok([a, 0, b])[[0, 2]] for a, b in ((0, 0), (L, 0), (L, -der), (0, -der))]; blok(S, q, y0 + H - .1, y0 - .5); return D
 def saksiKucuk(S, c, s, h, d):
     from bitki import cali

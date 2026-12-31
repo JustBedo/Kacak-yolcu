@@ -7,7 +7,9 @@ func _init() -> void:
 	var ek := "" if Harita.ad == "tashan" else "_" + Harita.ad
 	ProjectSettings.set_setting("rendering/textures/vram_compression/compress_with_gpu", false) # ekran kartındaki sıkıştırıcı renk lekesi bırakıyor, işlemcideki iki kat temiz
 	var b := kutu("res://ham/isik%s.bin" % ek); var w := int(b.en); var h := int(b.boy); var f := FileAccess.open("res://ham/isik_doku%s.bin" % ek, FileAccess.READ); var I: Array[Image] = []; var hizli := "hizli" in OS.get_cmdline_user_args()
+	var yalniz := -1; for q in OS.get_cmdline_user_args(): if q.begins_with("katman="): yalniz = int(q.substr(7)) # katmanlar ayrı ayrı, aynı anda sıkıştırılabilir
 	for k in 4:
+		if yalniz >= 0 and k != yalniz: f.seek(f.get_position() + w * h * 6); continue
 		var im := Image.create_from_data(w, h, false, Image.FORMAT_RGBH, f.get_buffer(w * h * 6)); var t := Time.get_ticks_msec(); var on := "res://ham/isik%s_k%d.bin" % [ek, k]
 		if hizli: im.convert(Image.FORMAT_RGBE9995)
 		elif FileAccess.file_exists(on) and FileAccess.get_modified_time(on) > FileAccess.get_modified_time("res://ham/isik_doku%s.bin" % ek): im = Image.create_from_data(w, h, false, Image.FORMAT_BPTC_RGBFU, FileAccess.get_file_as_bytes(on))

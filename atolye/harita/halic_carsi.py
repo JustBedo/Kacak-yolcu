@@ -77,7 +77,7 @@ def carsi(S):
         for i in range(8):
             s = (i + .5) * g; z = G - s if yan == 0 else N + s
             if (yan == 0 and abs(z - 22.75) < .1) or (yan == 1 and abs(z - 19.25) < .1): W = 1.2 if yan else 1.35; e = Kemer(W * 2, 1.35); D.ac(e.aciklik(s, 0, 2.05), .5, 'sovebeyaz', gecit=True); kemerTasi(S, D.c, e, s, 2.05, .32, .05, -.02, mal='sovebeyaz', iki='kirmizitas'); [kutu(S, 'mermerb', D.c, s + q * W + (0 if q > 0 else -.26), s + q * W + (.26 if q > 0 else 0), 0, 2.05, -.02, .06, .012, ('arka',)) for q in (-1, 1)]
-            else: dukkanC(D, s, TUR[t], tab=TAB[t], renk=['kapi', 'ahsap2', 'yesil'][t % 3], de=.56 if yan and i == 2 else 1.2); t += 1
+            else: dukkanC(D, s, TUR[t], tab=TAB[t], renk=['kapi', 'ahsap2', 'yesil'][t % 3], de=.44 if yan and i == 2 else 1.2); t += 1
         [ayakC(S, D.c, max(.2, min(D.L - .2, i * g)), 0, hs) for i in range(9)]; D.bitir(); silme(S, [tuple(D.c.nok([0, 0, 0])[[0, 2]]), tuple(D.c.nok([D.L, 0, 0])[[0, 2]])], Y + hs - .02, 'kat', 'sovebeyaz')
         for i in range(8): kutu(S, 'turkuazboya', D.c, i * g + .34, (i + 1) * g - .34, hs - .62, hs - .16, -.02, .015, .004, ('arka',)); [torna(S, 'altin', [(0, .02), (.075, .02), (.09, .0)][::-1], D.c.nok([i * g + .34 + (g - .68) * (k + .5) / 7, hs - .39, .013]), 12, eksen=D.c.n, yog=.1) for k in range(7)]
     besikB(S, 'tonoz', (m, N), (m, G), 7., Y + hs, Y + hs, K, 14, 3.5, delik=[(i * g + 1.0, i * g + 2.5) for i in (0, 2, 4, 6)], adim=.25)
@@ -141,15 +141,15 @@ def korint(S, x, z, y0, y1, r=.36, tur=0):
     if tur == 1: # gözyaşı sütunu: kabartma damla gözler
         for j in range(9):
             for i in range(9): f = (i + (j % 2) * .5) * 2 * np.pi / 9; k = yonC(o, r * 1.0, f, .85 + j * .30); torna(S, 'sutunmer', [(.075, 0), (.075, .02), (.055, .028), (.045, .012), (.022, .012), (.018, .026), (0, .028)], k.o, 10, eksen=k.n, yog=.4); boru(S, 'sutunmer', k.nok([(0, -.07, .005), (0, -.16, .004)]), .018, 5, yog=.2)
-    if tur == 2: torna(S, 'sutunmer', [(r * .95, h), (r * .98, h + .22), (r * 1.10, h + .28), (r * 1.50, h + .48), (r * 1.55, h + .56)], o, 28); kutu(S, 'sutunmer', c, -r * 1.62, r * 1.62, h + .56, h + .72, -r * 1.62, r * 1.62, .02, ('alt',))
+    if tur == 2: torna(S, 'sutunmer', [(r * .95, h), (r * .98, h + .22), (r * 1.10, h + .28), (r * 1.50, h + .48), (r * 1.55, h + .56)], o, 28); kutu(S, 'sutunmer', c, -r * 1.62, r * 1.62, h + .56, h + .72, -r * 1.62, r * 1.62, .02, ())
     else:
         torna(S, 'sutunmer', [(r * .92, h), (r * .95, h + .30), (r * 1.15, h + .52), (r * 1.32, h + .60)], o, 28)
         for kat, (m, b, y, g, d) in enumerate(((8, .34, 0, .30, 0), (8, .54, .02, .28, np.pi / 8))):
             for i in range(m): # yaprak: gövdeyi izler, ucu dışa kıvrılır
-                k = yonC(o, r * .95, d + i * 2 * np.pi / m); t = np.linspace(0, 1, 8)[:, None]; u = np.linspace(-1, 1, 7)[None]; w = g / 2 * (1 - .25 * t) * np.sqrt(np.maximum(.04, 1 - np.maximum(0, t - .55) ** 2 * 4.2)) * (1 + .10 * np.cos(t * 26)); dd = .025 + .30 * np.maximum(0, t - .45) ** 2 - .02 * np.abs(u) ** 2 + .016 * np.cos(u * 9) * (1 - t * .3); hh = h + y + b * (t - .34 * np.maximum(0, t - .82) * 2.6) + 0 * u; kafes(S, 'sutunmer', k.nok(np.stack([w * u, hh, dd], -1).reshape(-1, 3)).reshape(8, 7, 3), cift=True, yog=.4)
+                k = yonC(o, r * .95, d + i * 2 * np.pi / m); t = np.linspace(0, 1, 8)[:, None]; u = np.linspace(-1, 1, 7)[None]; w = g / 2 * (1 - .25 * t) * np.sqrt(np.maximum(.04, 1 - np.maximum(0, t - .55) ** 2 * 4.2)) * (1 + .10 * np.cos(t * 26)); dd = .025 + .30 * np.maximum(0, t - .45) ** 2 - .02 * np.abs(u) ** 2 + .016 * np.cos(u * 9) * (1 - t * .3); hh = h + y + b * (t - .34 * np.maximum(0, t - .82) * 2.6) + 0 * u; kafes(S, 'sutunmer', k.nok(np.stack([w * u, hh, dd], -1).reshape(-1, 3)).reshape(8, 7, 3), cift=True, kalin=.014, yog=.4)
         for i in range(4): k = yonC(o, r * 1.25, np.pi / 4 + i * np.pi / 2); torna(S, 'sutunmer', [(.10, -.045), (.10, .045), (.05, .05), (.05, .03)], k.o + [0, h + .60, 0] + k.n * .05, 12, eksen=k.a, yog=.3)
-        kutu(S, 'sutunmer', c, -r * 1.50, r * 1.50, h + .62, h + .72, -r * 1.50, r * 1.50, .02, ('alt',))
-    kutu(S, 'tuglak', c, -r * 1.35, r * 1.35, h + .72, H, -r * 1.35, r * 1.35, .02, ('alt', 'ust')); S.donel(o, [(r * 1.45, 0), (r * 1.2, .5)], n=10); S.donel(o, [(r, .5), (r, H)], n=10)
+        kutu(S, 'sutunmer', c, -r * 1.50, r * 1.50, h + .62, h + .72, -r * 1.50, r * 1.50, .02, ())
+    kutu(S, 'tuglak', c, -r * 1.35, r * 1.35, h + .72, H, -r * 1.35, r * 1.35, .02, ()); S.donel(o, [(r * 1.45, 0), (r * 1.2, .5)], n=10); S.donel(o, [(r, .5), (r, H)], n=10)
 def yerIsik(S, x, z, y, guc=1.):
     torna(S, 'korkuluk', [(.10, 0), (.10, .05), (.085, .06)], [x, y, z], 14, yog=.3); torna(S, 'fenercam', [(.08, .055), (.0, .062)], [x, y, z], 14, yog=.2); S.isik.append(dict(tip='sarnic', yer=[float(x), float(y + .22), float(z)], renk=[1., .52, .20], guc=float(guc), menzil=7.))
 def merdivenK(S, x0, x1, z0, z1, y0, y1, n, mal='andezit'):
