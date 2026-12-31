@@ -1,4 +1,4 @@
-Taşhan haritasında beşe beş bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır. Hesap açmak gerekmez.
+Taşhan ve Haliç haritalarında beşe beş bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır. Hesap açmak gerekmez.
 
 **İndir**
 - **BaskinKur.exe**: kurulum programı. Çift tıkla, İleri düğmesiyle ilerle, oyunu masaüstündeki simgeden aç.

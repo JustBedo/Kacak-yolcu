@@ -60,18 +60,18 @@ func _pat(m: Dictionary, u: Ucan) -> void:
 	match m.tip:
 		"he":
 			for d in duman: d.patlat(p, t)
-			ef.patlama(p + Vector3(0, .1, 0), 1.0); ses.cal3("e_he", p, 1.9, 13, 190); Guvercin.gurultu(p, 60); _uzak("e_heu", p, 22, 210)
+			ef.patlama(p + Vector3(0, .1, 0), 1.0); ses.cal3("e_he", p, 1.9, 13, 190); Hayvan.gurultu(p, 60); _uzak("e_heu", p, 22, 210)
 			var g: Array = gozum.call() if gozum else []
 			if g and sars: sars.call(1.25 * maxf(0, 1 - (g[0] as Vector3).distance_to(p) / 24))
 		"flas":
-			ef.isik(p + Vector3(0, .25, 0), 95, .16, Color(.93, .96, 1), 26); ses.cal3("e_flas", p, 1.8, 11, 160); Guvercin.gurultu(p, 45)
+			ef.isik(p + Vector3(0, .25, 0), 95, .16, Color(.93, .96, 1), 26); ses.cal3("e_flas", p, 1.8, 11, 160); Hayvan.gurultu(p, 45)
 			for i in 26: var d := Efekt._rv(1).normalized(); ef.at("kivilcim", p + d * .1, d * randf_range(6, 22), Color(18, 18, 20, 1), randf_range(.012, .026), randf_range(.18, .5))
 			for i in 9: ef.at("duman", p + Efekt._rv(.15), Efekt._rv(1.6) + Vector3(0, .7, 0), Color(.80, .81, .84, .65), randf_range(.22, .42), randf_range(1.2, 2.6))
 			var g: Array = gozum.call() if gozum else []
 			if g: var e := Bombalar.flas(w, p, g[0], g[1], g[2]); if e: kor.emit(e)
 		"sis":
 			var s := Sis.new(Sis.kalip(p, w), p, t, float(m.son) - t); duman.append(s); var q := SisGor.new(s); add_child(q); _sis.append(q); if gec: return
-			ses.cal3("e_sis", p, 1.2, 5, 60); Guvercin.gurultu(p, 9)
+			ses.cal3("e_sis", p, 1.2, 5, 60); Hayvan.gurultu(p, 9)
 			for i in 14: var d := Efekt._rv(1); d.y = absf(d.y) * .8 + .1; ef.at("duman", p + d * .1, d * randf_range(2.0, 6.0), Color(.80, .80, .79, .8), randf_range(.28, .55), randf_range(.7, 1.5))
 			if u: u._kal = s.son; _yatan.append(u)
 		_:
@@ -81,7 +81,7 @@ func _pat(m: Dictionary, u: Ucan) -> void:
 			if m.get("bos", false): ses.cal3("e_son", p, .8, 3, 35); return
 			var a := AtesGor.new(m, ef, t); add_child(a); _ates.append(a); a.ses = ses.dongu("e_yan", p + Vector3(0, .4, 0), 5, 45)
 			if gec: return
-			ses.cal3("e_ates", p, 1.4, 6, 80); Guvercin.gurultu(p, 20); ef.isik(p + Vector3(0, .8, 0), 16, .35, Color(1, .55, .2), 12)
+			ses.cal3("e_ates", p, 1.4, 6, 80); Hayvan.gurultu(p, 20); ef.isik(p + Vector3(0, .8, 0), 16, .35, Color(1, .55, .2), 12)
 			for i in 12: var d := Efekt._rv(1); d.y = absf(d.y) * .7 + .2; ef.at("ates", p + d * .25, d * randf_range(1.5, 5.0), Color(1, randf_range(1.6, 2.4), .06, .9), randf_range(.35, .7), randf_range(.35, .7))
 var _yatan: Array[Ucan] = [] # duman çıkaran, yerde yatan bombalar
 func _uzak(ad: String, p: Vector3, birim: float, azami: float) -> void:

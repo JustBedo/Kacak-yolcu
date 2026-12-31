@@ -17,6 +17,7 @@ static func yap(s: Sahne, p: Perde, KAM := Vector3(41.5, 3.2, 19)) -> void:
 		var k := Karakter.new(); kam.add_child(k); k.position = Vector3(-1.2 if q[0] == "A" else 1.2, -1.6, -4.5); k.takim(q[0], 1); k.sec("kurt" if q[0] == "A" else "pars"); k.guncelle(.016, Vector3.ZERO, 0, 0, 0); _katman(k, Efekt.KISI_K)
 		var e := Elde.new(); kam.add_child(e); e.takim(q[0]); e.sec(q[1]); _katman(e, Efekt.EL_K); if e.fitil: e.fitil.yak()
 	var gm := MultiMesh.new(); gm.transform_format = MultiMesh.TRANSFORM_3D; gm.use_colors = true; gm.use_custom_data = true; gm.mesh = Depo.al("res://varlik/guvercin.res"); gm.instance_count = 1; gm.set_instance_transform(0, Transform3D.IDENTITY); var gu := MultiMeshInstance3D.new(); gu.multimesh = gm; gu.material_override = Guvercin.mal(); gu.layers = Efekt.KISI_K; gu.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; kam.add_child(gu); gu.position = Vector3(0, -.9, -2.6)
+	if Kedi.hepsi: var ks := Skeleton3D.new(); Kedi.iskelet(ks); kam.add_child(ks); ks.position = Vector3(.8, -.9, -2.4); ks.rotation.y = 2.6; Kedi.govde(Kedi.POST.tekir, 0, ks); Kedi.bagla(ks)
 	await Derle.bekle(t, p)
 	if not Harita.sag(s): return
 	vp.disable_3d = false # bütün malzemeler kuruldu; çizim, programları bitince başlar

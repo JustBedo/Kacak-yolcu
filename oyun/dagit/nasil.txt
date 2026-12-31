@@ -1,5 +1,5 @@
 ﻿BASKIN
-Taşhan haritasında bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır.
+Taşhan ve Haliç haritalarında bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır.
 
 AÇMAK İÇİN
 Kurulum programıyla (BaskinKur.exe): çift tıkla, İleri düğmesiyle ilerle. Yönetici parolası istemez. Oyun masaüstündeki Baskın simgesinden açılır, Windows ayarlarındaki uygulama listesinden kaldırılır.

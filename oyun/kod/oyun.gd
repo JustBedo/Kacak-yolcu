@@ -47,7 +47,7 @@ func _alan() -> void:
 	if konuk(): kurulum.merge(ag.kurulum, true)
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
 	if denemede() and OS.has_environment("HARITA"): kurulum.harita = OS.get_environment("HARITA")
-	Harita.sec(str(kurulum.get("harita", "tashan"))); Sis.harita(Harita.ad); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar)
+	Harita.sec(str(kurulum.get("harita", "tashan"))); Sis.harita(Harita.ad); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar); Kedi.kur(self, ses, w, _insanlar)
 func _insanlar() -> Array: # güvercinlerin çekindiği herkes
 	var L := []
 	if oy and oy.canli: L.append([ben, oy.g.y])
@@ -161,7 +161,7 @@ func al(m: Dictionary) -> void:
 		"aldin": _aldin(m.s, m.get("yer", false))
 		"iade": ses.cal("para", .4, .8)
 		"kuruldu": ses.cal("kuruldu", .55); g().mesaj("BOMBA KURULDU", "%s alanı. %s" % [m.alan, "Çözmek için 40 saniyen var" if tk() == "S" else "Patlayana kadar koru"], 4, Color(.95, .30, .22)); _bip = 0
-		"patladi": Muzik.sus(.1, "m_on"); hava.urk(0); Guvercin.gurultu(m.p, 200); ef.patlama(m.p + Vector3(0, .1, 0), 3.2); ses.cal3("bomba", m.p + Vector3(0, .4, 0), 2.2, 26, 300); oy.sars = maxf(oy.sars, 2.2 * maxf(0, 1 - kam().global_position.distance_to(m.p) / 60))
+		"patladi": Muzik.sus(.1, "m_on"); hava.urk(0); Hayvan.gurultu(m.p, 200); ef.patlama(m.p + Vector3(0, .1, 0), 3.2); ses.cal3("bomba", m.p + Vector3(0, .4, 0), 2.2, 26, 300); oy.sars = maxf(oy.sars, 2.2 * maxf(0, 1 - kam().global_position.distance_to(m.p) / 60))
 		"devre": get_tree().create_timer(.3).timeout.connect(func(): g().mesaj(("UZATMADA DEVRE" if m.yer else "UZATMA") if m.uz else "DEVRE", "Takımlar yer değiştirdi" if m.yer else "Berabere. %d tur alan kazanır" % d.hedef, 4))
 		"son": var en: Dictionary = satir.get(m.en, {}); g().mesaj("%s KAZANDI" % MacGosterge.buyuk(Ayar.v.takim[m.kaz]), NEDEN[m.neden], 5, MacGosterge.TK[m.kaz]); Muzik.cal("m_kazan%d" % (randi() % 3) if m.kaz == tk() else "m_kayip%d" % (randi() % 2)); if en: g().yildiz(en, m)
 		"bitti":
@@ -238,6 +238,7 @@ func _tur(m: Dictionary) -> void:
 	yerde.clear()
 	for o: Oteki in ot.values(): o.dogdu()
 	for g in Guvercin.hepsi: g.yeniden()
+	for k in Kedi.hepsi: k.yeniden()
 	_tur_no = m.n; _son10 = false; kursu_kapat()
 	if m.get("tan", false) and oy.canli: kursu = Kursu.tanit(self, m.get("kap", {})); add_child(kursu); kursu.guncelle(0); Muzik.cal("m_tanit", .9)
 	else: _tur_yaz()
@@ -260,7 +261,7 @@ func _isaretle() -> void: # nişandaki yeri, rakibi, bombayı ya da yerdeki sila
 	if c or kim: gonder({"t": "isa", "y": c.position + c.normal * .04 if c else a + b * 10, "k": kim})
 func _atti(b: Dictionary) -> void:
 	if kendi: kendi.k.ates(Ayar.silah(b.s).has("elKur"))
-	if not Ayar.silah(b.s).has("sessiz"): hava.urk(0); Guvercin.gurultu(b.o, 32)
+	if not Ayar.silah(b.s).has("sessiz"): hava.urk(0); Hayvan.gurultu(b.o, 32)
 	_carpma_sesi(b.iz); gonder({"t": "at", "s": b.s, "o": b.o, "iz": b.iz, "vur": b.vur})
 func _sars(g: float) -> void: super(g); hava.urk(0)
 func _firlatti(b: Dictionary) -> void: gonder({"t": "el", "tip": b.tip, "o": b.o, "v": b.v})
@@ -281,7 +282,7 @@ func _at(m: Dictionary) -> void:
 	var o: Oteki = ot[m.i]; var s := Ayar.silah(m.s); var goz := izle.kim == o and not oy.canli; var nm := izle.el_yeri("namlu") if goz and izle.elde.bilgi.nokta.has("namlu") else o.namlu(); o.ates(s); var ses_s: bool = s.has("sessiz")
 	if not s.has("elKur"): _ot_kovan(o)
 	if goz: izle.ates(s)
-	if not ses_s: hava.urk(kam().global_position.distance_to(nm)); Guvercin.gurultu(nm, 32); ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
+	if not ses_s: hava.urk(kam().global_position.distance_to(nm)); Hayvan.gurultu(nm, 32); ef.isik(nm, 1.6, .055, Color(1, .68, .36), 7.0, Efekt.DUNYA_K | Efekt.KISI_K)
 	Oyuncu.izler(ef, m.iz, nm, s); bom.mermi(m.o, m.iz, s); _carpma_sesi(m.iz); ses.cal3(Ses.atis(s), nm, .55 if ses_s else 1.25, 3.0 if ses_s else 9.0, 60 if ses_s else 170)
 	if oy.canli and m.iz and m.iz[0]: # yakından geçen mermi
 		var a: Vector3 = nm; var b: Vector3 = m.iz[0][0].p; var L := a.distance_to(b); var k := oy.goz; var t := (k - a).dot(b - a) / maxf(L, .01)

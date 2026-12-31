@@ -15,7 +15,7 @@ static var ISARET: Array
 static var YANSIMA: Array
 static func _static_init() -> void: sec("tashan")
 static func sec(a: String) -> void: # oynanacak haritayı değiştirir: bütün noktalar buradan okunur
-	if not Haritalar.HEPSI.has(a): a = "tashan"
+	if not Haritalar.HEPSI.has(a) or a in Haritalar.GIZLI and not OS.is_debug_build(): a = "tashan"
 	if a == ad: return
 	ad = a; var v: Dictionary = Haritalar.HEPSI[a].veri.call()
 	DOGUS = v.DOGUS

@@ -29,7 +29,7 @@ VIAddVersionKey /LANG=1055 "LegalCopyright" "JustBedo"
 !define MUI_HEADERIMAGE_UNBITMAP "${RESIM}/ust.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Baskın kuruluyor"
-!define MUI_WELCOMEPAGE_TEXT "Taşhan haritasında bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır, hesap açmak gerekmez.$\r$\n$\r$\nOyun yalnız senin kullanıcı hesabına kurulur, yönetici izni istemez. Yaklaşık 1,2 GB yer kaplar.$\r$\n$\r$\nDevam etmek için İleri düğmesine bas."
+!define MUI_WELCOMEPAGE_TEXT "Taşhan ve Haliç haritalarında bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır, hesap açmak gerekmez.$\r$\n$\r$\nOyun yalnız senin kullanıcı hesabına kurulur, yönetici izni istemez. Yaklaşık 1,2 GB yer kaplar.$\r$\n$\r$\nDevam etmek için İleri düğmesine bas."
 !define MUI_FINISHPAGE_TITLE "Baskın hazır"
 !define MUI_FINISHPAGE_TEXT "Oyunu masaüstündeki ya da Başlat menüsündeki Baskın simgesinden açabilirsin."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Baskin.exe"

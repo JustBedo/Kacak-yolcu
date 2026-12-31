@@ -158,6 +158,24 @@ def dalga_():
         m = int(R.uniform(.9, 1.8) * S); t = np.arange(m) / S; g = R.uniform(.35, 1); z = bant(beyaz(m), 220, 1900, 1) * np.minimum(1, t / .11) * np.exp(-t / .32) + .22 * bant(beyaz(m), 1800, 7000, 1) * np.minimum(1, t / .2) * np.exp(-t / .45); b = int(a * S); x[b:b + m] += (z * g)[:n - b]; a += R.uniform(.7, 2.1)
         for _ in range(int(R.integers(1, 6))): f = R.uniform(260, 900); q = int(.07 * S); u = np.arange(q) / S; c = b + int(R.uniform(.1, .7) * S); x[c:c + q] += (.35 * g * np.sin(2 * np.pi * f * u * (1 + 3 * u)) * np.exp(-u / .014))[:max(0, n - c)]
     donyaz('o_dalga', don(x, 2), .5)
-HEPSI = dict(marti=marti, vapur=vapur, dalga=dalga_, kanat=kanat, guguk=guguk, hava=hava, su=su, yaprak=yaprak, klima=klima, serce=serce, ebabil=ebabil, kumru=kumru, cekic=cekic, damla=damla, tente=tente, radyo=radyo)
+# ---- kedi: 0-2 sakin miyav, 3-4 ürken tiz ses, mırlama ----
+def miyav():
+    from scipy.signal import lfilter
+    for no, (sr, f0, f1, f2, ac) in enumerate(((.62, 520, 690, 430, 1.), (.46, 600, 740, 540, .8), (.85, 470, 640, 360, 1.), (.26, 820, 1040, 760, .7), (.34, 700, 1150, 620, .8))):
+        t = zaman(sr); u = t / sr; f = np.interp(u, [0, .32, .6, 1], [f0, f1, (f1 + f2) / 2, f2]) * (1 + .007 * np.sin(2 * np.pi * 7 * t) + .004 * yavas(len(t), 30)); w = 2 * np.pi * np.cumsum(f) / S
+        kay = sum(np.sin(w * k + .7 * k) / k ** .9 for k in range(1, 15)); kay = kay * (1 + .10 * np.sin(w * .5)) + .16 * beyaz(len(t)) * (.4 + .6 * u)
+        x = np.zeros(len(t)); ag = np.sin(np.pi * np.clip(u * 1.02, 0, 1) ** .75) # ağız açılıp kapanır: mi-ya-uv
+        F = [np.interp(u, [0, .30, .55, 1], v) for v in ([420, 980, 900, 480], [2500, 1900, 1500, 950], [3500, 3300, 3100, 2900])]
+        for q, bw, g in zip(F, (150, 210, 330), (1., .75, .35)): # zamanla kayan tınlama: 6 ms'lik parçalar
+            b = int(.006 * S); zi = np.zeros(2)
+            y = np.empty(len(t))
+            for i in range(0, len(t), b):
+                r = np.exp(-np.pi * bw / S); th = 2 * np.pi * q[min(i + b // 2, len(q) - 1)] / S; y[i:i + b], zi = lfilter([(1 - r) * 2 * np.sin(th)], [1, -2 * r * np.cos(th), r * r], kay[i:i + b], zi=zi)
+            x += g * y * 6
+        zr = np.minimum(1, t / .035) * np.minimum(1, (sr - t) / .10) * (.35 + .65 * ag); x = np.r_[np.tanh(x * zr * .9), np.zeros(int(.35 * S))]; yaz(f'o_miyav{no}', yer(alt(x, 7000, 1), .18, .22, 4200), .50, .10)
+def mir():
+    n = int(6.4 * S); t = np.arange(n) / S; T = 1.6; u = (t % T) / T; ic = u < .47; g = np.where(ic, np.sin(np.pi * u / .47).clip(0) ** .5 * .75, np.sin(np.pi * (u - .47) / .53).clip(0) ** .5); f = np.where(ic, 27.5, 24.5) # nefes alıp verirken
+    w = 2 * np.pi * np.cumsum(f) / S; v = np.exp(-((w % (2 * np.pi)) / 1.15) ** 2 * 2.2); x = g * v * (bant(beyaz(n), 60, 420, 1) + .30 * bant(beyaz(n), 420, 1500, 1)); donyaz('o_mir', don(x, 1), .5)
+HEPSI = dict(miyav=miyav, mir=mir, marti=marti, vapur=vapur, dalga=dalga_, kanat=kanat, guguk=guguk, hava=hava, su=su, yaprak=yaprak, klima=klima, serce=serce, ebabil=ebabil, kumru=kumru, cekic=cekic, damla=damla, tente=tente, radyo=radyo)
 if __name__ == '__main__':
     for k in sys.argv[1:] or HEPSI: HEPSI[k](); print(k, flush=True)

@@ -12,7 +12,7 @@ static func modeller() -> Array: # oyunda görünebilen bütün silah ve eşya m
 	for a in Ayar.v.silah: var m := Ayar.model(a); if not m in L: L.append(m)
 	return L
 static func liste() -> Array:
-	var L := ["res://varlik/iskelet.scn", "res://varlik/deri.res", "res://doku/benek.png", "res://varlik/guvercin.res", "res://golge/guvercin.gdshader"]
+	var L := ["res://varlik/iskelet.scn", "res://varlik/deri.res", "res://doku/benek.png", "res://varlik/guvercin.res", "res://golge/guvercin.gdshader", "res://varlik/kedi_govde.res", "res://varlik/kedi_tuy.res", "res://golge/kedi.gdshader", "res://golge/kedi_tuy.gdshader", "res://golge/kedi_goz.gdshader"]
 	for k in ["savunan", "saldiran"]: L.append_array(["res://varlik/%s.res" % k, "res://varlik/fp_%s.res" % k])
 	for k in ["savunan_ust", "savunan_alt", "savunan_yelek", "saldiran_ust", "saldiran_alt", "saldiran_yelek", "fp_savunan", "fp_saldiran", "guvercin", "baslik_A", "baslik_S"]: for t in ["renk", "orm", "nor"]: L.append("res://doku/%s_%s.png" % [k, t])
 	for q in Karakter.EK.values(): for a in q: if a: L.append("res://varlik/b_%s.res" % a)

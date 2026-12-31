@@ -16,7 +16,7 @@ func _ready() -> void:
 	_res.texture = load("res://doku/ana.jpg"); _res.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; _res.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; _res.set_anchors_preset(PRESET_FULL_RECT); add_child(_res)
 	var g := Gradient.new(); g.set_color(0, Color(.02, .025, .035, .90)); g.set_color(1, Color(.02, .025, .035, 0)); g.add_point(.45, Color(.02, .025, .035, .62)); var d := GradientTexture2D.new(); d.gradient = g; var k := TextureRect.new(); k.texture = d; k.anchor_bottom = 1; k.anchor_right = .62; k.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; add_child(k)
 	_sol.anchor_top = 0; _sol.anchor_bottom = 1; _sol.offset_left = 110; _sol.offset_top = 96; _sol.offset_bottom = -60; _sol.custom_minimum_size.x = 430; _sol.add_theme_constant_override("separation", 6); add_child(_sol)
-	_sol.add_child(_yaz("BASKIN", 132, Menu.YAZI, _fk)); _sol.add_child(_yaz("Taşhan, Haliç ve Kampüs  ·  Bomba", 30, Menu.TURUNCU)); var ara := Control.new(); ara.custom_minimum_size.y = 46; _sol.add_child(ara)
+	_sol.add_child(_yaz("BASKIN", 132, Menu.YAZI, _fk)); _sol.add_child(_yaz("Taşhan ve Haliç  ·  Bomba", 30, Menu.TURUNCU)); var ara := Control.new(); ara.custom_minimum_size.y = 46; _sol.add_child(ara)
 	for q in [["OYNA", _ac.bind("bot")], ["ODA KUR", _ac.bind("kur")], ["KODLA GİR", _ac.bind("gir")], ["TALİM ALANI", func(): _gec("res://talim.tscn")], ["HARİTAYI GEZ", _ac.bind("gez")], ["SİLAHLARIM", func(): _kapa(); _sol.visible = false; cep.ac()], ["AYARLAR", func(): _kapa(); menu.ac(true)], ["ÇIKIŞ", func(): Derle.cik(get_tree())]]: _sol.add_child(_buyuk(q[0], q[1]))
 	Muzik.cal("m_menu", .8, 1.6, true); _panel(); add_child(menu); cep.ses = ses; add_child(cep); cep.kapandi.connect(func(): _sol.visible = true); menu.degisti.connect(func(): Ayarlar.uygula(get_viewport())); _ara.ara(); add_child(_ara)
 	if Ag.su: Ag.su.kapat()
@@ -73,7 +73,7 @@ func _secmeli(ad: String, anahtar: String, L: Array, D: Array, ipucu := "") -> v
 	for i in L.size():
 		var b := Button.new(); b.text = L[i]; b.toggle_mode = true; b.button_group = G; b.tooltip_text = ipucu; b.size_flags_horizontal = SIZE_EXPAND_FILL; b.custom_minimum_size.y = 50; b.button_pressed = Ayarlar.d.mac[anahtar] == D[i]; b.pressed.connect(func(): Ayarlar.d.mac[anahtar] = D[i]; Ayarlar.kaydet(); ses.cal("tikla", .4, 1.2)); h.add_child(b)
 	_satir(ad, h)
-func _harita_satiri() -> void: _secmeli("Harita", "harita", Haritalar.HEPSI.values().map(func(q): return q.ad), Haritalar.HEPSI.keys())
+func _harita_satiri() -> void: _secmeli("Harita", "harita", Haritalar.acik().map(func(a): return Haritalar.HEPSI[a].ad), Haritalar.acik())
 func _gir_ici() -> void:
 	_secmeli("Takımın", "taraf", ["Saldırı", "Savunma", "Rastgele"], ["A", "S", "?"])
 	_kod = LineEdit.new(); _kod.text = Ayarlar.d.kod; _kod.placeholder_text = "Oda kodu"; _kod.max_length = 45; _kod.alignment = HORIZONTAL_ALIGNMENT_CENTER; _kod.add_theme_font_override("font", _fk); _kod.add_theme_font_size_override("font_size", 64); _kod.custom_minimum_size.y = 96; _kod.select_all_on_focus = true
