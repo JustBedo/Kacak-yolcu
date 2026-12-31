@@ -12,7 +12,7 @@ def ustYay(w, h, hh, yay, n=6):
 def cerceveSove(S, mal, c, yol, ol=1., pr=None):
     """açıklık çizgisini dolanan profilli söve; yol sol alttan başlayıp üstten sağ alta"""
     q = np.asarray(yol, float); e = birim(np.diff(q, axis=0)); d = np.c_[-e[:, 1], e[:, 0]]; supur(S, mal, [(a * ol, b) for a, b in (pr or SOVE)], c.nok(np.c_[q, np.zeros(len(q))]), c.yon(np.c_[d, np.zeros(len(d))]), c.n, sert=30)
-def penB(D, s, h, w=.92, hh=1.75, yay=.0, trim='sovebeyaz', dogr='dogbeyaz', tac='silme', parmak=False, orta=1, perde=None, ol=.82):
+def penB(D, s, h, w=.92, hh=1.75, yay=.0, trim='sovebeyaz', dogr='dogbeyaz', tac='silme', parmak=False, orta=1, perde=None, ol=.62):
     """dar uzun pencere (1:2): profilli beyaz söve, denizlik, taç silmesi, iki kanatlı doğrama, arkada tül"""
     S = D.S; c = D.c; u = ustYay(w, h, hh, yay) + [s, 0]; a, b = s - w / 2, s + w / 2; p = Polygon(np.r_[[[a, h]], u, [[b, h]]][::-1]); D.ac(p, .22, trim, ark=('cam', .16)); D.ort(p.buffer(.13, join_style=2)); cerceveSove(S, trim, c, np.r_[[[a, h]], u, [[b, h]]], ol)
     kutu(S, trim, c, a - .19, b + .19, h - .10, h, -.2, .10, .014, ('arka',), ton=float(rr(S))); kutu(S, trim, c, a - .13, b + .13, h - .17, h - .10, -.02, .05, .008, ('arka', 'ust')); t = h + hh + .13 * ol / .82
@@ -46,8 +46,8 @@ def cikma(D, s, h, w, d, kh, renk, trim='sovebeyaz', dogr='dogbeyaz', yay=0., n=
     D.ort(box(s - W, h, s + W, h + H))
     for i, k in enumerate(kh):
         ww = min(.86, (w - .5) / n - .24)
-        for j in range(n): penB(F, .25 + (w - .5) * (j + .5) / n, t + .72, ww, k - 1.22, yay, trim, dogr, None, ol=.62)
-        for G in (L, R_): penB(G, d / 2, t + .72, min(.40, d - .42), k - 1.22, 0, trim, dogr, None, orta=0, ol=.62)
+        for j in range(n): penB(F, .25 + (w - .5) * (j + .5) / n, t + .72, ww, k - 1.22, yay, trim, dogr, None, ol=.5)
+        for G in (L, R_): penB(G, d / 2, t + .72, min(.40, d - .42), k - 1.22, 0, trim, dogr, None, orta=0, ol=.5)
         for g, G in ((w, F), (d, L), (d, R_)): kutu(S, trim, G.c, 0, g, t - .02, t + .12, -.05, .05, .012, ('arka',)); G is F and [kutu(S, trim, G.c, a, b, t + .20, t + .52, -.02, .022, .012, ('arka',)) for a, b in ((.30, w / 2 - .08), (w / 2 + .08, w - .30))]
         t += k
     [G.bitir() for G in (F, L, R_)]
@@ -95,6 +95,17 @@ def evIst(S, p0, p1, y0, renk, kh=(3.45, 3.05, 2.95), kapi_=None, h0=0., cum=Non
 def saksiKucuk(S, c, s, h, d):
     from bitki import cali
     q = c.nok([s, h, d]); cali(S, q[0], q[2], q[1], .12, .20, 'begonvil' if S.r.random() < .6 else 'sarmasik', 7)
+def camasirB(S, a, b, sira_, sark=.22):
+    """gerçek çamaşır: gömlek, atlet, çarşaf, havlu, pantolon, çorap; aralıkları düzensiz. sira_: tür dizisi"""
+    p = kablo(S, a, b, sark, .004, mal='ip'); a, b = np.asarray(a, float), np.asarray(b, float); L = np.linalg.norm(b - a); y = birim((b - a) * [1, 0, 1]); n = np.cross(y, YUK); r = S.r; x = .35
+    BIC = dict(gomlek=(.95, .72, [(-.20, 0), (.20, 0), (.27, -.03), (.47, -.34), (.36, -.42), (.25, -.22), (.25, -.72), (-.25, -.72), (-.25, -.22), (-.36, -.42), (-.47, -.34), (-.27, -.03)]), atlet=(.5, .62, [(-.12, 0), (-.08, -.12), (.08, -.12), (.12, 0), (.18, 0), (.22, -.24), (.22, -.62), (-.22, -.62), (-.22, -.24), (-.18, 0)]), pantolon=(.5, .95, [(-.20, 0), (.20, 0), (.23, -.95), (.06, -.95), (0, -.36), (-.06, -.95), (-.23, -.95)]), carsaf=(1.45, 1.25, None), havlu=(.55, .85, None), corap=(.16, .34, [(-.05, 0), (.05, 0), (.05, -.22), (.12, -.30), (.10, -.34), (-.03, -.33), (-.05, -.24)]))
+    for tur in sira_:
+        w, h, q = BIC[tur]; x += w / 2 + r.uniform(.04, .28)
+        if x + w / 2 > L - .3: break
+        t = x / L; o = a + (b - a) * t; o = o - [0, sark * 4 * t * (1 - t), 0]; f = r.random(3) * 6; g = Polygon(q) if q else box(-w / 2, -h, w / 2, 0); V, T = kes(g, .11); d = .055 * -V[:, 1] / h * np.sin(V[:, 0] * 9 + f[0]) + .05 * -V[:, 1] * np.sin(f[1]) + .012 * np.sin(V[:, 0] * 31 + f[2]); P = o + V[:, :1] * y + V[:, 1:] * YUK + d[:, None] * n; m = dict(gomlek=('bezbeyaz', 'bezmavi', 'bez3'), atlet=('bezbeyaz',), pantolon=('bezlac', 'bez2'), carsaf=('bezbeyaz', 'bezpembe', 'bezbeyaz'), havlu=('bez4', 'bezmavi', 'bezpembe'), corap=('bezbeyaz', 'bezlac'))[tur]; m = m[r.integers(len(m))]
+        for e in (1, -1): S.ekle(m, P, np.tile(n * e, (len(P), 1)), V + 5, T if (np.cross(P[T[0, 1]] - P[T[0, 0]], P[T[0, 2]] - P[T[0, 0]]) @ n) * e > 0 else T[:, ::-1], V)
+        for u in ((-w * .3, w * .3) if w > .2 else (0,)): c = Cerceve(o + y * u, y); kutu(S, 'ahsap', c, -.008, .008, -.035, .03, -.012, .012, .002, (), yog=.1)
+        x += w / 2
 # ---- basamaklı yokuş ----
 def yokusBoy(z, z0, z1, y1, n): """z0 alt, z1 üst (z1 < z0): n geniş basamak"""; g = (z0 - z1) / n; return float(np.clip(np.ceil((z0 - z) / g - 1e-6), 0, n) * y1 / n)
 def basamakliYokus(S, x0, x1, z0, z1, y1, n, mal='arnavut'):

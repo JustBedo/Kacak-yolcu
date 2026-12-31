@@ -52,26 +52,29 @@ MAL = {
     'badana': M('oz_duz', 2.4, (1.0, 0.98, 0.95), 1., ses='siva', iri=.03, kir=.3), 'badanapetrol': M('grey_plaster_03', 2.0, (0.14, 0.88, 1.38), .9, ses='siva', iri=.12), 'sacmetal': M('box_profile_metal_sheet', 2.0, (8.22, 10.09, 10.71), .06, ses='metal', metal=.1, iri=.12),
     'lambri': M('laminate_floor_02', 2.0, (1.55, 1.22, 0.83), .9, ses='ahsap', iri=.06), 'zeminmavi': M('concrete_pavement_02', 2.0, (0.17, 1.28, 3.16), .95, iri=.2), 'zeminsari': M('concrete_pavement_02', 2.0, (2.9, 2.17, 0.09), .95, iri=.2), 'catiduz': M('oz_duz', 2.4, (0.72, 0.72, 0.72), 1., iri=.10), 'patika': M('concrete_pavement_02', 2.0, (2.75, 2.66, 2.38), .5, iri=.12), 'cizgi': M('concrete_pavement_02', 2.0, (2.97, 3.23, 3.44), .6, iri=.2),
     # haliç: boyalı eski evler, beyaz söve ve doğrama, kule taşı
-    'blturkuaz': M('rough_plaster_broken', 2.2, (0.54, 1.65, 2.25), 0.5, ses='siva', iri=0.22),
-    'blnane': M('rough_plaster_broken', 2.2, (0.61, 1.78, 1.84), 0.5, ses='siva', iri=0.22),
-    'blbordo': M('rough_plaster_broken', 2.2, (0.86, 0.25, 0.25), 0.5, ses='siva', iri=0.22),
-    'blhardal': M('rough_plaster_broken', 2.2, (2.07, 1.53, 0.54), 0.6, ses='siva', iri=0.22),
-    'blkrem': M('rough_plaster_broken', 2.2, (2.07, 2.26, 2.16), 0.7, ses='siva', iri=0.22),
-    'blpembe': M('rough_plaster_broken', 2.2, (2.14, 0.89, 1.42), 0.5, ses='siva', iri=0.22),
-    'blgok': M('rough_plaster_broken', 2.2, (0.68, 1.34, 2.49), 0.5, ses='siva', iri=0.22),
-    'blgri': M('rough_plaster_broken', 2.2, (1.43, 1.78, 2.25), 0.5, ses='siva', iri=0.22),
-    'sovebeyaz': M('grey_plaster_03', 1.6, (2.08, 2.37, 2.72), 0.6, ses='tas', iri=0.14),
+    'blturkuaz': M('oz_eskiboya', 3.0, (0.25, 0.65, 0.68), 1., ses='siva', iri=.10, kir=.7),
+    'blnane': M('oz_eskiboya', 3.0, (0.3, 0.72, 0.57), 1., ses='siva', iri=.10, kir=.7),
+    'blbordo': M('oz_eskiboya', 3.0, (0.42, 0.1, 0.08), 1., ses='siva', iri=.10, kir=.7),
+    'blhardal': M('oz_eskiboya', 3.0, (1.06, 0.61, 0.16), 1., ses='siva', iri=.10, kir=.7),
+    'blkrem': M('oz_eskiboya', 3.0, (1.1, 0.9, 0.57), 1., ses='siva', iri=.10, kir=.7),
+    'blpembe': M('oz_eskiboya', 3.0, (1.06, 0.39, 0.46), 1., ses='siva', iri=.10, kir=.7),
+    'blgok': M('oz_eskiboya', 3.0, (0.34, 0.54, 0.77), 1., ses='siva', iri=.10, kir=.7),
+    'blgri': M('oz_eskiboya', 3.0, (0.71, 0.7, 0.66), 1., ses='siva', iri=.10, kir=.7),
+    'sovebeyaz': M('marble_01', 1.5, (1.53, 1.75, 2.14), 0.6, ses='tas', iri=0.14),
     'dogbeyaz': M('brown_planks_09', 1.0, (2.23, 2.26, 2.18), 0.15, ses='ahsap', iri=0.12),
     'blbordoa': M('brown_planks_09', 1.0, (0.62, 0.14, 0.12), 0.2, ses='ahsap', iri=0.12),
     'kule': M('medieval_blocks_05', 2.4, (1.41, 1.61, 1.6), 0.8, ses='tas', iri=0.18),
     'kulesove': M('sandstone_blocks_04', 2.0, (1.02, 1.19, 1.25), 0.8, ses='tas', iri=0.12),
     'kuletas': M('sandstone_cracks', 2.4, (0.77, 1.01, 1.14), .8, ses='tas', iri=.18), 'andezit': M('sandstone_cracks', 2.2, (0.56, 0.65, 0.69), .3, ses='tas', iri=.16), 'granitk': M('sandstone_blocks_04', 2.0, (0.91, 0.96, 0.98), .2, ses='tas', iri=.12), 'mermerb': M('marble_01', 1.5, (1.56, 1.75, 2.02), .5, ses='tas', iri=.10),
+    'tonoz': M('oz_tonoz', 3.5, (.86, .84, .80), 1., ses='siva', iri=.06, kir=.4), 'cini': M('oz_cini', 1.0, (.78, .78, .78), 1., ses='tas', iri=.03, kir=.3), 'sivakrem': M('oz_eskiboya', 3.0, (1.17, 1.0, 0.69), 1., ses='siva', iri=.10, kir=.7),
+    'kirmizitas': M('sandstone_cracks', 2.0, (0.63, 0.25, 0.2), .5, ses='tas', iri=.14), 'turkuazboya': M('oz_eskiboya', 3.0, (0.11, 0.43, 0.47), 1., ses='siva', iri=.10, kir=.7), 'mermerk': M('marble_01', 1.5, (1.06, 1.13, 1.25), .5, ses='tas', iri=.12), 'sutunmer': M('marble_01', 1.5, (1.23, 1.37, 1.6), .6, ses='tas', iri=.16), 'tuglak': M('white_sandstone_bricks_03', 1.7, (0.82, 0.46, 0.37), .8, ses='tas', iri=.20),
+    'sovekrem': M('marble_01', 1.5, (1.41, 1.53, 1.69), .8, ses='tas', iri=.12), 'soveahsap': M('brown_planks_09', 1.0, (2.02, 2.03, 1.89), .2, ses='ahsap', iri=.10),
     'cuval': M('hessian_380', .3, (.9, .86, .8), .9, ses='kumas'),
     'bez': M('rough_linen', .3, (1., 1., 1.), 0., ses='kumas'),
 }
 # kumaş ve düz renkli malzemeler: renk a, çizgili ise b ve şerit eni (m); gecir: arkadan gelen ışığı geçirme; desen: kendi dokumuz
 def K(a, b=None, serit=0., gecir=.5, ruzgar=0., desen=None, **q): return dict(tur='kumas', a=list(a), b=list(b or a), serit=serit, gecir=gecir, ruzgar=ruzgar, desen=desen, ses='kumas', **q)
-def R(renk, puruz=.8, metal=0., ses='metal'): return dict(tur='duz', renk=list(renk), puruz=puruz, metal=metal, ses=ses)
+def R(renk, puruz=.8, metal=0., ses='metal', **q): return dict(tur='duz', renk=list(renk), puruz=puruz, metal=metal, ses=ses, **q)
 MAL.update({
     'tente1': K((.44, .075, .05), (.66, .57, .42), .19), 'tente2': K((.10, .20, .12), (.66, .58, .43), .19), 'tente3': K((.09, .20, .28), (.66, .58, .43), .15),
     'bez1': K((.66, .56, .40), gecir=.75, ruzgar=1.), 'bez2': K((.50, .17, .085), gecir=.7, ruzgar=1.), 'bez3': K((.16, .33, .33), gecir=.7, ruzgar=1.), 'bez4': K((.62, .37, .11), gecir=.7, ruzgar=1.),
@@ -80,6 +83,9 @@ MAL.update({
     'kuruarazi': M('leafy_grass', 9.0, (1.37, 1.14, 0.72), .25, ses='toprak', iri=.35), 'evduvar': R((.56, .47, .38), .9), 'evdam': R((.36, .15, .09), .9),
     'turuncupano': M('oz_panel', 2.4, (0.88, 0.56, 0.36), 1., ses='siva', iri=.03, kir=.3), 'petrol': M('oz_panel', 2.4, (0.06, 0.19, 0.18), 1., ses='siva', iri=.03, kir=.3), 'kiremitboya': M('oz_panel', 2.4, (0.59, 0.15, 0.06), 1., ses='siva', iri=.03, kir=.3), 'karton': R((.40, .27, .155), .88, ses='kumas'), 'beyaz': M('oz_duz', 2.4, (0.88, 0.87, 0.88), 1., ses='siva', iri=.03, kir=.3), 'camfak': R((.075, .105, .13), .07, ses='cam'), 'camparlak': R((.62, .74, .86), .18, ses='cam'), 'ktabela': M('@ktabela', 1.0, ses='metal', iri=.0), 'boyalizemin': M('brushed_concrete', 2.5, (1.81, 2.28, 2.94), .8, iri=.16), 'keche': K((.10, .24, .30)),
     'yaprakkoyu': R((.055, .085, .035), .95, ses='toprak'), 'yaprakyesil': R((.05, .30, .07), .4), 'aluminyum': R((.50, .52, .54), .38, .6), 'antrasit': R((.045, .050, .056), .45, .3), 'ledisik': R((1., .98, .94), .4), 'ucakbeyaz': R((.80, .81, .82), .22, ses='metal'), 'ucakmavi': R((.02, .10, .22), .22, ses='metal'), 'lastik': R((.025, .025, .027), .8, ses='kumas'), 'plastikmavi': R((.03, .22, .42), .4), 'kirmizi': R((.52, .03, .025), .4), 'turuncu': R((.75, .24, .03), .45),
+    'lambakirmizi': R((.62, .06, .03), .3, ses='cam', isir=.9), 'lambamavi': R((.05, .20, .66), .3, ses='cam', isir=.9), 'lambasari': R((.85, .48, .08), .3, ses='cam', isir=.9), 'lambayesil': R((.06, .50, .26), .3, ses='cam', isir=.9), 'lacivert': R((.03, .065, .27), .25, ses='cam'), 'bayrak': K((1, 1, 1), desen='bayrak', gecir=.35, ruzgar=.3),
+    'bezbeyaz': K((.70, .69, .65), gecir=.6, ruzgar=1.), 'bezmavi': K((.24, .36, .52), gecir=.55, ruzgar=1.), 'bezpembe': K((.62, .36, .36), gecir=.55, ruzgar=1.), 'bezlac': K((.045, .06, .12), gecir=.25, ruzgar=.8),
+    'sariboya': R((.72, .42, .03), .5),
     'korkuluk': R((.022, .024, .028), .45, .3), 'tul': K((.62, .60, .55), gecir=.6), 'kitabe': R((.05, .16, .10), .4, ses='tas'),
     'kablo': R((.018, .018, .020), .55, ses='kumas'), 'bakir': R((.70, .34, .20), .34, 1.), 'porselen': R((.74, .73, .70), .25, ses='cam'), 'cay': R((.28, .05, .012), .10, ses='cam'),
     'bah1': R((.42, .055, .018), .95, ses='kumas'), 'bah2': R((.60, .30, .025), .95, ses='kumas'), 'bah3': R((.20, .022, .035), .95, ses='kumas'), 'bah4': R((.15, .17, .055), .95, ses='kumas'), 'bah5': R((.29, .155, .06), .95, ses='kumas'), 'bah6': R((.045, .065, .24), .95, ses='kumas'), 'bah7': R((.58, .50, .34), .95, ses='kumas'), 'ip': R((.36, .28, .18), .95, ses='kumas'), 'dalcik': R((.16, .115, .075), .9, ses='ahsap'), 'golge': R((.02, .02, .02), 1., ses='tas'), 'yaprak': dict(tur='yaprak', renk=[.10, .15, .04], ses='yaprak')})

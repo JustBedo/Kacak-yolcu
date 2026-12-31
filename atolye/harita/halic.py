@@ -1,6 +1,7 @@
 # Haliç: İstanbul haritası. Eksenler: x doğu, z güney, y yukarı. Alt kot 0 (rıhtım), üst kot 2,4 (Galata, çarşı), sarnıç -1,8
 import sys, time, pickle
 from halic_kit import *
+from halic_carsi import carsi, bedesten, sarnic, yanKapi
 Y = 2.4
 YOL = (48., 34., Y, 14) # basamaklı yokuş: alt z, üst z, yükseklik, basamak sayısı
 def yb(z): return yokusBoy(z, *YOL)
@@ -15,14 +16,14 @@ def balat(S):
         (4.8, 'blgok', dict(kapi_=3.5, cum=(2.4, 2.2, .75, 1, 1), kapir='kapi')), (5.6, 'blbordo', dict(kapi_=4.25, kapir='yesil', n=3, sacak='silme')), (5.0, 'blnane', dict(kapi_=1.3, cum=(2.5, 2.4, .8, 1, 2), kapir='kapi'))]
     def sirala(L, x, z, yon):
         t = z; E = []
-        for w, renk, k in L: w = w * 36.2 / sum(q[0] for q in L); a, b = t, t + yon * w; E.append((a, b, yb(max(a, b) - .05), renk, k)); t = b
+        for w, renk, k in L: w = w * 35.6 / sum(q[0] for q in L); a, b = t, t + yon * w; E.append((a, b, yb(max(a, b) - .05), renk, k)); t = b
         tepe = [y + sum(k.get('kh', (3.45, 3.05, 2.95))) + .55 for _, _, y, _, k in E]
         for i, (a, b, y, renk, k) in enumerate(E):
-            k = dict(k); zk = a + yon * k['kapi_']; up = yb(min(a, b) + .05) - y; evIst(S, (x, a), (x, b), y, renk, h0=yb(zk) - y + .02, taban=.45 + up, tepe=(tepe[i - 1] if i else None, tepe[i + 1] if i < len(E) - 1 else None), **k)
-    sirala(bati, A, 60.2, -1); sirala(dogu, B, 24., 1); basamakliYokus(S, A - .3, B + .3, *YOL)
+            k = dict(k); k.setdefault('trim', ('sovebeyaz', 'soveahsap', 'sovekrem')[i % 3]); zk = a + yon * k['kapi_']; up = yb(min(a, b) + .05) - y; evIst(S, (x, a), (x, b), y, renk, h0=yb(zk) - y + .02, taban=.45 + up, tepe=(tepe[i - 1] if i else None, tepe[i + 1] if i < len(E) - 1 else None), **k)
+    sirala(bati, A, 60.2, -1); sirala(dogu, B, 24.6, 1); [kutu(S, 'kesme', Cerceve([0, 0, 0], [1, 0, 0]), *x, Y - .3, Y + 12.4, 23.7, 24.8, .02, ()) for x in ((64.3, 65.06), (72.94, 74.2))]; basamakliYokus(S, A - .3, B + .3, *YOL)
     for z0, z1, y in ((48., 60.2, 0.), (24., 34., Y)): yol(S, A - .3, B + .3, z0, z1, y)
     for z, h in ((56.5, 6.6), (45., 7.6), (30.5, 8.8)): p = kablo(S, (A, h, z), (B, h + .3, z - 1.2), .5, n=10); [ampul(S, q) for q in p[2:-1:2]]
-    camasir(S, (A + .1, 7.1, 51.), (B - .1, 7.3, 50.2), 9); camasir(S, (A + .1, 8.6, 37.8), (B - .1, 8.4, 38.4), 8)
+    camasirB(S, (A + .1, 7.3, 51.), (B - .1, 7.6, 50.2), ['carsaf', 'gomlek', 'corap', 'corap', 'atlet', 'havlu', 'gomlek', 'pantolon', 'carsaf']); camasirB(S, (A + .1, 9.0, 37.8), (B - .1, 8.8, 38.4), ['gomlek', 'gomlek', 'atlet', 'carsaf', 'corap', 'corap', 'pantolon', 'havlu', 'atlet'])
     for x, z, t in ((65.45, 57.4, 'begonvil'), (72.5, 55.2, 'begonvil'), (65.45, 50.6, 'sarmasik'), (72.55, 46.3, 'begonvil'), (65.5, 40.6, 'begonvil'), (72.5, 36.4, 'sarmasik'), (65.5, 30.4, 'begonvil'), (72.5, 28.7, 'begonvil')): saksiBitki(S, x, z, yb(z), .24, .40, t, .6)
 def yol(S, x0, x1, z0, z1, y):
     """kenarı taş bordürlü, ortası düz taşlı arnavut kaldırımı"""
@@ -45,10 +46,13 @@ def meydan(S):
     from esya import lambaDirek, bank
     for x, z in ((59.2, 18.9), (61.6, 5.6), (72.2, 21.6)): lambaDirek(S, x, z, Y)
     bank(S, 63.4, 21.2, Y, 180); saksiBitki(S, 64.4, 23.4, Y, .3, .5, 'begonvil', .8); saksiBitki(S, 58.3, 23.4, Y, .3, .5, 'sarmasik', .7)
-PARCA = dict(hyapi=[balat, meydan])
+def P_(ad):
+    import halic_dis as d
+    return dict(hyapi=[balat, meydan], hic=[carsi, bedesten, sarnic, yanKapi], hdis=[d.avlu, d.baglar, d.cesmeSok, d.kapiMeydan, d.bati, d.rihtim])[ad]
+PARCA = ('hyapi', 'hic', 'hdis')
 if __name__ == '__main__':
     from aktar import *
     for ad in sys.argv[1:] or PARCA:
         t = time.time(); S = Sahne(31)
-        for f in PARCA[ad]: a = time.time(); f(S); print('  %s %.1f' % (f.__name__, time.time() - a), flush=True)
+        for f in P_(ad): a = time.time(); f(S); print('  %s %.1f' % (f.__name__, time.time() - a), flush=True)
         D = birles(S); boya(D); [d['c'].__setitem__((slice(None), 0), d['c'][:, 0] * .5) for d in D.values()]; D = bolumle(D); pickle.dump(D, open(f'/tmp/D_{ad}.pkl', 'wb')); pickle.dump(dict(delik=S.delik, cepheler=S.cepheler, isik=S.isik, nesne=S.nesne, kati=S.kati, kasa=S.kasa), open(f'/tmp/C_{ad}.pkl', 'wb')); print('%s %.1f sn, %d üçgen' % (ad, time.time() - t, sum(len(d['t']) for d in D.values())))

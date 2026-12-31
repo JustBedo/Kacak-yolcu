@@ -27,7 +27,8 @@ SEMA = [ # ad, alt yazı, yazı tipi, zemin, yazı rengi, çerçeve
     ('KUYUMCU', 'gümüş işleri', 'Playfair Display', '#20201f', '#d9b25a', 'cift'), ('Terzi Musa', 'provasız teslim edilmez', 'Lobster', '#dccda6', '#33261c', 'ince'), ('HAN KAHVESİ', '', 'Rye', '#4a2c1a', '#ecd6a2', 'cift'), ('Semerci Harun', 'eyer • koşum • kemer', 'Playfair Display', '#8a5a2c', '#f6e8c6', 'ince'),
     ('ANTİKA', 'alınır satılır', 'Cormorant SC', '#3a4436', '#e6d3a0', 'cift'), ('SAHAF', 'eski kitap, plak', 'Playfair Display', '#e0d2ac', '#3f1d18', 'ince'), ('DEMİRCİ', 'Usta Batuhan', 'Oswald', '#38393b', '#d6d0c2', 'ince'), ('Lokanta', 'günlük tencere yemekleri', 'Lobster', '#a83a22', '#f7ecd0', 'serit'),
     ('ECZANE', 'ilaç • merhem • şurup', 'Oswald', '#efe9db', '#a8231c', 'cift'), ('Kasap Furkan', 'günlük kesim', 'Lobster', '#efe4d2', '#8c1f1a', 'serit'), ('SAATÇİ', 'tamir • kordon • pil', 'Playfair Display', '#1d2b26', '#d8b767', 'cift'), ('KUNDURACI', 'el dikişi ayakkabı', 'Oswald', '#5b3a21', '#f0dfba', 'ince'),
-    ('Çömlekçi Hacer', 'küp • testi • güveç', 'Lobster', '#b9724a', '#2f150b', 'ince'), ('NALBUR', 'çivi • boya • kilit', 'Bebas Neue', '#cf9d33', '#1f1d19', 'ince')]
+    ('Çömlekçi Hacer', 'küp • testi • güveç', 'Lobster', '#b9724a', '#2f150b', 'ince'), ('NALBUR', 'çivi • boya • kilit', 'Bebas Neue', '#cf9d33', '#1f1d19', 'ince'),
+    ('KAPALIÇARŞI', '1461', 'Cormorant SC', '#1d4a33', '#e0b95c', 'cift'), ('SARNIÇ', 'yer altı su sarayı', 'Cormorant SC', '#4a2417', '#ecd0a0', 'cift'), ('KARAKÖY İSKELESİ', 'Eminönü • Üsküdar • Kadıköy', 'Oswald', '#f0ebdd', '#1d3f66', 'cift'), ('BALIK EKMEK', 'tarihi Haliç lezzeti', 'Lobster', '#a3231c', '#f7e6b8', 'cift'), ('SİMİT', 'taze, çıtır', 'Lobster', '#c33a22', '#fbe9b4', 'ince')]
 SATIR = 16 # tabela dokusundaki satır sayısı (iki sütun)
 def html(ic, w, h, zemin='transparent'):
     f = ''; Y = '/home/user/yazi/'
