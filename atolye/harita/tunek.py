@@ -1,7 +1,8 @@
 # Güvercinlerin yerleri: yürüyebildikleri boş zemin noktaları ve uçup kondukları kenarlar. Görünen örgüye ışın atılarak bulunur, uçuş yolu da sınanır
-import pickle, json, numpy as np, trimesh, sys
+import pickle, json, os, numpy as np, trimesh, sys
+HALIC = os.environ.get('HARITA') == 'halic'
 from trimesh.ray.ray_pyembree import RayMeshIntersector
-P = [q['p'][q['t']] for a in ('han', 'sokak', 'esya') for q in pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')).values()]
+P = [q['p'][q['t']] for a in (('hyapi', 'hic', 'hdis', 'hesya') if HALIC else ('han', 'sokak', 'esya')) for q in pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')).values()]
 P = np.concatenate(P).astype(np.float64); print('üçgen', len(P)); M = trimesh.Trimesh(P.reshape(-1, 3), np.arange(len(P) * 3).reshape(-1, 3), process=False); R = RayMeshIntersector(M); YK = np.array([0, 1., 0])
 def ilk(o, d, azami=1e9):
     """ilk çarpma uzaklığı (yoksa sonsuz) ve yüzey normali"""
@@ -43,7 +44,7 @@ def tunekler(x0, x1, z0, z1, ust, orta, alt, azy, zem, en=26, ara=.75):
         if all(acik(a, q[:3]) for a in zs): S.append(q)
     return np.array(S)
 if __name__ == '__main__':
-    V = []
-    for ad, say, kutu, y, ust, tk, orta, alt, azy in [('avlu', 10, (9, 25.4, 10, 25.6), 1.8, 14., (4, 29, 5, 29), (17, 17.5), 2.2, 12.5), ('carsi', 6, (40.5, 46.8, 19.5, 27.6), 1.8, 4.2, (27, 52, 11, 34), (42.5, 23), 4.0, 12.5)]:
+    V = []; T = [('kule', 10, (52.4, 60.6, 6, 14), 2.4, 14., (48, 77, 1, 27), (58, 11), 3.4, 17.), ('rihtim', 9, (34.6, 41.4, 57, 66), 0., 12., (24, 45, 40, 69), (38, 61), 2.4, 15.), ('avlu', 7, (31, 43.6, 3, 10.6), 2.4, 14., (24, 50, -4, 14), (37.2, 7), 4., 13.)]
+    for ad, say, kutu, y, ust, tk, orta, alt, azy in T if HALIC else [('avlu', 10, (9, 25.4, 10, 25.6), 1.8, 14., (4, 29, 5, 29), (17, 17.5), 2.2, 12.5), ('carsi', 6, (40.5, 46.8, 19.5, 27.6), 1.8, 4.2, (27, 52, 11, 34), (42.5, 23), 4.0, 12.5)]:
         zem = zemin(*kutu, y, ust); print(ad, 'zemin', len(zem)); t = tunekler(*tk[:4], 16., orta, alt, azy, zem); print(ad, 'tünek', len(t)); print(t[:, :3].round(2).tolist()[:30]); V.append(dict(ad=ad, say=say, yer=zem.round(3).tolist(), tunek=t.round(3).tolist()))
-    json.dump(V, open('/home/user/yeni/oyun/veri/kuslar.json', 'w'), separators=(',', ':'))
+    json.dump(V, open('/home/user/yeni/oyun/veri/kuslar%s.json' % ('_halic' if HALIC else ''), 'w'), separators=(',', ':'))

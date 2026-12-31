@@ -139,6 +139,25 @@ def guguk():
             if gur: z *= .55 + .45 * np.sin(2 * np.pi * np.cumsum(27 - 5 * u) / S) # boğazda gurul gurul
             z += .05 * bant(beyaz(len(t)), 250, 700, 1) * np.sin(np.pi * u); b = int(a * S); x[b:b + len(z)] += z * g; a += sure + R.uniform(.03, .07)
         yaz(f'o_guguk{no}', yer(alt(x, 1500), .14, .45, 2600), .50, .12)
-HEPSI = dict(kanat=kanat, guguk=guguk, hava=hava, su=su, yaprak=yaprak, klima=klima, serce=serce, ebabil=ebabil, kumru=kumru, cekic=cekic, damla=damla, tente=tente, radyo=radyo)
+# ---- Haliç: martı, vapur düdüğü, rıhtıma çarpan küçük dalgalar ----
+def marti():
+    for no in range(5):
+        hece = ((.62, 1, .9),) * 1 + ((.34, .97, 1.), (.30, .95, .9), (.27, .92, .8), (.25, .90, .66), (.24, .87, .5))[:(5, 2, 4, 0, 3)[no]]; n = int(3.4 * S); x = np.zeros(n); a = .03; tz = (1, .92, 1.08, .97, 1.13)[no]
+        for sure, ton, g in hece:
+            sure *= R.uniform(.92, 1.1); t = zaman(sure); u = t / sure; f = tz * ton * (900 + 520 * np.sin(np.pi * np.minimum(1, u * 1.15) ** .7) - 180 * u) * (1 + .012 * np.sin(2 * np.pi * 31 * t)); w = 2 * np.pi * np.cumsum(f) / S
+            z = sum(q * np.sin(w * (i + 1) + i) for i, q in enumerate((.55, .9, .7, .34, .20, .10))); z = np.tanh(z * 1.3) * (.80 + .20 * np.sin(2 * np.pi * 74 * t)) + .12 * bant(beyaz(len(t)), 1800, 5200, 1); z *= np.minimum(1, t / .03) * np.minimum(1, (sure - t) / .07); b = int(a * S); x[b:b + len(z)] += (z * g)[:n - b]; a += sure + R.uniform(.05, .10)
+        yaz(f'o_marti{no}', yer(bant(x, 600, 6500, 1), .30, .30, 4200), .52, .15)
+def vapur():
+    for no, sr in enumerate((2.6, 1.3)):
+        t = zaman(sr); z = np.zeros(len(t)); zr = np.minimum(1, t / .16) * np.minimum(1, (sr - t) / .28)
+        for f, g in ((146, 1.), (184.5, .8), (219, .55)): w = 2 * np.pi * f * np.cumsum(1 - .05 * np.exp(-t / .09)) / S; z += g * sum(np.sin(w * k + k * k) / k ** 1.25 for k in range(1, 9))
+        x = z * zr * (1 + .05 * np.sin(2 * np.pi * 5.3 * t)) + .25 * bant(beyaz(len(t)), 300, 1600, 1) * zr; yaz(f'o_vapur{no}', yer(alt(x, 1300, 1), 1.5, 1.3, 1500), .60, .4)
+def dalga_():
+    n = int(26 * S); x = .10 * bant(beyaz(n), 180, 1500, 1) * np.clip(1 + .6 * yavas(n, .4), .1, 3); a = .2
+    while a < 24.5:
+        m = int(R.uniform(.9, 1.8) * S); t = np.arange(m) / S; g = R.uniform(.35, 1); z = bant(beyaz(m), 220, 1900, 1) * np.minimum(1, t / .11) * np.exp(-t / .32) + .22 * bant(beyaz(m), 1800, 7000, 1) * np.minimum(1, t / .2) * np.exp(-t / .45); b = int(a * S); x[b:b + m] += (z * g)[:n - b]; a += R.uniform(.7, 2.1)
+        for _ in range(int(R.integers(1, 6))): f = R.uniform(260, 900); q = int(.07 * S); u = np.arange(q) / S; c = b + int(R.uniform(.1, .7) * S); x[c:c + q] += (.35 * g * np.sin(2 * np.pi * f * u * (1 + 3 * u)) * np.exp(-u / .014))[:max(0, n - c)]
+    donyaz('o_dalga', don(x, 2), .5)
+HEPSI = dict(marti=marti, vapur=vapur, dalga=dalga_, kanat=kanat, guguk=guguk, hava=hava, su=su, yaprak=yaprak, klima=klima, serce=serce, ebabil=ebabil, kumru=kumru, cekic=cekic, damla=damla, tente=tente, radyo=radyo)
 if __name__ == '__main__':
     for k in sys.argv[1:] or HEPSI: HEPSI[k](); print(k, flush=True)

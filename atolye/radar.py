@@ -5,6 +5,7 @@ OL, KAT, X0, Z0, EN, BOY, A = 12, 2, -2., -2., 80., 72., .4  # px/m, üst örnek
 HEDEF = {'A': (55.2, 4.8, 12.6, 8.64), 'B': (8.16, 9.6, 10.32, 11.28)}
 EK = ''; UST = 3.6
 if 'kampus' in sys.argv: EK = '_kampus'; UST = 3.4; X0, Z0, EN, BOY = 0., 0., 84., 77.; HEDEF = {'A': (61.6, 7.6, 11.8, 11.3), 'B': (8, 7.8, 12, 11.4)}
+if 'halic' in sys.argv: EK = '_halic'; UST = 3.6; X0, Z0, EN, BOY = 0., -4., 78., 76.; HEDEF = {'A': (54, 8, 9, 10), 'B': (8.5, 10, 11, 10.5)}
 p = np.fromfile(sys.argv[1], np.float32).reshape(-1, 4); s = OL * KAT; W, H = int(EN * s), int(BOY * s); M = np.zeros((H, W), np.uint8); Y = np.zeros((H, W), np.float32)
 for x, y, z, u in p[np.argsort(p[:, 1])]:
     a, b = int((x - X0 - A * .5) * s), int((z - Z0 - A * .5) * s); k = int(round(A * s)) + 1; M[b:b + k, a:a + k] = 255; Y[b:b + k, a:a + k] = y

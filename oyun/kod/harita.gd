@@ -62,7 +62,7 @@ static func malzeme(ad: String) -> Material:
 		"su": var c := ShaderMaterial.new(); c.shader = load("res://golge/su.gdshader"); c.set_shader_parameter(&"benek", load("res://doku/benek.png")); s = c
 		_:
 			var q: Dictionary = _t.get(ad, _t.tas)
-			if q.get("tur") == "duz": var d := StandardMaterial3D.new(); d.albedo_color = Color(q.renk[0], q.renk[1], q.renk[2]).linear_to_srgb(); d.roughness = q.puruz; d.metallic = q.metal; d.cull_mode = BaseMaterial3D.CULL_DISABLED if ad in ["bakir", "porselen", "camuzak"] else BaseMaterial3D.CULL_BACK; _m[ad] = d; return d
+			if q.get("tur") == "duz": var d := StandardMaterial3D.new(); d.albedo_color = Color(q.renk[0], q.renk[1], q.renk[2]).linear_to_srgb(); d.roughness = q.puruz; d.metallic = q.metal; d.cull_mode = BaseMaterial3D.CULL_DISABLED if ad in ["bakir", "porselen", "camuzak"] else BaseMaterial3D.CULL_BACK; d.emission_enabled = q.get("isir", 0.0) > 0; d.emission = d.albedo_color; d.emission_energy_multiplier = 2.2 * q.get("isir", 0.0); _m[ad] = d; return d
 			var c := ShaderMaterial.new()
 			if q.get("tur") == "yaprak": c.shader = load("res://golge/yaprak.gdshader"); c.set_shader_parameter(&"renk", load("res://doku/h_yaprak_renk.png")); c.set_shader_parameter(&"nor", load("res://doku/h_yaprak_nor.png")); _m[ad] = c; return c
 			c.set_shader_parameter(&"benek", load("res://doku/benek.png"))
@@ -121,7 +121,7 @@ static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sah
 	p.dilim(.6, 1); p.yaz("ışık ve yansımalar yerleşiyor"); print_verbose("Harita: ışık"); h.isik(); h.isaret(); await t.process_frame
 	if not sag(s): return null
 	if DisplayServer.get_name() != "headless" and not OS.has_environment("YANSIMASIZ"):
-		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(38, 95, 34) if ad == "tashan" else Vector3(42, 105, 37); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; k.cull_mask = YANSIMA_K; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12 # kamera kutuları görür, haritayı çizmez: her karede yalnız bir kutunun bir yüzü çizilir
+		var n := h.yansima() * 15 + 4; var k := Camera3D.new(); k.position = Vector3(42, 105, 37) if ad == "kampus" else Vector3(38, 95, 34); k.rotation.x = -PI / 2; k.fov = 60; k.far = 200; k.cull_mask = YANSIMA_K; s.add_child(k); k.make_current(); var e := gor.mesh_lod_threshold; gor.use_occlusion_culling = false; gor.mesh_lod_threshold = 12 # kamera kutuları görür, haritayı çizmez: her karede yalnız bir kutunun bir yüzü çizilir
 		for i in n:
 			await t.process_frame
 			if not sag(s): break
@@ -129,7 +129,7 @@ static func _yukle(s: Node3D) -> Harita: # sahne bu sırada kapanabilir (oda sah
 		gor.mesh_lod_threshold = e; gor.use_occlusion_culling = true
 		if not sag(s): return null
 		k.queue_free()
-	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p, Vector3(41.5, 3.2, 19) if ad == "tashan" else Vector3(49.6, 3.9, 21.6))
+	if s is Sahne: p.yaz("son hazırlıklar"); await Isitma.yap(s, p, {"tashan": Vector3(41.5, 3.2, 19), "kampus": Vector3(49.6, 3.9, 21.6), "halic": Vector3(52.6, 4.1, 20.6)}[ad])
 	if not sag(s): return null
 	p.queue_free(); return h
 static func sag(s) -> bool: return is_instance_valid(s) and s.is_inside_tree()

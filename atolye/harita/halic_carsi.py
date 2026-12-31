@@ -76,8 +76,8 @@ def carsi(S):
     for D, yan in ((bat, 0), (dog, 1)):
         for i in range(8):
             s = (i + .5) * g; z = G - s if yan == 0 else N + s
-            if (yan == 0 and abs(z - 22.75) < .1) or (yan == 1 and abs(z - 19.25) < .1): e = Kemer(2.7, 1.35); D.ac(e.aciklik(s, 0, 2.05), .5, 'sovebeyaz', gecit=True); kemerTasi(S, D.c, e, s, 2.05, .32, .05, -.02, mal='sovebeyaz', iki='kirmizitas'); [kutu(S, 'mermerb', D.c, s + q * 1.35 + (0 if q > 0 else -.26), s + q * 1.35 + (.26 if q > 0 else 0), 0, 2.05, -.02, .06, .012, ('arka',)) for q in (-1, 1)]
-            else: dukkanC(D, s, TUR[t], tab=TAB[t], renk=['kapi', 'ahsap2', 'yesil'][t % 3]); t += 1
+            if (yan == 0 and abs(z - 22.75) < .1) or (yan == 1 and abs(z - 19.25) < .1): W = 1.2 if yan else 1.35; e = Kemer(W * 2, 1.35); D.ac(e.aciklik(s, 0, 2.05), .5, 'sovebeyaz', gecit=True); kemerTasi(S, D.c, e, s, 2.05, .32, .05, -.02, mal='sovebeyaz', iki='kirmizitas'); [kutu(S, 'mermerb', D.c, s + q * W + (0 if q > 0 else -.26), s + q * W + (.26 if q > 0 else 0), 0, 2.05, -.02, .06, .012, ('arka',)) for q in (-1, 1)]
+            else: dukkanC(D, s, TUR[t], tab=TAB[t], renk=['kapi', 'ahsap2', 'yesil'][t % 3], de=.56 if yan and i == 2 else 1.2); t += 1
         [ayakC(S, D.c, max(.2, min(D.L - .2, i * g)), 0, hs) for i in range(9)]; D.bitir(); silme(S, [tuple(D.c.nok([0, 0, 0])[[0, 2]]), tuple(D.c.nok([D.L, 0, 0])[[0, 2]])], Y + hs - .02, 'kat', 'sovebeyaz')
         for i in range(8): kutu(S, 'turkuazboya', D.c, i * g + .34, (i + 1) * g - .34, hs - .62, hs - .16, -.02, .015, .004, ('arka',)); [torna(S, 'altin', [(0, .02), (.075, .02), (.09, .0)][::-1], D.c.nok([i * g + .34 + (g - .68) * (k + .5) / 7, hs - .39, .013]), 12, eksen=D.c.n, yog=.1) for k in range(7)]
     besikB(S, 'tonoz', (m, N), (m, G), 7., Y + hs, Y + hs, K, 14, 3.5, delik=[(i * g + 1.0, i * g + 2.5) for i in (0, 2, 4, 6)], adim=.25)
@@ -187,6 +187,7 @@ def sarnic(S):
     S.bolge = 'ortagecit'; z = 44.375; a, b = z - 1.4, z + 1.4
     for i in range(10): s0 = 28.6 + i * .34; kutu(S, 'andezit', Cerceve([0, 0, 0], [1, 0, 0]), s0, 34., SU + i * .18 - .05, SU + (i + 1) * .18, a, b, .012, ('alt',), ton=float(rr(S))); S.engel(Cerceve([0, 0, 0], [1, 0, 0]), (s0, SU - .3, a), (34., SU + (i + 1) * .18, b))
     zemin(S, box(27., a - .1, 28.65, b + .1), SU, 'andezit')
+    zemin(S, box(13.2, 34.2, 16.3, 35.15), SU + .001, 'andezit'); zemin(S, box(6.2, 49.9, 9.3, 50.68), .004, 'andezit')
     for p, q in (((27.6, a), (34., a)), ((34., b), (27.6, b))): Duvar(S, p, q, SU, 2.3, 'tuglak', .4).bitir()
     besikB(S, 'tuglak', (27.6, z), (34., z), 2.8, SU + 2.35, 2.2, 1.4, 8); fener(S, 31., 2.1, z, ask=.6)
 def yanKapi(S):

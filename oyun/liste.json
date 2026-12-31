@@ -32,8 +32,8 @@
 908
 ],
 "araclar/doluluk_al.gd": [
-"a17cf2362a902afb2604dcdf89a7f3be36c6844bceacbab860f5a2e6c0324d26",
-2466
+"d282b7cb9305e2714acdf9047e9aeaef21b2fe60fce2fa1dd8eb977c3b05b866",
+2539
 ],
 "araclar/doluluk_al.gd.uid": [
 "5be4797f8e5c67c529532f896a56bb883002dd3430c9bb69c0c03f84b672f18a",
@@ -1315,6 +1315,14 @@
 "d3b71adcf783dc149c657dd0404d1c63e74109cd4676a751ee35175c9d3ed0bf",
 1099
 ],
+"doku/h_bayrak.png": [
+"93c5350cb98dedd4b46beab71dd14380e65a3a5fa612eb028a08a805152d8739",
+16865
+],
+"doku/h_bayrak.png.import": [
+"72057a63637920740a004e6574a485f8c5da6be8c49819ac310e429c798bf0d5",
+1037
+],
 "doku/h_isr_a.png": [
 "e2fa75a13aeaff385895d92b7bb7c88616ab278cf83f08ced24a38724e818b94",
 1547105
@@ -1396,8 +1404,8 @@
 1050
 ],
 "doku/h_tabela_renk.png": [
-"a95b86871167837b15b2ada198d8e45873b1521c6e3aef5e10de7849c173b8c4",
-10227347
+"cd4c1582c6cd8bae35ec9a4452559d76af235b64efd32c254c632dfaf13cd699",
+9934184
 ],
 "doku/h_tabela_renk.png.import": [
 "25283e209da99c0d7487ba6565681c012c7989de2c781d90bc78d099b1e26e1a",
@@ -1611,6 +1619,30 @@
 "a703bdd18b68fb2bc7d6a87d225e2647e75885af53920c0b4452e8374c5c1582",
 1076
 ],
+"doku/oz_cini_nor.jpg": [
+"14ea8d6b3e8177ce7d47432bf58cb877bce3c0ef89afc72d7cb35a2c0c5dc90d",
+437309
+],
+"doku/oz_cini_nor.jpg.import": [
+"4a335c89703ff07ee8f205659004bbc663ecc8c29132edf0118f7a5045d5f72b",
+1046
+],
+"doku/oz_cini_orm.jpg": [
+"82bc18a7f0da2ee08d8fd9b34ccb3a97cec6a0f1a1c04249859000078adac541",
+275379
+],
+"doku/oz_cini_orm.jpg.import": [
+"d39dacd41b39e194310de0a2aebad58b42fd7a2572383de6b06e601b7dd6bfdc",
+1047
+],
+"doku/oz_cini_renk.jpg": [
+"7837b7b986da7f0166fddca4e4c3dbba0fc81512800beaf95fae5fe7bac06993",
+1440204
+],
+"doku/oz_cini_renk.jpg.import": [
+"cd337e5381c6704fe33eb0d3e4dbbf8e5a65863f0315a565edb09b05591c5032",
+1050
+],
 "doku/oz_duz_nor.jpg": [
 "ef06ccb11c0ede3f354e0191726ec1ffcf5f61a5137d6869a229f4aea64b6b0f",
 153220
@@ -1635,6 +1667,30 @@
 "8b9c2fe259d5bb016d24ff62726f1c6cef25c18b03871f15048d004367c1498f",
 1047
 ],
+"doku/oz_eskiboya_nor.jpg": [
+"fff2cfd5d7f0c11a5fbba8d37d39d2647135f259c90608f7254eb2786eeece68",
+512692
+],
+"doku/oz_eskiboya_nor.jpg.import": [
+"93cd09ff8b11e56814af35770295f1938d282a23cf6c7596d829410733d42c03",
+1059
+],
+"doku/oz_eskiboya_orm.jpg": [
+"a4d9e7ce1366e8d13aa2b0ba7ec408eccdf573495119758aa8be4dd1847f4e74",
+284826
+],
+"doku/oz_eskiboya_orm.jpg.import": [
+"5a71e21ee3ad2e0416f29aedcb7b22144ed638f310aee98a1e9125be24ce8d8d",
+1058
+],
+"doku/oz_eskiboya_renk.jpg": [
+"f585b523b350acfaee05bbd663c993d4848c3f6940478fdefa4049d07618b6fe",
+701519
+],
+"doku/oz_eskiboya_renk.jpg.import": [
+"c45ea0d3f1903c621fae44b6dfffcaea59824836a4aac8992607d12bd1fad293",
+1062
+],
 "doku/oz_panel_nor.jpg": [
 "20d1b2158d5b783cc64625052a36e8bbc0aaab88f8c9287e785d479a119b9a65",
 178875
@@ -1657,6 +1713,30 @@
 ],
 "doku/oz_panel_renk.jpg.import": [
 "84c4d4e78271ab652f9db27b1bf5793bb0d8738975ede9dc3c29779a620abb71",
+1053
+],
+"doku/oz_tonoz_nor.jpg": [
+"5c73a1f54c57d930230c531625dab5de6099cb386f33ba9de4b12a1ffb9094cd",
+482776
+],
+"doku/oz_tonoz_nor.jpg.import": [
+"2f96baf008b7d7322797bda105087282932bb68d741445611d6b2f5f74b6ac99",
+1050
+],
+"doku/oz_tonoz_orm.jpg": [
+"c3981a62c86d0004cde716c4e62919d57e92a70e9e4422863257b936dbb875c0",
+269953
+],
+"doku/oz_tonoz_orm.jpg.import": [
+"8d889e40541ac3474548cdc16c15c84af72903c65ecedb25782ae074465cd30a",
+1050
+],
+"doku/oz_tonoz_renk.jpg": [
+"4bdf8799e957f726e008a7641499c383d4db53eccfb1929e46c224de71691bd3",
+1114694
+],
+"doku/oz_tonoz_renk.jpg.import": [
+"4200d5297855ca74e942d3936d3e5ad5a8ce8c2d1b2dad60480c2f2c495bda95",
 1053
 ],
 "doku/ph_asphalt_02_nor.jpg.import": [
@@ -2302,6 +2382,10 @@
 "doku/radar.png.import": [
 "af8289ca238c59969d0c0928a6703aad6813e59c3b1192169a812ed24fa10273",
 1027
+],
+"doku/radar_halic.png": [
+"620d4bd1293734418f4537d2442dfb551ad3729a37f21ece9f0d900a69f7faaa",
+125487
 ],
 "doku/radar_kampus.png": [
 "8022ba1e9d70a2d1f0c92feb6cc5bb99face292d4d1cc1e0f945221655f95aca",
@@ -3408,8 +3492,8 @@
 19
 ],
 "kod/ana.gd": [
-"429613c0a31df1a1b5249a9fc8886242c8e5bd1907bfefc4ee9308768cb3cd6d",
-11562
+"62d15bd94ed6cb74f00d740ba4f9b15d58b639e2d15c848666b1dae9aa13a74f",
+11570
 ],
 "kod/ana.gd.uid": [
 "a6bd13b363e684cd149d94de92de0d3a4181b55b974c7964ccd459f519cc3928",
@@ -3632,20 +3716,28 @@
 20
 ],
 "kod/harita.gd": [
-"2f831e9fc0678ab06a55645ac6eaf2de7b931f3847e4460f8059d2e8a9d35c67",
-13810
+"a96ef853786f81430ea5f34f5966c16aec1d9ac4a6a33a4533c02447879bff10",
+13980
 ],
 "kod/harita.gd.uid": [
 "3836ffc50704eef7cf587990edd71ec8384bfd3bbb8c50238cacab0446734526",
 20
 ],
 "kod/haritalar.gd": [
-"299eb4d57e77306fdc325b93fb45b3490d132c4a3ded46baa5a29a3af9f5b3a4",
-337
+"06b8e29cc0f5c382a8956d6e3382a04968568f6ce10cd177d67d5ce36f899783",
+407
 ],
 "kod/haritalar.gd.uid": [
 "4ea4ca6fdc8b1e93589ab34c6a964a105f3e11de3179f8b91bc7622b87526434",
 19
+],
+"kod/hr_halic.gd": [
+"66ef364928f8d95e2c03fc18977b7924d4e0e5144feef90390ca23830ffd4da0",
+4792
+],
+"kod/hr_halic.gd.uid": [
+"94f4a13aa4eee564a39b0cfb0186172907f8752d8d44c8319e675e126329a242",
+20
 ],
 "kod/hr_kampus.gd": [
 "00bab152e667e561cc47bdf40ac2eff96150108ba3e98a05cd2aa65ca459e228",
@@ -3800,8 +3892,8 @@
 20
 ],
 "kod/ortamses.gd": [
-"de30c1111772d05b115f430da2abdd26fc27604564c84e9f413a5f1f635516c6",
-6008
+"e0f889ccde838c4fe68d0dc3a848193736985ba1ee3018868a7e263442ec6d44",
+7400
 ],
 "kod/ortamses.gd.uid": [
 "208794b9c44aa9c3fd1f0d0424dee11b59c3b3e4dfbf218b6ebdd78cab9c1b4d",
@@ -3896,8 +3988,8 @@
 20
 ],
 "kod/tashan.gd": [
-"044ab784306be4bf5718c492417def025985a97adac92230c3e63c0b938c4ef5",
-3248
+"1390a94d97061db7d9d0d9a7e6cdda3faf0daf11e60fb92e17a2fd237e050c99",
+4261
 ],
 "kod/tashan.gd.uid": [
 "fb6da12870387118ac4dde169e399cc48a113c91c94e56039a6e4a050b21fd47",
@@ -6475,6 +6567,14 @@
 "b7d3a0686b38d01a63dc5099fab317f8b80fc5423105e0d6fed2519a6572aec5",
 486
 ],
+"ses/o_dalga.wav": [
+"a93a050cba1dd4c155eb4705b03c177b7400761316328c01edfeaedd2e8d30e1",
+2304044
+],
+"ses/o_dalga.wav.import": [
+"e738f84ae119d7cf437528428d3befd2775c759c7d85bb4455db12225c4c2309",
+482
+],
 "ses/o_damla0.wav": [
 "3a2090009167cb3eeb850b93c98702ff7a45b810c46a45fcf94ede2dca3ccd3b",
 194922
@@ -6619,6 +6719,46 @@
 "748632ff5b8a08fd3a3abe92b86077a71f094ff27a0214d3318e4851756b7bee",
 485
 ],
+"ses/o_marti0.wav": [
+"012952ad5f122646e52a63bb5afda81c5bc8ee5c5e8d84c085868097513270ec",
+441642
+],
+"ses/o_marti0.wav.import": [
+"bcc3bf395c629673a1f60dc170479c5599e59127bb07f209dbcd497ff80f9dd1",
+486
+],
+"ses/o_marti1.wav": [
+"1a15740823c6c685c1ab2e73e16bf91254283a46ea3f353e1bfdffa1c768d342",
+441642
+],
+"ses/o_marti1.wav.import": [
+"0cc5f955e3c785b1b8b3e9d56671d487fcbfd7d6623f1e302e592ed49e796f16",
+486
+],
+"ses/o_marti2.wav": [
+"56053acea7f2e4b88ee16d022e9d88cc1040b2ee905aa8abe0e70892fafb21a5",
+441642
+],
+"ses/o_marti2.wav.import": [
+"697cb9cf46459ebdf727c310f936260d02e11fd6b6cac6ec126cd74544cdf2c7",
+486
+],
+"ses/o_marti3.wav": [
+"398e75b4d77e93593ba1865dae3d3ebc8d9feb9d11c4d0661fa947c943d3c3bf",
+441642
+],
+"ses/o_marti3.wav.import": [
+"561fab0d44a22eae37b576c6658ab9ca643d27bdc1436a21b9c2cfaccdc2e7b4",
+486
+],
+"ses/o_marti4.wav": [
+"a03e564191672f2bfe1556dcefb5e23cb9eb2e297fec5c5f3875f632f08a37d0",
+441642
+],
+"ses/o_marti4.wav.import": [
+"9d53ebb16e7585e6b61a047045eff61aea870fd0a7460effcf502749eff0aa45",
+486
+],
 "ses/o_radyo.wav": [
 "2709ad32cbaeaa004311a0a8c2c4d162f9054af180f1926992086f9586084c49",
 3840044
@@ -6705,6 +6845,22 @@
 ],
 "ses/o_tente2.wav.import": [
 "ed62b4685ff9c487540112b1b85aa4c2fecbcf91bee03e6f3eda6bc208454154",
+486
+],
+"ses/o_vapur0.wav": [
+"26186af274c9db3d15ab537be10c7090cb2e53233bd512675751c227d629a5c8",
+825642
+],
+"ses/o_vapur0.wav.import": [
+"18dc9204e24b018ae0d2fcf75b0bfa4ba3b9bdab144ee7906d00638c659b61fe",
+485
+],
+"ses/o_vapur1.wav": [
+"4fa9a6e12ea06a8ff01f8fa37a86e86b4af49c90280b552472f7307bbff3330b",
+700842
+],
+"ses/o_vapur1.wav.import": [
+"368d5b2c1e1ce509fe044888e900d8743c5b1b8397447584b804634bd5a1e972",
 486
 ],
 "ses/o_yaprak.wav": [
@@ -8290,6 +8446,1402 @@
 "varlik/h_han_han_ust_0303_golge.res": [
 "56b7c57408d86dee19160f71a439103053a795e2ae36604c336da3f3d6a46ad2",
 6208
+],
+"varlik/h_hdis.scn": [
+"545495fced13bc38a96cd41d679686bd7cd5f609195630bf571032498b3efa64",
+107879
+],
+"varlik/h_hdis_avlu_0300.res": [
+"f8be16eb947b64f0a46a9c4c5d50e735b2e0ae61515b560c6ae1b255b742f2cc",
+261326
+],
+"varlik/h_hdis_avlu_0300_golge.res": [
+"26b60a40e3e820e16058401e08938642ad727da6bf9aaf11b3c5696b2bb1b512",
+133675
+],
+"varlik/h_hdis_avlu_0301.res": [
+"28f9266c68720a436876867553596e98b952fecc7562352d0664275c249b84d9",
+1777827
+],
+"varlik/h_hdis_avlu_0301_golge.res": [
+"263694c7deafb7f35fd464268b88d019dc284a344919560a5bb62639bfb791b1",
+807442
+],
+"varlik/h_hdis_avlu_0400.res": [
+"9868930cc00206bacdc2c49f2a5f80aa41cc74b49ab0fb88b8cfa8934b78691e",
+154524
+],
+"varlik/h_hdis_avlu_0400_golge.res": [
+"54d9fff1cad15701fc53dac65688b1e4c8e4fcdaf3da64a7f8a4319960f3fb7f",
+77854
+],
+"varlik/h_hdis_avlu_0401.res": [
+"c771e385ab91d77189f3037c43e0da002461e71199ebbea5707e3e88f22e2aeb",
+1073196
+],
+"varlik/h_hdis_avlu_0401_golge.res": [
+"88835aa15b2fa3511b893ee3959201ce68a0942c51928e012b036a68631ed1bf",
+514321
+],
+"varlik/h_hdis_baglar_0201.res": [
+"b78845a96507f0ca60ccfdcee108a1ddbfb32f42e4b7fa1acf1c1530283b33c2",
+4998
+],
+"varlik/h_hdis_baglar_0201_golge.res": [
+"35ec286a742eaf71017e89172169dfed87a3d672c3a2bc238d2756f471239a46",
+2358
+],
+"varlik/h_hdis_baglar_0301.res": [
+"2a57b3898a6ba7e53941249743196f025be454893c2ba60cc3b2a7ddb16845f2",
+6508
+],
+"varlik/h_hdis_baglar_0301_golge.res": [
+"8b74178b32fcbf3c146208b53084c3d1f56860bca43542dd4c6399a3e26e7bb1",
+2708
+],
+"varlik/h_hdis_baglar_0302.res": [
+"5bc8489a3578eed5a7580eb78b1db3081f3d39ebdc1d9333e552105c23775ccb",
+2567
+],
+"varlik/h_hdis_baglar_0302_golge.res": [
+"916b1650eda1e4e07e5bc447117bf2c85284e6ce16409daf466b34828e142d33",
+1117
+],
+"varlik/h_hdis_baglar_0401.res": [
+"219eab48cf082a3cb21a12737ee965186a23604b8b442585cd77c80115d099b8",
+15366
+],
+"varlik/h_hdis_baglar_0401_golge.res": [
+"fcaf7245928cbb2e3eda6f41c32bcd39f79b39bdb4a2f7eb93d17a8fbbcead1b",
+7925
+],
+"varlik/h_hdis_baglar_0402.res": [
+"8552e5071bf2651d58939bb44593582e40c3453a2df05879682744d7ba201858",
+2354
+],
+"varlik/h_hdis_baglar_0402_golge.res": [
+"55e400d95dde2fc0cf48f1f310f52118fec570ba7f16cbc764731fa238ddb358",
+1058
+],
+"varlik/h_hdis_bati_0004.res": [
+"1085d81a28f19dcb8ecab9d85dde097ff8c52cf752955e1c7ceed2418b8044f8",
+894
+],
+"varlik/h_hdis_bati_0004_golge.res": [
+"08ef3b8a3b96e08989fa6ae6228c8e6fb86c4b20bb49693112436e3b87f482fe",
+617
+],
+"varlik/h_hdis_bati_0005.res": [
+"85a5cbbb0045757abfc2513ef659b1c44af8153c7626d94d324138d88e8abc76",
+2201
+],
+"varlik/h_hdis_bati_0005_golge.res": [
+"9a243595a964285c3690b69487cea1a43182e4cd9b5c07d8e4503a0a7bfcdca0",
+1251
+],
+"varlik/h_hdis_bati_0104.res": [
+"eea2a20ddd033dd062661191e4079bce6042981730a8173face5f6be82550f72",
+153494
+],
+"varlik/h_hdis_bati_0104_golge.res": [
+"2ffd55b48ac55636544e4b61ccad133469204d77e06c06f6d4f5c97ae82b352d",
+74506
+],
+"varlik/h_hdis_bati_0105.res": [
+"08511795c07f6c546d7073c2a9485a88793f9ebe85f52c4ee674d1ad5b906ea8",
+592341
+],
+"varlik/h_hdis_bati_0105_golge.res": [
+"7b127531c3c474c865e97617feb0e00ea8829d81e98f3d741b6edf2d6589a071",
+316371
+],
+"varlik/h_hdis_bati_0105_yaprak.res": [
+"11b7a6d5b49666b0e51973f35398e11074bdcf42d7de7d646fa4a5cf1c4128e5",
+20194
+],
+"varlik/h_hdis_bati_0204.res": [
+"9486f8f7e01bb37ccfae9c8b385fb413ad5274ddf49ff99402b8429416949073",
+1965
+],
+"varlik/h_hdis_bati_0204_golge.res": [
+"f4d392ce36ff592d158b1b38e73d8a1cfd77bfb0a7d6984c148d3800e7f3030d",
+958
+],
+"varlik/h_hdis_bati_0205.res": [
+"8d69c780984ffaba3826e13dbe9412e9fa264cc899575a27d1af92a68f878501",
+12152
+],
+"varlik/h_hdis_bati_0205_golge.res": [
+"d662548dc6c8946c54b8c02597edc6c1d35729d9c6ea8270155d343a4a0bee29",
+5522
+],
+"varlik/h_hdis_cami_0200.res": [
+"dbd77066cedbf2c62a44eaf037bd10144ae636f92d9ec66c9b2fe7120d263030",
+95064
+],
+"varlik/h_hdis_cami_0200_golge.res": [
+"488f284b62393a1d3338f94a50f36ee97a0fb28d90eac4aae09a098a55abfee5",
+55865
+],
+"varlik/h_hdis_cami_0300.res": [
+"0dff5eaa233ccde6b92a9d664b8d2267464b44da3a28acff9eea61e8bbbc5688",
+323379
+],
+"varlik/h_hdis_cami_0300_golge.res": [
+"c1b4a9ca0f7a1666a34d398e561cfa17127f0ca277387b89e954ebe4ba36dc9f",
+173766
+],
+"varlik/h_hdis_cami_0400.res": [
+"f35151d414967c93eb35a78e78a68d1e6ae0c011054d9d665fb483d6ed205b8c",
+272462
+],
+"varlik/h_hdis_cami_0400_golge.res": [
+"5b8160b028189a72b8f2b476710b2542dd6f78e706fe93c80d02eaf51eb13b3b",
+153835
+],
+"varlik/h_hdis_cami_0500.res": [
+"fff16689da33058e3fac78cdb907abb1ea869fbdf9a1c7544bbc093e00057457",
+47874
+],
+"varlik/h_hdis_cami_0500_golge.res": [
+"ff2fc3c656b4f0cf2a3a00f980f0800c225defa394855b68712cf5bf756091f9",
+25949
+],
+"varlik/h_hdis_cesme_0402.res": [
+"acd6fbe4033d5ec50c7a10965e27fed5f2eee643f570bf80b51249f1e52c41e4",
+597180
+],
+"varlik/h_hdis_cesme_0402_golge.res": [
+"f7534676cd7344246e97bdfe8641cb4f2e18e0ee1009c30ad9770affa6e43e88",
+301279
+],
+"varlik/h_hdis_cesme_0403.res": [
+"ae5f130add84e893e09866a60cd88b653a30b6d120c0dc19283f493996465fd0",
+3452
+],
+"varlik/h_hdis_cesme_0403_golge.res": [
+"92cb0f3fbb9d476f0f07d02e7145c57ef4636a84efa9a065c69e8508e184d620",
+1629
+],
+"varlik/h_hdis_dam_0101.res": [
+"a670d88c04b7767f95a1d1fe8f90e6f13ce062b420385714a2352a20b222e3b9",
+715
+],
+"varlik/h_hdis_dam_0101_golge.res": [
+"1874142b4f6b5e4e8f427a490b61880cc2b6d2bf8269f12778be5eff961acdac",
+594
+],
+"varlik/h_hdis_dam_0102.res": [
+"8d42caf4115bb10299090e104baea5c1ebee2e41a33eb6783ff453009f52bcd3",
+865
+],
+"varlik/h_hdis_dam_0102_golge.res": [
+"07fb50b8af80340dfb4dbedc93f00d6819a9669109d29e4b8146d90ce49aec5f",
+736
+],
+"varlik/h_hdis_dam_0103.res": [
+"24c9ba1d3cbf1302d44cdcf2aeedfd7ab87ed28bab0449fdea73d6c43387506c",
+768
+],
+"varlik/h_hdis_dam_0103_golge.res": [
+"0ca069d0e633af76632a7367290fd3e524c332a28d514423b19ff63d5e9e00ef",
+645
+],
+"varlik/h_hdis_dam_0104.res": [
+"6507f65c5936bdc62486a0a52f3035b876ba824f68b7d35b0e87e3d7efc79ad7",
+802
+],
+"varlik/h_hdis_dam_0104_golge.res": [
+"001c65a67fd3112dd4e1e9483ebca66af2cf4eef471630e1d8856b917cc2794a",
+657
+],
+"varlik/h_hdis_dam_0201.res": [
+"859954fbe9c52b84f4a313f88faf9aa33c3254aea9732f7f417e05579e487f7a",
+887
+],
+"varlik/h_hdis_dam_0201_golge.res": [
+"e06bb1cb934eb0f2700a63380b905971317f2478e161007c807ed704066f5f0d",
+788
+],
+"varlik/h_hdis_dam_0202.res": [
+"878cf1e377c45635633b5995d9629586d26a6af44ec16fda58dd3c5085daaa81",
+1050
+],
+"varlik/h_hdis_dam_0202_golge.res": [
+"7c15ca990ceb098b2edf29c6d3a0a4508c8745f2fd41070278927760eff83650",
+900
+],
+"varlik/h_hdis_dam_0203.res": [
+"e08c345296768e59396b384c073120d9a84503fdf94aa50062a417dd49c37e4c",
+1117
+],
+"varlik/h_hdis_dam_0203_golge.res": [
+"8fb2228613a1e5883b9d24a9ab75340b76e5de551d0a7caed722bb5d85d9d5e5",
+933
+],
+"varlik/h_hdis_dam_0204.res": [
+"7ef1745d97b0d41cfed33a618f7ef68674f7503481275a6a43cf16fbb339b987",
+1037
+],
+"varlik/h_hdis_dam_0204_golge.res": [
+"667c206dd67625052c8e153c3e22d13b877802a93355e61a15afd3083f6f29ad",
+858
+],
+"varlik/h_hdis_dam_0301.res": [
+"2ea184aa4dc5372e4fd11adfa750aa39339d26bc048efc49cc8e5673352dd37c",
+572
+],
+"varlik/h_hdis_dam_0301_golge.res": [
+"46ee4f9beebd41b1fa138ebc9b3d0d99f2cb25a87d34814b04bf92b7099f9e77",
+577
+],
+"varlik/h_hdis_dam_0302.res": [
+"f6711834b1e9964cd3d5e90fe5e8d5a8475e590ed12674820d2374a283aa951c",
+1220
+],
+"varlik/h_hdis_dam_0302_golge.res": [
+"bd7b70d868df2cfa9b225e2a066901d0c8c327f98968f60e5ea15260d49667b2",
+1097
+],
+"varlik/h_hdis_dam_0303.res": [
+"f89535b3c16a83bc944de519fd91cc4eb8cfa19268ec15a0629b7cb374950a56",
+968
+],
+"varlik/h_hdis_dam_0303_golge.res": [
+"bd124a8b709e02e50576e0685e638ee8705941432bf846779d1b4f3ea0fe8a96",
+863
+],
+"varlik/h_hdis_dam_0304.res": [
+"cd553d0f7aa243c5adad426af6033d877f1fb5dac7c9c37266d3928825b6033b",
+1104
+],
+"varlik/h_hdis_dam_0304_golge.res": [
+"098d0415bc7ec399b2c6fda123b2f6933efa6dc37b3d6578c7f678f9589d8878",
+880
+],
+"varlik/h_hdis_dam_0401.res": [
+"02dbfa17adf3e985b623d34cbfc3f81f5e911848aebcee6f556b570a5276413b",
+703
+],
+"varlik/h_hdis_dam_0401_golge.res": [
+"a05d17c1a2962b86197aacc238e2e570fa2195d8b92e2f1c689dfe4c700d3811",
+639
+],
+"varlik/h_hdis_dam_0402.res": [
+"4a884217e721fb1635850ce14a11bfeb1c0ddb04e0b1189c83b6296234aec8bd",
+762
+],
+"varlik/h_hdis_dam_0402_golge.res": [
+"168389404fa3a5b354be911683e04e83c2093dcc9e922393d51f21e2b4729e77",
+706
+],
+"varlik/h_hdis_dam_0403.res": [
+"c931209277063888f7fba54d6731ed76abe9ed2e5a10f5cd45d56db59e1ac051",
+688
+],
+"varlik/h_hdis_dam_0403_golge.res": [
+"a4b662abcf6c6111fdb9fce1f295b04ee192ff4f185e1fdd680f557cf95db94f",
+656
+],
+"varlik/h_hdis_dam_0404.res": [
+"f9cfa3034c9e61c07dc95982b5207fe0311b082efa3614ee44d2890f6c93b7a7",
+558
+],
+"varlik/h_hdis_dam_0404_golge.res": [
+"a2aa95164a52b9f6e66b9055c09cdc84ecfe9046c6b9c1089a6067c0acb01570",
+475
+],
+"varlik/h_hdis_iskele_0205.res": [
+"3ed327fcee262ff979550e2b883f00a6abf8742df5e1ee6a2dba4f03c8438143",
+1246
+],
+"varlik/h_hdis_iskele_0205_golge.res": [
+"d97f61d4917cfe6de245dfef4c85851c3fa5090929d0d3df17ab0bd187d196fa",
+638
+],
+"varlik/h_hdis_iskele_0206.res": [
+"a1696193579db8b572a5ab4a8f587421b0e67dc640c4d8d1a65085fadc818778",
+2362
+],
+"varlik/h_hdis_iskele_0206_golge.res": [
+"c9f37efe12a6480669488946f2a761e3e024cf2add14371ded0b63ace29028c5",
+913
+],
+"varlik/h_hdis_iskele_0305.res": [
+"0d55bb04abf13fe6dc6468c81168e7648eea0852d4464b3a21e9e0867d854e5b",
+145410
+],
+"varlik/h_hdis_iskele_0305_golge.res": [
+"09b7272341653794c8f94b057e9044d64067506cace9114501ccc1010f27f2ae",
+60328
+],
+"varlik/h_hdis_iskele_0306.res": [
+"02a91d052145b30655cfe6262404a11b0f54368a7ca0b32e167e0b2fcefc8274",
+257573
+],
+"varlik/h_hdis_iskele_0306_golge.res": [
+"711226552fae6ea3af14f5ee3be2950d685ae9f9dcdb2097140797d6a79bd740",
+105914
+],
+"varlik/h_hdis_rihtim_0005.res": [
+"f89db1a8fac77ae537e1059d5aa91b5852da7e2078e4db0702b9665857acd73c",
+1040
+],
+"varlik/h_hdis_rihtim_0005_golge.res": [
+"f6f1f697a6e1f6b6a1b283c2d4bab65743e677c8a0d5029f9ef9db0cdb5bd2f7",
+700
+],
+"varlik/h_hdis_rihtim_0006.res": [
+"d7f527af572657ddb5c0300a71c664d3ef68d6fd70917136e209e4751250bfb4",
+1347
+],
+"varlik/h_hdis_rihtim_0006_golge.res": [
+"4c35683e9809cb94e15778feacb7755f10ff45f1bb31c9b168ae720564e1d899",
+833
+],
+"varlik/h_hdis_rihtim_0105.res": [
+"6e8bc4b21fd177b728ae627a952ce07a4be119025a36e0373a22de7f238d5532",
+275748
+],
+"varlik/h_hdis_rihtim_0105_golge.res": [
+"fdde29af78c6ab17dbc9c8aa055e05357daa50b9a88d31253e501d6c1a1b8ec1",
+127316
+],
+"varlik/h_hdis_rihtim_0105_yaprak.res": [
+"b75f3f4852e4ace6d935ea2aa333f473c60f255aaf4c12626637c6d10601c9ef",
+4397
+],
+"varlik/h_hdis_rihtim_0106.res": [
+"fd615f2fa0975ffaf78398199cee2a5187e4bad4ec76387ac108b24f4c46872c",
+223552
+],
+"varlik/h_hdis_rihtim_0106_golge.res": [
+"ceb29dc529035da9ff124acae41f1051342f31c1695d9755bfc57adcfdf3680a",
+123983
+],
+"varlik/h_hdis_rihtim_0106_yaprak.res": [
+"a7378f4c700bda938fd962dee5c6bb1e017970cc6560be7b2e0a9343a8855293",
+4471
+],
+"varlik/h_hdis_rihtim_0205.res": [
+"cdeea551a2eaf178f51c2b5ff8de7d70d2df5612581573f5d688a5ccfd73df43",
+485334
+],
+"varlik/h_hdis_rihtim_0205_golge.res": [
+"263c6c3c9659a898a8619784f76400e42658592b743659aa09104360f6401d6b",
+243846
+],
+"varlik/h_hdis_rihtim_0205_yaprak.res": [
+"81243e69ccc20ac0b4afa93de8b67f4b94f50344932dfa2e442533f069882212",
+8337
+],
+"varlik/h_hdis_rihtim_0206.res": [
+"ce61b054cce49f2c5f9e9bbc8765e27e7de48e62833bbbe2eeeaf7d19d16239b",
+93617
+],
+"varlik/h_hdis_rihtim_0206_golge.res": [
+"e59ee587c2a9cbe9ff18fdf0b5faaf93ce5d457d341af382c8a17126228d868d",
+45237
+],
+"varlik/h_hdis_rihtim_0305.res": [
+"e2716f97b6be27f1946042099d7b0a3ab1ff955c5e269ebc921670cd34b5b6ad",
+305957
+],
+"varlik/h_hdis_rihtim_0305_golge.res": [
+"c561262130da540524402aad37e41ac4762b5ab149c269a2a42684e5c39ca445",
+160874
+],
+"varlik/h_hdis_rihtim_0306.res": [
+"13629e75e8e8447f7b5ca802b4062df7f2a0835ba31a9500e0bd417c46d7391c",
+68044
+],
+"varlik/h_hdis_rihtim_0306_golge.res": [
+"3f1b474eed7468f3ac88b512cd9db411f43a4328f056145a59048aecb5ce988e",
+30384
+],
+"varlik/h_hdis_rihtim_0405.res": [
+"607caf232b17a3ba04fc934f93b7b9e9fe27fc10b520268396660df5b764fbce",
+396034
+],
+"varlik/h_hdis_rihtim_0405_golge.res": [
+"f1e66448ad27b4d3ef17c91a7b88e87a0c54ff6f37d3c4f1e00dda996f1945fc",
+177007
+],
+"varlik/h_hdis_rihtim_0405_yaprak.res": [
+"79929ac6fa9ae6350c19969091622f36020e0ecc77bb8726c079b54a5b1d0472",
+8228
+],
+"varlik/h_hdis_rihtim_0406.res": [
+"83a20a09063240ec618054d86a98afa0a473cf714c0e225323f1870dee964bff",
+89496
+],
+"varlik/h_hdis_rihtim_0406_golge.res": [
+"e64763f9278e26b81b23a68bb77e5cd96ae51276f69b482159cbf650aa66fe0b",
+43551
+],
+"varlik/h_hdis_rihtim_0505.res": [
+"89dbf34c1136170dcc8e75b719cee9af441081061be94c5c18978af691021dcd",
+443986
+],
+"varlik/h_hdis_rihtim_0505_golge.res": [
+"4a0eb907f834e35e6a5dce787f808645cf9cd651bb0dd80dd77311da6b14e360",
+221888
+],
+"varlik/h_hdis_rihtim_0505_yaprak.res": [
+"ac9f951f87663a31d2c163c03cf52f088ac375b4daadb98bd60399b70f412acd",
+15800
+],
+"varlik/h_hdis_rihtim_0506.res": [
+"27ae40e441728b09d20fa6d49a143018f8d1ea4003904dd3a61e4d0972815306",
+93316
+],
+"varlik/h_hdis_rihtim_0506_golge.res": [
+"412e8fe1b2514a51f5513f894215449b0bca4e76e4777fb6801773864924a1c4",
+45849
+],
+"varlik/h_hdis_rihtim_0605.res": [
+"704424c6ec21cc37f2308c873d90b3fd5090b9cacfb2a0d04331436d64c06387",
+173482
+],
+"varlik/h_hdis_rihtim_0605_golge.res": [
+"346e60a2d08adfb2a5e2768a8e32c93a3e183ddc7e0abf7e466292eb478344f7",
+79427
+],
+"varlik/h_hdis_rihtim_0605_yaprak.res": [
+"a9c96ab8cf31443efdbfbf5f0aa8be205916b4c0fcd61e97ec3ed004a204bec6",
+12261
+],
+"varlik/h_hdis_rihtim_0606.res": [
+"afddf813bc0da9cb22dfeef55788153e6acd7a216b675137c488773a6bb5ee1c",
+239669
+],
+"varlik/h_hdis_rihtim_0606_golge.res": [
+"232e7f2667c7c38bcdb4e333b44d10a384d5af96c4cf1578c3a510d742c82e4c",
+115297
+],
+"varlik/h_hdis_rihtim_0606_yaprak.res": [
+"4e3bebca0cefea61eb28ca042b1961a7ccce7ca06816d94c6f9019008db87337",
+4407
+],
+"varlik/h_hdis_rihtim_0705.res": [
+"d3518f5f5e7ca62bbd4d27cc339c8dbdd2036183508c3e33ce5a6a1e569fa4b0",
+1326
+],
+"varlik/h_hdis_rihtim_0705_golge.res": [
+"0ef4829a8258ba0e9c215d4b0aaeee3e74cecf4e445af559ff3d08e7ea9c3bef",
+893
+],
+"varlik/h_hdis_rihtim_0706.res": [
+"bb9a4d4f0b6196e7a6c3106ba52c3d65f18faad26c3e8c73f49251c16cf2ff95",
+1749
+],
+"varlik/h_hdis_rihtim_0706_golge.res": [
+"52ae4af66e44ec00dd2230ef4afef91cf6e55cb0464cc316e94e2d4425a8fcc8",
+920
+],
+"varlik/h_hdis_sebil_0304.res": [
+"1937bcba857e9f41de7bd08c5b5e0431278fdc97756118b1a16767a44073572e",
+393760
+],
+"varlik/h_hdis_sebil_0304_golge.res": [
+"bf34ba60c5a02d4d8cee47ef343cc7dd011db1c7cf5e8b5ede9fe2a2900f0340",
+178441
+],
+"varlik/h_hdis_sebil_0304_yaprak.res": [
+"92b61c584d10ba6e8dd330cfe6697e51f369bc3060d6875c954dc26d65bdf9aa",
+3526
+],
+"varlik/h_hdis_sebil_0305.res": [
+"53d544345359bedbccaa301bc0346942c86d645c2d2495b737506837239d1ec1",
+528261
+],
+"varlik/h_hdis_sebil_0305_golge.res": [
+"84228d7c3fc6c32afa663645a9cc257d6f5901a291889a46993ef9f328251464",
+261241
+],
+"varlik/h_hdis_sebil_0305_yaprak.res": [
+"54f22f930a8b492cff1e2e5de2056be5527e1b395dbffceb7eb928a4e39abca1",
+5775
+],
+"varlik/h_hdis_sebil_0404.res": [
+"3b23eb965b196523acd5a4d1da3143c57870fcf86722bb3ea9e4ce11e725ff1a",
+402751
+],
+"varlik/h_hdis_sebil_0404_golge.res": [
+"a02d8f6b6c3b985e7413dab96d9aff4f3bb592856fac407b6f430ec92a06d699",
+193160
+],
+"varlik/h_hdis_sebil_0405.res": [
+"23444fded9e06d89cf09469a35678a5fb1376407ecc126f09236fba6bd0a9f71",
+368361
+],
+"varlik/h_hdis_sebil_0405_golge.res": [
+"8155499cf088782987478d0558d9b01a798aeb1a55be999cce87479ec917c252",
+181005
+],
+"varlik/h_hdis_sebil_0405_yaprak.res": [
+"745fdc1ba62057b2cfc3f261ac12930b7dc411f46398e7f7f85684cf76bd7cbf",
+15865
+],
+"varlik/h_hesya.scn": [
+"fa68ca981534a43a932aea68f2b40714a47d290b47adc36305507d7fc11c2b72",
+111007
+],
+"varlik/h_hesya_e_avlu_0301.res": [
+"2557dbb4d68521ac66547b2421e079f89cc348951a4da32dc041144188d14891",
+13202
+],
+"varlik/h_hesya_e_avlu_0301_golge.res": [
+"43f5900ccfb4841b9c1ca0ce62e644c696c07543e7c1590a84eab96c9722ca99",
+6297
+],
+"varlik/h_hesya_e_avlu_0301_yaprak.res": [
+"5a69ac4ed8a458dae3212aed6efb83945883596817c885feff1d7b31bb5dc2d2",
+8702
+],
+"varlik/h_hesya_e_avlu_0401.res": [
+"dea54d4537087d79eda5dfdcfed55a74f34d7b01cce585adf88035a1f8b5e7ae",
+62084
+],
+"varlik/h_hesya_e_avlu_0401_golge.res": [
+"84af2dbe72d6dee38470cb5a3d5e758505622e58342843860b2aa0074a2ff7ad",
+35045
+],
+"varlik/h_hesya_e_avlu_0401_yaprak.res": [
+"2f4333887598889afe69b6f13e4cceb6faf266a06c78decddf94fa1daefdf13e",
+8685
+],
+"varlik/h_hesya_e_balat_0602.res": [
+"52e3840ea27be8dbef6d4aead8da669e5492495e823a21e14e9bddd5923790c1",
+1088
+],
+"varlik/h_hesya_e_balat_0602_golge.res": [
+"08129056ef656a90309f8cf413c56c07c7ead58a93d87659e02dd1300bbe40ac",
+671
+],
+"varlik/h_hesya_e_balat_0603.res": [
+"c85f470c390c964505ab32f00b70feff849671eb3ea1f01ec96fcd38402db368",
+189304
+],
+"varlik/h_hesya_e_balat_0603_golge.res": [
+"5412459256f59b5ae3dff738e9da3ea5fd38b5bf3045d323db1b1b85165d577d",
+110936
+],
+"varlik/h_hesya_e_balat_0605.res": [
+"3aa4cd1308d959ba5234f6adbb298895c2f48a8783b6bc2eb09da3f334fea36b",
+143234
+],
+"varlik/h_hesya_e_balat_0605_golge.res": [
+"c227d46f9d9a322cad88a90633d0cd856425c07c1a32b140f7f9d86b08b34c27",
+84499
+],
+"varlik/h_hesya_e_bati_0105.res": [
+"9d4ee67972f40c5ebe3484f92e0ceed217118e16112ba06137fe7fe87b7eff09",
+100967
+],
+"varlik/h_hesya_e_bati_0105_golge.res": [
+"9e406563f6ac3043833c62c7ed9dea454589d174db3234403853e5c23d845083",
+58106
+],
+"varlik/h_hesya_e_bati_0105_yaprak.res": [
+"3add8032dad1e9c86175d71c08989d27f029cc79644882ee2131e2f7f73d03c1",
+4662
+],
+"varlik/h_hesya_e_bedesten_0101.res": [
+"4feb72f1063894f6a1ae9564b1bdaa289022410d3823c66dd5065f0708ae8efc",
+143469
+],
+"varlik/h_hesya_e_bedesten_0101_golge.res": [
+"c19b27adb51a09e8c56b36de375110a0ddcdfb444362df1923662e76af558267",
+83907
+],
+"varlik/h_hesya_e_bedesten_0102.res": [
+"c2acf5a35973854fccd4f369a555d028527694bfebf571c5bc09fcca706be11d",
+177701
+],
+"varlik/h_hesya_e_bedesten_0102_golge.res": [
+"6729b76fa57f01350e7c53298d0b7dbe728999f0894d9779b825beafcfb7ecd6",
+106851
+],
+"varlik/h_hesya_e_bedesten_0201.res": [
+"fabf695fb235f81e5fef806867ed16b72f4a37fda5f87391bc45c26b7e71b34d",
+78819
+],
+"varlik/h_hesya_e_bedesten_0201_golge.res": [
+"27f4633bab2618c2008886f0377c519f6ad7266fdb813eea09851e58ff7aa412",
+42099
+],
+"varlik/h_hesya_e_bedesten_0202.res": [
+"49475119dcb478cc61d7c4919ad86dcef3b2508f7276f1881eb2e3b4e318c5a6",
+428068
+],
+"varlik/h_hesya_e_bedesten_0202_golge.res": [
+"b5da51060355be691466c6ad322497c8c7415a2f5d6f176917593cada7918598",
+224168
+],
+"varlik/h_hesya_e_carsi_0302.res": [
+"1b9f2d21ca97bb5337cd31de36b811f662e5b173c36330dbab15526f5edf21af",
+152031
+],
+"varlik/h_hesya_e_carsi_0302_golge.res": [
+"40534ef519fd430588cb244d72c8324e16be1a6d9e55e7995afe84cf6a33b1a7",
+87991
+],
+"varlik/h_hesya_e_carsi_0303.res": [
+"b768db97b7f732242cc2e94a741f249484b4350da9039da2a59be5e305628a1e",
+163868
+],
+"varlik/h_hesya_e_carsi_0303_golge.res": [
+"4af27f183d9f2ff69d4298ed13061bafd0dd48e244708c19af98bb1b13edcab0",
+89378
+],
+"varlik/h_hesya_e_carsi_0403.res": [
+"14fd350b89baa4b0a8d8edd17fd5dfafeb1eb52802ff648087136df77dca56ba",
+173891
+],
+"varlik/h_hesya_e_carsi_0403_golge.res": [
+"881519dda2d6e8a754c7851bcb367be8ff8c53a53f525358969390ac9269545d",
+94441
+],
+"varlik/h_hesya_e_cesme_0402.res": [
+"f19ab8dc5083aa8651b24da19f49a7f36d6563bb13709250269745786e224261",
+55745
+],
+"varlik/h_hesya_e_cesme_0402_golge.res": [
+"4f6faccf59776640cdd8b3a892d481fd0f1cc0d4db9185e8bcfc680c5d25af1e",
+31719
+],
+"varlik/h_hesya_e_cesme_0402_yaprak.res": [
+"b6ad7b1817a3934a43033a9ec82ac9ba3183954f0dcf63c9bb1abfdbd08db90f",
+4657
+],
+"varlik/h_hesya_e_meydan_0401.res": [
+"43abb6a6a535f3d561779e90919f1a702afa959477f46997d8101e6c1b028f3e",
+45898
+],
+"varlik/h_hesya_e_meydan_0401_golge.res": [
+"fd0e1de99617e3148af526f00a2715fe7c445754d53666563efd3f251151c234",
+26346
+],
+"varlik/h_hesya_e_meydan_0402.res": [
+"00f98de2c6fac332014846be54e9e27b0df3185e4297751318dac96d33b33bdf",
+8923
+],
+"varlik/h_hesya_e_meydan_0402_golge.res": [
+"38cabf3e4c284152111741724d026f0a13816acd8b85c75cf89552ffd6fa80e0",
+4041
+],
+"varlik/h_hesya_e_meydan_0402_yaprak.res": [
+"c8477cd8b779a6ed1ed2faaee9690db1a1f2483292a4753c39a961a52e90b7e8",
+6380
+],
+"varlik/h_hesya_e_meydan_0501.res": [
+"d908fac6df00b27510e6f04a9535b6f99d00aca3de0323b7e6dfda39bec29fa5",
+243661
+],
+"varlik/h_hesya_e_meydan_0501_golge.res": [
+"000b875db67cc0eca58300bfee52166aad694fac860878e67da2d846d179624a",
+142010
+],
+"varlik/h_hesya_e_meydan_0501_yaprak.res": [
+"ce2880729d6f8dec337a359110094c781116fb06c52cb45bc15ca9367c1de226",
+4592
+],
+"varlik/h_hesya_e_meydan_0502.res": [
+"d265c0a2f3b3d6a1dad49d6d130d196225d982810153601a62f17a1c0a7630e6",
+846219
+],
+"varlik/h_hesya_e_meydan_0502_golge.res": [
+"d2aecaf4ee87f5660f21d23223b224a686233bac4ef5e436533e231ced05354d",
+505029
+],
+"varlik/h_hesya_e_meydan_0502_yaprak.res": [
+"1ed20884f427aad86f0f82c12fbd0018d8285e82cfbef5a97a9bb3948c906123",
+4686
+],
+"varlik/h_hesya_e_meydan_0601.res": [
+"be9960d7eb11037dbe4d265492a63793911130d93a75b724bb5c7d2aebb64dfc",
+11642
+],
+"varlik/h_hesya_e_meydan_0601_golge.res": [
+"9d62c5d032d7e7500b94930729ebee13d25bb6756af785a82b9f9df657292b75",
+6030
+],
+"varlik/h_hesya_e_meydan_0601_yaprak.res": [
+"da4161c9901ed3c474cd0942889a853a2ce66ed63da139dce5c2a437393c87cf",
+10862
+],
+"varlik/h_hesya_e_meydan_0602.res": [
+"158247e9df7e7e336c29f85a09f8ae23892edb6f06772e076a9cf15ded17353d",
+110451
+],
+"varlik/h_hesya_e_meydan_0602_golge.res": [
+"ca41cc81cf83cb335b3890a631e0d218f4d17b49f45e4fd42f9a6ad5681dcfa2",
+62861
+],
+"varlik/h_hesya_e_meydan_0602_yaprak.res": [
+"57875b17d6aaaaa46555d166e45bd367fa63018b3b270380c824d0c438317482",
+7949
+],
+"varlik/h_hesya_e_rihtim_0105.res": [
+"177496db931029cef2f6ff932b94a9acc42591f29a0c9c9d6ffa11cdcb2ae612",
+5935
+],
+"varlik/h_hesya_e_rihtim_0105_golge.res": [
+"bbbb1c476f92028c27d0bff91f813679cd3023626b1a88449cdc8f57972b738a",
+2906
+],
+"varlik/h_hesya_e_rihtim_0105_yaprak.res": [
+"26c91fb54a5fe46876bf330469ffa20fd2d9d99b466691583f296dde0413c061",
+4623
+],
+"varlik/h_hesya_e_rihtim_0106.res": [
+"f19fa1c7adca2015a795a9417dc1b459e0233d01a7c2a25cd95801af732fbc2e",
+18716
+],
+"varlik/h_hesya_e_rihtim_0106_golge.res": [
+"a1e6b13153cf62e13c392077db10fb8c0a188b46cde1441887c2d6c6b7bd950a",
+12379
+],
+"varlik/h_hesya_e_rihtim_0205.res": [
+"8cdb365e218ad7595c8b8b3a4e2cdae423932a1f1201822d53998243a005d309",
+217942
+],
+"varlik/h_hesya_e_rihtim_0205_golge.res": [
+"b85244faacc1aca7acf0d72059bd4bb14b5b7b425c941c35b134daa90ab82d4d",
+116368
+],
+"varlik/h_hesya_e_rihtim_0205_yaprak.res": [
+"06267b51977a95599167eff714f8f464926c533243e6114e7b17912ac9e530fb",
+8781
+],
+"varlik/h_hesya_e_rihtim_0206.res": [
+"2cc84b88bc62e8cf36c28c647c2e743a94aa6a5b4b47d27acbbe19bf46165576",
+115337
+],
+"varlik/h_hesya_e_rihtim_0206_golge.res": [
+"16c37226488a998bbded9bd0b7a81f71307b648b6f7995a46321bc518788015d",
+68505
+],
+"varlik/h_hesya_e_rihtim_0305.res": [
+"c12648fc1eb356a5830832afe746c80c08a72a58382ba00bf9cad98f03b7d354",
+887
+],
+"varlik/h_hesya_e_rihtim_0305_golge.res": [
+"57a3a979c379200a6a1ad81585aa4ac0efb3a809b835a5b118b42799e48234a0",
+547
+],
+"varlik/h_hesya_e_rihtim_0306.res": [
+"a7c523dce3a9d48b30de844cbe51e723d076fba60a6b9cacaa4508f8fba3a7f7",
+521194
+],
+"varlik/h_hesya_e_rihtim_0306_golge.res": [
+"2a93251c3c9cc7c5e0a7d62166ede0b4934450e6854ed89185a3b505301d5812",
+300455
+],
+"varlik/h_hesya_e_rihtim_0405.res": [
+"4624be40b4d476acd99e7f8f8901f6e1a70ff6f6067ed725269ff69050c31830",
+293252
+],
+"varlik/h_hesya_e_rihtim_0405_golge.res": [
+"a375d8b35d10b4dfbe1c70624911f81ebb7bb0ffa303a67fbd0e8a2415d9d9e0",
+165131
+],
+"varlik/h_hesya_e_rihtim_0405_yaprak.res": [
+"913fea0d23040b21318365f5ebc2f4cbfd08e79c1adc09768e2fd9c426dad472",
+55047
+],
+"varlik/h_hesya_e_rihtim_0406.res": [
+"34762f389169e00aba8a9b055655d0e972b377054855a3f8d7657e7c4694559c",
+206813
+],
+"varlik/h_hesya_e_rihtim_0406_golge.res": [
+"1c006bb70a5bbe8d5c182790023b0b0e8673fc092912d4acf6d27fe1fa0fbcc8",
+118354
+],
+"varlik/h_hesya_e_rihtim_0505.res": [
+"c7d5cd42b341129a40ea895f2b8c630245ddcd74fa8c528f637c939a92871b7a",
+34711
+],
+"varlik/h_hesya_e_rihtim_0505_golge.res": [
+"de9893d1d9cbbde8e51e01a10fedb4a1fca139af2e1d7f955d4f425d6b364056",
+18879
+],
+"varlik/h_hesya_e_rihtim_0505_yaprak.res": [
+"32164946f5ac0a4fcf4b79b4f539e6b614d5a15ef93192aa62f634541e332f1a",
+8776
+],
+"varlik/h_hesya_e_rihtim_0506.res": [
+"86ffc364291cd3996a0042e4ebea92788d3a275e70d471e1a379657fcfd4bb91",
+218792
+],
+"varlik/h_hesya_e_rihtim_0506_golge.res": [
+"14bf937bd10d3e06c80a5950b719f7747df9aff60b43f661d5df08f0ae620207",
+129723
+],
+"varlik/h_hesya_e_rihtim_0605.res": [
+"d74265503b2cd85fec211fadc9c49c188164dadabed372256abbcb56b8d52b3c",
+96991
+],
+"varlik/h_hesya_e_rihtim_0605_golge.res": [
+"cf9088c86759ebd6265688efcb6355d4a4ccbe1d8b077394aaf385b28d902912",
+56057
+],
+"varlik/h_hesya_e_rihtim_0606.res": [
+"cc8038bfac6c2c0f37e5aee636e7ff92ebad5d65ece0348938d944481126fa34",
+1412
+],
+"varlik/h_hesya_e_rihtim_0606_golge.res": [
+"4f8275c7f641ca28d77ed1914942dab9ebefd70f0ce53313874696c09859e301",
+841
+],
+"varlik/h_hesya_e_sarnic_0104.res": [
+"9db1814daea66b594012a8134029054d355f9169248a941ee92e7e52dd25a9ba",
+52147
+],
+"varlik/h_hesya_e_sarnic_0104_golge.res": [
+"795b5c4114d5dce436a84b3127e538c88e82cc56b780317e3fa139087d5cffc1",
+28797
+],
+"varlik/h_hesya_e_sarnic_0204.res": [
+"823e72f665cc98074748de4ddaa48f54f3598c7b314bb6b6b03ad2b2cf9875c8",
+138301
+],
+"varlik/h_hesya_e_sarnic_0204_golge.res": [
+"0b6927e2989492b0b63997e2e7409ec4839819bba9386c36e83d51fbb7b7488d",
+78102
+],
+"varlik/h_hesya_e_sebil_0304.res": [
+"abb0946310bb95b69ba39f9e84fc55fc7c8946157dbae1ae6fb2c1d9f2c03c63",
+5975
+],
+"varlik/h_hesya_e_sebil_0304_golge.res": [
+"95b84c3e202a53202ce6d94d0a2927abceefb37f86b2b910807ceb26eac8f4c2",
+2893
+],
+"varlik/h_hesya_e_sebil_0304_yaprak.res": [
+"caf2ac5130fe7c3be68a1628cf2a2d9bc3f61a57cd69ca50bb2750be3c926d15",
+4544
+],
+"varlik/h_hesya_e_sebil_0305.res": [
+"0e34ed5603e5289bd73f9c69bcc2e1fbdd3b3988259817369135d8f8b34d35f6",
+94645
+],
+"varlik/h_hesya_e_sebil_0305_golge.res": [
+"7786121e2eea5dfb135d6bb27e94d49476dab8ca7f021184ea7bbc1400d1b6c8",
+55651
+],
+"varlik/h_hesya_e_sebil_0404.res": [
+"01d65d926214d7685dd8f37bf806a3379912f0e080d8973171be332497c23130",
+52653
+],
+"varlik/h_hesya_e_sebil_0404_golge.res": [
+"87193eaeacc9a8fb658be948ab999354301db90ca12f9329808b3399042e0617",
+28631
+],
+"varlik/h_hesya_e_sebil_0405.res": [
+"999d89fcbe8a999a0e54a5f658778437eaf41d5f9dd29d94783c2b081856d4ae",
+215298
+],
+"varlik/h_hesya_e_sebil_0405_golge.res": [
+"662ab8f27e0a3d7f4c818645198eb9c2e45ef4047c10d8d60ddf0052dd713c6e",
+106851
+],
+"varlik/h_hic.scn": [
+"f05fd639172894d75f5e0defcd4389c11de2f928e990c1db388795a4dff0b5ba",
+56061
+],
+"varlik/h_hic_bedesten_0101.res": [
+"6e528157c2d4d3684f8c3d62f0899575dbd5f57f9861a66eb88365590a9901c8",
+905612
+],
+"varlik/h_hic_bedesten_0101_golge.res": [
+"235893f2c2dd9087877a81850337f67ee2ac8fa1b75a531e154a08d52ed27d61",
+390597
+],
+"varlik/h_hic_bedesten_0102.res": [
+"65336f00d35c757b53484d7a4b9b3f0bf0ba4bd184d835fab2cb5619eba13f1e",
+1745657
+],
+"varlik/h_hic_bedesten_0102_golge.res": [
+"a965a630eee433b74b4c63cc2a7a5f6d8b3731e378889d7012db300d16e7bced",
+740969
+],
+"varlik/h_hic_bedesten_0103.res": [
+"dbffce96a96a730b7163c30748148e7bd9648b2b54c1b704e577b1380833ce51",
+98877
+],
+"varlik/h_hic_bedesten_0103_golge.res": [
+"1511b897aad3153692a332a8bd200acbed935876c7afe0fbf9a721ed1a5cb918",
+50092
+],
+"varlik/h_hic_bedesten_0201.res": [
+"a0f786f9f33a5cd29db3cd148f3afecafd7eac6cfb792ae2a3af2770b57c992a",
+1202158
+],
+"varlik/h_hic_bedesten_0201_golge.res": [
+"0f0cbde472dfd723cf08c77027fc1974e20c35ed971129f84bf8aab63f6b96c0",
+525867
+],
+"varlik/h_hic_bedesten_0202.res": [
+"15810e445027a0cd5cdbe25b9f1fe6463433050357ac1975f8e35afc90d72187",
+1207667
+],
+"varlik/h_hic_bedesten_0202_golge.res": [
+"f72a3b154e77b89577703cedc0addf18d44cd4ba484c1711ed6755d5ba254fd9",
+484612
+],
+"varlik/h_hic_bedesten_0203.res": [
+"399259e3f0b2884c1f3e66c39851d622432d38c3f37ed7f3c8438a4c83bd4d24",
+103322
+],
+"varlik/h_hic_bedesten_0203_golge.res": [
+"9c2208cb4d5eb8d47bcfbbd0e4c2c9a59a148874e7c81bd3e048ca9fd52f6dac",
+55674
+],
+"varlik/h_hic_bmerdiven_0203.res": [
+"08064d23ed356d969c68cf78082ba271789f5dfd231ac00e17d9bb31e4ee2daf",
+35273
+],
+"varlik/h_hic_bmerdiven_0203_golge.res": [
+"6f87d00f5267fd0ac836fea33e2473da93d53e8192bbae5a42fe8b37a9d6359b",
+21814
+],
+"varlik/h_hic_carsi_0302.res": [
+"87f71f2e20f9c997d4ccde0179c3176ac5bd3ee61b4368fe1ab8a8bdc25c07b8",
+1226157
+],
+"varlik/h_hic_carsi_0302_golge.res": [
+"a1b1cadb31468bb943361eddd165bdb17416e6a791b5f1a7bc2378215397747e",
+573587
+],
+"varlik/h_hic_carsi_0303.res": [
+"d1f0e16177bfe2004f14fd49d89cb767a1f2ead5463ee5b78522fd9063019d14",
+934008
+],
+"varlik/h_hic_carsi_0303_golge.res": [
+"348d437407fa570664720bd91954dab35f262fbae032dbd12abbc25adfb95838",
+425730
+],
+"varlik/h_hic_carsi_0304.res": [
+"b9271bc3acfb40d5e3e7e08f68234d3e3a3abc0d7047983150b9d6b76576b2e6",
+698903
+],
+"varlik/h_hic_carsi_0304_golge.res": [
+"282a93d1e1bd40ea6d64ffcccb990fda41f788d4994b79ac2e191af70d234b61",
+307692
+],
+"varlik/h_hic_carsi_0402.res": [
+"e7097214cbf16a1df4280124664461b63447af36c1c7d4f21099fc59cfb36ed0",
+632871
+],
+"varlik/h_hic_carsi_0402_golge.res": [
+"a59b4c7e990857a17f14adf891b60b4eab01a2358c6bbb41bd1840d4603a1efe",
+318914
+],
+"varlik/h_hic_carsi_0403.res": [
+"2a761be313c4a048bdc61863db186ced022fec229f8bac7886e78fe0a62b4003",
+1433360
+],
+"varlik/h_hic_carsi_0403_golge.res": [
+"ca6e90a9560ba01c74a8f3f45bfcb374a887f9a1a6d74ee879b78eef5095d551",
+665234
+],
+"varlik/h_hic_carsi_0404.res": [
+"be3e12113c3d8ed04a863bfa13e52e6328783c7378968610d6e0ac0ea2e615d7",
+109401
+],
+"varlik/h_hic_carsi_0404_golge.res": [
+"a14f66863f952613281a906719d8145a61ece8de1ce7fc8379b3044ee092d55a",
+61693
+],
+"varlik/h_hic_ortagecit_0304.res": [
+"4f27ef647084176db4b6603f6f3eefc0e1c6145ea79092d64074ab5cda61a48d",
+20763
+],
+"varlik/h_hic_ortagecit_0304_golge.res": [
+"b2130b1de17ed0b8712d41bee62584e90a520d38aed5e331d414262d2d302014",
+12807
+],
+"varlik/h_hic_sarnic_0103.res": [
+"0f9f331f6ccf1e260f027aef5970ba11e852281a28cbf8f5bcde066b32621a02",
+469270
+],
+"varlik/h_hic_sarnic_0103_golge.res": [
+"a56fe04cb10d3782669eba7a3ec6d574bc6d489b47e3bddf8ef0be6a70e526cf",
+171847
+],
+"varlik/h_hic_sarnic_0104.res": [
+"0ce80bebd597b735a9cb4e28a10c90388227ac6b096398d96f54ab57e3ab2f97",
+1071644
+],
+"varlik/h_hic_sarnic_0104_golge.res": [
+"41eb467b5189b7bc97883acd354950f6202df4abb6a0eee1b72d9eb42d5575a1",
+404851
+],
+"varlik/h_hic_sarnic_0203.res": [
+"de1d3d75283e49ea348f74a7b85e83b36678f72e47b1db06da7fc627583c7d72",
+847702
+],
+"varlik/h_hic_sarnic_0203_golge.res": [
+"9389db6373a2c270ebe1e4279c85ec223f530531eee6a971dd8ed07b0d1c6996",
+326090
+],
+"varlik/h_hic_sarnic_0204.res": [
+"e59e0d21125627f0a21d289ad719a6f77f2b8ce941cb2b2226b9d9e60cec61f9",
+2156042
+],
+"varlik/h_hic_sarnic_0204_golge.res": [
+"1f107a4523e24578f66c401cfbf1e4ddf71e96579dccce72a3c14403b682957c",
+902583
+],
+"varlik/h_hic_sarnic_0303.res": [
+"1c1f613d89ffc2abd330dfe5bdf48b2899682dfde117a54a179b8a5f980d531a",
+85150
+],
+"varlik/h_hic_sarnic_0303_golge.res": [
+"7f3d1837d5427ffd658b14cb96fe0887334144db200439e3118f1b8cce1e34ae",
+28294
+],
+"varlik/h_hic_sarnic_0304.res": [
+"01e74aac1c7ff368da670e57e80c283b6cec36defc3ffe0f4250f0af22d243bb",
+219179
+],
+"varlik/h_hic_sarnic_0304_golge.res": [
+"3040807a367947fb0063207cdc17160b96845008b99abad801b49c0159d91e67",
+74856
+],
+"varlik/h_hic_yankapi_0202.res": [
+"00e165b6c751c2738737f6d1e21b024bad4582efd8b87bb4f3d4be6933f78e39",
+31264
+],
+"varlik/h_hic_yankapi_0202_golge.res": [
+"597e41f451ec185b5e4b3b5475842e4f005f2ef491bb036dec70b2dc41fbdee7",
+11073
+],
+"varlik/h_hic_yankapi_0302.res": [
+"fe0b0f740467833ac71bec1e0fae5dcf083b31c4827e26b14ff42a5f91465e11",
+157181
+],
+"varlik/h_hic_yankapi_0302_golge.res": [
+"a9b896fed1794243f415b49eec9750395a5cdb8751a225514fc2b50f0f83c41f",
+66568
+],
+"varlik/h_hufuk.scn": [
+"ab5363f956ada0a68a2edea4684c8e6e62f47be78a6d3ac3c6c2b50aaa3d0a79",
+670
+],
+"varlik/h_hufuk_camiler.res": [
+"9869143911d86c12958d4ce33d23f38cfecf855b8c0fb4aaf99530d5ac94f6a4",
+2431412
+],
+"varlik/h_hufuk_deniz.res": [
+"41e59c71ad8f948b4dcc71b7df335296cf739c1538be67e073387d908c421412",
+451
+],
+"varlik/h_hufuk_kara.res": [
+"551aa801a709148d684c1953e3b1f3929aa4ea1f7c86675a2bc03edcec629be9",
+129927
+],
+"varlik/h_hufuk_karsi.res": [
+"682c371373a94ae46b2e34205eda1430558610d207c66ba7cfb59e8b67abbfc6",
+142390
+],
+"varlik/h_hufuk_karsiagac.res": [
+"fe1d893a583b3196ba4834e118fbe3fb91db8cd397155a7a0f0ecb20a58c946f",
+233236
+],
+"varlik/h_hufuk_karsiev.res": [
+"ae78657a435df9f2bd6f7413a7706b7b2597fb260e322d5e06fa4517b27c7af6",
+1407455
+],
+"varlik/h_hufuk_kopru.res": [
+"877cc1884e18a23b98e21f38d1cca77e5634de9f449be51f6a6ca483e979a8b6",
+85328
+],
+"varlik/h_hufuk_sirt0.res": [
+"f174f6254f06a36277b95147af7d97e5f791e4510250016b20359b8235b0bfbc",
+514346
+],
+"varlik/h_hufuk_sirt1.res": [
+"20295aee9384dec36887c51487b3562d7820f3960f18d911dc69ba3dbeedce87",
+146836
+],
+"varlik/h_hufuk_sirt2.res": [
+"0bde76dc0c3fe70bcd34c4852f7f0201fc1f121450ecf9c1575b59cef0c5d06c",
+615934
+],
+"varlik/h_hufuk_vapur.res": [
+"7403f0213912621731d66b82f7c37fff5ddea3082f2964fa4931aaaf00f26dbf",
+553201
+],
+"varlik/h_hyapi.scn": [
+"ed372efa62323789a86fa2cab6b5e5fe0cfd39ce431750919299e925a9c2ce63",
+78898
+],
+"varlik/h_hyapi_balat_0502.res": [
+"17b88353e08b9a15114e2b224e4659b765d9361ca574f9baf649af8017ddd5a6",
+18800
+],
+"varlik/h_hyapi_balat_0502_golge.res": [
+"504b06937f1677eb1fe4cf62c35ba2a2a8cff0f6cd9ddfd4622dec4fadcbff3a",
+9580
+],
+"varlik/h_hyapi_balat_0502_yaprak.res": [
+"fddfaf913c539faa2e67959db3fe34e53277f3c0f6cc12070ab1b2445529860e",
+1015
+],
+"varlik/h_hyapi_balat_0503.res": [
+"052710ae7e80411dc2504dd5840375f08d51605487d98a208a330f5ec625965b",
+148843
+],
+"varlik/h_hyapi_balat_0503_golge.res": [
+"78ff4fa71cac229a636ab6c2591dc88cc4ea04f8137f153da1c8f579c04af8ca",
+76213
+],
+"varlik/h_hyapi_balat_0503_yaprak.res": [
+"4e5ac47d90b30b7e8785a4d9c8115568517b83889589fec93738ddc9c321fbcc",
+2804
+],
+"varlik/h_hyapi_balat_0504.res": [
+"8df91f6489ed5d044b8125a15de41a3ac2023df254112d826bb39cea019b3c4f",
+169693
+],
+"varlik/h_hyapi_balat_0504_golge.res": [
+"e002ac63ca89708f5d2da9871379751bddd347a561b7da2635465cdf85c687c8",
+82686
+],
+"varlik/h_hyapi_balat_0504_yaprak.res": [
+"91d13ec64f25a75903bac128d723f6b2525b0057fea0bffb7cee0c6c7c4b8a40",
+4870
+],
+"varlik/h_hyapi_balat_0505.res": [
+"cb63439d2943960430c1342acc3e1ce12d1d9a4239bf6fd9394efe7b6ce179df",
+77735
+],
+"varlik/h_hyapi_balat_0505_golge.res": [
+"9b887edf3dc52fc1f759c79d022b9ae280ef9832096b38c35f6739cd96035697",
+38712
+],
+"varlik/h_hyapi_balat_0505_yaprak.res": [
+"5bebada57dd6d5fe67c4327f35dcfbad7c97d777109d9c1a491c368d204c7abe",
+2861
+],
+"varlik/h_hyapi_balat_0602.res": [
+"ed392e9898348d937a2612bb3cf648b4e910b5d6eddca2a5d19c5cc146c4ebbc",
+104157
+],
+"varlik/h_hyapi_balat_0602_golge.res": [
+"da52ceea94af9c4a2f4bd9457c3921a5e669423ff6ec9c0a6840157cf9232c1b",
+55054
+],
+"varlik/h_hyapi_balat_0602_yaprak.res": [
+"77f39e3a48dc55c8190bea87983bb4e2112cfdc17ace82a05ef4e7f48214a1ea",
+4214
+],
+"varlik/h_hyapi_balat_0603.res": [
+"020a141995fedf558de464c5632378e75364f7463b99c737e9ba84dd6a800341",
+918531
+],
+"varlik/h_hyapi_balat_0603_golge.res": [
+"fc3ea33b156e6cb4dc8a4051593547c6ea94dc959e7ffce124f16c9cc1ee7fa1",
+487881
+],
+"varlik/h_hyapi_balat_0603_yaprak.res": [
+"0f4563a00b00169a3b3bccf6eec1391e8155a85e1978cedce5c6cc69b8e6d8b2",
+31235
+],
+"varlik/h_hyapi_balat_0604.res": [
+"eb9066d7b3893f6379de286ee01f22af5ae40c6bd76d02710974d8a10d36fea9",
+851558
+],
+"varlik/h_hyapi_balat_0604_golge.res": [
+"d300bdf7dbcd38f9ac81114f0e2a91291229b6d30d34e60d45827dab0268d4af",
+441825
+],
+"varlik/h_hyapi_balat_0604_yaprak.res": [
+"308da2a6aa31a1a22be8a6cda6cdf4fd233ede4645af274963416cb211de1431",
+45699
+],
+"varlik/h_hyapi_balat_0605.res": [
+"f959a38b12316f2efc6157455d5ae2ca00c9bc44d106a0253937d24995cef3a8",
+581977
+],
+"varlik/h_hyapi_balat_0605_golge.res": [
+"b786dcccc9e7768000ea6ff4a09d3d2a1e43deba92d8bae2811ce01ae676b1b4",
+302096
+],
+"varlik/h_hyapi_balat_0605_yaprak.res": [
+"fb0516b9831965619836c8cb5ab475c2499c7e6dcdb611d0369dd0b91287e5f4",
+27268
+],
+"varlik/h_hyapi_balat_0702.res": [
+"5b1fd027fef33c5b299916024915c86d9a7c137a632fe043c3a104f38fd71864",
+851
+],
+"varlik/h_hyapi_balat_0702_golge.res": [
+"d81d24960bc5ced76e5353df3db989481b4fc20f60f431e32c1d67b957bf7961",
+547
+],
+"varlik/h_hyapi_balat_0703.res": [
+"190f7d02341164c0c8ec16f0b38b746f0e7a97329e9d3922d11e0579dec6243a",
+2067
+],
+"varlik/h_hyapi_balat_0703_golge.res": [
+"d2f4a63439cbcdd04bef87d02643291b6f4b35aa2a6fc8e6c72bc5b1dc8425d0",
+1083
+],
+"varlik/h_hyapi_balat_0704.res": [
+"ae53bddf365edfb13dfe6faa9413f3a5a71ddaf1bea6a9f33e87f4c57bf64c28",
+3313
+],
+"varlik/h_hyapi_balat_0704_golge.res": [
+"9f7c70ea64be292fabde680d2c031f713f608491f63c86fdf850890d07583dbc",
+1524
+],
+"varlik/h_hyapi_balat_0705.res": [
+"d3bdc876716335ebc570ac7f75fcfa868a0b7b411fdc40450d90503cf382046b",
+1316
+],
+"varlik/h_hyapi_balat_0705_golge.res": [
+"387f1e3db6f44aaddc72b991f6be461e8f0c9650c0a918777de5fe6dc35f338b",
+793
+],
+"varlik/h_hyapi_meydan_0400.res": [
+"c14906865686fe1a88d6ab2e00ef8c65637bc4b0fad6665b7d49aaaa1bc0cd49",
+986
+],
+"varlik/h_hyapi_meydan_0400_golge.res": [
+"babd46c74a3b2cc7f38a73b21cb6c3cc264d34764aad731c80200c90ea3c9173",
+660
+],
+"varlik/h_hyapi_meydan_0401.res": [
+"95b73df1c5ee29fea3c54267ecf1592e7cd5a7fbac50d4975b7685a7b2f108b3",
+191760
+],
+"varlik/h_hyapi_meydan_0401_golge.res": [
+"ff0f97798fe7218637314d2916b1cf1f678d85e021da3e253fcd2cab40a2499c",
+94565
+],
+"varlik/h_hyapi_meydan_0401_yaprak.res": [
+"9692c5cbcc181877e274dd7c1f176d1a9944bac2d9562467f5768d3e0ea8bc93",
+4418
+],
+"varlik/h_hyapi_meydan_0402.res": [
+"7f9348167eef826338ceb7b56bb92b90c52cc0bfa2ee86ecbbb95f3fdfb80198",
+219046
+],
+"varlik/h_hyapi_meydan_0402_golge.res": [
+"b489ad1ec161b3ac1ca5ca71c1e69bf1f192248c2e1e264873432069459d8ed0",
+111309
+],
+"varlik/h_hyapi_meydan_0402_yaprak.res": [
+"943312bc09df38868d26662f132c90a81a90236aa8dbe495bdb2749892876c6c",
+879
+],
+"varlik/h_hyapi_meydan_0403.res": [
+"7228e562ff34108163d0724d8c84cfcd3f2b911f7f1e72aa691571a8d9c54ff3",
+1304
+],
+"varlik/h_hyapi_meydan_0403_golge.res": [
+"079b18b710ace40813cd10bc810720980706717f56b6395e5aa90821b6dd9650",
+803
+],
+"varlik/h_hyapi_meydan_0500.res": [
+"92c9423bc8132de320bbbd39958ee14bee7a0e1cd24bdbd0cb89aba6c3966986",
+5243
+],
+"varlik/h_hyapi_meydan_0500_golge.res": [
+"9fc78df77edc680c4c66a442fabe2f88d6f6ef5f059232d4f266cbac29b8ae8e",
+2565
+],
+"varlik/h_hyapi_meydan_0501.res": [
+"f10ade063d2403c981fd376e9aed72aee1e38083d157e19da5ed02434b2194af",
+881200
+],
+"varlik/h_hyapi_meydan_0501_golge.res": [
+"9791d093b92cbfe8855c57d11ad5cc8849c04b9c39564c27ddfa415e70cbcc58",
+421721
+],
+"varlik/h_hyapi_meydan_0501_yaprak.res": [
+"aaf28d77165197eb491c29b8b89b2d9a2c0ac774b87a414da4d27fa0968576fb",
+8423
+],
+"varlik/h_hyapi_meydan_0502.res": [
+"39fddb79cb14b99a050bc9718117284cb8460c1e043298fc2ad2f7a1317a9f2a",
+657742
+],
+"varlik/h_hyapi_meydan_0502_golge.res": [
+"0c289859ba245bfaea7356ff4fe78bbbfa323dfc45c03217ca11edfbecb87eb5",
+330576
+],
+"varlik/h_hyapi_meydan_0502_yaprak.res": [
+"535a2094829c21e68e38339698fb033141b953664dbe0a35d639eff76fd1babd",
+27648
+],
+"varlik/h_hyapi_meydan_0503.res": [
+"f385de3173cf4cccd831ca7122faada5fb996b560d89e24a3c5e066b17c90088",
+16648
+],
+"varlik/h_hyapi_meydan_0503_golge.res": [
+"bb43abc9f7cb46345041adf4ccaf6308f20ef35bad07f03b6c4d77f398e82217",
+9453
+],
+"varlik/h_hyapi_meydan_0600.res": [
+"a379ab062885704285cc861c6c9aef667e1c87411876f3866a2f7cc69c1a525d",
+1732
+],
+"varlik/h_hyapi_meydan_0600_golge.res": [
+"72f2ec00038d632b5fdaaa368f9ee1f473844da3f1f10ce31008c48bb5aaeabc",
+999
+],
+"varlik/h_hyapi_meydan_0601.res": [
+"26f6826baff802c3cd5f666abb5a99226e79d9dd54b1e24e7afa49a70fec7f74",
+1322303
+],
+"varlik/h_hyapi_meydan_0601_golge.res": [
+"ffecefd015abf2d01eaa7cab326912cca0cb8a7b5a059cfea20f355053c12464",
+651745
+],
+"varlik/h_hyapi_meydan_0601_yaprak.res": [
+"d61cc301e5eb941e9875ec7a399791c12b8dd31e66dd80daa52f7dad46c72906",
+15099
+],
+"varlik/h_hyapi_meydan_0602.res": [
+"83388ace999447133827a5fc6fd54162402c583a919f081a04dae8810fdf1b6f",
+772046
+],
+"varlik/h_hyapi_meydan_0602_golge.res": [
+"449363d4fe429e505f73f21c0d8025452fd1e574273df04ba3574d12ce7d790e",
+381012
+],
+"varlik/h_hyapi_meydan_0602_yaprak.res": [
+"1879722d8c3d9e367fdb31dc77014d29130b5e0a683e08b593c70db1df2d9c3f",
+14265
+],
+"varlik/h_hyapi_meydan_0603.res": [
+"81d0ac70a97aefd8636628c43618e16ad359376e1eef5cb14b97c7e1f1c7dc31",
+937
+],
+"varlik/h_hyapi_meydan_0603_golge.res": [
+"8abaf080a0a633edb1d2a516326f62d973c6171d12dfcb37a6d0260cb9dd2ef7",
+624
+],
+"varlik/h_hyapi_meydan_0701.res": [
+"6ee17f971b59e7c3e25b71b05fb1d0840cac95509c5d79e42bb73c60604c37e7",
+1314
+],
+"varlik/h_hyapi_meydan_0701_golge.res": [
+"423abafd62d8bac693caa3eab271e8cfe44b7f9b24adebec9377124f0f631539",
+848
+],
+"varlik/h_hyapi_meydan_0702.res": [
+"b1c4a41d51706ddd948b888dfc0b763bfd9a2d5636bce70c71d3fea4c5370ee9",
+2651
+],
+"varlik/h_hyapi_meydan_0702_golge.res": [
+"18b69752ea07a48477555391534b4a44237c9ebedf8e915c12162052578d93ba",
+1452
 ],
 "varlik/h_kesya.scn": [
 "e017d7da4c620da835b9450b1b56c0ff8d193528d90b4c73caee6dc59beb00fa",
@@ -11083,6 +12635,10 @@
 "a6e49ff4ff66a69bfad549ecf117893e9fcd88470d4047bf1ae1c4ad667314df",
 178338
 ],
+"varlik/h_yol_halic.res": [
+"eb4d76c668332b00ed7ad864d8ecbfb585e826360574e459ac460f643d09f8c6",
+180759
+],
 "varlik/h_yol_kampus.res": [
 "0340620afef7baf30de9060b046f75dc1e609bb40e97e224973fcd6d961fd043",
 245360
@@ -12227,6 +13783,10 @@
 "3ac119da40ed9404f16d32a792d9cbf22ba2a434a4defecfaf7eab4d1f780cf9",
 24200
 ],
+"veri/d_halic.bin": [
+"cd25b9423fac9253ae59b9a0714a8b9b9348c4f119b99215de27622c953918cd",
+105358
+],
 "veri/d_kampus.bin": [
 "ea71dc8aabc8ee80da1b1ce8c855b0004ef6b1429ea6ff3cb288d4df7aeb545b",
 70926
@@ -12248,12 +13808,16 @@
 524288
 ],
 "veri/h_malzeme.json": [
-"251ecab22261a3e5a8746f8ab12852a296a78b7be1a46f9318de33c8bb436229",
-17861
+"dc08e1edae5e65a817f4023f60f25fc20ddc50735f8d0db1713c4823676cff96",
+25056
 ],
 "veri/kasa.json": [
 "054cfcc89745e5698330eb8eb9616b7546328f817d338eec198dc36603200833",
 2472
+],
+"veri/kasa_halic.json": [
+"f5c3504f84581b96ba7ddde374ae0beeb06b4f5a34ba27c0f5bf97b08b26bddf",
+2642
 ],
 "veri/kasa_kampus.json": [
 "035e28ee41f5d7866960527a2fbf009bf51bbded971bedb3475a70ea861c3a88",
@@ -12262,6 +13826,10 @@
 "veri/kuslar.json": [
 "2cc04b614f813af9fc3fea9e98a1bc6049099a973f0331c713738d105648c438",
 15564
+],
+"veri/kuslar_halic.json": [
+"b474f6c1f845d8074136214e3a726c93e16b3b2e639ef58dfb43e26e37dd0736",
+10911
 ],
 "veri/kuslar_kampus.json": [
 "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -12274,6 +13842,10 @@
 "veri/radar.json": [
 "7f778b794560a9dd89bb2c6ee48b5c700a073b509ce732ac6996de896fdce8ed",
 35
+],
+"veri/radar_halic.json": [
+"4c1a69070a4b55cd3629b977f877bbbdda9dae0af8a82d284e85c61f0fd8a5a0",
+34
 ],
 "veri/radar_kampus.json": [
 "e41f5ef3fa3602e4466aec8426d1fac6c0f5aa9798e4bf7f165a6d268d706f85",

@@ -37,7 +37,7 @@ def meydan(S):
     evIst(S, (51, 3.5), (57.4, 3.5), Y, 'kesme', k4, alt=[(3.2, 2.7, 'kepenk')], yay=.2, tac='kilit', sacak='silme', trim='tas', dogr='yesil', tab=7, tente_='tente2', tepe=(None, Y + 10.0)); evIst(S, (57.4, 3.5), (63.2, 3.5), Y, 'blkrem', kapi_=1.4, cum=(3.6, 2.6, .8, 1, 2), kapir='kapi', tepe=(Y + 13, Y + 13)); evIst(S, (63.2, 3.5), (74, 3.5), Y, 'blgri', k4, kapi_=5.4, n=5, sacak='silme', yay=.0, tepe=(Y + 10, None), kapir='kapi')
     evIst(S, (74, 3.5), (74, 14.), Y, 'kaba', k4, kapi_=8.9, n=5, sacak='silme', yay=.2, tac='kilit', trim='tas', dogr='kapi', tepe=(None, Y + 10)); evIst(S, (74, 14.), (74, 24), Y, 'blhardal', kapi_=1.5, cum=(5., 2.8, .8, 1, 2), n=4, tepe=(Y + 13, None))
     evIst(S, (65, 24), (58.2, 24), Y, 'blkrem', k4, alt=[(1.9, 2.3, 'kepenk'), (4.9, 2.3, 'ahsap')], n=3, sacak='silme', tab=6, tente_='tente1', tepe=(None, Y + 10)); evIst(S, (58.2, 24), (51, 24), Y, 'blturkuaz', kapi_=5.6, cum=(3.4, 2.8, .8, 1, 2), kapir='kapi', tepe=(Y + 13, None))
-    evIst(S, (51, 24), (51, 23), Y, 'kesme', kapi_=None, n=1, sacak='silme', bant=False, kose_=False); evIst(S, (51, 18), (51, 9.6), Y, 'blgri', k4, alt=[(2.2, 2.6, 'kepenk'), (6., 2.6, 'ahsap')], n=4, sacak='silme', tab=12, tente_='tente3', trim='tas'); evIst(S, (51, 6), (51, 3.5), Y, 'kesme', kapi_=None, n=1, sacak='silme', bant=False)
+    evIst(S, (51, 24), (51, 23), Y, 'kesme', kapi_=None, n=1, der=3., sacak='silme', bant=False, kose_=False); evIst(S, (51, 18), (51, 9.6), Y, 'blgri', k4, der=3.2, alt=[(2.2, 2.6, 'kepenk'), (6., 2.6, 'ahsap')], n=4, sacak='silme', tab=12, tente_='tente3', trim='tas'); evIst(S, (51, 6), (51, 3.5), Y, 'kesme', kapi_=None, n=1, der=3., sacak='silme', bant=False)
     # zemin: kule çevresinde ışınsal kuşaklar, dışında arnavut kaldırımı ve düz taş çizgiler
     ic = d.buffer(8.6 / np.cos(np.pi / 24), 6); D_ = affinity.scale(p.difference(ic), 1, -1, origin=(0, 0)); duzlem(S, 'arnavut', yatay([0, Y - .005, 0]), D_, 0, .8)
     for a, b, m in ((5.0, 6.1, ('andezit',)), (6.1, 6.45, ('bazalt',)), (6.45, 7.7, ('andezit', 'granitk')), (7.7, 8.05, ('bazalt',)), (8.05, 8.6, ('andezit',))): halkaDoseme(S, *KULE, Y, a, min(b, 9.), 24, 2 if b < 7 else 3, np.pi / 24, m)
@@ -46,13 +46,23 @@ def meydan(S):
     from esya import lambaDirek, bank
     for x, z in ((59.2, 18.9), (61.6, 5.6), (72.2, 21.6)): lambaDirek(S, x, z, Y)
     bank(S, 63.4, 21.2, Y, 180); saksiBitki(S, 64.4, 23.4, Y, .3, .5, 'begonvil', .8); saksiBitki(S, 58.3, 23.4, Y, .3, .5, 'sarmasik', .7)
+def govdeler(S):
+    """kapalı yerlerin üstü: gölge kabuğu ve çatılar"""
+    S.bolge = 'dam'
+    for (x0, z0, x1, z1), a, b in (((33.6, 13.5, 42.0, 42.8), Y + 5.6, Y + 8.7), ((3.2, 5.2, 24.8, 26.8), Y + 9.4, Y + 9.8), ((12.6, 26.3, 16.9, 34.7), Y + 3.9, 9.), ((5.4, 34.5, 27.4, 50.3), 4.9, 9.6), ((27.2, 42.6, 33.7, 46.2), 3.75, 9.), ((24.4, 20.9, 33.8, 24.6), Y + 3.7, 9.), ((24.3, 6., 27.2, 9.6), Y + 3.75, 8.6), ((47.3, 6., 50.6, 9.6), Y + 3.75, 8.6), ((35.9, 12.3, 40.1, 13.7), Y + 4.45, 9.2)):
+        p = box(x0, z0, x1, z1)
+        if x0 == 33.6: p = p.difference(unary_union([box(37.1, 14. + i * 3.5 + .8, 38.9, 14. + i * 3.5 + 2.7) for i in (0, 2, 4, 6)]))
+        golge(S, p, a, b, 0)
+        for q in parca(p): duzlem(S, 'golge', Cerceve([0, a, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]), q, 0, 0, yog=.02); duzlem(S, 'cati', yatay([0, b + .02, 0]), affinity.scale(q, 1, -1, origin=(0, 0)), 0, 2.5, yog=.06)
 def P_(ad):
-    import halic_dis as d
-    return dict(hyapi=[balat, meydan], hic=[carsi, bedesten, sarnic, yanKapi], hdis=[d.avlu, d.baglar, d.cesmeSok, d.kapiMeydan, d.bati, d.rihtim])[ad]
-PARCA = ('hyapi', 'hic', 'hdis')
+    import halic_dis as d, halic_esya as e
+    return dict(hyapi=[balat, meydan], hic=[carsi, bedesten, sarnic, yanKapi], hdis=[d.avlu, d.baglar, d.cesmeSok, d.kapiMeydan, d.bati, d.rihtim, govdeler], hesya=e.HEPSI)[ad]
+PARCA = ('hyapi', 'hic', 'hdis', 'hesya')
 if __name__ == '__main__':
     from aktar import *
+    import mermikati, os
     for ad in sys.argv[1:] or PARCA:
         t = time.time(); S = Sahne(31)
         for f in P_(ad): a = time.time(); f(S); print('  %s %.1f' % (f.__name__, time.time() - a), flush=True)
+        if ad == 'hesya': mermikati.ekle(S, [pickle.load(open(f'/tmp/C_{q}.pkl', 'rb'))['kati'] for q in PARCA[:3] if os.path.exists(f'/tmp/C_{q}.pkl')])
         D = birles(S); boya(D); [d['c'].__setitem__((slice(None), 0), d['c'][:, 0] * .5) for d in D.values()]; D = bolumle(D); pickle.dump(D, open(f'/tmp/D_{ad}.pkl', 'wb')); pickle.dump(dict(delik=S.delik, cepheler=S.cepheler, isik=S.isik, nesne=S.nesne, kati=S.kati, kasa=S.kasa), open(f'/tmp/C_{ad}.pkl', 'wb')); print('%s %.1f sn, %d üçgen' % (ad, time.time() - t, sum(len(d['t']) for d in D.values())))

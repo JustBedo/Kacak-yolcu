@@ -6,7 +6,7 @@ BU = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [BU + '/..', BU 
 import aktar
 from oyuna import yaz, OYUN
 from malzemeler import MAL, ort
-HARITA = os.environ.get('HARITA', 'tashan'); EK = '' if HARITA == 'tashan' else '_' + HARITA; PARCA = ('han', 'sokak', 'esya') if not EK else ('kyapi', 'kesya'); G = f'/tmp/isik{EK}/'; DON = 71.8; GUNES = 3.4; EN = 4096; GOK = 2.0; SOL = .35 # gök ışığı çarpanı (gölgeler kararmasın), sekmede renk solması
+HARITA = os.environ.get('HARITA', 'tashan'); EK = '' if HARITA == 'tashan' else '_' + HARITA; PARCA = dict(tashan=('han', 'sokak', 'esya'), kampus=('kyapi', 'kesya'), halic=('hyapi', 'hic', 'hdis', 'hesya'))[HARITA]; G = f'/tmp/isik{EK}/'; DON = 71.8; GUNES = 3.4; EN = 4096; GOK = 2.0; SOL = .35 # gök ışığı çarpanı (gölgeler kararmasın), sekmede renk solması
 class Kap: pass
 def yukle(): return {a: pickle.load(open(f'/tmp/D_{a}.pkl', 'rb')) for a in PARCA}
 def yerlestir(yog=14.):
@@ -58,6 +58,7 @@ def kartlar(D):
             if m == 'yaprak': _, i = np.unique(d['h'], return_inverse=True); i = i.reshape(-1); n = np.bincount(i); K.append(np.stack([np.bincount(i, d['p'][:, e]) / n for e in range(3)], 1))
     return np.concatenate(K).astype('f4')
 def sonda_eksen():
+    if HARITA == 'halic': return np.arange(3., 75., 1.5), np.array([-1.5, -.5, .35, 1.4, 2.7, 3.9, 5.2, 7., 10., 15.]), np.arange(-1.5, 71.5, 1.5)
     if EK: return np.arange(3., 82., 1.5), np.array([.25, 1.1, 2.3, 3.4, 5., 7., 10., 15.]), np.arange(2., 75., 1.5)
     return np.arange(2., 74.1, 1.5), np.array([.25, 1.1, 2.1, 3.2, 4.6, 6.5, 9., 13.]), np.arange(.8, 68.1, 1.5)
 import numba as nb
