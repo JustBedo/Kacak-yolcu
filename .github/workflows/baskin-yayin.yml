@@ -1,7 +1,7 @@
 # Baskın'ın indirme dosyaları (sürüm 3).
 # "baskin-3" etiketli yayın sayfasını depo sahibi açar (Releases > Publish release). Sayfa açılınca bu iş çalışır:
 # denenmiş kurulum programını "baskin-paket" dalındaki parçalardan birleştirir, sağlamasını denetler, içinden zip'i de yapar,
-# ikisini yeni sayfaya ekler ve eski "baskin" sayfasındaki dosyaları da yenileriyle değiştirir (paylaşılmış linkler ve oyunun içindeki düğme orayı açar).
+# ikisini yeni sayfaya ekler ve eski "baskin" sayfasındaki dosyaları ve yazıyı da yenileriyle değiştirir (paylaşılmış linkler ve oyunun içindeki düğme orayı açar).
 name: Baskın indirme dosyaları
 on:
   release:
@@ -37,3 +37,4 @@ jobs:
         run: |
           gh release upload baskin-3 BaskinKur.exe Baskin.zip --clobber --repo "$GITHUB_REPOSITORY"
           gh release upload baskin BaskinKur.exe Baskin.zip --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit baskin --notes-file paket/YAYIN.md --repo "$GITHUB_REPOSITORY"

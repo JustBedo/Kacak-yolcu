@@ -55,7 +55,7 @@ var _urken := Vector3.ZERO
 var _kork := -99.0
 var _onceki := {}
 var _goz := 0.0
-var _kirp := 2.0
+var _kirp := randf_range(3, 8)
 var _sesle := 0.0
 var isk := Skeleton3D.new()
 var _gm: ShaderMaterial
@@ -87,8 +87,8 @@ static func govde(p: Array, toh: float, ust: Node3D) -> ShaderMaterial: # iskele
 		var m := ShaderMaterial.new(); m.shader = Depo.al("res://golge/%s.gdshader" % a); mz.append(m)
 		for i in 4: m.set_shader_parameter(["taban", "cizgi", "alt", "yama"][i], p[i])
 		m.set_shader_parameter("cizgili", p[4]); m.set_shader_parameter("beyaz", p[5]); m.set_shader_parameter("yamali", p[6]); m.set_shader_parameter("burun", p[7]); m.set_shader_parameter("tohum", toh)
-	var g := ShaderMaterial.new(); g.shader = Depo.al("res://golge/kedi_goz.gdshader"); g.set_shader_parameter("iris", p[8]); g.set_shader_parameter("kapak_renk", (p[0] as Color).darkened(.35))
-	var b := StandardMaterial3D.new(); b.albedo_color = Color(.86, .84, .80); b.roughness = .5; b.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var g := ShaderMaterial.new(); g.shader = Depo.al("res://golge/kedi_goz.gdshader"); g.set_shader_parameter("iris", p[8]); g.set_shader_parameter("kapak_renk", (p[0] as Color).darkened(.52))
+	var b := StandardMaterial3D.new(); b.albedo_color = Color(.86, .84, .80); b.roughness = .5; b.cull_mode = BaseMaterial3D.CULL_DISABLED; b.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; b.distance_fade_min_distance = 2.4; b.distance_fade_max_distance = .9 # uzakta bıyık kırpışmasın
 	for q in [["kedi_govde", [mz[0], g]], ["kedi_tuy", [mz[1], b]]]:
 		var o := MeshInstance3D.new(); o.mesh = Depo.al("res://varlik/%s.res" % q[0]); o.layers = Efekt.KISI_K; o.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC; o.name = q[0]; o.extra_cull_margin = .4
 		for i in 2: o.set_surface_override_material(i, q[1][i])

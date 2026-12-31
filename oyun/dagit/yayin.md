@@ -1,5 +1,10 @@
 Taşhan ve Haliç haritalarında beşe beş bomba modu. Tek başına botlarla ya da arkadaşlarınla oynanır. Hesap açmak gerekmez.
 
+**Sürüm 3 ile gelenler**
+- Yeni harita Haliç: kule meydanı ve tramvay, Kapalıçarşı, bedesten, sarnıç, şadırvanlı avlu, Karaköy rıhtımı, karşı kıyıda İstanbul.
+- Sokak kedileri: dolaşır, uyur, silah sesinden kaçarlar.
+- Eski sürümle yeni sürüm aynı odada oynayamaz, herkes yenisini kurmalı.
+
 **İndir**
 - **BaskinKur.exe**: kurulum programı. Çift tıkla, İleri düğmesiyle ilerle, oyunu masaüstündeki simgeden aç.
 - **Baskin.zip**: kurulum istemeyenler için. Sağ tıkla, "Tümünü ayıkla" de, açılan klasördeki Baskin.exe dosyasını aç.

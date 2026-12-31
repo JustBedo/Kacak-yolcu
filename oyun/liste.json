@@ -95,10 +95,6 @@
 "a827c5f87c8a9f2a1ff8e69c45edd4ce7629331af4109a5e6295cb1899965b57",
 820
 ],
-"araclar/malzeme_say.gd": [
-"a909bb9ab573d0a118b9ad382d85ccde3cc5b959586334c89a57628de885f811",
-527
-],
 "araclar/paketle.ps1": [
 "39b3191dadee7927da5f26b54fba25d2b14c7834c8dbd5eba0f6ce159819778b",
 2444
@@ -139,6 +135,14 @@
 "d70282bf294f3b3ba09ba4dec33a80f1cca974c8672a46821dc23d0de760dae1",
 121013
 ],
+"dagit/sayfa/halic-meydan.jpg": [
+"6e1cc09c510c33df44a9382d477444366d90bc366180ea6e6add7e82d7d1c0e2",
+147607
+],
+"dagit/sayfa/halic-rihtim.jpg": [
+"97ca8fd055e675faac65cb3695f0f4fb5a476ef0cb3a7551f5d2c145c4fc27bf",
+149710
+],
 "dagit/sayfa/index.html": [
 "e4ba17340805e295a768fca99d35e0446404fd2f164670893ebca5a5c9f1e4da",
 6691
@@ -164,8 +168,8 @@
 219964
 ],
 "dagit/yayin.md": [
-"923d818254dd6e147e96dd5f12c17f9c1f722a97d0f1e257cd164ed6c3b22e91",
-965
+"9ebfb90f34b4e991d1703c2dc989f18e59ad4310908091829071507b4ec1099b",
+1287
 ],
 "deneme/acilis.gd": [
 "8987f46250741bfe51862257b558d5e2739040cefa765dd688cad1bb090eec92",
@@ -3211,6 +3215,14 @@
 "a2eae90f86f9fab450afe3072608f4b2e8bd2950bc3c6ed04781b0fd6af23b1c",
 1036
 ],
+"doku/yukle_0_halic.jpg": [
+"edc6fe0b5771d1d921ade967262c83fb37c710faaaf88e0665f78f069de77fde",
+554860
+],
+"doku/yukle_0_halic.jpg.import": [
+"c590da01e94835c1b123e7921e2d2530f705b61c5543f018264a208eff87f113",
+1054
+],
 "doku/yukle_1.jpg": [
 "53cb9b6441772e041223084c91f503e93fc92d78fafddbd7e72ff388bfbfaf26",
 725321
@@ -3219,6 +3231,14 @@
 "b02a526e451e45fbf903e4f08a75658c9bb6421a80eee82be528382058d4693d",
 1036
 ],
+"doku/yukle_1_halic.jpg": [
+"2a7c820741a85e7edffc4952fe42f9dcd30f8504ac05c54cac331c63a5276fcc",
+533310
+],
+"doku/yukle_1_halic.jpg.import": [
+"da4dcafe9c2c3791435bf6385c4773126bf73b1e7aa7db0e088d339461f1ab79",
+1054
+],
 "doku/yukle_2.jpg": [
 "f427fbf899334d79b8873a3b78b7e5a42afdf3395df519ad9e1edb25f4162ab7",
 775180
@@ -3226,6 +3246,14 @@
 "doku/yukle_2.jpg.import": [
 "655300165caf66bb8f2939ced67c5409198eabbca982889785416028971bf7fe",
 1035
+],
+"doku/yukle_2_halic.jpg": [
+"edd646d11f1bef6f927eefd5cd8ed6fef39d119ec754dd8557549c561e7e78ec",
+434435
+],
+"doku/yukle_2_halic.jpg.import": [
+"e53a780f79eaf811febb45cc221cc11fe0825b2c70fefdea61da2bcb850b05c7",
+1053
 ],
 "export_presets.cfg": [
 "605dd5ff38a80618b2e65eeda26b34a5c79e1e7b5b496d25e53acfc3130c286c",
@@ -3876,8 +3904,8 @@
 20
 ],
 "kod/kedi.gd": [
-"9a17cc608308ce482ffd8501d897d88cfb4c1776e932c6d0782bc2cb5eff390b",
-15060
+"81e720df3d15be0b9e1c17bdb09cbc397707a633e9961e5d7c586787cd134cce",
+15243
 ],
 "kod/kedi.gd.uid": [
 "f43b66465bc4f615d82deb8ebb2572b472332b7d58f04a9078e6fe12ed1409f0",
@@ -7634,6 +7662,18 @@
 "varlik/derle/g_kaplamael.res": [
 "5a3db0f4bf045312d932d78b78edd477bb4eb97411765e6cc3b35df8aff37141",
 873
+],
+"varlik/derle/g_kedi.res": [
+"b5c4917498fa3a1e6682d81814e21fdefecba75b713ff841c7da83fa4cb0ff37",
+701
+],
+"varlik/derle/g_kedi_goz.res": [
+"25003ed4c750682b2d8cb2b88b02126558dbf7201aef9345897cf04d07896325",
+534
+],
+"varlik/derle/g_kedi_tuy.res": [
+"6d4c3f7e39f5497378e9803ad40e3b2ce64d814db26988c4f679d8e1d9b5727d",
+705
 ],
 "varlik/derle/g_kirinti.res": [
 "c2827afeae99e30be558000ebe2254f05354f68beb268825f9d880db9735f014",
