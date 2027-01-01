@@ -21,3 +21,4 @@ oyun/model/**/*.bin
 oyun/model/**/*.jpg
 oyun/model/**/*.png
 onbellek/ph_tam.json
+oyun/varlik/dk_*.res

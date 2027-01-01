@@ -4,8 +4,12 @@ static var _d := {}
 static var hazir := false
 static var _suruyor := false
 static func al(y: String) -> Resource:
-	if not _d.has(y): _d[y] = load(y) if ResourceLoader.exists(y) else null
+	if not _d.has(y): var k := yol(y); _d[y] = load(k) if ResourceLoader.exists(k) else null
 	return _d[y]
+# küçük güncellemede silah dokusu kayıpsız sıkıştırılmış kopyasıyla gelir (araclar/yama.py), yoksa aslı okunur
+static func yol(y: String) -> String:
+	if y.begins_with("res://doku/w_"): var k := "res://varlik/dk_%s.res" % y.get_file().get_basename(); if ResourceLoader.exists(k): return k
+	return y
 static func orgu(model: String, grup: String) -> Mesh: return al("res://varlik/s_%s_%s.res" % [model, grup])
 static func modeller() -> Array: # oyunda görünebilen bütün silah ve eşya modelleri
 	var L := []
@@ -23,17 +27,17 @@ static func liste() -> Array:
 	for q in Kaplama.L: if q.has("d"): L.append("res://doku/k_%s.png" % q.d)
 	for s in ["tabanca", "bicak", "c4", "tufek"]: for k in Karakter._adlar(): L.append("res://varlik/k_tp_%s_%s.res" % [s, k])
 	for f in DirAccess.get_files_at("res://ses"): var y := "res://ses/" + f.trim_suffix(".import"); if y.ends_with(".wav") and not y in L: L.append(y)
-	return L.filter(func(y): return not _d.has(y) and ResourceLoader.exists(y))
+	return L.filter(func(y): return not _d.has(y) and ResourceLoader.exists(yol(y)))
 # oran: 0-1 ilerleme. Diskten okuma ve kol hareketlerinin hazırlanması arka plandaki iş parçacıklarında yürür
 static func yukle(t: SceneTree, oran: Callable) -> void:
 	while _suruyor: await t.process_frame # yüklenirken çıkıp yeniden giren, ilk okumanın bitmesini bekler
 	if hazir: return
 	_suruyor = true; var L := liste(); var bek := L.duplicate()
-	for y in L: ResourceLoader.load_threaded_request(y)
+	for y in L: ResourceLoader.load_threaded_request(yol(y))
 	while bek:
 		bek = bek.filter(func(y):
-			if ResourceLoader.load_threaded_get_status(y) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return true
-			_d[y] = ResourceLoader.load_threaded_get(y); return false)
+			if ResourceLoader.load_threaded_get_status(yol(y)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return true
+			_d[y] = ResourceLoader.load_threaded_get(yol(y)); return false)
 		if oran.is_valid(): oran.call(.7 * (1 - float(bek.size()) / L.size()))
 		await t.process_frame
 	for q in [["savunan", "S"], ["saldiran", "A"]]: Bacaklar.orgu(al("res://varlik/%s.res" % q[0]), q[1]); await t.process_frame
