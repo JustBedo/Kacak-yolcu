@@ -100,7 +100,7 @@ func _nisan(k: float) -> void:
 	var c := (size / 2).round(); var s := Ayar.silah(oy.sil) if oy.canli and oy.sil else {}
 	if oy.canli or oyn.izle.kim:
 		var sp := Ayar.sapma(s, oy.g.cuk, oy.g.yer, Vector2(oy.g.h.x, oy.g.h.z).length() / (s.hiz * Ayar.U), false, oy.isi) * 1000 if s.has("sap") else 0.0
-		if not (s if oy.canli else Ayar.silah(oyn.izle.kim.sil)).has("durbun"): Nisangah.ciz(self, c, k, Ayarlar.d.nis, clampf((sp - 4) * .16, 0, 26))
+		if Ayar.nisanli(s if oy.canli else Ayar.silah(oyn.izle.kim.sil), oy.durb if oy.canli else oyn.izle.durb): Nisangah.ciz(self, c, k, Ayarlar.d.nis, clampf((sp - 4) * .16, 0, 26))
 	if isaret > 0:
 		for v: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * 7 * k, c + v * 14 * k, Color(KIRMIZI if isaret_kafa else Color.WHITE, isaret), 2.2 * k, true)
 func _yonler(k: float) -> void: # vuranın yönü: nişangâh çevresinde kızıl yay

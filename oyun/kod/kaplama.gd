@@ -13,8 +13,8 @@ const L := [
 	{"ad": "Ayaz", "d": "ayaz", "kare": .145, "pu": [.32, .14], "me": [.05, .45], "yaz": "Donmuş göl, kırağı ve çatlaklar"},
 	{"ad": "Gün batımı", "d": "gunbatimi", "kare": 0, "pu": [.24, .24], "me": [1, 1], "metal": true, "yaz": "Boydan boya sarıdan laciverte anodize metal"},
 ]
-const BOY := {"kartal": 1.15, "akrep": .92, "kumru": .74, "serce": .74, "sahin": .78, "karambit": .60} # küçük silahta desen de küçülür
-const TAM := ["kartal"] # metal gövdesi küçük: metal kaplamalar bütün silahı kaplar
+const BOY := {"kartal": 1.15, "akrep": .92, "ari": .95, "esek": .88, "fil": 1.15, "atmaca": 1.05, "kumru": .74, "serce": .74, "sahin": .78, "karambit": .60} # küçük silahta desen de küçülür
+const TAM := ["kartal", "atmaca"] # metal gövdesi küçük: metal kaplamalar bütün silahı kaplar
 static var _d := {}
 static func kod(no: int, des := 0, asi := 12) -> int: return no * 10201 + posmod(des, 100) * 101 + clampi(asi, 0, 100) if no > 0 and no < L.size() else 0
 static func coz(k: int) -> Array: return [k / 10201, k / 101 % 101, k % 101] if k > 0 else [0, 0, 12]

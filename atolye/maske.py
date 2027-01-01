@@ -4,8 +4,8 @@ from silahboya import *
 from silahboya import _icIs, _kisaAo
 import importlib
 OYUN_ = '/home/user/yeni/oyun/'
-M_ = dict(kurt='govde tk kapak sarjor sarjort', pars='ust alt yuva agizl elk', kartal='gov yuva', kirpi='gov kalkan', akrep='ust alt elk', kumru='surgu sust1', serce='surgu', sahin='surgu blokn govde korkuluk', karambit='bicak')
-F_ = dict(kurt='ustel altel dipcik kabza', pars='sarjor dipcik yanak kabza kuyruk', kartal='on dipcik kabza', kirpi='dipcik pom kabza kuyruk', akrep='kabza kuyruk dipcik sarjor sarjort', kumru='govde korkuluk kabza', serce='govde korkuluk kabza', sahin='kabza', karambit='ceviz')
+M_ = dict(kurt='govde tk kapak sarjor sarjort', pars='ust alt yuva agizl elk', kartal='gov yuva', kirpi='gov kalkan', akrep='ust alt elk', kumru='surgu sust1', serce='surgu', sahin='surgu blokn govde korkuluk', karambit='bicak', ari='boru alt yuva kilif kapakb sarjor', esek='ust alt elk', sirtlan='govde tk kapak gezb', vasak='ust elk yuva alt agizl sust1', atmaca='gov', fil='ust kapak siper kutuk')
+F_ = dict(kurt='ustel altel dipcik kabza', pars='sarjor dipcik yanak kabza kuyruk', kartal='on dipcik kabza', kirpi='dipcik pom kabza kuyruk', akrep='kabza kuyruk dipcik sarjor sarjort', kumru='govde korkuluk kabza', serce='govde korkuluk kabza', sahin='kabza', karambit='ceviz', ari='elk kabza yanak sarjort', esek='dipcik kabza kuyruk sarjor kama', sirtlan='elk dipcik kabza kuyruk sarjor sarjort', vasak='sarjor dipcik yanak kabza kuyruk', atmaca='on dipcik yanak kabza', fil='elk dipcik sarjor kabza kuyruk')
 def renkler(S, ad):
     m, f = M_[ad].split(), F_[ad].split(); C = {}
     for i, o in enumerate(S.l):

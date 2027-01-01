@@ -22,6 +22,8 @@ static var _bil := {}
 static func bilgi(m: String) -> Dictionary: # parçaları, noktaları, tutuşu
 	if not _bil.has(m): _bil[m] = JSON.parse_string(FileAccess.get_file_as_string("res://veri/s_%s.json" % m))
 	return _bil[m]
+# nişangâh çizilir mi: keskin nişancı tüfeğinde hiç, dürbünlü tüfekte dürbüne bakmıyorken
+static func nisanli(s: Dictionary, durb: int) -> bool: return not s.has("durbun") or s.has("tufD") and durb == 0
 # uzaklığa göre hasar
 static func menzil_hasar(s: Dictionary, m: float) -> float: return s.hasar * pow(s.get("mz", 1.0), m / (500 * U))
 # zırh hesabı: [can kaybı, zırh kaybı]

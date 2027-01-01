@@ -36,7 +36,7 @@ func oyna(son: float) -> void: # odada konuk da böyle oynatılır (ag.gd, "maym
 			var y: Oteki = null
 			for q in t.ot.values(): if q.canli and q.b.tk != t.tk() and (y == null or q.y.distance_to(o.g.y) < y.y.distance_to(o.g.y)): y = q
 			if y: var v: Vector3 = y.y - o.g.y; o.yaw = atan2(-v.x, -v.z) + randf_range(-.05, .05); o.pitch = atan2(v.y, Vector2(v.x, v.z).length())
-		if randf() < .12 and o.canli: t.gonder({"t": "sat", "s": ["he", "flas", "sis", "molotof", "yangin", "kurt", "pars", "akrep", "kirpi", "kartal", "sahin", "zirh", "mig", "kit"].pick_random()}); say.bomba += 1
+		if randf() < .12 and o.canli: t.gonder({"t": "sat", "s": ["he", "flas", "sis", "molotof", "yangin", "kurt", "pars", "akrep", "kirpi", "kartal", "sahin", "ari", "esek", "sirtlan", "vasak", "atmaca", "fil", "zirh", "mig", "kit"].pick_random()}); say.bomba += 1
 		var k: String = torba.pick_random()
 		if not bas.has(k): _tus(k, true); bas[k] = an + randf_range(TUT[k][0], TUT[k][1])
 		if randf() < .02: var e := InputEventMouseMotion.new(); e.screen_relative = Vector2(randf_range(-300, 300), randf_range(-300, 300)); e.relative = e.screen_relative; Input.parse_input_event(e)

@@ -9,7 +9,7 @@ const YERLER := {
 	"A": {"yer": Vector3(38.4, 0, 56.4), "bak": 180.0, "kam": [Vector3(1.9, 1.35, 4.6), Vector3(-1.3, 1.25, 4.2)], "fov": 42.0, "hedef": 1.05, "isik": [.5, .7], "dur": [[0.0, 0.0, 0.0, 0.0], [1.02, .42, -10.0, 0.0], [-1.02, .42, 12.0, 0.0], [2.0, .80, -18.0, 0.0], [-2.0, .80, 20.0, 0.0]]},
 	"S": {"yer": Vector3(37.2, 1.8, 8.6), "bak": 0.0, "kam": [Vector3(1.9, 1.35, 4.6), Vector3(-1.3, 1.25, 4.2)], "fov": 42.0, "hedef": 1.05, "isik": [4.0, 2.6], "dur": [[0.0, 0.0, 0.0, 0.0], [1.02, .42, -10.0, 0.0], [-1.02, .42, 12.0, 0.0], [2.0, .80, -18.0, 0.0], [-2.0, .80, 20.0, 0.0]]}}
 const TANIT := 5.0 # takım tanıtımı (sn); hakem ilk turun hazırlık süresini bu kadar uzatır
-const SILAH := {"A": ["kurt", "kartal", "akrep", "kirpi", "kurt"], "S": ["pars", "kartal", "akrep", "kirpi", "pars"]} # tanıtımda elde görünenler
+const SILAH := {"A": ["kurt", "sirtlan", "ari", "kirpi", "fil"], "S": ["pars", "kartal", "esek", "vasak", "pars"]} # tanıtımda elde görünenler
 var oyn: Oyun
 var ad := "son"
 var L: Array # [{i, ad, tk, s, b, n, renk}]

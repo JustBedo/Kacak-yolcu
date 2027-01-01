@@ -134,6 +134,10 @@ var alim := {}
 var nisanci := {} # takımın keskin nişancısı: Kartal'ı o alır
 static func fiyat(s: String) -> int: return int(Ayar.v.ekip[s].fiyat if Ayar.v.ekip.has(s) else Ayar.v.silah[s].fiyat)
 static func tufek(tk: String) -> String: return "kurt" if tk == "A" else "pars"
+# tüfek alacak botun seçimi: çoğu takımın ana tüfeğini, kalanı parası yeterse ötekileri alır
+static func _tufek_sec(tk: String, para: int) -> String:
+	var r := randf(); var a := "fil" if r < .06 else ("sirtlan" if tk == "A" else "vasak") if r < .30 else ""
+	return a if a and para >= fiyat(a) else tufek(tk)
 static func iyi(e) -> bool: return e != null and fiyat(e.s) >= 2500
 func _alim_plani(tk: String) -> String:
 	var L := mac.hepsi(tk); var tam := fiyat(tufek(tk)) + fiyat("kask"); var gerek := ceili(L.size() * .6)
@@ -160,8 +164,8 @@ func satin_al(p: Mac.Kisi) -> void:
 			var zor_: bool = alim[tk] == "zorla"
 			if not iyi(p.bir):
 				if nisanci[tk] == p.id and p.para >= fiyat("kartal") + yelek and r < .85: s.call("kartal")
-				elif p.para >= t + (yelek if zor_ else 350): s.call(tufek(tk))
-				elif p.bir == null and p.para >= fiyat("akrep") + (0 if zor_ else yelek): s.call("akrep" if r < .68 else "kirpi")
+				elif p.para >= t + (yelek if zor_ else 350): s.call(_tufek_sec(tk, p.para - (yelek if zor_ else 350)))
+				elif p.bir == null and p.para >= fiyat("akrep") + (0 if zor_ else yelek): s.call("atmaca" if nisanci[tk] == p.id and p.para >= fiyat("atmaca") + (0 if zor_ else yelek) else (["akrep", "ari" if tk == "A" else "esek", "ari" if tk == "A" else "esek", "kirpi"] as Array).pick_random())
 				elif p.bir == null and p.para >= fiyat("sahin") + yelek: s.call("sahin")
 			if p.para >= 350: s.call("kask" if p.para >= kask or p.zirh >= 100 else "yelek")
 		"biriktir":

@@ -134,6 +134,7 @@ func guncelle(dt: float, d: Dictionary) -> void:
 	if not d.yer: r.x += .012; y.y += .004
 	# silahın kabzası çevresinde döndür
 	var m := Vector3(.10, -.13, -.24); var b := Basis.from_euler(r); transform = Transform3D(b, y + m - b * m)
+	if parca.has("kapak") and not dolduruyor: parca.fisek.visible = not bos # şeritli silahta mermi bitince şerit de biter
 	if oyn.is_playing():
 		var t1 := oyn.current_animation_position
 		if t1 < _t0 - .3: _olaylar = kit.get_animation(_hareket).get_meta("olay", []).duplicate() # dönen hareket başa geldi
