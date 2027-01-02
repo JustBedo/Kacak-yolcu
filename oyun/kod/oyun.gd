@@ -44,7 +44,7 @@ var _tur_no := 1
 var _son10 := false # bombanın son on saniyesinin müziği başladı
 func _alan() -> void:
 	ag = Ag.su; if not denemede(): kurulum.merge(Ayarlar.d.mac, true); kurulum.ad = Ayarlar.d.ad
-	if konuk(): kurulum.merge(ag.kurulum, true)
+	if konuk(): kurulum.harita = "tashan"; kurulum.merge(ag.kurulum, true) # harita odanınkidir, bizim seçimimiz değil
 	elif kurulum.taraf == "?": kurulum.taraf = "A" if randf() < .5 else "S"
 	if denemede() and OS.has_environment("HARITA"): kurulum.harita = OS.get_environment("HARITA")
 	Harita.sec(str(kurulum.get("harita", "tashan"))); Sis.harita(Harita.ad); harita = await Harita.yukle(self); if harita: Guvercin.kur(self, ses, _insanlar); Kedi.kur(self, ses, w, _insanlar)

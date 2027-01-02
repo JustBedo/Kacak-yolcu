@@ -17,7 +17,7 @@ static func yukle() -> void:
 		if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: d.kalite = 0; d.olcek = .75
 	if d.kur.length() != 16: d.kur = "%08x%08x" % [randi(), randi()]; kaydet() # bu kurulumun rastgele numarası: oyunu kapanıp yeniden giren odadaki yerini bulur
 	d.ad = ad_duzelt(d.ad); var m: Dictionary = VARS.mac.duplicate(); var e = d.mac
-	if e is Dictionary: m.zorluk = clampi(int(e.get("zorluk", 2)), 1, 4); m.kisi = clampi(int(e.get("kisi", 5)), 1, 5); m.hedef = int(e.get("hedef", 8)) if int(e.get("hedef", 8)) in [5, 8, 13] else 8; m.taraf = e.get("taraf", "?") if e.get("taraf", "?") in ["A", "S", "?"] else "?"; m.bot = e.get("bot", true) == true; m.modem = e.get("modem", false) == true
+	if e is Dictionary: m.zorluk = clampi(int(e.get("zorluk", 2)), 1, 4); m.kisi = clampi(int(e.get("kisi", 5)), 1, 5); m.hedef = int(e.get("hedef", 8)) if int(e.get("hedef", 8)) in [5, 8, 13] else 8; m.taraf = e.get("taraf", "?") if e.get("taraf", "?") in ["A", "S", "?"] else "?"; m.bot = e.get("bot", true) == true; m.modem = e.get("modem", false) == true; m.harita = e.get("harita") if e.get("harita") in Haritalar.acik() else "tashan"
 	d.mac = m; d.kalite = clampi(int(d.kalite), 0, 3); d.kare = int(d.kare); d.olcek = clampf(d.olcek, .5, 1.0); d.fov = clampf(d.fov, 80, 120); d.duyarlik = clampf(d.duyarlik, .1, 12); d.durbun = clampf(d.durbun, .3, 4); d.parlak = clampf(d.parlak, .7, 1.5); d.nis = Nisangah.oku(d.nis); d.kap = Kaplama.duzelt_hepsi(d.kap)
 static func ad_duzelt(a) -> String: var s := str(a).strip_edges().strip_escapes().left(16); return s if s else "Oyuncu"
 static func kaydet() -> void:

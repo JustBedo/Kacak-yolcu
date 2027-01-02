@@ -599,6 +599,14 @@
 "a9073996e13cd8cce5297284e5dc817ec1344e1ae260a2fefea46effc08ef7e1",
 156
 ],
+"deneme/secim.gd": [
+"4be4d99022917af3adf1425d611a2b59b8c2bfa1fc3ffbe44df86a61095a5b10",
+1992
+],
+"deneme/secim.gd.uid": [
+"ee5df4ead7e5c15848143afb31be6c9de089125f92beb5dc52059f3d9997bfb1",
+19
+],
 "deneme/simge.gd": [
 "103578fd8972f6eaae38c87c10044b36907941bbdd07d323a8e47cf4b53407d7",
 1980
@@ -3888,8 +3896,8 @@
 19
 ],
 "kod/ana.gd": [
-"1c8fbeec4cf8e7ebe7abcfe6c1b9a30b03c3b757074f37bb335773ea0e9dab1a",
-11564
+"3978059c87ce1349f66170abeabdb11aa79724b9611935260af7c123b097ff69",
+11619
 ],
 "kod/ana.gd.uid": [
 "a6bd13b363e684cd149d94de92de0d3a4181b55b974c7964ccd459f519cc3928",
@@ -3928,8 +3936,8 @@
 19
 ],
 "kod/ayarlar.gd": [
-"2ebae911a4d6c7a755fe8f4b6582dd290c9e0076c68c78ad14f66f41cf28ab21",
-5626
+"4c811afa40fbf9a393e39405852419dc6d0ece179be3e2ea16869e43670f5de6",
+5707
 ],
 "kod/ayarlar.gd.uid": [
 "6c61d0bcb54098eb55e6df14b9473373804c0d5511c6c8a752b1f0292f3de075",
@@ -4096,7 +4104,7 @@
 20
 ],
 "kod/guncel.gd": [
-"29be290fc56f23aa664388d9a3d1b20a674730ee8d90b0aaaadc86c6fc353e1f",
+"8af6d16dfbbaea70e7b894f3e1183b79e6ede7fb1948fa977abce94014f36880",
 4960
 ],
 "kod/guncel.gd.uid": [
@@ -4320,8 +4328,8 @@
 20
 ],
 "kod/oyun.gd": [
-"5e3d1d2b47ddd2c6ab2b57938ec7495a73ee7f48d08ad0f0810a3dcde73b10c6",
-28589
+"05bb13bad7078bcf93fa368a00a5c3d0bd1c544866b5331f4106cf37f95e8330",
+28663
 ],
 "kod/oyun.gd.uid": [
 "0e2ea3ad39c02bf561e95f1676df07d40b33509fb8d9e8a92ec50fba7e8325fa",

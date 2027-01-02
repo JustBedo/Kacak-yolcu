@@ -93,8 +93,9 @@ func _basla() -> void:
 	if _mesgul: _vazgec(); return
 	match _tur:
 		"bot": _gec("res://oyun.tscn")
+		"gez": _gec("res://tashan.tscn")
 		"kur":
-			_mesgul = true; _bas.text = "VAZGEÇ"; var m: Dictionary = Ayarlar.d.mac; var b := Bulus.kur(get_tree()); b.modem = m.modem; b.durum.connect(_bilgi); b.olmadi.connect(_olmadi); b.acildi.connect(_gec.bind("res://oyun.tscn")); b.sahip_ol(Ayarlar.d.ad, {"kisi": m.kisi, "hedef": m.hedef, "zorluk": m.zorluk, "bot": m.bot})
+			_mesgul = true; _bas.text = "VAZGEÇ"; var m: Dictionary = Ayarlar.d.mac; var b := Bulus.kur(get_tree()); b.modem = m.modem; b.durum.connect(_bilgi); b.olmadi.connect(_olmadi); b.acildi.connect(_gec.bind("res://oyun.tscn")); b.sahip_ol(Ayarlar.d.ad, {"harita": m.harita, "kisi": m.kisi, "hedef": m.hedef, "zorluk": m.zorluk, "bot": m.bot})
 		"gir":
 			var x := _kod.text.strip_edges(); if x == "": _bilgi("Arkadaşının verdiği 5 harfli kodu yaz", true); return
 			Ayarlar.d.kod = x; Ayarlar.kaydet(); _gir(x)
